@@ -62,6 +62,11 @@ class AssistantViewModel
             combine(mutableState, composer, composerFocused) { state, text, focused -> presenceOf(state, text, focused) }
                 .stateIn(viewModelScope, SharingStarted.Eagerly, PresenceState.Idle)
 
+        internal val mutableReport = MutableStateFlow<ReportUiState?>(null)
+
+        /** The reply being reported, while the Report sheet is open. */
+        val report: StateFlow<ReportUiState?> = mutableReport.asStateFlow()
+
         /** Asked once per signed-in session, when the server says the AI provider's data terms need it. */
         internal var dataUseAcknowledged = false
         internal var backgroundGrace: Duration = 10.seconds

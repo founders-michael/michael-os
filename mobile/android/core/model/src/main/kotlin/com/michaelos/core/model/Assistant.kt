@@ -1,7 +1,10 @@
 @file:UseSerializers(InstantSerializer::class)
+@file:OptIn(ExperimentalSerializationApi::class)
 
 package com.michaelos.core.model
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -149,3 +152,27 @@ data class DraftOutcome(
 data class OutcomeRecorded(
     val recorded: Boolean,
 )
+
+/** Why a reply is reported; the reasons the Report sheet offers. */
+enum class ReplyReportReason { WRONG, OFFENSIVE, FALSE_SAVE_CLAIM, OTHER }
+
+/** `POST /api/ai/reports`: one of Michael's replies reported to the team, with the message before it (S9). */
+@Serializable
+data class ReplyReport(
+    val reason: ReplyReportReason,
+    val reply: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val conversationId: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val note: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val message: String? = null,
+    val product: String = "lifestyle",
+)
+
+@Serializable
+data class ReportFiled(
+    val report: FiledReport,
+) {
+    @Serializable
+    data class FiledReport(
+        val id: String,
+    )
+}

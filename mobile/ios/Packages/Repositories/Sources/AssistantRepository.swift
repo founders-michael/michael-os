@@ -14,6 +14,7 @@ public protocol AssistantRepository: Sendable {
     /// saves the exchange only when the turn completes.
     func send(_ request: ChatRequest, onEvent: (ChatEvent) -> Void) async throws
     func record(_ outcome: DraftOutcome) async throws
+    func report(_ report: ReplyReport) async throws
 }
 
 /// The most the server returns in one page of messages.
@@ -67,5 +68,10 @@ public struct RemoteAssistantRepository: AssistantRepository {
         _ = try await client.send(APIRequest<OutcomeRecorded>.post("/api/feedback/outcomes", body: outcome))
     }
 
+    public func report(_ report: ReplyReport) async throws {
+        _ = try await client.send(APIRequest<ReportFiled>.post("/api/ai/reports", body: report))
+    }
+
     private struct OutcomeRecorded: Decodable, Sendable {}
+    private struct ReportFiled: Decodable, Sendable {}
 }

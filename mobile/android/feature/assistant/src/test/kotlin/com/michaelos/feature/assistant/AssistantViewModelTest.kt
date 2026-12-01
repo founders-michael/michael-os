@@ -9,6 +9,8 @@ import com.michaelos.core.model.Conversation
 import com.michaelos.core.model.ConversationMessage
 import com.michaelos.core.model.MessageRole
 import com.michaelos.core.model.PlanningProposal
+import com.michaelos.core.model.ReplyReport
+import com.michaelos.core.model.ReplyReportReason
 import com.michaelos.core.model.ServerMessage
 import com.michaelos.core.model.ToolStatus
 import com.michaelos.core.testing.FakeAIConsentRepository
@@ -238,6 +240,46 @@ class AssistantViewModelTest {
         model.agreeToAI()
         assertTrue(model.content!!.consent?.failed == true)
         assertEquals(1, assistant.sent.size)
+    }
+
+    @Test
+    fun aReportCarriesTheReplyAndTheMessageBeforeIt() {
+        assistant.script(event(ChatEvent.Message(REPLY)))
+        val model = chat.model()
+        model.sent("What first?")
+        model.startReport(
+            model.content!!
+                .entries
+                .last()
+                .id,
+        )
+        assertFalse(model.report.value!!.canSend)
+        model.pickReportReason(ReplyReportReason.WRONG)
+        model.editReportNote("  It made that up.  ")
+        model.sendReport()
+        assertTrue(model.report.value!!.sent)
+        val filed = (assistant.calls.last() as FakeAssistantRepository.Call.Report).report
+        assertEquals(ReplyReport(ReplyReportReason.WRONG, model.report.value!!.reply, "new-1", "It made that up.", "What first?"), filed)
+    }
+
+    @Test
+    fun aFailedReportCanBeSentAgain() {
+        assistant.script(event(ChatEvent.Message(REPLY)))
+        val model = chat.model()
+        model.sent("What first?")
+        model.startReport(
+            model.content!!
+                .entries
+                .last()
+                .id,
+        )
+        model.pickReportReason(ReplyReportReason.OTHER)
+        assistant.failNext(AppError.Offline)
+        model.sendReport()
+        assertEquals(AppError.Offline, model.report.value!!.failure)
+        assertTrue(model.report.value!!.canSend)
+        model.sendReport()
+        assertTrue(model.report.value!!.sent)
     }
 
     @Test

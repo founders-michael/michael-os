@@ -41,6 +41,7 @@ import com.michaelos.core.model.PlanApplyResult
 import com.michaelos.core.model.PlanRequest
 import com.michaelos.core.model.PlanningProposal
 import com.michaelos.core.model.PlanningProposalResponse
+import com.michaelos.core.model.ReplyReport
 import com.michaelos.core.model.ServerMessage
 import com.michaelos.core.model.UnscheduledTask
 import com.michaelos.core.model.UnscheduledTasksResponse
@@ -50,6 +51,7 @@ import java.time.Instant
 import java.time.LocalDate
 
 /** Holds conversations and their messages, and plays a scripted stream for each message sent. */
+@Suppress("TooManyFunctions") // One per repository call, plus the script and failure controls.
 class FakeAssistantRepository(
     conversations: List<Conversation> = emptyList(),
     messages: Map<String, List<ConversationMessage>> = emptyMap(),
@@ -102,6 +104,10 @@ class FakeAssistantRepository(
 
         data class Record(
             val outcome: DraftOutcome,
+        ) : Call
+
+        data class Report(
+            val report: ReplyReport,
         ) : Call
     }
 
@@ -227,6 +233,8 @@ class FakeAssistantRepository(
         calls += Call.Record(outcome)
         return Outcome.Success(Unit)
     }
+
+    override suspend fun report(report: ReplyReport): Outcome<Unit> = answer(Call.Report(report)) { Outcome.Success(Unit) }
 
     private companion object {
         const val LIST_PAGE = 20

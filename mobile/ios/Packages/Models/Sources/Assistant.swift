@@ -141,3 +141,33 @@ public struct DraftOutcome: Encodable, Equatable, Sendable {
         self.subject = subject
     }
 }
+
+/// `POST /api/ai/reports`: one of Michael's replies reported to the team, with the message before it, as the user saw
+/// them (S9).
+public struct ReplyReport: Encodable, Equatable, Sendable {
+    public enum Reason: String, Encodable, CaseIterable, Sendable {
+        case wrong = "WRONG"
+        case offensive = "OFFENSIVE"
+        case falseSaveClaim = "FALSE_SAVE_CLAIM"
+        case other = "OTHER"
+    }
+
+    public let product = "lifestyle"
+    public let conversationId: String?
+    public let reason: Reason
+    public let note: String?
+    public let reply: String
+    public let message: String?
+
+    public init(conversationId: String?, reason: Reason, note: String?, reply: String, message: String?) {
+        self.conversationId = conversationId
+        self.reason = reason
+        self.note = note
+        self.reply = reply
+        self.message = message
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case product, conversationId, reason, note, reply, message
+    }
+}

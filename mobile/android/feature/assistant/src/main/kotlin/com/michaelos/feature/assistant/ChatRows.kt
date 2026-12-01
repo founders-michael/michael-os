@@ -96,6 +96,7 @@ internal fun MichaelReplyView(
     onRevealed: () -> Unit,
     draftActions: (String) -> DraftCardActions,
     onReviewPlan: (PlanningProposal) -> Unit,
+    onReport: () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -111,7 +112,10 @@ internal fun MichaelReplyView(
                 reply.lines,
                 revealing,
                 onRevealed,
-                Modifier.combinedClickable(onLongClickLabel = stringResource(R.string.chat_copy), onLongClick = { menu = true }) {},
+                Modifier.combinedClickable(
+                    onLongClickLabel = stringResource(R.string.chat_reply_actions),
+                    onLongClick = { menu = true },
+                ) {},
             )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
@@ -119,6 +123,13 @@ internal fun MichaelReplyView(
                     onClick = {
                         menu = false
                         scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, reply.plainText))) }
+                    },
+                )
+                DropdownMenuItem(
+                    text = { MichaelText(stringResource(R.string.chat_report), MichaelTextStyle.Body, MichaelTheme.colors.text) },
+                    onClick = {
+                        menu = false
+                        onReport()
                     },
                 )
             }

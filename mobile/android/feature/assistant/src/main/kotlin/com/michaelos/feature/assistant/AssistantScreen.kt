@@ -140,6 +140,8 @@ fun AssistantScreen(
         }
     }
     content?.consent?.let { prompt -> AIConsentSheet(prompt, viewModel::agreeToAI, viewModel::declineAI) }
+    val report by viewModel.report.collectAsStateWithLifecycle()
+    report?.let { ReportReplySheet(it, viewModel) }
     if (showingHistory) {
         HistorySheet(
             current = viewModel.conversationId,

@@ -13,6 +13,8 @@ import com.michaelos.core.model.ConversationUpdate
 import com.michaelos.core.model.DraftOutcome
 import com.michaelos.core.model.Outcome
 import com.michaelos.core.model.OutcomeRecorded
+import com.michaelos.core.model.ReplyReport
+import com.michaelos.core.model.ReportFiled
 import com.michaelos.core.network.ApiClient
 import com.michaelos.core.network.ApiRequest
 import javax.inject.Inject
@@ -51,6 +53,8 @@ interface AssistantRepository {
     ): Outcome<Unit>
 
     suspend fun record(outcome: DraftOutcome): Outcome<Unit>
+
+    suspend fun report(report: ReplyReport): Outcome<Unit>
 }
 
 class RemoteAssistantRepository
@@ -100,6 +104,9 @@ class RemoteAssistantRepository
 
         override suspend fun record(outcome: DraftOutcome): Outcome<Unit> =
             client.send(ApiRequest.post<OutcomeRecorded, DraftOutcome>("/api/feedback/outcomes", outcome)).value().map { }
+
+        override suspend fun report(report: ReplyReport): Outcome<Unit> =
+            client.send(ApiRequest.post<ReportFiled, ReplyReport>("/api/ai/reports", report)).value().map { }
 
         private companion object {
             const val LIST_PAGE_SIZE = 20

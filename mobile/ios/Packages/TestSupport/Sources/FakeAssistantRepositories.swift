@@ -20,6 +20,7 @@ public final class FakeAssistantRepository: AssistantRepository {
         case messages(Conversation.ID, page: Int)
         case send(ChatRequest)
         case outcome(DraftOutcome)
+        case report(ReplyReport)
     }
 
     private struct State {
@@ -158,6 +159,13 @@ public final class FakeAssistantRepository: AssistantRepository {
 
     public func record(_ outcome: DraftOutcome) async throws {
         lock.withLock { $0.calls.append(.outcome(outcome)) }
+    }
+
+    public func report(_ report: ReplyReport) async throws {
+        try lock.withLock { state in
+            state.calls.append(.report(report))
+            try state.throwFailure()
+        }
     }
 }
 
