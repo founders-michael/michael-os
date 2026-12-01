@@ -13,8 +13,9 @@ public struct CalendarActions {
     }
 }
 
-/// The day view with its week strip. Tasks without a time open from the bar under the grid; "Plan" asks Michael's
-/// planner, and the sessions it suggests are drawn dashed until they are applied.
+/// Day, week and month. The day view has its week strip and hour grid, with habits beside the events; tasks without a
+/// time open from the bar under the grid; "Plan" asks Michael's planner, and the sessions it suggests are drawn dashed
+/// until they are applied.
 public struct CalendarScreen: View {
     @State private var model: CalendarModel
     @Binding private var incoming: PlanningProposal?
@@ -26,8 +27,11 @@ public struct CalendarScreen: View {
     @State private var showsUnscheduled = false
     @State private var showsPlan = false
 
-    public init(calendar: any CalendarRepository, incoming: Binding<PlanningProposal?>, version: Int, actions: CalendarActions) {
-        _model = State(initialValue: CalendarModel(calendar: calendar))
+    public init(
+        calendar: any CalendarRepository, habits: any HabitRepository, incoming: Binding<PlanningProposal?>, version: Int,
+        actions: CalendarActions
+    ) {
+        _model = State(initialValue: CalendarModel(calendar: calendar, habits: habits))
         _incoming = incoming
         self.version = version
         self.calendar = calendar
@@ -87,32 +91,90 @@ public struct CalendarScreen: View {
     private func content(clock: ZonedClock, day: LocalDate) -> some View {
         VStack(alignment: .leading, spacing: MichaelSpace.md) {
             header(clock: clock, day: day)
-            WeekStrip(day: day, today: clock.today()) { date in _Concurrency.Task { await model.show(date) } }
-            HStack(spacing: 0) {
-                Label(String(localized: "calendar.zone \(clock.zone)", bundle: .module), systemImage: "globe")
-                    .michaelText(.caption)
-                    .foregroundStyle(Color.michael.muted)
-                Spacer(minLength: MichaelSpace.sm)
-                weekStep(String(localized: "calendar.week.previous", bundle: .module), symbol: "chevron.left", to: day.adding(days: -7))
-                weekStep(String(localized: "calendar.week.next", bundle: .module), symbol: "chevron.right", to: day.adding(days: 7))
+            MichaelSegmentedControl(
+                selection: Binding(get: { model.mode }, set: { mode in _Concurrency.Task { await model.setMode(mode) } }),
+                options: CalendarModel.Mode.allCases, title: CalendarFormat.mode)
+            switch model.mode {
+            case .day: dayView(clock: clock, day: day)
+            case .week: weekView(clock: clock, day: day)
+            case .month: monthView(day: day, today: clock.today())
             }
-            if !model.availabilityConfigured { availabilityNotice }
-            if model.truncated {
-                Text(String(localized: "calendar.truncated", bundle: .module)).michaelText(.caption).foregroundStyle(Color.michael.warn)
-            }
-            DayGrid(
-                day: day, clock: clock, items: items,
-                onEdit: { event in editor = EditorRequest(form: EventForm(event, clock: clock), event: event, clock: clock) },
-                onToggle: { session in model.review?.toggle(session) }
-            )
-            bar
         }
         .padding(.horizontal, MichaelSpace.screenGutter)
         .padding(.top, MichaelSpace.lg)
     }
 
-    private var items: [GridItem] {
+    @ViewBuilder private func dayView(clock: ZonedClock, day: LocalDate) -> some View {
+        WeekStrip(day: day, today: clock.today()) { date in _Concurrency.Task { await model.show(date) } }
+        zoneLine(clock: clock, day: day)
+        if !model.availabilityConfigured { availabilityNotice }
+        if model.truncated {
+            Text(String(localized: "calendar.truncated", bundle: .module)).michaelText(.caption).foregroundStyle(Color.michael.warn)
+        }
+        let untimed = model.habits(on: day).filter { $0.startTime == nil }
+        if !untimed.isEmpty { HabitChips(habits: untimed) }
+        DayGrid(
+            day: day, clock: clock, items: items(day: day, clock: clock),
+            onEdit: { event in editor = EditorRequest(form: EventForm(event, clock: clock), event: event, clock: clock) },
+            onToggle: { session in model.review?.toggle(session) }
+        )
+        bar
+    }
+
+    @ViewBuilder private func weekView(clock: ZonedClock, day: LocalDate) -> some View {
+        zoneLine(clock: clock, day: day)
+        if model.truncated {
+            Text(String(localized: "calendar.truncated", bundle: .module)).michaelText(.caption).foregroundStyle(Color.michael.warn)
+        }
+        WeekAgenda(
+            week: CalendarWeek(containing: day), today: clock.today(), clock: clock, model: model,
+            onEdit: { event in editor = EditorRequest(form: EventForm(event, clock: clock), event: event, clock: clock) },
+            onOpenDay: { date in open(date) }
+        )
+    }
+
+    @ViewBuilder private func monthView(day: LocalDate, today: LocalDate) -> some View {
+        let month = CalendarMonth(containing: day)
+        HStack(spacing: 0) {
+            Text(CalendarFormat.month(day)).michaelText(.heading).foregroundStyle(Color.michael.text).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: MichaelSpace.sm)
+            step(String(localized: "calendar.month.previous", bundle: .module), symbol: "chevron.left") {
+                await model.showMonth(month.shifted(by: -1))
+            }
+            step(String(localized: "calendar.month.next", bundle: .module), symbol: "chevron.right") {
+                await model.showMonth(month.shifted(by: 1))
+            }
+        }
+        if model.monthTruncated {
+            Text(String(localized: "calendar.truncated", bundle: .module)).michaelText(.caption).foregroundStyle(Color.michael.warn)
+        }
+        MonthGrid(month: month, today: today, selected: day, model: model) { date in open(date) }
+    }
+
+    private func zoneLine(clock: ZonedClock, day: LocalDate) -> some View {
+        HStack(spacing: 0) {
+            Label(String(localized: "calendar.zone \(clock.zone)", bundle: .module), systemImage: "globe")
+                .michaelText(.caption)
+                .foregroundStyle(Color.michael.muted)
+            Spacer(minLength: MichaelSpace.sm)
+            weekStep(String(localized: "calendar.week.previous", bundle: .module), symbol: "chevron.left", to: day.adding(days: -7))
+            weekStep(String(localized: "calendar.week.next", bundle: .module), symbol: "chevron.right", to: day.adding(days: 7))
+        }
+    }
+
+    /// From the week or month: that day, in the day view.
+    private func open(_ date: LocalDate) {
+        _Concurrency.Task {
+            await model.show(date)
+            await model.setMode(.day)
+        }
+    }
+
+    private func items(day: LocalDate, clock: ZonedClock) -> [GridItem] {
         var items = model.events.map(GridItem.event)
+        items += model.habits(on: day).compactMap { habit in
+            habit.interval(on: day, clock: clock).map { GridItem.habit(habit, start: $0.start, end: $0.end) }
+        }
         if let review = model.review {
             items += review.sessions.map { session in
                 .proposed(session, title: review.title(session.taskId) ?? "", kept: review.isKept(session))
@@ -220,8 +282,12 @@ public struct CalendarScreen: View {
     }
 
     private func weekStep(_ label: String, symbol: String, to date: LocalDate) -> some View {
+        step(label, symbol: symbol) { await model.show(date) }
+    }
+
+    private func step(_ label: String, symbol: String, action: @escaping @MainActor () async -> Void) -> some View {
         Button {
-            _Concurrency.Task { await model.show(date) }
+            _Concurrency.Task { await action() }
         } label: {
             Image(systemName: symbol)
                 .foregroundStyle(Color.michael.muted)

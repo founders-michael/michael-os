@@ -125,6 +125,7 @@ struct AppShell: View {
             NavigationStack {
                 CalendarScreen(
                     calendar: dependencies.calendar,
+                    habits: dependencies.habits,
                     incoming: $planHandOff,
                     version: tasksVersion,
                     actions: CalendarActions(openAvailability: { showMore(.settings) }, changed: { tasksVersion += 1 })

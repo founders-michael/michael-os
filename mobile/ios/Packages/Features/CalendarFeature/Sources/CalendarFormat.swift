@@ -85,4 +85,21 @@ enum CalendarFormat {
             }
         }
     }
+
+    static func habitState(_ state: CalendarHabit.State) -> String {
+        switch state {
+        case .done: String(localized: "calendar.habit.done", bundle: .module)
+        case .due: String(localized: "calendar.habit.due", bundle: .module)
+        case .missed: String(localized: "calendar.habit.missed", bundle: .module)
+        case .upcoming, .unknown: String(localized: "calendar.habit.scheduled", bundle: .module)
+        }
+    }
+
+    static func mode(_ mode: CalendarModel.Mode) -> String {
+        switch mode {
+        case .day: String(localized: "calendar.mode.day", bundle: .module)
+        case .week: String(localized: "calendar.mode.week", bundle: .module)
+        case .month: String(localized: "calendar.mode.month", bundle: .module)
+        }
+    }
 }

@@ -2,15 +2,17 @@ import DesignSystem
 import Models
 import SwiftUI
 
-/// What the grid draws: a saved event, or a session of the plan under review.
+/// What the grid draws: a saved event, a session of the plan under review, or a habit with a time of day.
 enum GridItem: Timed, Identifiable {
     case event(CalendarEvent)
     case proposed(ProposedSession, title: String, kept: Bool)
+    case habit(CalendarHabit, start: Date, end: Date)
 
     var id: String {
         switch self {
         case .event(let event): "event-\(event.id)"
         case .proposed(let session, _, _): "proposed-\(session.selectionId)"
+        case .habit(let habit, _, _): "habit-\(habit.id)"
         }
     }
 
@@ -18,6 +20,7 @@ enum GridItem: Timed, Identifiable {
         switch self {
         case .event(let event): event.startAt
         case .proposed(let session, _, _): session.startAt
+        case .habit(_, let start, _): start
         }
     }
 
@@ -25,6 +28,7 @@ enum GridItem: Timed, Identifiable {
         switch self {
         case .event(let event): event.endAt
         case .proposed(let session, _, _): session.endAt
+        case .habit(_, _, let end): end
         }
     }
 }
@@ -139,6 +143,51 @@ struct DayGrid: View {
                     ? String(localized: "calendar.proposed.dismiss", bundle: .module)
                     : String(localized: "calendar.proposed.keep", bundle: .module)
             )
+        case .habit(let habit, let start, let end):
+            HabitBlock(habit: habit, time: CalendarFormat.range(start, end, clock))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    [habit.title, CalendarFormat.range(start, end, clock), CalendarFormat.habitState(habit.state)].joined(separator: ", "))
+        }
+    }
+}
+
+private struct HabitBlock: View {
+    let habit: CalendarHabit
+    let time: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: MichaelSpace.sm) {
+                Text(habit.title)
+                    .michaelText(.label)
+                    .foregroundStyle(Color.michael.text)
+                    .strikethrough(habit.state == .done)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Text(CalendarFormat.habitState(habit.state)).michaelText(.caption).foregroundStyle(HabitStyle.color(habit.state))
+            }
+            Text("\(time) · \(String(localized: "calendar.habit", bundle: .module))")
+                .michaelText(.caption)
+                .monospacedDigit()
+                .foregroundStyle(Color.michael.muted)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, MichaelSpace.md)
+        .padding(.vertical, MichaelSpace.xs)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.michael.raise, in: RoundedRectangle(cornerRadius: MichaelRadius.button))
+        .overlay(RoundedRectangle(cornerRadius: MichaelRadius.button).strokeBorder(Color.michael.border))
+    }
+}
+
+enum HabitStyle {
+    static func color(_ state: CalendarHabit.State) -> Color {
+        switch state {
+        case .done: Color.michael.atext
+        case .due: Color.michael.warn
+        case .missed: Color.michael.danger
+        case .upcoming, .unknown: Color.michael.muted
         }
     }
 }

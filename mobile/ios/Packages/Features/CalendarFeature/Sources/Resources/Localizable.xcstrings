@@ -409,6 +409,66 @@
         }
       }
     },
+    "calendar.habit": {
+      "comment": "Kind label on a habit in the calendar.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habit"
+          }
+        }
+      }
+    },
+    "calendar.habit.done": {
+      "comment": "Habit checked in on that day.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "calendar.habit.due": {
+      "comment": "Habit scheduled today, not yet checked in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due today"
+          }
+        }
+      }
+    },
+    "calendar.habit.missed": {
+      "comment": "Habit scheduled on a past day in the last 30 days, with no check-in.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not done"
+          }
+        }
+      }
+    },
+    "calendar.habit.scheduled": {
+      "comment": "Habit on a future day, or a day too old to know.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled"
+          }
+        }
+      }
+    },
     "calendar.kind.commitment": {
       "comment": "Event type",
       "extractionState": "manual",
@@ -489,6 +549,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading your calendar"
+          }
+        }
+      }
+    },
+    "calendar.mode.day": {
+      "comment": "View switch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "calendar.mode.month": {
+      "comment": "View switch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        }
+      }
+    },
+    "calendar.mode.week": {
+      "comment": "View switch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        }
+      }
+    },
+    "calendar.month.events %lld": {
+      "comment": "Accessibility count on a month cell.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld event"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld events"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "calendar.month.habits %lld": {
+      "comment": "Accessibility count on a month cell.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld habit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld habits"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "calendar.month.next": {
+      "comment": "Month view step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next month"
+          }
+        }
+      }
+    },
+    "calendar.month.previous": {
+      "comment": "Month view step.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous month"
           }
         }
       }
@@ -1033,6 +1201,18 @@
         }
       }
     },
+    "calendar.week.empty": {
+      "comment": "A day in the week list with no events or habits.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing planned"
+          }
+        }
+      }
+    },
     "calendar.week.next": {
       "comment": "Button: shows the week after",
       "extractionState": "manual",
@@ -1041,6 +1221,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next week"
+          }
+        }
+      }
+    },
+    "calendar.week.openDay": {
+      "comment": "Hint on a day heading in the week list.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens this day"
           }
         }
       }

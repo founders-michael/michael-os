@@ -51,7 +51,7 @@ import com.michaelos.core.model.ProposedSession
 import java.time.Instant
 import java.time.LocalDate
 
-/** What the grid draws: a saved event, or a session of the plan under review. */
+/** What the grid draws: a saved event, a session of the plan under review, or a habit with a time of day. */
 sealed interface GridItem : Timed {
     val key: String
 
@@ -71,6 +71,14 @@ sealed interface GridItem : Timed {
         override val key: String get() = "proposed-${session.selectionId}"
         override val startAt: Instant get() = session.startAt
         override val endAt: Instant get() = session.endAt
+    }
+
+    data class Habit(
+        val habit: CalendarHabit,
+        override val startAt: Instant,
+        override val endAt: Instant,
+    ) : GridItem {
+        override val key: String get() = "habit-${habit.id}"
     }
 }
 
@@ -115,6 +123,10 @@ internal fun DayGrid(
 
                         is GridItem.Proposed -> {
                             ProposedBlock(item, clock) { onToggle(item.session) }
+                        }
+
+                        is GridItem.Habit -> {
+                            HabitBlock(item, clock)
                         }
                     }
                 }
@@ -263,6 +275,39 @@ private fun ProposedBlock(
             )
         }
         MichaelText(range, MichaelTextStyle.Caption, colors.muted, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HabitBlock(
+    item: GridItem.Habit,
+    clock: ZonedClock,
+) {
+    val colors = MichaelTheme.colors
+    val shape = RoundedCornerShape(MichaelRadius.button)
+    val range = CalendarFormat.range(item.startAt, item.endAt, clock)
+    val state = habitStateLabel(item.habit.state)
+    val kind = stringResource(R.string.calendar_habit)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(colors.raise, shape)
+            .border(1.dp, colors.border, shape)
+            .clearAndSetSemantics { contentDescription = listOf(item.habit.title, range, state).joinToString(", ") }
+            .padding(horizontal = MichaelSpace.md, vertical = MichaelSpace.xs),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(MichaelSpace.sm), verticalAlignment = Alignment.CenterVertically) {
+            MichaelText(
+                item.habit.title,
+                MichaelTextStyle.Label,
+                colors.text,
+                Modifier.weight(1f),
+                maxLines = 1,
+                textDecoration = if (item.habit.state == CalendarHabit.State.Done) TextDecoration.LineThrough else null,
+            )
+            MichaelText(state, MichaelTextStyle.Caption, habitStateColor(item.habit.state))
+        }
+        MichaelText("$range · $kind", MichaelTextStyle.Caption, colors.muted, maxLines = 1)
     }
 }
 

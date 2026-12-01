@@ -101,4 +101,24 @@
     <string name="calendar_error_offline" description="Error when the device is offline">You’re offline. Connect to the internet and try again.</string>
     <string name="calendar_error_timeout" description="Error when the server is slow">MichaelOS took too long to answer. Try again.</string>
     <string name="calendar_error_generic" description="Error with no reason from the server">Your calendar couldn’t load. Try again.</string>
+    <string name="calendar_mode_day" description="View switch.">Day</string>
+    <string name="calendar_mode_week" description="View switch.">Week</string>
+    <string name="calendar_mode_month" description="View switch.">Month</string>
+    <string name="calendar_habit" description="Kind label on a habit in the calendar.">Habit</string>
+    <string name="calendar_habit_done" description="Habit checked in on that day.">Done</string>
+    <string name="calendar_habit_due" description="Habit scheduled today, not yet checked in.">Due today</string>
+    <string name="calendar_habit_missed" description="Habit scheduled on a past day in the last 30 days, with no check-in.">Not done</string>
+    <string name="calendar_habit_scheduled" description="Habit on a future day, or a day too old to know.">Scheduled</string>
+    <string name="calendar_week_open_day" description="Hint on a day heading in the week list.">Opens this day</string>
+    <string name="calendar_week_empty" description="A day in the week list with no events or habits.">Nothing planned</string>
+    <string name="calendar_month_previous" description="Month view step.">Previous month</string>
+    <string name="calendar_month_next" description="Month view step.">Next month</string>
+    <plurals name="calendar_month_events" description="Accessibility count on a month cell.">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
+    <plurals name="calendar_month_habits" description="Accessibility count on a month cell.">
+        <item quantity="one">%1$d habit</item>
+        <item quantity="other">%1$d habits</item>
+    </plurals>
 </resources>

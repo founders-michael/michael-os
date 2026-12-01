@@ -3,10 +3,13 @@ package com.michaelos.feature.calendar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michaelos.core.data.CalendarRepository
+import com.michaelos.core.data.HabitRepository
 import com.michaelos.core.data.TaskChanges
 import com.michaelos.core.model.AppError
 import com.michaelos.core.model.CalendarConflict
 import com.michaelos.core.model.CalendarEvent
+import com.michaelos.core.model.Habit
+import com.michaelos.core.model.HabitStatus
 import com.michaelos.core.model.Outcome
 import com.michaelos.core.model.PlanningProposal
 import com.michaelos.core.model.ProposedSession
@@ -39,7 +42,12 @@ sealed interface PlanStep {
     ) : PlanStep
 }
 
-/** The week around the chosen day, the tasks without a time, and a plan under review with its sheet. */
+enum class CalendarMode { Day, Week, Month }
+
+/**
+ * The chosen day, its week or its month, the habits that fall on them, the tasks without a time, and a plan under
+ * review with its sheet.
+ */
 data class CalendarContent(
     val clock: ZonedClock,
     val day: LocalDate,
@@ -51,8 +59,23 @@ data class CalendarContent(
     /** Null while the plan sheet is closed. */
     val plan: PlanStep? = null,
     val range: PlanRange,
+    val mode: CalendarMode = CalendarMode.Day,
+    /** Read for the grid's habit blocks and chips; a failure leaves the calendar without them rather than failing it. */
+    val habits: List<Habit> = emptyList(),
+    val monthEvents: List<CalendarEvent> = emptyList(),
+    val monthTruncated: Boolean = false,
 ) {
     val today: LocalDate get() = clock.today()
+
+    fun habitsOn(date: LocalDate): List<CalendarHabit> = CalendarHabit.on(date, habits, today, clock)
+
+    /** Events that overlap [date] on the profile's clock, from the loaded week or month. */
+    fun eventsOn(date: LocalDate): List<CalendarEvent> {
+        val start = clock.instant(date)
+        val end = clock.instant(date.plusDays(1))
+        val source = if (CalendarWeek.containing(day).days.contains(date)) events else monthEvents
+        return source.filter { it.startAt < end && it.endAt > start }.sortedBy { it.startAt }
+    }
 }
 
 sealed interface CalendarUiState {
@@ -74,12 +97,14 @@ class CalendarViewModel
     @Inject
     constructor(
         private val calendar: CalendarRepository,
+        private val habitRepository: HabitRepository,
         private val changes: TaskChanges,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow<CalendarUiState>(CalendarUiState.Loading)
         val uiState: StateFlow<CalendarUiState> = mutableState.asStateFlow()
         private var seenVersion = changes.version.value
         private var loadedWeek: CalendarWeek? = null
+        private var loadedMonth: CalendarMonth? = null
 
         private val content: CalendarContent? get() = (mutableState.value as? CalendarUiState.Content)?.content
 
@@ -109,6 +134,7 @@ class CalendarViewModel
                     val clock = ZonedClock(availability.value.timeZone)
                     val day = content?.day ?: clock.today()
                     val tasks = viewModelScope.async { calendar.unscheduledTasks() }
+                    val habits = viewModelScope.async { habitRepository.list(HabitStatus.Active) }
                     when (val page = week(CalendarWeek.containing(day), clock)) {
                         is Outcome.Failure -> {
                             if (content == null) mutableState.value = CalendarUiState.Failed(page.error)
@@ -116,6 +142,7 @@ class CalendarViewModel
 
                         is Outcome.Success -> {
                             val unscheduled = (tasks.await() as? Outcome.Success)?.value ?: content?.unscheduled.orEmpty()
+                            val habitList = (habits.await() as? Outcome.Success)?.value ?: content?.habits.orEmpty()
                             mutableState.value =
                                 CalendarUiState.Content(
                                     content?.copy(
@@ -124,6 +151,7 @@ class CalendarViewModel
                                         truncated = page.value.truncated,
                                         availabilityConfigured = availability.value.configured,
                                         unscheduled = unscheduled,
+                                        habits = habitList,
                                     ) ?: CalendarContent(
                                         clock,
                                         day,
@@ -132,8 +160,10 @@ class CalendarViewModel
                                         availability.value.configured,
                                         unscheduled,
                                         range = PlanRange(day),
+                                        habits = habitList,
                                     ),
                                 )
+                            if (content?.mode == CalendarMode.Month) loadMonth(CalendarMonth.containing(day), clock)
                         }
                     }
                 }
@@ -163,7 +193,44 @@ class CalendarViewModel
         private fun reload() {
             if (content == null) return load()
             loadedWeek = null
+            loadedMonth = null
             viewModelScope.launch { loadNow() }
+        }
+
+        fun setMode(mode: CalendarMode) {
+            val current = content ?: return
+            update { it.copy(mode = mode) }
+            val month = CalendarMonth.containing(current.day)
+            if (mode == CalendarMode.Month && month != loadedMonth) viewModelScope.launch { loadMonth(month, current.clock) }
+        }
+
+        fun showMonth(month: CalendarMonth) {
+            val current = content ?: return
+            show(month.first)
+            viewModelScope.launch { loadMonth(month, current.clock) }
+        }
+
+        /** From the week or month: that day, in the day view. */
+        fun openDay(date: LocalDate) {
+            show(date)
+            update { it.copy(mode = CalendarMode.Day) }
+        }
+
+        private suspend fun loadMonth(
+            month: CalendarMonth,
+            clock: ZonedClock,
+        ) {
+            val (start, end) = month.range(clock)
+            when (val page = calendar.events(start, end)) {
+                is Outcome.Success -> {
+                    loadedMonth = month
+                    update { it.copy(monthEvents = page.value.events, monthTruncated = page.value.truncated) }
+                }
+
+                is Outcome.Failure -> {
+                    mutableState.value = CalendarUiState.Failed(page.error)
+                }
+            }
         }
 
         fun toggle(session: ProposedSession) = update { it.copy(review = it.review?.toggle(session)) }
