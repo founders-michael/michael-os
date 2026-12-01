@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "myDay.account" : {
+      "comment" : "The initial in the My Day header; opens Settings. Main mock.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account and settings"
+          }
+        }
+      }
+    },
     "myDay.empty.action" : {
       "comment" : "Button on the empty My Day that opens Tasks.",
       "extractionState" : "manual",

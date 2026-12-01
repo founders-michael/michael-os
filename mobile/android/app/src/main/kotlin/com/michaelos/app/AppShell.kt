@@ -170,6 +170,7 @@ fun AppShell(
             },
             addTask = { tab = AppTab.Tasks },
             openCalendar = { tab = AppTab.Calendar },
+            openSettings = { open(Destination.Settings, more) { chosen -> tab = chosen } },
         )
     val provider =
         entryProvider {

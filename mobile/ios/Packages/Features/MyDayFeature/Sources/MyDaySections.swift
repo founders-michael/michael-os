@@ -5,6 +5,7 @@ import SwiftUI
 struct MyDayContentView: View {
     let day: MyDayContent
     let isEmpty: Bool
+    let initials: String?
     let now: Date
     let onStep: (Int) -> Void
     let onToday: () -> Void
@@ -23,7 +24,7 @@ struct MyDayContentView: View {
                         _Concurrency.Task { await onRefresh() }
                     }
                 }
-                MyDayHeader(day: day, onStep: onStep, onToday: onToday)
+                MyDayHeader(day: day, initials: initials, onStep: onStep, onToday: onToday, onAccount: actions.openSettings)
                 if !myDay.notices.isEmpty {
                     NoticesCard(notices: myDay.notices, onAsk: actions.ask)
                 }
@@ -61,14 +62,20 @@ struct MyDayContentView: View {
 
 private struct MyDayHeader: View {
     let day: MyDayContent
+    let initials: String?
     let onStep: (Int) -> Void
     let onToday: () -> Void
+    let onAccount: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: MichaelSpace.sm) {
-            Text(MyDayFormat.date(day.myDay.selectedDate))
-                .michaelText(.eyebrow)
-                .foregroundStyle(Color.michael.faint)
+            HStack(alignment: .top) {
+                Text(MyDayFormat.date(day.myDay.selectedDate))
+                    .michaelText(.eyebrow)
+                    .foregroundStyle(Color.michael.faint)
+                Spacer(minLength: MichaelSpace.sm)
+                accountButton
+            }
             Text(String(localized: "myDay.greeting \(day.myDay.greeting) \(day.myDay.greetingName)", bundle: .module))
                 .michaelText(.display)
                 .foregroundStyle(Color.michael.text)
@@ -81,6 +88,24 @@ private struct MyDayHeader: View {
             DayStepper(isToday: day.isToday, onStep: onStep, onToday: onToday)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The Main mock's initial in the corner: the way to the account and Settings.
+    private var accountButton: some View {
+        Button(action: onAccount) {
+            Group {
+                if let initials, !initials.isEmpty {
+                    Text(initials).michaelText(.label).foregroundStyle(Color.michael.atext)
+                } else {
+                    Image(systemName: "person.fill").foregroundStyle(Color.michael.atext)
+                }
+            }
+            .frame(width: MichaelSize.checkTouch, height: MichaelSize.checkTouch)
+            .background(Color.michael.chip, in: Circle())
+            .overlay(Circle().strokeBorder(Color.michael.chipBorder))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "myDay.account", bundle: .module))
     }
 }
 

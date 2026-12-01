@@ -64,6 +64,7 @@ struct AppShell: View {
                     days: dependencies.days,
                     tasks: dependencies.tasks,
                     habits: dependencies.habits,
+                    accounts: dependencies.accounts,
                     requestedDate: requestedDate,
                     version: tasksVersion,
                     actions: MyDayActions(
@@ -73,6 +74,7 @@ struct AppShell: View {
                         },
                         addTask: { tab = .tasks },
                         openCalendar: { tab = .calendar },
+                        openSettings: { showMore(.settings) },
                         changed: { tasksVersion += 1 }
                     )
                 )
