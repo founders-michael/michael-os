@@ -139,6 +139,7 @@ fun AssistantScreen(
             )
         }
     }
+    content?.consent?.let { prompt -> AIConsentSheet(prompt, viewModel::agreeToAI, viewModel::declineAI) }
     if (showingHistory) {
         HistorySheet(
             current = viewModel.conversationId,

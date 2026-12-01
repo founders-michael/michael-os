@@ -1,0 +1,9 @@
+{
+  "consent": {
+    "granted": false,
+    "provider": "ollama",
+    "recipient": "A model running on this server (Ollama), for development.",
+    "recipientNote": "Nothing leaves this server.",
+    "grantedAt": null
+  }
+}

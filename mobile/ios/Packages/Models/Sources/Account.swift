@@ -85,3 +85,24 @@ public struct DeleteAccountRequest: Encodable, Equatable, Sendable {
         self.password = password
     }
 }
+
+/// `/api/account/ai-consent`: whether the user agreed to have their data sent to the AI provider, and the server's
+/// words for who receives it. Michael refuses with `AI_CONSENT_REQUIRED` until they agree (Apple 5.1.2(i)).
+public struct AIConsent: Decodable, Equatable, Sendable {
+    public let granted: Bool
+    public let recipient: String
+    public let recipientNote: String
+    /// ISO 8601; nil until granted.
+    public let grantedAt: String?
+
+    public init(granted: Bool, recipient: String, recipientNote: String, grantedAt: String?) {
+        self.granted = granted
+        self.recipient = recipient
+        self.recipientNote = recipientNote
+        self.grantedAt = grantedAt
+    }
+}
+
+public struct AIConsentResponse: Decodable, Equatable, Sendable {
+    public let consent: AIConsent
+}

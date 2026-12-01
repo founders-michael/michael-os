@@ -42,7 +42,7 @@ public struct MichaelCheck: View {
 }
 
 // The tick from the mocks: M5 12 l5 5 9-10 in a 24 point box.
-private struct Tick: Shape {
+private nonisolated struct Tick: Shape {
     func path(in rect: CGRect) -> Path {
         let unit = rect.width / 14
         var path = Path()

@@ -52,7 +52,7 @@ import com.michaelos.core.model.Account
 import kotlinx.serialization.Serializable
 
 /** The pages behind the Settings list. */
-enum class SettingsPage { Account, Context, Routine, Availability, Licences, Delete }
+enum class SettingsPage { Account, Context, Routine, Availability, AIConsent, Licences, Delete }
 
 @Serializable
 data class SettingsPageKey(
@@ -121,6 +121,7 @@ private fun SettingsList(
             LinkRow(stringResource(R.string.settings_context)) { actions.open(SettingsPageKey(SettingsPage.Context)) }
             LinkRow(stringResource(R.string.settings_routine)) { actions.open(SettingsPageKey(SettingsPage.Routine)) }
             LinkRow(stringResource(R.string.settings_availability)) { actions.open(SettingsPageKey(SettingsPage.Availability)) }
+            LinkRow(stringResource(R.string.settings_ai)) { actions.open(SettingsPageKey(SettingsPage.AIConsent)) }
         }
         Section(stringResource(R.string.settings_appearance)) {
             MichaelSegmentedControl(

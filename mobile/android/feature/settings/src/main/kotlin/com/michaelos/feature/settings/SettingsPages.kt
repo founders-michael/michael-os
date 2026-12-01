@@ -53,6 +53,7 @@ fun SettingsPageScreen(
         SettingsPage.Context -> ContextPage(onBack)
         SettingsPage.Routine -> RoutinePage(onBack)
         SettingsPage.Availability -> AvailabilityPage(onBack)
+        SettingsPage.AIConsent -> AIConsentPage(onBack)
         SettingsPage.Licences -> LicencesPage(onBack)
         SettingsPage.Delete -> DeletePage(onBack)
     }

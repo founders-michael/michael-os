@@ -213,6 +213,7 @@ struct AppShell: View {
                 accounts: dependencies.accounts,
                 profiles: dependencies.profiles,
                 calendar: dependencies.calendar,
+                consents: dependencies.consents,
                 actions: SettingsActions(
                     signOut: onSignOut,
                     changed: { tasksVersion += 1 },

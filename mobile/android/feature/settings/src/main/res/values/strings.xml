@@ -113,4 +113,12 @@
     <string name="settings_error_offline" description="Error when the device is offline">You’re offline. Connect to the internet and try again.</string>
     <string name="settings_error_timeout" description="Error when the server is slow">MichaelOS took too long to answer. Try again.</string>
     <string name="settings_error_generic" description="Error with no reason from the server">Your settings couldn’t load. Try again.</string>
+    <string name="settings_ai" description="Settings row and screen title for consent to AI processing.">AI processing</string>
+    <string name="settings_ai_intro" description="Top of the AI processing screen.">To answer you, Michael sends your message and the data he reads to an AI model.</string>
+    <string name="settings_ai_recipient" description="Heading over the server\'s description of the provider.">Who receives it</string>
+    <string name="settings_ai_granted" description="Consent status; the date it was given.">You agreed on %1$s.</string>
+    <string name="settings_ai_not_granted" description="Consent status when not given.">You haven\'t agreed. Michael asks before your first message.</string>
+    <string name="settings_ai_agree" description="Gives consent to AI processing.">Agree</string>
+    <string name="settings_ai_withdraw" description="Withdraws consent to AI processing.">Withdraw consent</string>
+    <string name="settings_ai_withdraw_note" description="Under the withdraw button.">Michael stops reading your data until you agree again. Everything else keeps working.</string>
 </resources>

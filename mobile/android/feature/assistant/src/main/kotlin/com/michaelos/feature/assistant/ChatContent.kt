@@ -1,6 +1,7 @@
 package com.michaelos.feature.assistant
 
 import androidx.annotation.StringRes
+import com.michaelos.core.model.AIConsent
 import com.michaelos.core.model.AppError
 import com.michaelos.core.model.ChatStreamError
 import com.michaelos.core.model.Conversation
@@ -13,6 +14,13 @@ import java.time.Instant
  * What the chat shows. A turn in flight, a failure and a pending acknowledgement each hold the user's message, which
  * is not part of the transcript until the server has saved the exchange.
  */
+data class ConsentPrompt(
+    val message: String,
+    val terms: AIConsent,
+    val saving: Boolean = false,
+    val failed: Boolean = false,
+)
+
 data class ChatContent(
     val conversation: Conversation? = null,
     val entries: List<ChatEntry> = emptyList(),
@@ -23,6 +31,8 @@ data class ChatContent(
     val failure: ChatFailure? = null,
     /** The server asked for the data-use acknowledgement before sending this message. */
     val acknowledgement: String? = null,
+    /** The user has not agreed to AI processing; this message waits for their answer. */
+    val consent: ConsentPrompt? = null,
     val revealing: String? = null,
 ) {
     val isEmpty: Boolean get() = entries.isEmpty() && turn == null && failure == null && acknowledgement == null

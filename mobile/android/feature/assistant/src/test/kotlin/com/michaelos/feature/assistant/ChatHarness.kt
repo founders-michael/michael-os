@@ -6,6 +6,7 @@ import com.michaelos.core.model.ChatReply
 import com.michaelos.core.model.RecordDraft
 import com.michaelos.core.model.ToolActivity
 import com.michaelos.core.model.ToolStatus
+import com.michaelos.core.testing.FakeAIConsentRepository
 import com.michaelos.core.testing.FakeAssistantRepository
 import com.michaelos.core.testing.FakeHabitRepository
 import com.michaelos.core.testing.FakeRecordRepository
@@ -30,6 +31,7 @@ class ChatHarness(
         override fun instant(): Instant = now
     }
 
+    val consent = FakeAIConsentRepository()
     val tasks = FakeTaskRepository()
     val habits = FakeHabitRepository()
     val records = FakeRecordRepository()
@@ -39,7 +41,7 @@ class ChatHarness(
         saved: Map<String, Any?> = emptyMap(),
         grace: Duration = Duration.ZERO,
     ) = AssistantViewModel(
-        AssistantRepositories(assistant, tasks, records, habits, records, records),
+        AssistantRepositories(assistant, consent, tasks, records, habits, records, records),
         clock,
         SavedStateHandle(saved),
     ).also {

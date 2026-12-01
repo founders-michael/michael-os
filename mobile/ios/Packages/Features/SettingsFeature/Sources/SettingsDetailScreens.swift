@@ -141,6 +141,63 @@ struct DeleteAccountScreen: View {
 }
 
 /// The app uses only Apple's frameworks; this says so rather than leaving the row empty.
+/// Who receives what Michael reads, whether the user agreed, and Agree or Withdraw.
+struct AIConsentScreen: View {
+    @State private var model: AIConsentSettingsModel
+
+    init(model: @autoclosure () -> AIConsentSettingsModel) {
+        _model = State(initialValue: model())
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(MichaelBackground())
+            .navigationTitle(String(localized: "settings.ai", bundle: .module))
+            .navigationBarTitleDisplayMode(.inline)
+            .task { await model.load() }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch model.state {
+        case .loading:
+            ProgressView()
+        case .failed(let error):
+            FailureStateView(message: SettingsFormat.message(error)) { _Concurrency.Task { await model.load() } }
+        case .content(let consent):
+            ScrollView {
+                VStack(alignment: .leading, spacing: MichaelSpace.md) {
+                    Text(String(localized: "settings.ai.intro", bundle: .module)).michaelText(.body).foregroundStyle(Color.michael.muted)
+                    MichaelCard {
+                        VStack(alignment: .leading, spacing: MichaelSpace.xs) {
+                            Text(String(localized: "settings.ai.recipient", bundle: .module)).michaelText(.label).foregroundStyle(
+                                Color.michael.muted)
+                            Text("\(consent.recipient) \(consent.recipientNote)").michaelText(.body).foregroundStyle(Color.michael.text)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                    }
+                    Text(SettingsFormat.consentStatus(consent)).michaelText(.body).foregroundStyle(Color.michael.text)
+                    if let failure = model.failure { ErrorBanner(message: SettingsFormat.message(failure)) }
+                    if consent.granted {
+                        MichaelButton(String(localized: "settings.ai.withdraw", bundle: .module), style: .secondary) {
+                            _Concurrency.Task { await model.withdraw() }
+                        }
+                        .disabled(model.saving)
+                        Text(String(localized: "settings.ai.withdraw.note", bundle: .module)).michaelText(.caption).foregroundStyle(
+                            Color.michael.muted)
+                    } else {
+                        MichaelButton(String(localized: "settings.ai.agree", bundle: .module)) { _Concurrency.Task { await model.agree() } }
+                            .disabled(model.saving)
+                    }
+                }
+                .padding(.horizontal, MichaelSpace.screenGutter)
+                .padding(.bottom, MichaelSpace.xl)
+            }
+        }
+    }
+}
+
 struct LicencesScreen: View {
     var body: some View {
         ScrollView {
@@ -240,6 +297,13 @@ enum SettingsFormat {
             return String(localized: "settings.delete.wrongPassword", bundle: .module)
         }
         return message(error)
+    }
+
+    static func consentStatus(_ consent: AIConsent) -> String {
+        guard consent.granted, let grantedAt = consent.grantedAt,
+            let date = try? Date(grantedAt, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true))
+        else { return String(localized: "settings.ai.notGranted", bundle: .module) }
+        return String(localized: "settings.ai.granted \(date.formatted(date: .long, time: .omitted))", bundle: .module)
     }
 
     static func message(_ error: AppError) -> String {

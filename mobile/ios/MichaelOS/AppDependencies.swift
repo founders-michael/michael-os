@@ -19,6 +19,7 @@ struct AppDependencies {
     let reviews: any ReviewRepository
     let accounts: any AccountRepository
     let calendar: any CalendarRepository
+    let consents: any AIConsentRepository
     let assistantRepositories: AssistantRepositories
     let termsURL: URL
     let privacyURL: URL
@@ -33,6 +34,7 @@ struct AppDependencies {
         let habits = RemoteHabitRepository(client: client)
         let goals = RemoteGoalRepository(client: client)
         let calendar = RemoteCalendarRepository(client: client)
+        let consents = RemoteAIConsentRepository(client: client)
         return AppDependencies(
             session: session,
             authenticator: authenticator,
@@ -46,8 +48,10 @@ struct AppDependencies {
             reviews: RemoteReviewRepository(client: client),
             accounts: RemoteAccountRepository(client: client),
             calendar: calendar,
+            consents: consents,
             assistantRepositories: AssistantRepositories(
                 assistant: RemoteAssistantRepository(client: client),
+                consent: consents,
                 tasks: tasks,
                 goals: goals,
                 habits: habits,
