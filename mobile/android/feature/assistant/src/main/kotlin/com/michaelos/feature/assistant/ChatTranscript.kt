@@ -72,6 +72,7 @@ internal fun ChatTranscript(
                             )
                         },
                         onReviewPlan = onReviewPlan,
+                        onReport = { viewModel.startReport(entry.id) },
                     )
                 }
             }

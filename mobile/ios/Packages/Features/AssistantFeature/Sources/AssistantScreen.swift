@@ -37,6 +37,7 @@ public struct AssistantScreen: View {
     @State private var restored = false
     @State private var handledPrompt: UUID?
     @State private var showingHistory = false
+    @State private var reporting: ReportModel?
     @FocusState private var composerFocused: Bool
     @Environment(\.scenePhase) private var scenePhase
 
@@ -92,6 +93,9 @@ public struct AssistantScreen: View {
         .sheet(isPresented: $showingHistory) {
             HistorySheet(model: history, current: model.conversationID, actions: historyActions)
         }
+        .sheet(item: $reporting) { report in
+            ReportReplySheet(model: report)
+        }
         .sheet(isPresented: consentShown) {
             if let prompt = model.content?.consent {
                 AIConsentSheet(
@@ -138,7 +142,11 @@ public struct AssistantScreen: View {
                 openHistory: { showingHistory = true }
             ),
             open: actions.open,
-            reviewPlan: actions.reviewPlan
+            reviewPlan: actions.reviewPlan,
+            report: { id in
+                guard let target = model.reportTarget(id) else { return }
+                reporting = ReportModel(target: target, assistant: model.repositories.assistant)
+            }
         )
     }
 

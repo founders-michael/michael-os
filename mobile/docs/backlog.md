@@ -7,7 +7,7 @@ Things decided to do later. Each has an owner decision or a dependency that stop
 | Item | Why it waits | Blocks |
 |---|---|---|
 | Deleting an account that has belonged to an organization | Organization records reference the membership, and the database restricts the delete. The team must choose: anonymize the membership, reassign what the person owns, or delete an organization whose only member is leaving. Refused today with `ORGANIZATION_MEMBERSHIP_BLOCKS_DELETION`. | Offering WorkOS in the apps; telling WorkOS users they can delete in-app |
-| Report a reply (S9) | Where reports go and who answers them. Not built in Phase 5 (Gautam, 2026-11-23) | Store submission (both stores) |
+| Answering reply reports (S9) | Built 2026-12-01 (#80 and the apps); reports go to `AiReplyReport` only, read with `npm run report:replies`. Who answers them, and how fast, is the team's process. | Store submission (Apple 4.7.1 "timely responses") |
 | AI consent wording (S10) | Built 2026-12-01 (#78 and the apps). The wording, including the server's `recipient` and `recipientNote` for Gemini's paid tier, needs the founders' sign-off against Google's terms. The sheet has no Privacy Policy link until the policy exists. | Store submission (Apple 5.1.2(i)) |
 | Local or push notifications | Proposed: local for v1 | Phase 11 |
 | Glass for the app chrome (proposed 2026-11-17; declined for Phase 4 by Gautam on 2026-11-19, iOS uses the system tab bar and Android a solid one) | iOS 26 already gives the system tab bar, navigation bars and sheets Liquid Glass. Proposed for Android: backdrop blur on the tab bar, top bars and sheets with the open-source Haze library on Android 12+, falling back to the translucent `side` token below that and under battery saver; never on content cards. Haze is a third-party dependency and needs the team's yes | Phase 4 app shell |
@@ -71,7 +71,7 @@ Things decided to do later. Each has an owner decision or a dependency that stop
 
 | Item | Note |
 |---|---|
-| Report | The Report action on replies is not built (S9 above); the `ReportReply` mock exists. Both stores need it. Consent (S10) was built 2026-12-01 |
+| Report and consent | Both built 2026-12-01 (S9, S10 above) |
 | Stop | The MichaelWorking mock has a Stop button. Not built: `/api/ai/chat` does not stop a turn when the client disconnects (seen live: the server saved a reply 5 s after the app closed the stream), so Stop would hide a reply that still appears in history. Needs a server change first |
 | History sections | The History mock groups conversations under This week and Earlier; the sheet is one list, newest first |
 | Drafts after reopening | The server does not store drafts, so a reopened conversation shows its messages without their cards |

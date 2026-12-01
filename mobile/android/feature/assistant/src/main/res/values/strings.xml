@@ -227,4 +227,20 @@
     <string name="consent_failed" description="Agreeing failed.">We couldn\'t save your answer. Check your connection and try again.</string>
     <string name="consent_agree" description="Agrees and sends the waiting message.">Agree and continue</string>
     <string name="consent_decline" description="Closes the sheet; the message goes back to the composer.">Not now</string>
+    <string name="chat_report" description="Reply menu action that opens the report sheet.">Report</string>
+    <string name="report_title" description="Title of the report sheet. ReportReply mock.">Report this reply</string>
+    <string name="report_cancel" description="Closes the report sheet without sending.">Cancel</string>
+    <string name="report_reason" description="Heading over the reasons.">What\'s wrong with it?</string>
+    <string name="report_reason_wrong" description="Report reason WRONG.">It\'s wrong or made up</string>
+    <string name="report_reason_offensive" description="Report reason OFFENSIVE.">It\'s offensive or harmful</string>
+    <string name="report_reason_false_save" description="Report reason FALSE_SAVE_CLAIM.">It said something was saved when it was not</string>
+    <string name="report_reason_other" description="Report reason OTHER.">Something else</string>
+    <string name="report_note" description="Label and placeholder of the note field.">Anything to add (optional)</string>
+    <string name="report_disclosure" description="Under the note. Mirrors the mock.">The reply and your message before it are sent to the MichaelOS team with this report. We read every one.</string>
+    <string name="report_failed" description="Sending failed.">We couldn\'t send your report. Check your connection and try again.</string>
+    <string name="report_send" description="Sends the report.">Send report</string>
+    <string name="report_sent_title" description="Shown once the report is sent.">Thanks for telling us</string>
+    <string name="report_sent_body" description="Under the sent title.">The MichaelOS team will read your report.</string>
+    <string name="report_done" description="Closes the sheet after sending.">Done</string>
+    <string name="chat_reply_actions" description="TalkBack name of the long-press menu on a reply: Copy and Report.">Show copy and report</string>
 </resources>

@@ -47,7 +47,7 @@ Applying schedule proposals (phase 8), voice input, attachments.
 
 ## Status (2026-11-25)
 
-Built on both platforms, same names: chat with streamed progress, the reply reveal, history, draft cards for task, goal, habit, calendar event and memory, the data-use notice, and the My Day hand-over. Not built: Report (S9), deferred by Gautam on 2026-11-23; a store blocker for Phase 10, in `backlog.md`. Consent (S10) was built on 2026-12-01: the server refuses a message with `AI_CONSENT_REQUIRED`, the app holds it and shows the `AIConsent` sheet with the server's wording for the provider, and sends it again on Agree; Not now puts it back in the composer. Settings → AI processing withdraws or gives consent.
+Built on both platforms, same names: chat with streamed progress, the reply reveal, history, draft cards for task, goal, habit, calendar event and memory, the data-use notice, and the My Day hand-over. Report (S9) was built on 2026-12-01: each reply's long-press menu has Report, which opens the `ReportReply` sheet; the report carries the reply and the message before it, a reason and an optional note, and goes to the server's table. Consent (S10) was built on 2026-12-01: the server refuses a message with `AI_CONSENT_REQUIRED`, the app holds it and shows the `AIConsent` sheet with the server's wording for the provider, and sends it again on Agree; Not now puts it back in the composer. Settings → AI processing withdraws or gives consent.
 
 Decided in this phase:
 

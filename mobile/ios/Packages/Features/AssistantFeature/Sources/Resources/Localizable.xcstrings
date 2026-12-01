@@ -505,6 +505,18 @@
         }
       }
     },
+    "chat.report" : {
+      "comment" : "Reply menu action that opens the report sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        }
+      }
+    },
     "chat.send" : {
       "comment" : "Send button, read by screen readers.",
       "extractionState" : "manual",
@@ -2085,6 +2097,174 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thinking"
+          }
+        }
+      }
+    },
+    "report.cancel" : {
+      "comment" : "Closes the report sheet without sending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "report.disclosure" : {
+      "comment" : "Under the note. Mirrors the mock.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reply and your message before it are sent to the MichaelOS team with this report. We read every one."
+          }
+        }
+      }
+    },
+    "report.done" : {
+      "comment" : "Closes the sheet after sending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "report.failed" : {
+      "comment" : "Sending failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't send your report. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "report.note" : {
+      "comment" : "Label and placeholder of the note field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anything to add (optional)"
+          }
+        }
+      }
+    },
+    "report.reason" : {
+      "comment" : "Heading over the reasons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's wrong with it?"
+          }
+        }
+      }
+    },
+    "report.reason.falseSave" : {
+      "comment" : "Report reason FALSE_SAVE_CLAIM.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It said something was saved when it was not"
+          }
+        }
+      }
+    },
+    "report.reason.offensive" : {
+      "comment" : "Report reason OFFENSIVE.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's offensive or harmful"
+          }
+        }
+      }
+    },
+    "report.reason.other" : {
+      "comment" : "Report reason OTHER.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else"
+          }
+        }
+      }
+    },
+    "report.reason.wrong" : {
+      "comment" : "Report reason WRONG.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's wrong or made up"
+          }
+        }
+      }
+    },
+    "report.send" : {
+      "comment" : "Sends the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send report"
+          }
+        }
+      }
+    },
+    "report.sent.body" : {
+      "comment" : "Under the sent title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The MichaelOS team will read your report."
+          }
+        }
+      }
+    },
+    "report.sent.title" : {
+      "comment" : "Shown once the report is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks for telling us"
+          }
+        }
+      }
+    },
+    "report.title" : {
+      "comment" : "Title of the report sheet. ReportReply mock.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this reply"
           }
         }
       }

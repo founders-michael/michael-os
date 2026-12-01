@@ -27,6 +27,7 @@ struct MichaelReplyView: View {
     let onRevealed: () -> Void
     let draftActions: (DraftCard.ID) -> DraftCardActions
     let reviewPlan: (PlanningProposal) -> Void
+    let onReport: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: MichaelSpace.md) {
@@ -40,7 +41,10 @@ struct MichaelReplyView: View {
                     Button(String(localized: "chat.copy", bundle: .module), systemImage: "doc.on.doc") {
                         UIPasteboard.general.string = reply.plainText
                     }
+                    Button(String(localized: "chat.report", bundle: .module), systemImage: "flag", action: onReport)
                 }
+                .accessibilityAction(named: Text(String(localized: "chat.report", bundle: .module)), onReport)
+                .accessibilityIdentifier("chat.reply")
             if let proposal = reply.planningProposal {
                 PlanCard(proposal: proposal) { reviewPlan(proposal) }
             }

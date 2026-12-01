@@ -6,6 +6,7 @@ struct TranscriptActions {
     let failure: FailureRowActions
     let open: (AssistantModel.Destination) -> Void
     let reviewPlan: (PlanningProposal) -> Void
+    let report: (ChatEntry.ID) -> Void
 }
 
 struct ChatTranscript: View {
@@ -69,7 +70,8 @@ struct ChatTranscript: View {
                         open: actions.open
                     )
                 },
-                reviewPlan: actions.reviewPlan
+                reviewPlan: actions.reviewPlan,
+                onReport: { actions.report(entry.id) }
             )
         }
     }

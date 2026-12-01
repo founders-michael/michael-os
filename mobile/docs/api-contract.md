@@ -63,7 +63,7 @@ Approved by Gautam and Vibhor on 2026-11-17. The built ones were merged to `main
 | S6 | Account deletion | Merged for personal accounts; organization members are refused (open decision) | #35 |
 | S7 | Sign in with Apple | Not started; needs Apple Developer credentials | |
 | S8 | Push notifications | Not planned for v1 | |
-| S9 | Report an assistant reply | Not started; needs a decision on where reports go | |
+| S9 | Report an assistant reply | Merged; reports go to a table only (Gautam, 2026-12-01) | #80 |
 | S10 | Stored consent to AI processing | Merged, with the web chat's consent step; the apps ask on the first refused message | #78 |
 
 The web side is documented in `docs/native-client-auth.md` and `docs/account-deletion.md`.
@@ -320,6 +320,11 @@ Conversations (`src/lib/ai-conversation-validation.ts`):
 - `GET`, `PUT` (agree) and `DELETE` (withdraw) `/api/account/ai-consent`, for any signed-in account. Each answers `{ consent: { granted, provider, recipient, recipientNote, grantedAt } }` (`ai-consent-get.json`, `ai-consent-put.json`, `ai-consent-delete.json`). `recipient` and `recipientNote` are the server's words for who receives the data; the apps show them as sent.
 - Without consent, `POST /api/ai/chat` and the category suggestions answer 403 `AI_CONSENT_REQUIRED` (`ai-chat-403-consent.json`) before anything reaches the model. The apps hold the message, show the `AIConsent` sheet, and send it again once the user agrees; Not now puts it back in the composer. Settings → AI processing shows the answer and Agree or Withdraw.
 - Consent is stored per provider: a server that changes provider asks again.
+
+## Reply reports (S9, `src/lib/ai-reply-report-service.ts`)
+
+- `POST /api/ai/reports` with `{ product: "lifestyle", conversationId?, reason, note?, reply, message? }`; `reason` is `WRONG`, `OFFENSIVE`, `FALSE_SAVE_CLAIM` or `OTHER`. 201 `{ report: { id, createdAt } }` (`ai-report-201.json`). Empty optional fields are left out, never sent as null. A named conversation must be the user's (404); 30 reports a day (429 `REPORT_LIMIT_REACHED`).
+- The apps offer Report in each reply's long-press menu (and as a VoiceOver action on iOS). The sheet is the `ReportReply` mock; the report carries the reply and the message before it as shown.
 
 ## Search
 
