@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   try {
     // The record is authorized before the AI gate, so its answer never depends on whether AI is on.
     const task = await personalTaskForSuggestion(userId, parsed.data.entityId);
-    const gate = suggestionTermsFor(userId, parsed.data.dataUseAcknowledged);
+    const gate = await suggestionTermsFor(userId, parsed.data.dataUseAcknowledged);
     if ("response" in gate) return gate.response;
     return privateJson(await suggestPersonalTaskCategory(userId, task, gate.terms));
   } catch (error) { return taskIntelligenceUnavailableResponse(error, "suggestion") ?? personalClassificationErrorResponse(error); }

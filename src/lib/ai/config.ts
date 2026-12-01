@@ -50,6 +50,18 @@ export function providerDisplayName(provider: AIProviderName) {
   return provider === "ollama" ? "a model running on this server (Ollama)" : "Google Gemini";
 }
 
+/**
+ * Who receives the user's data and on what terms, as the consent step states it (Apple 5.1.2(i)). The web and the
+ * apps show this text, so the terms are worded once. Gemini's paid tier does not use content to improve Google's
+ * products; its unpaid tier may, which is why production refuses it.
+ */
+export function consentRecipient(config: Pick<AIConfiguration, "provider" | "dataTier">) {
+  if (config.provider === "ollama") return { recipient: "A model running on this server (Ollama), for development.", recipientNote: "Nothing leaves this server." };
+  return config.dataTier === "paid"
+    ? { recipient: "Google, through the Gemini API.", recipientNote: "Google does not use it to train its models." }
+    : { recipient: "Google, through the Gemini API.", recipientNote: "This development server uses Gemini's unpaid tier, where Google may use it to improve its products." };
+}
+
 export function getAIUiStatus() {
   try {
     const config = getAIConfiguration();

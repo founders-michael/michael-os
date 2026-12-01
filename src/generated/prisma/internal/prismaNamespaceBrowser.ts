@@ -84,6 +84,7 @@ export const ModelName = {
   DailyReview: 'DailyReview',
   PersonalTaskPlanHistory: 'PersonalTaskPlanHistory',
   AiConversation: 'AiConversation',
+  AiConsent: 'AiConsent',
   AiConversationMessage: 'AiConversationMessage',
   TaxonomyCategory: 'TaxonomyCategory',
   EntityRelationship: 'EntityRelationship',
@@ -623,6 +624,15 @@ export const AiConversationScalarFieldEnum = {
 } as const
 
 export type AiConversationScalarFieldEnum = (typeof AiConversationScalarFieldEnum)[keyof typeof AiConversationScalarFieldEnum]
+
+
+export const AiConsentScalarFieldEnum = {
+  userId: 'userId',
+  provider: 'provider',
+  grantedAt: 'grantedAt'
+} as const
+
+export type AiConsentScalarFieldEnum = (typeof AiConsentScalarFieldEnum)[keyof typeof AiConsentScalarFieldEnum]
 
 
 export const AiConversationMessageScalarFieldEnum = {

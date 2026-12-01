@@ -199,6 +199,12 @@ export type PersonalTaskPlanHistory = Prisma.PersonalTaskPlanHistoryModel
  */
 export type AiConversation = Prisma.AiConversationModel
 /**
+ * Model AiConsent
+ * Consent to send this user's data to the configured AI provider (Apple 5.1.2(i)). Consent is to one
+ * provider: when the server's provider changes, the user is asked again. Withdrawing deletes the row.
+ */
+export type AiConsent = Prisma.AiConsentModel
+/**
  * Model AiConversationMessage
  * One turn. Append-only: a stored message is never edited to reflect a later
  * state, matching the history rule for tasks.

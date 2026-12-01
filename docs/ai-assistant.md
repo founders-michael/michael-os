@@ -93,7 +93,12 @@ transport. Run `npm run test:intelligence-smoke` with Gemini on a paid-tier proj
   `src/lib/ai/agent-events.ts`; the mobile apps depend on it unchanged.
 - `/api/ai/conversations` — list, create, rename, archive, delete; `/{id}/messages` reads a transcript. A
   stored conversation's history is always loaded server-side, never taken from the client.
-- Errors keep their codes: `AI_DISABLED`, `AI_NOT_CONFIGURED`, `AI_PAID_TIER_REQUIRED`,
+- `/api/account/ai-consent` — `GET`, `PUT` (agree) and `DELETE` (withdraw) for any signed-in account. Answers
+  `{ consent: { granted, provider, recipient, recipientNote, grantedAt } }`; `recipient` and `recipientNote` are
+  the words the consent step shows. Consent is stored per provider (`AiConsent`): a server that changes provider
+  asks again. Chat and category suggestions answer 403 `AI_CONSENT_REQUIRED` without it (Apple 5.1.2(i)). The
+  wording needs the founders' sign-off against the provider's terms before a store submission.
+- Errors keep their codes: `AI_DISABLED`, `AI_NOT_CONFIGURED`, `AI_PAID_TIER_REQUIRED`, `AI_CONSENT_REQUIRED`,
   `DATA_USE_ACKNOWLEDGEMENT_REQUIRED`, `RATE_LIMITED`, `PROVIDER_RATE_LIMITED`, `AI_TIMEOUT`, `AI_UNAVAILABLE`
   (also when the engine is not running), `AI_MODEL_NOT_FOUND`, `AI_PROJECT_ACCESS_DENIED`, `AI_INVALID_RESPONSE`,
   `AI_CONFIGURATION_ERROR`.

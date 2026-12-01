@@ -36,6 +36,7 @@ model User {
   dailyReviews DailyReview[]
   personalTaskPlanHistory PersonalTaskPlanHistory[]
   aiConversations AiConversation[]
+  aiConsent       AiConsent?
   context UserContext?
   profileImage UserProfileImage?
 
@@ -874,6 +875,15 @@ model AiConversation {
   @@index([userId, product, lastMessageAt])
   @@index([userId, archivedAt, lastMessageAt])
   @@index([organizationId])
+}
+
+/// Consent to send this user's data to the configured AI provider (Apple 5.1.2(i)). Consent is to one
+/// provider: when the server's provider changes, the user is asked again. Withdrawing deletes the row.
+model AiConsent {
+  userId    String   @id
+  provider  String   @db.VarChar(20)
+  grantedAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// One turn. Append-only: a stored message is never edited to reflect a later

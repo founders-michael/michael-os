@@ -124,3 +124,16 @@
 .m-reply-mark { color: var(--m-atext); text-align: center; }
 .m-reply strong { font-weight: 650; color: var(--m-text); }
 .m-reply-gap { display: block; height: 4px; }
+
+/* AI consent: the one-time step before the first message (Apple 5.1.2(i)). */
+.m-ai-consent { margin: auto; max-width: 480px; padding: 28px 24px; display: flex; flex-direction: column; gap: 14px; }
+.m-ai-consent-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--m-chip); color: var(--m-accent); }
+.m-ai-consent .m-h2, .m-ai-consent p { margin: 0; }
+.m-ai-consent-facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.m-ai-consent-facts div { padding: 12px 14px; border: 1px solid var(--m-border); border-radius: 12px; background: var(--m-raise); }
+.m-ai-consent-facts dt { font-size: 12.5px; font-weight: 600; color: var(--m-muted); }
+.m-ai-consent-facts dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; }
+.m-ai-consent-small { font-size: 13px; }
+.m-ai-consent-small a { color: var(--m-text); }
+.m-ai-consent-error { margin: 0; color: var(--m-danger); font-size: 13.5px; }
+.m-ai-consent .m-btn { align-self: flex-start; }

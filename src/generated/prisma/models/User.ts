@@ -212,6 +212,7 @@ export type UserWhereInput = {
   dailyReviews?: Prisma.DailyReviewListRelationFilter
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryListRelationFilter
   aiConversations?: Prisma.AiConversationListRelationFilter
+  aiConsent?: Prisma.XOR<Prisma.AiConsentNullableScalarRelationFilter, Prisma.AiConsentWhereInput> | null
   context?: Prisma.XOR<Prisma.UserContextNullableScalarRelationFilter, Prisma.UserContextWhereInput> | null
   profileImage?: Prisma.XOR<Prisma.UserProfileImageNullableScalarRelationFilter, Prisma.UserProfileImageWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
@@ -249,6 +250,7 @@ export type UserOrderByWithRelationInput = {
   dailyReviews?: Prisma.DailyReviewOrderByRelationAggregateInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryOrderByRelationAggregateInput
   aiConversations?: Prisma.AiConversationOrderByRelationAggregateInput
+  aiConsent?: Prisma.AiConsentOrderByWithRelationInput
   context?: Prisma.UserContextOrderByWithRelationInput
   profileImage?: Prisma.UserProfileImageOrderByWithRelationInput
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
@@ -289,6 +291,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   dailyReviews?: Prisma.DailyReviewListRelationFilter
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryListRelationFilter
   aiConversations?: Prisma.AiConversationListRelationFilter
+  aiConsent?: Prisma.XOR<Prisma.AiConsentNullableScalarRelationFilter, Prisma.AiConsentWhereInput> | null
   context?: Prisma.XOR<Prisma.UserContextNullableScalarRelationFilter, Prisma.UserContextWhereInput> | null
   profileImage?: Prisma.XOR<Prisma.UserProfileImageNullableScalarRelationFilter, Prisma.UserProfileImageWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
@@ -352,6 +355,7 @@ export type UserCreateInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -389,6 +393,7 @@ export type UserUncheckedCreateInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -426,6 +431,7 @@ export type UserUpdateInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -463,6 +469,7 @@ export type UserUncheckedUpdateInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -754,6 +761,20 @@ export type UserUpdateOneRequiredWithoutAiConversationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiConversationsInput, Prisma.UserUpdateWithoutAiConversationsInput>, Prisma.UserUncheckedUpdateWithoutAiConversationsInput>
 }
 
+export type UserCreateNestedOneWithoutAiConsentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiConsentInput, Prisma.UserUncheckedCreateWithoutAiConsentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiConsentInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAiConsentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAiConsentInput, Prisma.UserUncheckedCreateWithoutAiConsentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiConsentInput
+  upsert?: Prisma.UserUpsertWithoutAiConsentInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiConsentInput, Prisma.UserUpdateWithoutAiConsentInput>, Prisma.UserUncheckedUpdateWithoutAiConsentInput>
+}
+
 export type UserCreateNestedOneWithoutRelationshipsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRelationshipsInput, Prisma.UserUncheckedCreateWithoutRelationshipsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRelationshipsInput
@@ -971,6 +992,7 @@ export type UserCreateWithoutProductPermissionsReceivedInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -1007,6 +1029,7 @@ export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -1048,6 +1071,7 @@ export type UserCreateWithoutProductPermissionsGrantedInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -1084,6 +1108,7 @@ export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -1136,6 +1161,7 @@ export type UserUpdateWithoutProductPermissionsReceivedInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -1172,6 +1198,7 @@ export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1219,6 +1246,7 @@ export type UserUpdateWithoutProductPermissionsGrantedInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -1255,6 +1283,7 @@ export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1291,6 +1320,7 @@ export type UserCreateWithoutOrganizationMembershipsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -1327,6 +1357,7 @@ export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -1379,6 +1410,7 @@ export type UserUpdateWithoutOrganizationMembershipsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -1415,6 +1447,7 @@ export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1451,6 +1484,7 @@ export type UserCreateWithoutProfileInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -1487,6 +1521,7 @@ export type UserUncheckedCreateWithoutProfileInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -1539,6 +1574,7 @@ export type UserUpdateWithoutProfileInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -1575,6 +1611,7 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1612,6 +1649,7 @@ export type UserCreateWithoutContextInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
@@ -1648,6 +1686,7 @@ export type UserUncheckedCreateWithoutContextInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1700,6 +1739,7 @@ export type UserUpdateWithoutContextInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
@@ -1736,6 +1776,7 @@ export type UserUncheckedUpdateWithoutContextInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1772,6 +1813,7 @@ export type UserCreateWithoutProfileImageInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
@@ -1808,6 +1850,7 @@ export type UserUncheckedCreateWithoutProfileImageInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1860,6 +1903,7 @@ export type UserUpdateWithoutProfileImageInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
@@ -1896,6 +1940,7 @@ export type UserUncheckedUpdateWithoutProfileImageInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1931,6 +1976,7 @@ export type UserCreateWithoutTasksInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -1967,6 +2013,7 @@ export type UserUncheckedCreateWithoutTasksInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2019,6 +2066,7 @@ export type UserUpdateWithoutTasksInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2055,6 +2103,7 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2092,6 +2141,7 @@ export type UserCreateWithoutTaskRecurrencesInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2128,6 +2178,7 @@ export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2180,6 +2231,7 @@ export type UserUpdateWithoutTaskRecurrencesInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2216,6 +2268,7 @@ export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2252,6 +2305,7 @@ export type UserCreateWithoutNotificationsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2288,6 +2342,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2340,6 +2395,7 @@ export type UserUpdateWithoutNotificationsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2376,6 +2432,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2412,6 +2469,7 @@ export type UserCreateWithoutDigestScheduleInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2448,6 +2506,7 @@ export type UserUncheckedCreateWithoutDigestScheduleInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2500,6 +2559,7 @@ export type UserUpdateWithoutDigestScheduleInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2536,6 +2596,7 @@ export type UserUncheckedUpdateWithoutDigestScheduleInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2572,6 +2633,7 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2608,6 +2670,7 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2660,6 +2723,7 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2696,6 +2760,7 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2731,6 +2796,7 @@ export type UserCreateWithoutDailyReviewsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2767,6 +2833,7 @@ export type UserUncheckedCreateWithoutDailyReviewsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2819,6 +2886,7 @@ export type UserUpdateWithoutDailyReviewsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -2855,6 +2923,7 @@ export type UserUncheckedUpdateWithoutDailyReviewsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -2891,6 +2960,7 @@ export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -2927,6 +2997,7 @@ export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -2979,6 +3050,7 @@ export type UserUpdateWithoutPersonalTaskPlanHistoryInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3015,6 +3087,7 @@ export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3051,6 +3124,7 @@ export type UserCreateWithoutAiConversationsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -3087,6 +3161,7 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -3139,6 +3214,7 @@ export type UserUpdateWithoutAiConversationsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3175,6 +3251,171 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutAiConsentInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutAiConsentInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutAiConsentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiConsentInput, Prisma.UserUncheckedCreateWithoutAiConsentInput>
+}
+
+export type UserUpsertWithoutAiConsentInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAiConsentInput, Prisma.UserUncheckedUpdateWithoutAiConsentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAiConsentInput, Prisma.UserUncheckedCreateWithoutAiConsentInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAiConsentInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAiConsentInput, Prisma.UserUncheckedUpdateWithoutAiConsentInput>
+}
+
+export type UserUpdateWithoutAiConsentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAiConsentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3212,6 +3453,7 @@ export type UserCreateWithoutRelationshipsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -3248,6 +3490,7 @@ export type UserUncheckedCreateWithoutRelationshipsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -3300,6 +3543,7 @@ export type UserUpdateWithoutRelationshipsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3336,6 +3580,7 @@ export type UserUncheckedUpdateWithoutRelationshipsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3372,6 +3617,7 @@ export type UserCreateWithoutClassificationsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
@@ -3408,6 +3654,7 @@ export type UserUncheckedCreateWithoutClassificationsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3449,6 +3696,7 @@ export type UserCreateWithoutClassificationsCreatedInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -3485,6 +3733,7 @@ export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -3537,6 +3786,7 @@ export type UserUpdateWithoutClassificationsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
@@ -3573,6 +3823,7 @@ export type UserUncheckedUpdateWithoutClassificationsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3620,6 +3871,7 @@ export type UserUpdateWithoutClassificationsCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3656,6 +3908,7 @@ export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3692,6 +3945,7 @@ export type UserCreateWithoutMemoriesInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -3728,6 +3982,7 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -3769,6 +4024,7 @@ export type UserCreateWithoutMemoriesCreatedInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -3805,6 +4061,7 @@ export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -3857,6 +4114,7 @@ export type UserUpdateWithoutMemoriesInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3893,6 +4151,7 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -3940,6 +4199,7 @@ export type UserUpdateWithoutMemoriesCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -3976,6 +4236,7 @@ export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4012,6 +4273,7 @@ export type UserCreateWithoutOutcomesInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4048,6 +4310,7 @@ export type UserUncheckedCreateWithoutOutcomesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4089,6 +4352,7 @@ export type UserCreateWithoutOutcomesActedInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4125,6 +4389,7 @@ export type UserUncheckedCreateWithoutOutcomesActedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4177,6 +4442,7 @@ export type UserUpdateWithoutOutcomesInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4213,6 +4479,7 @@ export type UserUncheckedUpdateWithoutOutcomesInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4260,6 +4527,7 @@ export type UserUpdateWithoutOutcomesActedInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4296,6 +4564,7 @@ export type UserUncheckedUpdateWithoutOutcomesActedInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4331,6 +4600,7 @@ export type UserCreateWithoutGoalsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4367,6 +4637,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4419,6 +4690,7 @@ export type UserUpdateWithoutGoalsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4455,6 +4727,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4491,6 +4764,7 @@ export type UserCreateWithoutCalendarEventsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4527,6 +4801,7 @@ export type UserUncheckedCreateWithoutCalendarEventsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4579,6 +4854,7 @@ export type UserUpdateWithoutCalendarEventsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4615,6 +4891,7 @@ export type UserUncheckedUpdateWithoutCalendarEventsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4651,6 +4928,7 @@ export type UserCreateWithoutAvailabilityWindowsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4687,6 +4965,7 @@ export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4739,6 +5018,7 @@ export type UserUpdateWithoutAvailabilityWindowsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4775,6 +5055,7 @@ export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4811,6 +5092,7 @@ export type UserCreateWithoutHabitsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -4847,6 +5129,7 @@ export type UserUncheckedCreateWithoutHabitsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -4899,6 +5182,7 @@ export type UserUpdateWithoutHabitsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -4935,6 +5219,7 @@ export type UserUncheckedUpdateWithoutHabitsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -4971,6 +5256,7 @@ export type UserCreateWithoutSessionsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -5007,6 +5293,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -5059,6 +5346,7 @@ export type UserUpdateWithoutSessionsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -5095,6 +5383,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -5131,6 +5420,7 @@ export type UserCreateWithoutAccountsInput = {
   dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
@@ -5167,6 +5457,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
   aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
   context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
   profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
@@ -5219,6 +5510,7 @@ export type UserUpdateWithoutAccountsInput = {
   dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
@@ -5255,6 +5547,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
   aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
   context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
   profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
@@ -5512,6 +5805,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dailyReviews?: boolean | Prisma.User$dailyReviewsArgs<ExtArgs>
   personalTaskPlanHistory?: boolean | Prisma.User$personalTaskPlanHistoryArgs<ExtArgs>
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
+  aiConsent?: boolean | Prisma.User$aiConsentArgs<ExtArgs>
   context?: boolean | Prisma.User$contextArgs<ExtArgs>
   profileImage?: boolean | Prisma.User$profileImageArgs<ExtArgs>
   classifications?: boolean | Prisma.User$classificationsArgs<ExtArgs>
@@ -5574,6 +5868,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dailyReviews?: boolean | Prisma.User$dailyReviewsArgs<ExtArgs>
   personalTaskPlanHistory?: boolean | Prisma.User$personalTaskPlanHistoryArgs<ExtArgs>
   aiConversations?: boolean | Prisma.User$aiConversationsArgs<ExtArgs>
+  aiConsent?: boolean | Prisma.User$aiConsentArgs<ExtArgs>
   context?: boolean | Prisma.User$contextArgs<ExtArgs>
   profileImage?: boolean | Prisma.User$profileImageArgs<ExtArgs>
   classifications?: boolean | Prisma.User$classificationsArgs<ExtArgs>
@@ -5609,6 +5904,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dailyReviews: Prisma.$DailyReviewPayload<ExtArgs>[]
     personalTaskPlanHistory: Prisma.$PersonalTaskPlanHistoryPayload<ExtArgs>[]
     aiConversations: Prisma.$AiConversationPayload<ExtArgs>[]
+    aiConsent: Prisma.$AiConsentPayload<ExtArgs> | null
     context: Prisma.$UserContextPayload<ExtArgs> | null
     profileImage: Prisma.$UserProfileImagePayload<ExtArgs> | null
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
@@ -6039,6 +6335,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   dailyReviews<T extends Prisma.User$dailyReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dailyReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   personalTaskPlanHistory<T extends Prisma.User$personalTaskPlanHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$personalTaskPlanHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalTaskPlanHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiConversations<T extends Prisma.User$aiConversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiConversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiConsent<T extends Prisma.User$aiConsentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiConsentArgs<ExtArgs>>): Prisma.Prisma__AiConsentClient<runtime.Types.Result.GetResult<Prisma.$AiConsentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   context<T extends Prisma.User$contextArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$contextArgs<ExtArgs>>): Prisma.Prisma__UserContextClient<runtime.Types.Result.GetResult<Prisma.$UserContextPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   profileImage<T extends Prisma.User$profileImageArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$profileImageArgs<ExtArgs>>): Prisma.Prisma__UserProfileImageClient<runtime.Types.Result.GetResult<Prisma.$UserProfileImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   classifications<T extends Prisma.User$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -6809,6 +7106,25 @@ export type User$aiConversationsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AiConversationScalarFieldEnum | Prisma.AiConversationScalarFieldEnum[]
+}
+
+/**
+ * User.aiConsent
+ */
+export type User$aiConsentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiConsent
+   */
+  select?: Prisma.AiConsentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiConsent
+   */
+  omit?: Prisma.AiConsentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiConsentInclude<ExtArgs> | null
+  where?: Prisma.AiConsentWhereInput
 }
 
 /**

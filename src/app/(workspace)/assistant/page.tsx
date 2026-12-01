@@ -6,6 +6,7 @@ import { hasProductPermission } from "@/lib/product-authorization";
 import { sanitizeAssistantPrompt } from "@/lib/ai/assistant-prompt";
 import { LIFESTYLE_TOOL_NAMES } from "@/lib/ai/tools";
 import { toolLabel } from "@/lib/ai/tool-labels";
+import { getAiConsent } from "@/lib/ai-consent-service";
 
 const WEEKDAY_ORDER = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 const weekdayShort = (day: string) => day.charAt(0) + day.slice(1, 3).toLowerCase();
@@ -36,6 +37,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
   const initialPrompt = validReviewDate ? `Use the get_daily_review tool for ${requestedDate}. Summarize what I planned and completed, explain which commitments remain unfinished, and suggest realistic priorities for the next day. Clearly say when actual tracking or historical records are unavailable. Recommendations are suggestions only; do not make changes.` : undefined;
   // What Michael can read is exactly its LifestyleOS read tools, described in their own words.
   const sources = LIFESTYLE_TOOL_NAMES.map(toolLabel).filter((tool) => tool.kind === "read").map(({ label, detail }) => ({ label, detail }));
+  const consent = await getAiConsent(session.user.id).catch(() => null);
   const workDays = workDaysLabel(profile.workDays);
   const memory = [
     `Wake ${profile.wakeUpTime} · bed ${profile.bedtime}`,
@@ -43,6 +45,6 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
     ...(workDays ? [`Works ${workDays}${profile.workStartTime && profile.workEndTime ? `, ${profile.workStartTime}–${profile.workEndTime}` : ""}`] : []),
     `Planning style: ${profile.planningStyle.toLowerCase()}`,
   ];
-  return <AssistantChat product="lifestyle" timeZone={profile.timeZone} initialPrompt={initialPrompt ?? launcherPrompt} sources={sources} memory={memory} {...getAIUiStatus()} />;
+  return <AssistantChat product="lifestyle" timeZone={profile.timeZone} initialPrompt={initialPrompt ?? launcherPrompt} sources={sources} memory={memory} consent={consent} {...getAIUiStatus()} />;
 }
 

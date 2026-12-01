@@ -450,6 +450,33 @@ async function main() {
   check("ai: organizationId on a lifestyle call is rejected", aiInjectedOrg.status === 400, `got ${aiInjectedOrg.status} ${aiInjectedOrg.body.slice(0, 160)}`);
   expectNoLeak("ai: injected organizationId", aiInjectedOrg, tenantBSecrets);
 
+  // AI consent (src/app/api/account/ai-consent/route.ts): chat refuses an account that has not agreed, before any
+  // provider call; the stored answer is the caller's own and never another user's.
+  const consentEmail = `consent-${randomUUID()}@example.test`;
+  const consentSignUp = await smokeSignUp(base, prisma, { name: "consent", email: consentEmail, password }, { aiConsent: false });
+  const unconsented = { cookie: cookieFrom(consentSignUp), id: (await prisma.user.findUniqueOrThrow({ where: { email: consentEmail } })).id };
+  await completeOnboarding(unconsented.id);
+  const consentAnonymous = await call("/api/account/ai-consent");
+  check("consent: unauthenticated read is 401", consentAnonymous.status === 401, `got ${consentAnonymous.status}`);
+  const consentAnonymousGrant = await call("/api/account/ai-consent", { method: "PUT" });
+  check("consent: unauthenticated grant is 401", consentAnonymousGrant.status === 401, `got ${consentAnonymousGrant.status}`);
+  const consentBefore = await call("/api/account/ai-consent", { cookie: unconsented.cookie });
+  check("consent: a new account has not agreed", consentBefore.status === 200 && (consentBefore.json.consent as { granted?: boolean } | undefined)?.granted === false, `got ${consentBefore.status} ${consentBefore.body.slice(0, 160)}`);
+  check("consent: read uses the private envelope", consentBefore.cacheControl.includes("no-store") && consentBefore.vary.includes("Cookie"), `got ${consentBefore.cacheControl} / ${consentBefore.vary}`);
+  const chatWithoutConsent = await call("/api/ai/chat", { method: "POST", cookie: unconsented.cookie, body: { product: "lifestyle", message: "read tasks", dataUseAcknowledged: true } });
+  check("consent: chat without consent is 403 AI_CONSENT_REQUIRED", chatWithoutConsent.status === 403 && chatWithoutConsent.json.code === "AI_CONSENT_REQUIRED", `got ${chatWithoutConsent.status} ${chatWithoutConsent.body.slice(0, 160)}`);
+  const consentGrant = await call("/api/account/ai-consent", { method: "PUT", cookie: unconsented.cookie });
+  check("consent: grant answers granted", consentGrant.status === 200 && (consentGrant.json.consent as { granted?: boolean } | undefined)?.granted === true, `got ${consentGrant.status} ${consentGrant.body.slice(0, 160)}`);
+  const consentOther = await call("/api/account/ai-consent", { method: "DELETE", cookie: userB.cookie });
+  check("consent: another user's withdrawal is their own", consentOther.status === 200, `got ${consentOther.status}`);
+  const consentStillMine = await call("/api/account/ai-consent", { cookie: unconsented.cookie });
+  check("consent: one user's withdrawal leaves another's consent", (consentStillMine.json.consent as { granted?: boolean } | undefined)?.granted === true, `got ${consentStillMine.body.slice(0, 160)}`);
+  await call("/api/account/ai-consent", { method: "PUT", cookie: userB.cookie });
+  const consentWithdraw = await call("/api/account/ai-consent", { method: "DELETE", cookie: unconsented.cookie });
+  check("consent: withdraw answers not granted", consentWithdraw.status === 200 && (consentWithdraw.json.consent as { granted?: boolean } | undefined)?.granted === false, `got ${consentWithdraw.status} ${consentWithdraw.body.slice(0, 160)}`);
+  const chatAfterWithdraw = await call("/api/ai/chat", { method: "POST", cookie: unconsented.cookie, body: { product: "lifestyle", message: "read tasks", dataUseAcknowledged: true } });
+  check("consent: chat after withdrawal is refused again", chatAfterWithdraw.json.code === "AI_CONSENT_REQUIRED", `got ${chatAfterWithdraw.status} ${chatAfterWithdraw.body.slice(0, 160)}`);
+
   // Unauthenticated callers never reach a tool.
   const aiAnonymous = await call("/api/ai/chat", { method: "POST", body: { product: "lifestyle", message: "read tasks", dataUseAcknowledged: true } });
   check("ai: unauthenticated chat is 401", aiAnonymous.status === 401, `got ${aiAnonymous.status} ${aiAnonymous.body.slice(0, 160)}`);
