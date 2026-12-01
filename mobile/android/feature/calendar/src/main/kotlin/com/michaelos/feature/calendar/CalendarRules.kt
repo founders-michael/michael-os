@@ -367,4 +367,4 @@ sealed interface PlanProblem {
 }
 
 internal const val MINUTES_PER_HOUR = 60
-private const val DAYS_PER_WEEK = 7L
+internal const val DAYS_PER_WEEK = 7L

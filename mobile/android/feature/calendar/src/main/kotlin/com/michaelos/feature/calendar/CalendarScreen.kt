@@ -50,6 +50,7 @@ import com.michaelos.core.designsystem.component.MichaelButtonStyle
 import com.michaelos.core.designsystem.component.MichaelIcons
 import com.michaelos.core.designsystem.component.MichaelOrb
 import com.michaelos.core.designsystem.component.MichaelOrbSize
+import com.michaelos.core.designsystem.component.MichaelSegmentedControl
 import com.michaelos.core.designsystem.theme.MichaelRadius
 import com.michaelos.core.designsystem.theme.MichaelSize
 import com.michaelos.core.designsystem.theme.MichaelSpace
@@ -162,39 +163,94 @@ private fun CalendarContentView(
         verticalArrangement = Arrangement.spacedBy(MichaelSpace.md),
     ) {
         Header(content.day, onPlan = viewModel::openPlan, onNewEvent = onNewEvent)
-        WeekStrip(content.day, content.today, viewModel::show)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(MichaelIcons.globe, null, Modifier.size(MichaelSpace.lg), colorFilter = ColorFilter.tint(colors.muted))
-            MichaelText(
-                stringResource(R.string.calendar_zone, content.clock.zone),
-                MichaelTextStyle.Caption,
-                colors.muted,
-                Modifier.weight(1f).padding(start = MichaelSpace.sm),
-            )
-            WeekStep(
-                MichaelIcons.chevronLeft,
-                stringResource(R.string.calendar_week_previous),
-            ) { viewModel.show(content.day.minusWeeks(1)) }
-            WeekStep(MichaelIcons.chevronRight, stringResource(R.string.calendar_week_next)) { viewModel.show(content.day.plusWeeks(1)) }
-        }
-        if (!content.availabilityConfigured) AvailabilityNotice(onOpenAvailability)
-        if (content.truncated) MichaelText(stringResource(R.string.calendar_truncated), MichaelTextStyle.Caption, colors.warn)
-        DayGrid(
-            day = content.day,
-            clock = content.clock,
-            items = gridItems(content),
-            onEdit = onEdit,
-            onToggle = viewModel::toggle,
-            modifier = Modifier.weight(1f),
+        MichaelSegmentedControl(
+            options = CalendarMode.entries,
+            selected = content.mode,
+            onSelect = viewModel::setMode,
+            title = { modeLabel(it) },
         )
-        Bar(content, onReview = viewModel::openPlan, onDiscard = viewModel::discardPlan, onUnscheduled = onUnscheduled)
+        when (content.mode) {
+            CalendarMode.Day -> {
+                WeekStrip(content.day, content.today, viewModel::show)
+                ZoneLine(content, viewModel)
+                if (!content.availabilityConfigured) AvailabilityNotice(onOpenAvailability)
+                if (content.truncated) MichaelText(stringResource(R.string.calendar_truncated), MichaelTextStyle.Caption, colors.warn)
+                val untimed = content.habitsOn(content.day).filter { it.startTime == null }
+                if (untimed.isNotEmpty()) HabitChips(untimed)
+                DayGrid(
+                    day = content.day,
+                    clock = content.clock,
+                    items = gridItems(content),
+                    onEdit = onEdit,
+                    onToggle = viewModel::toggle,
+                    modifier = Modifier.weight(1f),
+                )
+                Bar(content, onReview = viewModel::openPlan, onDiscard = viewModel::discardPlan, onUnscheduled = onUnscheduled)
+            }
+
+            CalendarMode.Week -> {
+                ZoneLine(content, viewModel)
+                if (content.truncated) MichaelText(stringResource(R.string.calendar_truncated), MichaelTextStyle.Caption, colors.warn)
+                WeekAgenda(content, onEdit, viewModel::openDay, Modifier.weight(1f))
+            }
+
+            CalendarMode.Month -> {
+                val month = CalendarMonth.containing(content.day)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MichaelText(
+                        CalendarFormat.month(content.day),
+                        MichaelTextStyle.Heading,
+                        colors.text,
+                        Modifier.weight(1f).semantics { heading() },
+                    )
+                    WeekStep(
+                        MichaelIcons.chevronLeft,
+                        stringResource(R.string.calendar_month_previous),
+                    ) { viewModel.showMonth(month.shifted(-1)) }
+                    WeekStep(
+                        MichaelIcons.chevronRight,
+                        stringResource(R.string.calendar_month_next),
+                    ) { viewModel.showMonth(month.shifted(1)) }
+                }
+                if (content.monthTruncated) MichaelText(stringResource(R.string.calendar_truncated), MichaelTextStyle.Caption, colors.warn)
+                MonthGrid(content, month, viewModel::openDay, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoneLine(
+    content: CalendarContent,
+    viewModel: CalendarViewModel,
+) {
+    val colors = MichaelTheme.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Image(MichaelIcons.globe, null, Modifier.size(MichaelSpace.lg), colorFilter = ColorFilter.tint(colors.muted))
+        MichaelText(
+            stringResource(R.string.calendar_zone, content.clock.zone),
+            MichaelTextStyle.Caption,
+            colors.muted,
+            Modifier.weight(1f).padding(start = MichaelSpace.sm),
+        )
+        WeekStep(
+            MichaelIcons.chevronLeft,
+            stringResource(R.string.calendar_week_previous),
+        ) { viewModel.show(content.day.minusWeeks(1)) }
+        WeekStep(MichaelIcons.chevronRight, stringResource(R.string.calendar_week_next)) { viewModel.show(content.day.plusWeeks(1)) }
     }
 }
 
 private fun gridItems(content: CalendarContent): List<GridItem> {
-    val review = content.review ?: return content.events.map(GridItem::Event)
-    return content.events.map(GridItem::Event) +
-        review.sessions.map { GridItem.Proposed(it, review.title(it.taskId).orEmpty(), review.isKept(it)) }
+    val habits =
+        content.habitsOn(content.day).mapNotNull { habit ->
+            habit.interval(content.day, content.clock)?.let { (start, end) -> GridItem.Habit(habit, start, end) }
+        }
+    val proposed =
+        content.review?.let { review ->
+            review.sessions.map { GridItem.Proposed(it, review.title(it.taskId).orEmpty(), review.isKept(it)) }
+        }
+    return content.events.map(GridItem::Event) + habits + proposed.orEmpty()
 }
 
 @Composable

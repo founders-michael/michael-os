@@ -3,8 +3,8 @@ import Models
 import Observation
 import Repositories
 
-/// The day view: the week around the chosen day in the profile zone, the tasks without a time, and a plan under
-/// review. The plan and its token live only here, in memory.
+/// The calendar: the chosen day, its week or its month in the profile zone, the habits that fall on them, the tasks
+/// without a time, and a plan under review. The plan and its token live only here, in memory.
 @MainActor
 @Observable
 final class CalendarModel {
@@ -14,7 +14,16 @@ final class CalendarModel {
         case failed(AppError)
     }
 
+    enum Mode: CaseIterable, Hashable {
+        case day, week, month
+    }
+
     private(set) var state = State.loading
+    private(set) var mode = Mode.day
+    /// Read for the grid's habit blocks and chips; a failure leaves the calendar without them rather than failing it.
+    private(set) var habits: [Habit] = []
+    private(set) var monthEvents: [CalendarEvent] = []
+    private(set) var monthTruncated = false
     private(set) var clock: ZonedClock?
     private(set) var day: LocalDate?
     private(set) var events: [CalendarEvent] = []
@@ -24,10 +33,46 @@ final class CalendarModel {
     var review: PlanReview?
 
     private let calendar: any CalendarRepository
+    private let habitRepository: any HabitRepository
     private var loadedWeek: CalendarWeek?
+    private var loadedMonth: CalendarMonth?
 
-    init(calendar: any CalendarRepository) {
+    init(calendar: any CalendarRepository, habits: any HabitRepository) {
         self.calendar = calendar
+        habitRepository = habits
+    }
+
+    var month: CalendarMonth? { day.map(CalendarMonth.init(containing:)) }
+
+    func habits(on date: LocalDate) -> [CalendarHabit] {
+        guard let clock else { return [] }
+        return CalendarHabit.on(date, habits: habits, today: clock.today(), clock: clock)
+    }
+
+    /// Events that overlap `date` on the profile's clock, from the loaded week or month.
+    func events(on date: LocalDate) -> [CalendarEvent] {
+        guard let clock else { return [] }
+        let start = clock.instant(date)
+        let end = clock.instant(date.adding(days: 1))
+        let source = loadedWeek?.contains(date) == true ? events : monthEvents
+        return source.filter { $0.startAt < end && $0.endAt > start }.sorted { $0.startAt < $1.startAt }
+    }
+
+    func setMode(_ mode: Mode) async {
+        self.mode = mode
+        if mode == .month, let clock, let month, month != loadedMonth { try? await loadMonth(month, clock: clock) }
+    }
+
+    func showMonth(_ month: CalendarMonth) async {
+        guard let clock else { return }
+        day = month.first
+        do {
+            try await loadMonth(month, clock: clock)
+            try await loadWeek(CalendarWeek(containing: month.first), clock: clock)
+        } catch is CancellationError {
+        } catch {
+            state = .failed(AppError(error))
+        }
     }
 
     var week: CalendarWeek? { day.map(CalendarWeek.init(containing:)) }
@@ -43,9 +88,11 @@ final class CalendarModel {
             availabilityConfigured = availability.configured
             let day = day ?? clock.today()
             async let tasks = calendar.unscheduledTasks()
+            async let habits = habitRepository.list(.active)
             try await loadWeek(CalendarWeek(containing: day), clock: clock)
             self.day = day
             unscheduled = (try? await tasks) ?? unscheduled
+            self.habits = (try? await habits) ?? self.habits
             state = .content
         } catch is CancellationError {
             return
@@ -70,7 +117,9 @@ final class CalendarModel {
     func reload() async {
         guard let clock, let week else { return await load() }
         try? await loadWeek(week, clock: clock)
+        if mode == .month, let month { try? await loadMonth(month, clock: clock) }
         if let tasks = try? await calendar.unscheduledTasks() { unscheduled = tasks }
+        if let habits = try? await habitRepository.list(.active) { self.habits = habits }
     }
 
     /// The chat's plan, shown on the day of its first session.
@@ -85,6 +134,14 @@ final class CalendarModel {
         events = page.events
         truncated = page.truncated
         loadedWeek = week
+    }
+
+    private func loadMonth(_ month: CalendarMonth, clock: ZonedClock) async throws {
+        let range = month.range(on: clock)
+        let page = try await calendar.events(from: range.start, until: range.end)
+        monthEvents = page.events
+        monthTruncated = page.truncated
+        loadedMonth = month
     }
 }
 

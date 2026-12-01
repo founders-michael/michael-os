@@ -84,7 +84,7 @@ Day view with week strip, event editor sheet, unscheduled tasks sheet, plan prop
 - Tests cover time placement across zones, conflict handling and the apply flow.
 
 ## Not in this phase
-Week and month grid views, drag to reschedule, availability editing (Settings, phase 9).
+Drag to reschedule (built after, 2026-12-01), availability editing (Settings, phase 9).
 
 ## Status (2026-11-28): built on both platforms
 
@@ -105,8 +105,23 @@ editor in `EventEditorViewModel`. Decided while building:
 - **Editor:** the type is fixed once an event exists (the server's `PATCH` takes no type). An end earlier than the
   start is the next day and says so; an end equal to it is refused before sending.
 - **Week:** a swipe on the strip or the buttons beside the zone line move a week.
-- **Not built:** habits on the grid (the mock shows one; `GET /api/calendar/events` has none), drag to reschedule,
-  week and month views.
+- **Not built:** drag to reschedule.
+
+## Status (2026-12-01): habits, week and month
+
+Built on both platforms with the same names. `CalendarHabit` places habits as the web does (`calendar-habits.ts`):
+active, from the day created, daily or on chosen weekdays, with a state only where the data supports it (done, due,
+not done in the last 30 days, scheduled). Timed habits are blocks on the day grid (an end before the start is the next
+day, no end is half an hour); untimed ones are chips above it. Habits are read with `GET /api/habits?status=ACTIVE`;
+a failure leaves the calendar without them. A Day | Week | Month switch: Week lists the seven days with their habits and
+events, Month (`CalendarMonth`, Monday to Sunday around the month, one events call of at most 42 days) marks up to three
+events per day; a day in either opens the day view. Habits are display only on the calendar; check-ins stay on Habits
+and My Day.
+
+Verified: rule tests on both (habit days and states, overnight habit, month weeks and stepping); iOS
+`CalendarViewsUITests` and the same walk on the Android emulator against the local server (a timed and an untimed
+habit on the day, the week list, a month stepped forward and a date opened). Not verified: light mode, the largest text
+size, a month with more than three events on one day.
 
 Verified: iOS unit tests (including 3 new rule tests and an overlap decoding test), lint and module boundaries; the full
 Android build (including the same tests). `capture-p8.mjs` captured every endpoint against the local server with the
