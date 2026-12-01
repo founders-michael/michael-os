@@ -73,7 +73,7 @@ Things decided to do later. Each has an owner decision or a dependency that stop
 |---|---|
 | Report and consent | Both built 2026-12-01 (S9, S10 above) |
 | Stop | The MichaelWorking mock has a Stop button. Not built: `/api/ai/chat` does not stop a turn when the client disconnects (seen live: the server saved a reply 5 s after the app closed the stream), so Stop would hide a reply that still appears in history. Needs a server change first |
-| History sections | The History mock groups conversations under This week and Earlier; the sheet is one list, newest first |
+| History sections | Built 2026-12-01: This week (the seven days ending today, by last message) and Earlier |
 | Drafts after reopening | The server does not store drafts, so a reopened conversation shows its messages without their cards |
 | Local model drafting | `qwen2.5:7b` sometimes writes a draft as text instead of calling the draft tool, and describes an existing task instead of drafting a new one. `AssistantUITests` asks twice in different words, with a new invoice number per run |
 | Data-use notice wording | Shown only for a server on Gemini's unpaid tier, which production refuses. The text is the server's development wording |

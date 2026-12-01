@@ -52,6 +52,7 @@ import com.michaelos.core.designsystem.theme.MichaelTheme
 import com.michaelos.core.model.AppError
 import com.michaelos.core.model.Conversation
 import com.michaelos.core.model.ConversationFilter
+import java.time.Instant
 
 /** Saved conversations, newest first. Press and hold a row to rename, archive or delete it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,46 +191,34 @@ private fun HistoryList(
     val colors = MichaelTheme.colors
     LazyColumn(verticalArrangement = Arrangement.spacedBy(MichaelSpace.xs)) {
         content.error?.let { error -> item(key = "error") { MichaelText(reasonText(error), MichaelTextStyle.Label, colors.danger) } }
-        items(content.conversations, key = { it.id }) { conversation ->
-            var menu by remember { mutableStateOf(false) }
-            val pending = conversation.id in content.pending
-            Box {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = MichaelSize.button)
-                        .combinedClickable(
-                            enabled = !pending,
-                            onLongClickLabel = stringResource(R.string.history_rename),
-                            onLongClick = { menu = true },
-                        ) { onOpen(conversation) }
-                        .padding(vertical = MichaelSpace.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MichaelSpace.xs)) {
-                        MichaelText(conversation.title, MichaelTextStyle.Body, if (pending) colors.faint else colors.text, maxLines = 2)
-                        MichaelText(detail(conversation), MichaelTextStyle.Caption, colors.muted)
-                    }
-                    if (conversation.id ==
-                        current
-                    ) {
-                        MichaelText(stringResource(R.string.history_current), MichaelTextStyle.Caption, colors.atext)
-                    }
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    MenuItem(R.string.history_rename) {
-                        menu = false
-                        onRename(conversation)
-                    }
-                    MenuItem(if (filter == ConversationFilter.Active) R.string.history_archive else R.string.history_unarchive) {
-                        menu = false
-                        onArchive(conversation)
-                    }
-                    MenuItem(R.string.history_delete) {
-                        menu = false
-                        onDelete(conversation)
-                    }
-                }
+        HistorySection.group(content.conversations, Instant.now()).forEach { (section, conversations) ->
+            item(key = "section-$section") {
+                MichaelText(
+                    stringResource(
+                        if (section ==
+                            HistorySection.ThisWeek
+                        ) {
+                            R.string.history_section_this_week
+                        } else {
+                            R.string.history_section_earlier
+                        },
+                    ),
+                    MichaelTextStyle.Eyebrow,
+                    colors.muted,
+                    Modifier.padding(top = MichaelSpace.sm).semantics { heading() },
+                )
+            }
+            items(conversations, key = { it.id }) { conversation ->
+                HistoryRow(
+                    conversation,
+                    conversation.id in content.pending,
+                    conversation.id == current,
+                    filter,
+                    onOpen,
+                    onRename,
+                    onArchive,
+                    onDelete,
+                )
             }
         }
         if (content.nextPage != null) {
@@ -278,3 +267,56 @@ private fun detail(conversation: Conversation): String {
 }
 
 private const val SHEET_HEIGHT = 0.9f
+
+@Suppress("LongParameterList") // One row and the four things it can do.
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HistoryRow(
+    conversation: Conversation,
+    pending: Boolean,
+    isCurrent: Boolean,
+    filter: ConversationFilter,
+    onOpen: (Conversation) -> Unit,
+    onRename: (Conversation) -> Unit,
+    onArchive: (Conversation) -> Unit,
+    onDelete: (Conversation) -> Unit,
+) {
+    val colors = MichaelTheme.colors
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = MichaelSize.button)
+                .combinedClickable(
+                    enabled = !pending,
+                    onLongClickLabel = stringResource(R.string.history_rename),
+                    onLongClick = { menu = true },
+                ) { onOpen(conversation) }
+                .padding(vertical = MichaelSpace.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MichaelSpace.xs)) {
+                MichaelText(conversation.title, MichaelTextStyle.Body, if (pending) colors.faint else colors.text, maxLines = 2)
+                MichaelText(detail(conversation), MichaelTextStyle.Caption, colors.muted)
+            }
+            if (isCurrent) {
+                MichaelText(stringResource(R.string.history_current), MichaelTextStyle.Caption, colors.atext)
+            }
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            MenuItem(R.string.history_rename) {
+                menu = false
+                onRename(conversation)
+            }
+            MenuItem(if (filter == ConversationFilter.Active) R.string.history_archive else R.string.history_unarchive) {
+                menu = false
+                onArchive(conversation)
+            }
+            MenuItem(R.string.history_delete) {
+                menu = false
+                onDelete(conversation)
+            }
+        }
+    }
+}
