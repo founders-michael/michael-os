@@ -661,6 +661,23 @@ export type EnumAiProductContextWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumAiProductContextFilter<$PrismaModel>
 }
 
+export type EnumAiReplyReportReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiReplyReportReason | Prisma.EnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel> | $Enums.AiReplyReportReason
+}
+
+export type EnumAiReplyReportReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiReplyReportReason | Prisma.EnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiReplyReportReasonWithAggregatesFilter<$PrismaModel> | $Enums.AiReplyReportReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel>
+}
+
 export type EnumAiMessageRoleFilter<$PrismaModel = never> = {
   equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
   in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
@@ -1557,6 +1574,23 @@ export type NestedEnumAiProductContextWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAiProductContextFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAiProductContextFilter<$PrismaModel>
+}
+
+export type NestedEnumAiReplyReportReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiReplyReportReason | Prisma.EnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel> | $Enums.AiReplyReportReason
+}
+
+export type NestedEnumAiReplyReportReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiReplyReportReason | Prisma.EnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiReplyReportReason[] | Prisma.ListEnumAiReplyReportReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiReplyReportReasonWithAggregatesFilter<$PrismaModel> | $Enums.AiReplyReportReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiReplyReportReasonFilter<$PrismaModel>
 }
 
 export type NestedEnumAiMessageRoleFilter<$PrismaModel = never> = {

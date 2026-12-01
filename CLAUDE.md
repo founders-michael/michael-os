@@ -272,6 +272,9 @@ Reuse before writing. Already present:
   path that sends personal data to a model refuses without it (403 `AI_CONSENT_REQUIRED`): the chat route and
   `suggestionTermsFor`. A new model-backed endpoint checks it too. Consent is to one provider; `consentRecipient`
   (`ai/config.ts`) is the one wording of who receives the data, shown by the web and the apps.
+- **Reply reports** — `ai-reply-report-service.ts` is the only writer of `AiReplyReport` (S9, Apple 1.2): the
+  reply and the message before it as the user saw them, a reason and an optional note, deleted with the account.
+  Reports go to the table only; the team reads them with `npm run report:replies`. Nothing is emailed.
 - **AI conversations** — `ai-conversation-service.ts` owns conversation persistence. A named conversation's
   history is loaded server-side there; the chat route must never replay a client-supplied transcript for a
   stored conversation.

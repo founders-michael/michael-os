@@ -37,6 +37,7 @@ model User {
   personalTaskPlanHistory PersonalTaskPlanHistory[]
   aiConversations AiConversation[]
   aiConsent       AiConsent?
+  aiReplyReports  AiReplyReport[]
   context UserContext?
   profileImage UserProfileImage?
 
@@ -884,6 +885,34 @@ model AiConsent {
   provider  String   @db.VarChar(20)
   grantedAt DateTime @default(now()) @db.Timestamptz(3)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Why a user reported one of Michael's replies; the reasons the Report sheet offers.
+enum AiReplyReportReason {
+  WRONG
+  OFFENSIVE
+  FALSE_SAVE_CLAIM
+  OTHER
+}
+
+/// A user's report of one of Michael's replies (Apple 1.2, Google's AI-generated content policy). It keeps the
+/// reply and the message before it as the user saw them, so it survives the conversation being deleted; it goes
+/// with the account. The team reads reports with `npm run report:replies`; nothing is emailed.
+model AiReplyReport {
+  id             String              @id @default(cuid())
+  userId         String
+  product        AiProductContext
+  /// The conversation it came from, when saved; not a foreign key, so the report outlives the conversation.
+  conversationId String?             @db.VarChar(40)
+  reason         AiReplyReportReason
+  note           String?             @db.VarChar(1000)
+  reply          String              @db.Text
+  message        String?             @db.Text
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 /// One turn. Append-only: a stored message is never edited to reflect a later

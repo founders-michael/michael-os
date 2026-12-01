@@ -477,6 +477,24 @@ async function main() {
   const chatAfterWithdraw = await call("/api/ai/chat", { method: "POST", cookie: unconsented.cookie, body: { product: "lifestyle", message: "read tasks", dataUseAcknowledged: true } });
   check("consent: chat after withdrawal is refused again", chatAfterWithdraw.json.code === "AI_CONSENT_REQUIRED", `got ${chatAfterWithdraw.status} ${chatAfterWithdraw.body.slice(0, 160)}`);
 
+  // Reply reports (src/app/api/ai/reports/route.ts): signed in, the product's entitlement, and a named conversation
+  // that is the caller's own.
+  const report = { product: "lifestyle", reason: "WRONG", reply: "A reply to report.", message: "What first?" };
+  const reportAnonymous = await call("/api/ai/reports", { method: "POST", body: report });
+  check("report: unauthenticated is 401", reportAnonymous.status === 401, `got ${reportAnonymous.status}`);
+  const reportNoLifestyle = await call("/api/ai/reports", { method: "POST", cookie: workOnly.cookie, body: report });
+  check("report: lifestyle report without LIFESTYLE_OS_ACCESS is 403", reportNoLifestyle.status === 403, `got ${reportNoLifestyle.status} ${reportNoLifestyle.body.slice(0, 160)}`);
+  const conversationB = await call("/api/ai/conversations", { method: "POST", cookie: userB.cookie, body: { product: "lifestyle", title: "User B conversation" } });
+  const conversationBId = (conversationB.json.conversation as { id?: string } | undefined)?.id ?? "missing";
+  const reportForeign = await call("/api/ai/reports", { method: "POST", cookie: userA.cookie, body: { ...report, conversationId: conversationBId } });
+  check("report: naming another user's conversation is 404", reportForeign.status === 404, `got ${reportForeign.status} ${reportForeign.body.slice(0, 160)}`);
+  const reportBadReason = await call("/api/ai/reports", { method: "POST", cookie: userA.cookie, body: { ...report, reason: "BORING" } });
+  check("report: an unknown reason is 400", reportBadReason.status === 400, `got ${reportBadReason.status}`);
+  const reportOwn = await call("/api/ai/reports", { method: "POST", cookie: userB.cookie, body: { ...report, conversationId: conversationBId, note: "It made that up." } });
+  check("report: a report on one's own conversation is 201", reportOwn.status === 201, `got ${reportOwn.status} ${reportOwn.body.slice(0, 160)}`);
+  check("report: answer uses the private envelope", reportOwn.cacheControl.includes("no-store") && reportOwn.vary.includes("Cookie"), `got ${reportOwn.cacheControl} / ${reportOwn.vary}`);
+  check("report: only the reporter's report is stored", (await prisma.aiReplyReport.count({ where: { userId: userA.id } })) === 0 && (await prisma.aiReplyReport.count({ where: { userId: userB.id } })) === 1, "unexpected report rows");
+
   // Unauthenticated callers never reach a tool.
   const aiAnonymous = await call("/api/ai/chat", { method: "POST", body: { product: "lifestyle", message: "read tasks", dataUseAcknowledged: true } });
   check("ai: unauthenticated chat is 401", aiAnonymous.status === 401, `got ${aiAnonymous.status} ${aiAnonymous.body.slice(0, 160)}`);
