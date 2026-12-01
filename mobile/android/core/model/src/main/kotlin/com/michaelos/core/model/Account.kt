@@ -73,3 +73,21 @@ data class PersonalContextSave(
 data class DeleteAccountRequest(
     val password: String,
 )
+
+/**
+ * `/api/account/ai-consent`: whether the user agreed to have their data sent to the AI provider, and the server's
+ * words for who receives it. Michael refuses with `AI_CONSENT_REQUIRED` until they agree (Apple 5.1.2(i)).
+ */
+@Serializable
+data class AIConsent(
+    val granted: Boolean,
+    val recipient: String,
+    val recipientNote: String,
+    /** ISO 8601; null until granted. */
+    val grantedAt: String? = null,
+)
+
+@Serializable
+data class AIConsentResponse(
+    val consent: AIConsent,
+)

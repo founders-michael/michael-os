@@ -216,4 +216,15 @@
     <string name="history_delete_confirm" description="Confirms the delete.">Delete chat</string>
     <string name="history_show_archived" description="Switches the list to archived conversations.">Show archived</string>
     <string name="history_show_active" description="Switches back from the archived list.">Show current conversations</string>
+    <string name="consent_title" description="Title of the AI consent sheet. AIConsent mock.">Before you talk to Michael</string>
+    <string name="consent_intro" description="Under the consent title.">Michael is powered by an AI model. To answer you, some of your data is sent to it.</string>
+    <string name="consent_sent_title" description="Consent fact heading.">What is sent</string>
+    <string name="consent_sent" description="Consent fact. Mirrors the web.">Your message, and the tasks, habits, goals, calendar and context Michael reads to answer it.</string>
+    <string name="consent_recipient_title" description="Consent fact heading; the text under it comes from the server.">Who receives it</string>
+    <string name="consent_never_title" description="Consent fact heading.">What is never sent</string>
+    <string name="consent_never" description="Consent fact. Mirrors the web.">Your email address, password and sign-in details.</string>
+    <string name="consent_withdraw" description="Under the consent facts.">You can withdraw this in Settings at any time. Everything else in the app works without it.</string>
+    <string name="consent_failed" description="Agreeing failed.">We couldn\'t save your answer. Check your connection and try again.</string>
+    <string name="consent_agree" description="Agrees and sends the waiting message.">Agree and continue</string>
+    <string name="consent_decline" description="Closes the sheet; the message goes back to the composer.">Not now</string>
 </resources>

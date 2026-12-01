@@ -150,6 +150,42 @@ struct AssistantModelTests {
         #expect(chat.assistant.sent.count == 1)
     }
 
+    @Test func withoutConsentTheMessageWaitsAndIsSentOnceTheUserAgrees() async {
+        chat.assistant.script(.refuse(.forbidden(ServerMessage(code: "AI_CONSENT_REQUIRED"))))
+        chat.assistant.script(.event(.message(ChatHarness.reply)))
+        let model = chat.model()
+        await chat.sent(model, "What first?")
+        #expect(model.content?.consent?.message == "What first?")
+        #expect(model.content?.consent?.terms.recipient == FakeAIConsentRepository.recipient)
+        #expect(!model.canSend)
+        await model.agreeToAI()
+        await chat.until { model.content?.turn == nil && model.content?.entries.count == 2 }
+        #expect(chat.consent.agreedCount == 1)
+        #expect(model.content?.consent == nil)
+        #expect(chat.assistant.sent.map(\.message) == ["What first?", "What first?"])
+    }
+
+    @Test func notNowPutsTheMessageBackAndSendsNothingMore() async {
+        chat.assistant.script(.refuse(.forbidden(ServerMessage(code: "AI_CONSENT_REQUIRED"))))
+        let model = chat.model()
+        await chat.sent(model, "What first?")
+        model.declineAI()
+        #expect(model.composer == "What first?")
+        #expect(model.content?.consent == nil)
+        #expect(chat.consent.agreedCount == 0)
+        #expect(chat.assistant.sent.count == 1)
+    }
+
+    @Test func aRefusedAgreementKeepsTheSheetAndSaysSo() async {
+        chat.assistant.script(.refuse(.forbidden(ServerMessage(code: "AI_CONSENT_REQUIRED"))))
+        let model = chat.model()
+        await chat.sent(model, "What first?")
+        chat.consent.fail(with: .offline)
+        await model.agreeToAI()
+        #expect(model.content?.consent?.failed == true)
+        #expect(chat.assistant.sent.count == 1)
+    }
+
     @Test func aMessageOverTheLimitCannotBeSent() {
         let model = chat.model()
         model.composer = String(repeating: "a", count: 4001)
@@ -232,7 +268,8 @@ struct AssistantModelTests {
         let assistant = FakeAssistantRepository(conversations: [conversation], messages: [id: messages])
         let model = AssistantModel(
             repositories: AssistantRepositories(
-                assistant: assistant, tasks: chat.tasks, goals: chat.records, habits: chat.habits, calendar: chat.records,
+                assistant: assistant, consent: chat.consent, tasks: chat.tasks, goals: chat.records, habits: chat.habits,
+                calendar: chat.records,
                 memories: chat.records
             )
         )

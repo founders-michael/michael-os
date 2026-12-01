@@ -148,4 +148,7 @@ internal interface DataModule {
 
     @Binds
     fun accountRepository(repository: RemoteAccountRepository): AccountRepository
+
+    @Binds
+    fun aiConsentRepository(repository: RemoteAIConsentRepository): AIConsentRepository
 }

@@ -26,9 +26,10 @@ public struct SettingsScreen: View {
     private let actions: SettingsActions
 
     public init(
-        accounts: any AccountRepository, profiles: any ProfileRepository, calendar: any CalendarRepository, actions: SettingsActions
+        accounts: any AccountRepository, profiles: any ProfileRepository, calendar: any CalendarRepository,
+        consents: any AIConsentRepository, actions: SettingsActions
     ) {
-        repositories = SettingsRepositories(accounts: accounts, profiles: profiles, calendar: calendar)
+        repositories = SettingsRepositories(accounts: accounts, profiles: profiles, calendar: calendar, consents: consents)
         self.actions = actions
     }
 
@@ -41,10 +42,11 @@ struct SettingsRepositories {
     let accounts: any AccountRepository
     let profiles: any ProfileRepository
     let calendar: any CalendarRepository
+    let consents: any AIConsentRepository
 }
 
 private enum SettingsRoute: Hashable {
-    case account, context, routine, availability, licences, delete
+    case account, context, routine, availability, ai, licences, delete
 }
 
 private struct SettingsHost: View {
@@ -80,6 +82,7 @@ private struct SettingsHost: View {
         case .routine: RoutineScreen(model: RoutineEditorModel(profiles: repositories.profiles), onSaved: actions.changed)
         case .availability:
             AvailabilityScreen(model: AvailabilityEditorModel(calendar: repositories.calendar), onSaved: actions.changed)
+        case .ai: AIConsentScreen(model: AIConsentSettingsModel(consents: repositories.consents))
         case .licences: LicencesScreen()
         case .delete: DeleteAccountScreen(model: DeleteAccountModel(accounts: accounts), onDeleted: actions.signOut)
         }
@@ -115,6 +118,7 @@ private struct SettingsHost: View {
                     row(String(localized: "settings.context", bundle: .module), route: .context)
                     row(String(localized: "settings.routine", bundle: .module), route: .routine)
                     row(String(localized: "settings.availability", bundle: .module), route: .availability)
+                    row(String(localized: "settings.ai", bundle: .module), route: .ai)
                 }
                 section(String(localized: "settings.appearance", bundle: .module)) {
                     MichaelSegmentedControl(selection: $appearance, options: Appearance.allCases, title: SettingsFormat.appearance)

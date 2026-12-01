@@ -11,6 +11,7 @@ import com.michaelos.core.model.MessageRole
 import com.michaelos.core.model.PlanningProposal
 import com.michaelos.core.model.ServerMessage
 import com.michaelos.core.model.ToolStatus
+import com.michaelos.core.testing.FakeAIConsentRepository
 import com.michaelos.core.testing.FakeAssistantRepository
 import com.michaelos.core.testing.FakeAssistantRepository.Step
 import com.michaelos.core.testing.MainDispatcherRule
@@ -191,6 +192,51 @@ class AssistantViewModelTest {
         model.declineDataUse()
         assertEquals("What first?", model.composer.value)
         assertNull(model.content!!.acknowledgement)
+        assertEquals(1, assistant.sent.size)
+    }
+
+    @Test
+    fun withoutConsentTheMessageWaitsAndIsSentOnceTheUserAgrees() {
+        assistant.script(Step.Refuse(AppError.Forbidden(ServerMessage(code = "AI_CONSENT_REQUIRED"))))
+        assistant.script(event(ChatEvent.Message(REPLY)))
+        val model = chat.model()
+        model.sent("What first?")
+        assertEquals("What first?", model.content!!.consent?.message)
+        assertEquals(
+            FakeAIConsentRepository.RECIPIENT,
+            model.content!!
+                .consent
+                ?.terms
+                ?.recipient,
+        )
+        assertFalse(model.canSend)
+        model.agreeToAI()
+        assertEquals(1, chat.consent.agreedCount)
+        assertNull(model.content!!.consent)
+        assertEquals(listOf("What first?", "What first?"), assistant.sent.map { it.message })
+        assertEquals(2, model.content!!.entries.size)
+    }
+
+    @Test
+    fun notNowPutsTheMessageBackAndSendsNothingMore() {
+        assistant.script(Step.Refuse(AppError.Forbidden(ServerMessage(code = "AI_CONSENT_REQUIRED"))))
+        val model = chat.model()
+        model.sent("What first?")
+        model.declineAI()
+        assertEquals("What first?", model.composer.value)
+        assertNull(model.content!!.consent)
+        assertEquals(0, chat.consent.agreedCount)
+        assertEquals(1, assistant.sent.size)
+    }
+
+    @Test
+    fun aRefusedAgreementKeepsTheSheetAndSaysSo() {
+        assistant.script(Step.Refuse(AppError.Forbidden(ServerMessage(code = "AI_CONSENT_REQUIRED"))))
+        val model = chat.model()
+        model.sent("What first?")
+        chat.consent.fail(AppError.Offline)
+        model.agreeToAI()
+        assertTrue(model.content!!.consent?.failed == true)
         assertEquals(1, assistant.sent.size)
     }
 

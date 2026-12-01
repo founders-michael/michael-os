@@ -613,6 +613,138 @@
         }
       }
     },
+    "consent.agree" : {
+      "comment" : "Agrees and sends the waiting message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and continue"
+          }
+        }
+      }
+    },
+    "consent.decline" : {
+      "comment" : "Closes the sheet; the message goes back to the composer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "consent.failed" : {
+      "comment" : "Agreeing failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't save your answer. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "consent.intro" : {
+      "comment" : "Under the consent title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Michael is powered by an AI model. To answer you, some of your data is sent to it."
+          }
+        }
+      }
+    },
+    "consent.never" : {
+      "comment" : "Consent fact. Mirrors the web.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email address, password and sign-in details."
+          }
+        }
+      }
+    },
+    "consent.never.title" : {
+      "comment" : "Consent fact heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is never sent"
+          }
+        }
+      }
+    },
+    "consent.recipient.title" : {
+      "comment" : "Consent fact heading; the text under it comes from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who receives it"
+          }
+        }
+      }
+    },
+    "consent.sent" : {
+      "comment" : "Consent fact. Mirrors the web.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your message, and the tasks, habits, goals, calendar and context Michael reads to answer it."
+          }
+        }
+      }
+    },
+    "consent.sent.title" : {
+      "comment" : "Consent fact heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is sent"
+          }
+        }
+      }
+    },
+    "consent.title" : {
+      "comment" : "Title of the AI consent sheet. AIConsent mock.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you talk to Michael"
+          }
+        }
+      }
+    },
+    "consent.withdraw" : {
+      "comment" : "Under the consent facts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can withdraw this in Settings at any time. Everything else in the app works without it."
+          }
+        }
+      }
+    },
     "dataUse.accept" : {
       "comment" : "Acknowledges for this session and sends the message.",
       "extractionState" : "manual",

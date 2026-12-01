@@ -92,6 +92,15 @@ public struct AssistantScreen: View {
         .sheet(isPresented: $showingHistory) {
             HistorySheet(model: history, current: model.conversationID, actions: historyActions)
         }
+        .sheet(isPresented: consentShown) {
+            if let prompt = model.content?.consent {
+                AIConsentSheet(
+                    prompt: prompt,
+                    onAgree: { _Concurrency.Task { await model.agreeToAI() } },
+                    onDecline: model.declineAI
+                )
+            }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -109,6 +118,11 @@ public struct AssistantScreen: View {
                 ChatTranscript(content: content, model: model, actions: transcriptActions)
             }
         }
+    }
+
+    /// Swiping the sheet away is Not now.
+    private var consentShown: Binding<Bool> {
+        Binding(get: { model.content?.consent != nil }, set: { if !$0 { model.declineAI() } })
     }
 
     private var transcriptActions: TranscriptActions {

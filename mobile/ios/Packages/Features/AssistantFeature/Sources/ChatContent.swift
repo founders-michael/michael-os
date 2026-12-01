@@ -13,6 +13,8 @@ public struct ChatContent: Equatable {
     var failure: ChatFailure?
     /// The server asked for the data-use acknowledgement before sending this message.
     var acknowledgement: String?
+    /// The user has not agreed to AI processing; this message waits for their answer.
+    var consent: ConsentPrompt?
     var revealing: ChatEntry.ID?
 
     var isEmpty: Bool { entries.isEmpty && turn == nil && failure == nil && acknowledgement == nil }
@@ -23,6 +25,13 @@ public struct ChatContent: Equatable {
             return count + reply.drafts.filter { $0.status == .editing || $0.status == .saving }.count
         }
     }
+}
+
+struct ConsentPrompt: Equatable {
+    let message: String
+    let terms: AIConsent
+    var saving = false
+    var failed = false
 }
 
 struct Turn: Equatable {

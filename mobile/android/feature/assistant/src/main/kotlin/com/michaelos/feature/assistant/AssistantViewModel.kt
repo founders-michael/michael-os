@@ -91,11 +91,13 @@ class AssistantViewModel
         val canSend: Boolean
             get() {
                 val content = content ?: return false
-                return content.turn == null && content.acknowledgement == null && composerCount in 1..MESSAGE_LIMIT
+                return content.turn == null && content.acknowledgement == null && content.consent == null &&
+                    composerCount in 1..MESSAGE_LIMIT
             }
 
         /** A suggested prompt can be sent whenever nothing is in flight or waiting for the user. */
-        val canSendSuggestion: Boolean get() = content?.let { it.turn == null && it.acknowledgement == null } ?: false
+        val canSendSuggestion: Boolean
+            get() = content?.let { it.turn == null && it.acknowledgement == null && it.consent == null } ?: false
 
         fun type(text: String) {
             savedState[COMPOSER] = text
@@ -164,11 +166,13 @@ class AssistantViewModel
             }
         }
 
-        private fun refuse(
+        private suspend fun refuse(
             error: AppError,
             message: String,
         ) {
-            if (error is AppError.Validation && error.server.code == "DATA_USE_ACKNOWLEDGEMENT_REQUIRED") {
+            if (error is AppError.Forbidden && error.server.code == "AI_CONSENT_REQUIRED") {
+                askConsent(message)
+            } else if (error is AppError.Validation && error.server.code == "DATA_USE_ACKNOWLEDGEMENT_REQUIRED") {
                 update { it.copy(turn = null, acknowledgement = message) }
             } else {
                 finishTurn(ChatFailure.refused(error, message, clock.instant()))

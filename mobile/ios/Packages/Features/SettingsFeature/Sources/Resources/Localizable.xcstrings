@@ -145,6 +145,102 @@
         }
       }
     },
+    "settings.ai": {
+      "comment": "Settings row and screen title for consent to AI processing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI processing"
+          }
+        }
+      }
+    },
+    "settings.ai.agree": {
+      "comment": "Gives consent to AI processing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agree"
+          }
+        }
+      }
+    },
+    "settings.ai.granted %@": {
+      "comment": "Consent status; the date it was given.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You agreed on %@."
+          }
+        }
+      }
+    },
+    "settings.ai.intro": {
+      "comment": "Top of the AI processing screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To answer you, Michael sends your message and the data he reads to an AI model."
+          }
+        }
+      }
+    },
+    "settings.ai.notGranted": {
+      "comment": "Consent status when not given.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You haven't agreed. Michael asks before your first message."
+          }
+        }
+      }
+    },
+    "settings.ai.recipient": {
+      "comment": "Heading over the server's description of the provider.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who receives it"
+          }
+        }
+      }
+    },
+    "settings.ai.withdraw": {
+      "comment": "Withdraws consent to AI processing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Withdraw consent"
+          }
+        }
+      }
+    },
+    "settings.ai.withdraw.note": {
+      "comment": "Under the withdraw button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Michael stops reading your data until you agree again. Everything else keeps working."
+          }
+        }
+      }
+    },
     "settings.appearance": {
       "comment": "Section heading",
       "extractionState": "manual",

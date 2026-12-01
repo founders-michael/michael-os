@@ -9,6 +9,7 @@ import Testing
 @MainActor
 final class ChatHarness {
     let assistant = FakeAssistantRepository()
+    let consent = FakeAIConsentRepository()
     let tasks = FakeTaskRepository()
     let habits = FakeHabitRepository()
     let records = FakeRecordRepository()
@@ -18,6 +19,7 @@ final class ChatHarness {
         AssistantModel(
             repositories: AssistantRepositories(
                 assistant: assistant,
+                consent: consent,
                 tasks: tasks,
                 goals: records,
                 habits: habits,

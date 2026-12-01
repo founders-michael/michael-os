@@ -6,6 +6,7 @@ import Repositories
 /// The repositories the chat reads and the five a draft can be saved through.
 public struct AssistantRepositories: Sendable {
     let assistant: any AssistantRepository
+    let consent: any AIConsentRepository
     let tasks: any TaskRepository
     let goals: any GoalRepository
     let habits: any HabitRepository
@@ -14,6 +15,7 @@ public struct AssistantRepositories: Sendable {
 
     public init(
         assistant: any AssistantRepository,
+        consent: any AIConsentRepository,
         tasks: any TaskRepository,
         goals: any GoalRepository,
         habits: any HabitRepository,
@@ -21,6 +23,7 @@ public struct AssistantRepositories: Sendable {
         memories: any MemoryRepository
     ) {
         self.assistant = assistant
+        self.consent = consent
         self.tasks = tasks
         self.goals = goals
         self.habits = habits
@@ -96,10 +99,10 @@ public final class AssistantModel {
     var composerCount: Int { composer.trimmingCharacters(in: .whitespacesAndNewlines).utf16.count }
 
     /// A suggested prompt can be sent whenever nothing is in flight or waiting for the user.
-    var canSendSuggestion: Bool { content.map { $0.turn == nil && $0.acknowledgement == nil } ?? false }
+    var canSendSuggestion: Bool { content.map { $0.turn == nil && $0.acknowledgement == nil && $0.consent == nil } ?? false }
 
     var canSend: Bool {
-        guard let content, content.turn == nil, content.acknowledgement == nil else { return false }
+        guard let content, content.turn == nil, content.acknowledgement == nil, content.consent == nil else { return false }
         return composerCount > 0 && composerCount <= Self.messageLimit
     }
 
@@ -201,16 +204,23 @@ public final class AssistantModel {
             // Closed because the app stayed in the background; returning reads the conversation again.
             return
         } catch let error as AppError {
-            if case .validation(let server, _) = error, server.code == "DATA_USE_ACKNOWLEDGEMENT_REQUIRED" {
-                update {
-                    $0.turn = nil
-                    $0.acknowledgement = message
-                }
-            } else {
-                finishTurn(failure: .refused(error, message: message, now: now()))
-            }
+            await refused(error, message: message)
         } catch {
             finishTurn(failure: .refused(.server(ServerMessage()), message: message, now: now()))
+        }
+    }
+
+    /// A refusal the user can answer waits for them; any other becomes the failure row.
+    private func refused(_ error: AppError, message: String) async {
+        if case .forbidden(let server) = error, server.code == "AI_CONSENT_REQUIRED" {
+            await askConsent(for: message)
+        } else if case .validation(let server, _) = error, server.code == "DATA_USE_ACKNOWLEDGEMENT_REQUIRED" {
+            update {
+                $0.turn = nil
+                $0.acknowledgement = message
+            }
+        } else {
+            finishTurn(failure: .refused(error, message: message, now: now()))
         }
     }
 

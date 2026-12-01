@@ -64,7 +64,7 @@ Approved by Gautam and Vibhor on 2026-11-17. The built ones were merged to `main
 | S7 | Sign in with Apple | Not started; needs Apple Developer credentials | |
 | S8 | Push notifications | Not planned for v1 | |
 | S9 | Report an assistant reply | Not started; needs a decision on where reports go | |
-| S10 | Stored consent to AI processing | Not started; the web chat needs the same consent step, or it breaks for web users | |
+| S10 | Stored consent to AI processing | Merged, with the web chat's consent step; the apps ask on the first refused message | #78 |
 
 The web side is documented in `docs/native-client-auth.md` and `docs/account-deletion.md`.
 
@@ -314,6 +314,12 @@ Conversations (`src/lib/ai-conversation-validation.ts`):
 | `GET /api/ai/conversations/{id}/messages` | `page`, `limit` (max 100) | `{ conversation, messages: [{ id, role, content, toolActivity, createdAt }] }` |
 
 `Conversation { id, product, organizationId: null, title, messageCount, lastMessageAt?, archivedAt?, createdAt }`. The server saves an exchange only when it completes, so a failed turn leaves nothing behind.
+
+## AI consent (S10, `src/lib/ai-consent-service.ts`)
+
+- `GET`, `PUT` (agree) and `DELETE` (withdraw) `/api/account/ai-consent`, for any signed-in account. Each answers `{ consent: { granted, provider, recipient, recipientNote, grantedAt } }` (`ai-consent-get.json`, `ai-consent-put.json`, `ai-consent-delete.json`). `recipient` and `recipientNote` are the server's words for who receives the data; the apps show them as sent.
+- Without consent, `POST /api/ai/chat` and the category suggestions answer 403 `AI_CONSENT_REQUIRED` (`ai-chat-403-consent.json`) before anything reaches the model. The apps hold the message, show the `AIConsent` sheet, and send it again once the user agrees; Not now puts it back in the composer. Settings → AI processing shows the answer and Agree or Withdraw.
+- Consent is stored per provider: a server that changes provider asks again.
 
 ## Search
 
