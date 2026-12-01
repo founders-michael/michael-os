@@ -229,6 +229,13 @@ export type AiConversation = Prisma.AiConversationModel
  */
 export type AiConsent = Prisma.AiConsentModel
 /**
+ * Model AiReplyReport
+ * A user's report of one of Michael's replies (Apple 1.2, Google's AI-generated content policy). It keeps the
+ * reply and the message before it as the user saw them, so it survives the conversation being deleted; it goes
+ * with the account. The team reads reports with `npm run report:replies`; nothing is emailed.
+ */
+export type AiReplyReport = Prisma.AiReplyReportModel
+/**
  * Model AiConversationMessage
  * One turn. Append-only: a stored message is never edited to reflect a later
  * state, matching the history rule for tasks.

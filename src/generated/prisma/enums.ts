@@ -225,6 +225,16 @@ export const AiMessageRole = {
 export type AiMessageRole = (typeof AiMessageRole)[keyof typeof AiMessageRole]
 
 
+export const AiReplyReportReason = {
+  WRONG: 'WRONG',
+  OFFENSIVE: 'OFFENSIVE',
+  FALSE_SAVE_CLAIM: 'FALSE_SAVE_CLAIM',
+  OTHER: 'OTHER'
+} as const
+
+export type AiReplyReportReason = (typeof AiReplyReportReason)[keyof typeof AiReplyReportReason]
+
+
 export const TaxonomyNamespace = {
   CORE: 'CORE',
   PERSONAL: 'PERSONAL',
