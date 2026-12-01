@@ -59,7 +59,7 @@ Things decided to do later. Each has an owner decision or a dependency that stop
 | Item | Note |
 |---|---|
 | "Not now" on a notice | In the Main mock, but the server has no dismissal; building it would invent state. Needs a server field first |
-| Account button in the My Day header | The mock links an initial to Settings, which is Phase 9 |
+| Account button in the My Day header | Built 2026-12-01: the account's initials (from `GET /api/account`) open Settings |
 | Overlapping timeline items | The server refuses overlapping events (409), so none could be seeded to walk; the rows are a list, so one cannot cover another |
 | `timelineTruncated` | Built, never seen: it needs more events on one day than the server returns |
 | Foreground refresh on iOS | Covered by model tests; walked only on Android |

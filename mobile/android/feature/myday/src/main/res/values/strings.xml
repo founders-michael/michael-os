@@ -55,4 +55,5 @@
     <string name="myday_habit_undo" description="Accessibility label of a checked-in habit's check.">Undo check-in: %s</string>
     <string name="myday_habit_check_in" description="Accessibility label of a habit's check.">Check in: %s</string>
     <string name="myday_loading" description="Accessibility label while My Day loads.">Loading your day</string>
+    <string name="myday_account" description="The initial in the My Day header; opens Settings. Main mock.">Account and settings</string>
 </resources>

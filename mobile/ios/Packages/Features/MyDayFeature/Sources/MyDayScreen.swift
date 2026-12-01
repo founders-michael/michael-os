@@ -7,6 +7,7 @@ public struct MyDayScreen: View {
     private let days: any MyDayRepository
     private let tasks: any TaskRepository
     private let habits: any HabitRepository
+    private let accounts: any AccountRepository
     private let actions: MyDayActions
     private let version: Int
     @Binding private var requestedDate: LocalDate?
@@ -17,6 +18,7 @@ public struct MyDayScreen: View {
         days: any MyDayRepository,
         tasks: any TaskRepository,
         habits: any HabitRepository,
+        accounts: any AccountRepository,
         requestedDate: Binding<LocalDate?>,
         version: Int,
         actions: MyDayActions
@@ -24,6 +26,7 @@ public struct MyDayScreen: View {
         self.days = days
         self.tasks = tasks
         self.habits = habits
+        self.accounts = accounts
         _requestedDate = requestedDate
         self.version = version
         self.actions = actions
@@ -32,6 +35,7 @@ public struct MyDayScreen: View {
     public var body: some View {
         MyDayHost(
             model: MyDayModel(days: days, tasks: tasks, habits: habits, requestedDate: requestedDate),
+            accounts: accounts,
             version: version,
             actions: actions
         ) { requestedDate = $0 }
@@ -44,31 +48,38 @@ public struct MyDayActions {
     let ask: (String?) -> Void
     let addTask: () -> Void
     let openCalendar: () -> Void
+    let openSettings: () -> Void
     /// A task was completed or reopened here; the Tasks tab reloads.
     let changed: () -> Void
 
     public init(
         ask: @escaping (String?) -> Void, addTask: @escaping () -> Void, openCalendar: @escaping () -> Void,
-        changed: @escaping () -> Void
+        openSettings: @escaping () -> Void, changed: @escaping () -> Void
     ) {
         self.ask = ask
         self.addTask = addTask
         self.openCalendar = openCalendar
+        self.openSettings = openSettings
         self.changed = changed
     }
 }
 
 private struct MyDayHost: View {
     @State private var model: MyDayModel
+    /// For the account button; without them it shows a person.
+    @State private var initials: String?
+    let accounts: any AccountRepository
     let version: Int
     let actions: MyDayActions
     let onDateChange: (LocalDate?) -> Void
     @Environment(\.scenePhase) private var scenePhase
 
     init(
-        model: @autoclosure () -> MyDayModel, version: Int, actions: MyDayActions, onDateChange: @escaping (LocalDate?) -> Void
+        model: @autoclosure () -> MyDayModel, accounts: any AccountRepository, version: Int, actions: MyDayActions,
+        onDateChange: @escaping (LocalDate?) -> Void
     ) {
         _model = State(initialValue: model())
+        self.accounts = accounts
         self.version = version
         self.actions = actions
         self.onDateChange = onDateChange
@@ -89,6 +100,7 @@ private struct MyDayHost: View {
                 guard scenePhase == .active else { return }
                 await model.appear(version: version)
             }
+            .task(id: version) { initials = (try? await accounts.account())?.identity.initials ?? initials }
             .onChange(of: model.requestedDate) { _, date in onDateChange(date) }
             .sensoryFeedback(.warning, trigger: model.day?.rollbacks.count ?? 0) { old, new in new > old }
     }
@@ -113,6 +125,7 @@ private struct MyDayHost: View {
         MyDayContentView(
             day: day,
             isEmpty: isEmpty,
+            initials: initials,
             now: Date(),
             onStep: { model.step(by: $0) },
             onToday: { model.showToday() },

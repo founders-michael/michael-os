@@ -1,6 +1,8 @@
 package com.michaelos.feature.myday
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -31,9 +34,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -70,6 +76,7 @@ class MyDayActions(
     val ask: (String?) -> Unit,
     val addTask: () -> Unit,
     val openCalendar: () -> Unit,
+    val openSettings: () -> Unit,
 )
 
 @Composable
@@ -137,7 +144,9 @@ private fun MyDayContentView(
                     }
                 }
             }
-            item(key = "header") { MyDayHeader(day, format, onStep = viewModel::step, onToday = viewModel::showToday) }
+            item(key = "header") {
+                MyDayHeader(day, format, onStep = viewModel::step, onToday = viewModel::showToday, onAccount = actions.openSettings)
+            }
             if (day.myDay.notices.isNotEmpty()) {
                 item(key = "notices") { NoticesCard(day.myDay.notices, actions.ask) }
             }
@@ -179,10 +188,14 @@ private fun MyDayHeader(
     format: MyDayFormat,
     onStep: (Long) -> Unit,
     onToday: () -> Unit,
+    onAccount: () -> Unit,
 ) {
     val colors = MichaelTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(MichaelSpace.sm)) {
-        MichaelText(format.date(day.myDay.selectedDate), MichaelTextStyle.Eyebrow, colors.faint)
+        Row(verticalAlignment = Alignment.Top) {
+            MichaelText(format.date(day.myDay.selectedDate), MichaelTextStyle.Eyebrow, colors.faint, Modifier.weight(1f))
+            AccountButton(onAccount)
+        }
         MichaelText(
             stringResource(R.string.myday_greeting, day.myDay.greeting, day.myDay.greetingName),
             MichaelTextStyle.Display,
@@ -299,3 +312,33 @@ private fun ProgressCard(
 }
 
 private const val PERCENT = 100f
+
+/** The Main mock's initial in the corner: the way to the account and Settings. */
+@Composable
+private fun AccountButton(
+    onClick: () -> Unit,
+    viewModel: AccountInitialsViewModel = hiltViewModel(),
+) {
+    val colors = MichaelTheme.colors
+    val initials by viewModel.initials.collectAsStateWithLifecycle()
+    val label = stringResource(R.string.myday_account)
+    Box(
+        Modifier
+            .size(MichaelSize.checkTouch)
+            .background(colors.chip, CircleShape)
+            .border(1.dp, colors.chipBorder, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Button
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        val text = initials
+        if (text.isNullOrEmpty()) {
+            Image(MichaelIcons.settings, null, Modifier.size(MichaelSize.check), colorFilter = ColorFilter.tint(colors.atext))
+        } else {
+            MichaelText(text, MichaelTextStyle.Label, colors.atext)
+        }
+    }
+}
