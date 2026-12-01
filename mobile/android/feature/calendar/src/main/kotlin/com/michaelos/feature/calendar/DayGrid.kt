@@ -3,6 +3,7 @@ package com.michaelos.feature.calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,6 +22,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -29,17 +34,21 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.michaelos.core.designsystem.theme.MichaelRadius
 import com.michaelos.core.designsystem.theme.MichaelSize
 import com.michaelos.core.designsystem.theme.MichaelSpace
@@ -90,6 +99,8 @@ internal fun DayGrid(
     items: List<GridItem>,
     onEdit: (CalendarEvent) -> Unit,
     onToggle: (ProposedSession) -> Unit,
+    /** A dragged event's new start, in minutes of the day; null while a move is being saved. */
+    onMove: ((CalendarEvent, Int) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val placed = DayLayout.place(items, day, clock)
@@ -105,36 +116,97 @@ internal fun DayGrid(
         Box(Modifier.fillMaxWidth().height(MichaelSize.calendarHour * HOURS)) {
             Hours()
             placed.forEach { entry ->
-                val columnWidth = width / entry.columns
-                Box(
-                    Modifier
-                        .offset(x = left + columnWidth * entry.column, y = minutes(entry.startMinute) + MichaelSpace.xs / 2)
-                        .width(columnWidth - MichaelSpace.xs)
-                        .height(minutes(entry.endMinute - entry.startMinute) - MichaelSpace.xs),
-                ) {
-                    when (val item = entry.item) {
-                        is GridItem.Event -> {
-                            EventBlock(
-                                item.event,
-                                clock,
-                                entry.endMinute - entry.startMinute < SHORT_MINUTES,
-                            ) { onEdit(item.event) }
-                        }
-
-                        is GridItem.Proposed -> {
-                            ProposedBlock(item, clock) { onToggle(item.session) }
-                        }
-
-                        is GridItem.Habit -> {
-                            HabitBlock(item, clock)
-                        }
-                    }
-                }
+                PlacedBlock(entry, day, clock, left, width / entry.columns, hourPx, onEdit, onToggle, onMove)
             }
             if (day == clock.today()) NowLine(minutes(clock.minuteOfDay(Instant.now())), full)
         }
     }
 }
+
+/** One placed item. An event that starts and ends on the day can be held and dragged to a new time, or nudged by the
+ * accessibility actions; while dragged it is drawn at the time it would move to. */
+@Suppress("LongParameterList") // The grid's geometry and its three callbacks.
+@Composable
+private fun PlacedBlock(
+    entry: PlacedItem<GridItem>,
+    day: LocalDate,
+    clock: ZonedClock,
+    left: Dp,
+    columnWidth: Dp,
+    hourPx: Float,
+    onEdit: (CalendarEvent) -> Unit,
+    onToggle: (ProposedSession) -> Unit,
+    onMove: ((CalendarEvent, Int) -> Unit)?,
+) {
+    var dragY by remember(entry.item.key, entry.startMinute) { mutableStateOf<Float?>(null) }
+    val length = entry.endMinute - entry.startMinute
+    val start = dragY?.let { EventMove.startMinute(entry.startMinute, it / hourPx * MINUTES_PER_HOUR, length) } ?: entry.startMinute
+    val move = onMove?.takeIf { EventMove.canMove(entry) }
+    var frame =
+        Modifier
+            .offset(x = left + columnWidth * entry.column, y = minutes(start) + MichaelSpace.xs / 2)
+            .width(columnWidth - MichaelSpace.xs)
+            .height(minutes(length) - MichaelSpace.xs)
+            .zIndex(if (dragY != null) 1f else 0f)
+    val item = entry.item
+    if (move != null && item is GridItem.Event) {
+        frame =
+            frame.pointerInput(entry.item.key, entry.startMinute) {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { dragY = 0f },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        dragY = (dragY ?: 0f) + amount.y
+                    },
+                    onDragCancel = { dragY = null },
+                    onDragEnd = {
+                        val minute = EventMove.startMinute(entry.startMinute, (dragY ?: 0f) / hourPx * MINUTES_PER_HOUR, length)
+                        dragY = null
+                        if (minute != entry.startMinute) move(item.event, minute)
+                    },
+                )
+            }
+    }
+    Box(frame) {
+        when (item) {
+            is GridItem.Event -> {
+                val shown = if (start == entry.startMinute) item.event else EventMove.moved(item.event, start, day, clock)
+                val nudges =
+                    move?.let { onNudge ->
+                        listOf(-EventMove.STEP, EventMove.STEP).map { by ->
+                            by to { onNudge(item.event, EventMove.startMinute(entry.startMinute, by.toFloat(), length)) }
+                        }
+                    }
+                EventBlock(shown, clock, length < SHORT_MINUTES, nudges.orEmpty()) { onEdit(item.event) }
+            }
+
+            is GridItem.Proposed -> {
+                ProposedBlock(item, clock) { onToggle(item.session) }
+            }
+
+            is GridItem.Habit -> {
+                HabitBlock(item, clock)
+            }
+        }
+    }
+}
+
+/** An event's one accessible element: what it is, open it, and, when it can move, the two moves. */
+private fun Modifier.eventSemantics(
+    label: String,
+    onClick: () -> Unit,
+    moves: List<Pair<String, () -> Unit>>,
+    moveHint: String,
+): Modifier =
+    clearAndSetSemantics {
+        contentDescription = label
+        role = Role.Button
+        onClick { onClick().let { true } }
+        if (moves.isNotEmpty()) {
+            stateDescription = moveHint
+            customActions = moves.map { (name, move) -> CustomAccessibilityAction(name) { move().let { true } } }
+        }
+    }
 
 private fun minutes(count: Int): Dp = MichaelSize.calendarHour * (count.toFloat() / MINUTES_PER_HOUR)
 
@@ -186,8 +258,12 @@ private fun EventBlock(
     event: CalendarEvent,
     clock: ZonedClock,
     short: Boolean,
+    moves: List<Pair<Int, () -> Unit>>,
     onClick: () -> Unit,
 ) {
+    val earlier = stringResource(R.string.calendar_move_earlier)
+    val later = stringResource(R.string.calendar_move_later)
+    val moveHint = stringResource(R.string.calendar_move_hint)
     val colors = MichaelTheme.colors
     val kind = EventKind.of(event.eventType)
     val shape = RoundedCornerShape(MichaelRadius.button)
@@ -213,11 +289,8 @@ private fun EventBlock(
     Column(
         frame
             .clickable(role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick { onClick().let { true } }
-            }.padding(horizontal = MichaelSpace.md, vertical = MichaelSpace.xs),
+            .eventSemantics(label, onClick, moves.map { (by, move) -> (if (by < 0) earlier else later) to move }, moveHint)
+            .padding(horizontal = MichaelSpace.md, vertical = MichaelSpace.xs),
     ) {
         val titleColor =
             when (kind) {

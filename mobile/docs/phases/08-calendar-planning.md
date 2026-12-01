@@ -84,7 +84,7 @@ Day view with week strip, event editor sheet, unscheduled tasks sheet, plan prop
 - Tests cover time placement across zones, conflict handling and the apply flow.
 
 ## Not in this phase
-Drag to reschedule (built after, 2026-12-01), availability editing (Settings, phase 9).
+Availability editing (Settings, phase 9). Drag to reschedule was built after, on 2026-12-01.
 
 ## Status (2026-11-28): built on both platforms
 
@@ -105,7 +105,7 @@ editor in `EventEditorViewModel`. Decided while building:
 - **Editor:** the type is fixed once an event exists (the server's `PATCH` takes no type). An end earlier than the
   start is the next day and says so; an end equal to it is refused before sending.
 - **Week:** a swipe on the strip or the buttons beside the zone line move a week.
-- **Not built:** drag to reschedule.
+- **Drag to reschedule:** built 2026-12-01, below.
 
 ## Status (2026-12-01): habits, week and month
 
@@ -135,3 +135,18 @@ Not verified: an event made on the phone seen on web, and the reverse; a proposa
 on screen (the rule tests cover it); a stale proposal or a planner outage on screen; the chat's plan card with a real
 reply (no model run in this session); editing an event's time or task; the unscheduled sheet scheduling a task; a
 daylight-saving day; light mode and the largest text size.
+
+## Status (2026-12-01): drag to reschedule
+
+Built on both platforms. Touch and hold an event on the day grid, then drag: `EventMove` keeps its length, moves it in
+15-minute steps and keeps it inside the day, and the block shows its new time while it moves. On release the new time
+is saved with the event's normal `PATCH`; the block stays at the new time until the server answers, then the week is
+read again. A refusal (an overlap is a 409) puts it back and says "Not moved:" with the server's reason. Only an event
+that starts and ends on the day can move; plan sessions and habits do not. VoiceOver and TalkBack get "Move 15 minutes
+earlier" and "later" actions. Habits on the calendar stay display only.
+
+Verified: rule tests on both (snapping, clamping, length kept); iOS `CalendarDragUITests` (an event dragged an hour
+later, the server's `PATCH` answered 200, the event deleted again); Android on the emulator (a 9 AM event dragged to
+10 AM and stored by the server; dragged onto another event, refused with the overlap reason and left at 10 AM). Not
+verified: the refusal on iOS (the same path as on Android, not walked), the accessibility actions with VoiceOver or TalkBack
+running, dragging near the top or bottom of the visible grid (the grid does not scroll while dragging).

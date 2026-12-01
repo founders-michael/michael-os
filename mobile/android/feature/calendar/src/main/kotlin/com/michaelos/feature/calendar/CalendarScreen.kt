@@ -177,12 +177,26 @@ private fun CalendarContentView(
                 if (content.truncated) MichaelText(stringResource(R.string.calendar_truncated), MichaelTextStyle.Caption, colors.warn)
                 val untimed = content.habitsOn(content.day).filter { it.startTime == null }
                 if (untimed.isNotEmpty()) HabitChips(untimed)
+                content.moveFailure?.let { failure ->
+                    MichaelText(
+                        stringResource(R.string.calendar_move_failed, failure.message()),
+                        MichaelTextStyle.Caption,
+                        colors.danger,
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(
+                                onClickLabel = stringResource(R.string.calendar_move_dismiss),
+                                onClick = viewModel::dismissMoveFailure,
+                            ),
+                    )
+                }
                 DayGrid(
                     day = content.day,
                     clock = content.clock,
                     items = gridItems(content),
                     onEdit = onEdit,
                     onToggle = viewModel::toggle,
+                    onMove = viewModel::move.takeIf { content.moving == null },
                     modifier = Modifier.weight(1f),
                 )
                 Bar(content, onReview = viewModel::openPlan, onDiscard = viewModel::discardPlan, onUnscheduled = onUnscheduled)
@@ -250,7 +264,7 @@ private fun gridItems(content: CalendarContent): List<GridItem> {
         content.review?.let { review ->
             review.sessions.map { GridItem.Proposed(it, review.title(it.taskId).orEmpty(), review.isKept(it)) }
         }
-    return content.events.map(GridItem::Event) + habits + proposed.orEmpty()
+    return content.shownEvents.map(GridItem::Event) + habits + proposed.orEmpty()
 }
 
 @Composable
