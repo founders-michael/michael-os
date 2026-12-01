@@ -15,6 +15,7 @@ import { AI_STREAM_PING_MS, encodeStreamEvent, type AIStreamEvent } from "@/lib/
 import { hasProductPermission } from "@/lib/product-authorization";
 import { appendExchange, loadConversationForChat, ConversationError } from "@/lib/ai-conversation-service";
 import { runIntelligenceTurn } from "@/lib/intelligence-client";
+import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 import { IntelligenceConfigurationError } from "@/lib/intelligence-protocol";
 
 function error(status: number, code: string, message: string, headers?: HeadersInit) {
@@ -62,6 +63,13 @@ export async function POST(request: Request) {
     return error(503, "AI_CONFIGURATION_ERROR", "The AI service is not configured correctly.");
   }
   if (!config.enabled) return error(503, "AI_DISABLED", "The assistant is currently disabled.");
+  let consented;
+  try { consented = await hasAiConsent(session.user.id, config.provider); }
+  catch {
+    console.error("[ai] AI consent could not be read.");
+    return error(503, "AI_CONTEXT_UNAVAILABLE", "Michael is temporarily unavailable. Please try again.");
+  }
+  if (!consented) return error(403, AI_CONSENT_REQUIRED.code, AI_CONSENT_REQUIRED.message);
   if (config.dataTier === "unpaid" && !input.dataUseAcknowledged) return error(400, "DATA_USE_ACKNOWLEDGEMENT_REQUIRED", "Confirm that you understand this development conversation may be processed under Gemini's unpaid-tier data terms.");
   if (input.message.length > config.maxInputChars) return error(413, "MESSAGE_TOO_LARGE", "Shorten your message and try again.");
   // A named conversation's transcript comes from the database, never from the

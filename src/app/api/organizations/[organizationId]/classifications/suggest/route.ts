@@ -21,7 +21,7 @@ export async function POST(request: Request, context: Context) {
     if (!parsed.success) return Response.json({ error: "Choose a task to suggest a category for.", code: "INVALID_REQUEST", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
     // The record is authorized before the AI gate, so its answer never depends on whether AI is on.
     const task = await workTaskForSuggestion(organizationId, user.id, parsed.data.entityId);
-    const gate = suggestionTermsFor(user.id, parsed.data.dataUseAcknowledged);
+    const gate = await suggestionTermsFor(user.id, parsed.data.dataUseAcknowledged);
     if ("response" in gate) return gate.response;
     return privateJson(await suggestWorkTaskCategory(organizationId, user.id, task, gate.terms));
   } catch (error) {

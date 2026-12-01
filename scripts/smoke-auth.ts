@@ -13,13 +13,21 @@ import type { PrismaClient } from "../src/generated/prisma/client";
 
 type SignUpBody = { name: string; email: string; password: string; callbackURL?: string };
 
-export async function smokeSignUp(base: string, prisma: PrismaClient, body: SignUpBody): Promise<Response> {
+export async function smokeSignUp(base: string, prisma: PrismaClient, body: SignUpBody, options: { aiConsent?: boolean } = {}): Promise<Response> {
   const headers = { "content-type": "application/json", origin: base };
   const signUp = await fetch(`${base}/api/auth/sign-up/email`, { method: "POST", headers, body: JSON.stringify(body) });
   if (!signUp.ok) return signUp;
   await prisma.user.update({ where: { email: body.email.toLowerCase() }, data: { emailVerified: true } });
-  return fetch(`${base}/api/auth/sign-in/email`, {
+  const signIn = await fetch(`${base}/api/auth/sign-in/email`, {
     method: "POST", headers,
     body: JSON.stringify({ email: body.email, password: body.password, ...(body.callbackURL ? { callbackURL: body.callbackURL } : {}) }),
   });
+  // Chat and suggestions refuse an account that has not agreed to AI processing, so smoke accounts agree through
+  // the real endpoint unless the script is testing that refusal. A server without AI configured answers 503; the
+  // account then simply has no consent.
+  if (signIn.ok && options.aiConsent !== false) {
+    const cookie = signIn.headers.getSetCookie().map((entry) => entry.split(";", 1)[0]).join("; ");
+    await fetch(`${base}/api/account/ai-consent`, { method: "PUT", headers: { origin: base, cookie } });
+  }
+  return signIn;
 }

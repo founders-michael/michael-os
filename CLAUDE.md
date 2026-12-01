@@ -268,6 +268,10 @@ Reuse before writing. Already present:
   `services/intelligence/app/feedback/proposals.py` with thresholds in `shared/intelligence/feedback.json`.
 - **Evaluation** — `services/intelligence/evals/` (harness, versioned datasets). Add a case for every wrong
   answer; never weaken a case to make a run pass.
+- **AI consent** — `ai-consent-service.ts` is the only reader and writer of `AiConsent` (Apple 5.1.2(i)). Every
+  path that sends personal data to a model refuses without it (403 `AI_CONSENT_REQUIRED`): the chat route and
+  `suggestionTermsFor`. A new model-backed endpoint checks it too. Consent is to one provider; `consentRecipient`
+  (`ai/config.ts`) is the one wording of who receives the data, shown by the web and the apps.
 - **AI conversations** — `ai-conversation-service.ts` owns conversation persistence. A named conversation's
   history is loaded server-side there; the chat route must never replay a client-supplied transcript for a
   stored conversation.
@@ -504,7 +508,7 @@ failing test pass.
 - **Category suggestions** (`app/tasks/classification.py`, `POST /v1/tasks/classify`) run only when the user
   presses Suggest on one task (`POST /api/lifestyle/classifications/suggest`,
   `/api/organizations/[id]/classifications/suggest`). The record is authorized before the AI gate (enabled,
-  provider, unpaid-tier acknowledgement, rate limit); the model sees only that task's title and description
+  provider, AI consent, unpaid-tier acknowledgement, rate limit); the model sees only that task's title and description
   and the registered categories for its type; any key outside them is "no suggestion". The pick is stored by
   `classification-service.ts` as AI_INFERENCE with confidence and `sourceRef`, shown as a suggestion until
   confirmed.

@@ -3,18 +3,23 @@ import "server-only";
 import { getAIConfiguration } from "@/lib/ai/config";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { TaskIntelligenceUnavailableError } from "@/lib/intelligence-client";
+import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 
 /**
  * Route helpers shared by the task-intelligence endpoints. A category
  * suggestion sends a record to a model, so it passes the same gates as a chat
- * turn — AI enabled, the provider the user was told about, the unpaid-tier
- * acknowledgement, and the per-user rate limit — before anything is sent.
+ * turn — AI enabled, the user's AI consent, the unpaid-tier acknowledgement
+ * and the per-user rate limit — before anything is sent.
  */
-export function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean): { terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean } } | { response: Response } {
+export async function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean): Promise<{ terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean } } | { response: Response }> {
   let config;
   try { config = getAIConfiguration(); }
   catch { return { response: Response.json({ error: "Michael's suggestions are not configured right now.", code: "AI_CONFIGURATION_ERROR" }, { status: 503 }) }; }
   if (!config.enabled) return { response: Response.json({ error: "Michael is currently turned off.", code: "AI_DISABLED" }, { status: 503 }) };
+  let consented;
+  try { consented = await hasAiConsent(userId, config.provider); }
+  catch { return { response: Response.json({ error: "Michael's suggestions are unavailable right now.", code: "MICHAEL_UNAVAILABLE" }, { status: 503 }) }; }
+  if (!consented) return { response: Response.json({ error: AI_CONSENT_REQUIRED.message, code: AI_CONSENT_REQUIRED.code }, { status: 403 }) };
   if (config.dataTier === "unpaid" && !dataUseAcknowledged) {
     return { response: Response.json({ error: "Confirm that you understand this task may be processed under Gemini's unpaid-tier data terms.", code: "DATA_USE_ACKNOWLEDGEMENT_REQUIRED" }, { status: 400 }) };
   }

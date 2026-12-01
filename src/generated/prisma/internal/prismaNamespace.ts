@@ -430,6 +430,7 @@ export const ModelName = {
   DailyReview: 'DailyReview',
   PersonalTaskPlanHistory: 'PersonalTaskPlanHistory',
   AiConversation: 'AiConversation',
+  AiConsent: 'AiConsent',
   AiConversationMessage: 'AiConversationMessage',
   TaxonomyCategory: 'TaxonomyCategory',
   EntityRelationship: 'EntityRelationship',
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2906,6 +2907,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiConsent: {
+      payload: Prisma.$AiConsentPayload<ExtArgs>
+      fields: Prisma.AiConsentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiConsentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiConsentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        findFirst: {
+          args: Prisma.AiConsentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiConsentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        findMany: {
+          args: Prisma.AiConsentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>[]
+        }
+        create: {
+          args: Prisma.AiConsentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        createMany: {
+          args: Prisma.AiConsentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiConsentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>[]
+        }
+        delete: {
+          args: Prisma.AiConsentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        update: {
+          args: Prisma.AiConsentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiConsentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiConsentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiConsentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiConsentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiConsentPayload>
+        }
+        aggregate: {
+          args: Prisma.AiConsentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiConsent>
+        }
+        groupBy: {
+          args: Prisma.AiConsentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiConsentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiConsentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiConsentCountAggregateOutputType> | number
+        }
+      }
+    }
     AiConversationMessage: {
       payload: Prisma.$AiConversationMessagePayload<ExtArgs>
       fields: Prisma.AiConversationMessageFieldRefs
@@ -4563,6 +4638,15 @@ export const AiConversationScalarFieldEnum = {
 export type AiConversationScalarFieldEnum = (typeof AiConversationScalarFieldEnum)[keyof typeof AiConversationScalarFieldEnum]
 
 
+export const AiConsentScalarFieldEnum = {
+  userId: 'userId',
+  provider: 'provider',
+  grantedAt: 'grantedAt'
+} as const
+
+export type AiConsentScalarFieldEnum = (typeof AiConsentScalarFieldEnum)[keyof typeof AiConsentScalarFieldEnum]
+
+
 export const AiConversationMessageScalarFieldEnum = {
   id: 'id',
   conversationId: 'conversationId',
@@ -5673,6 +5757,7 @@ export type GlobalOmitConfig = {
   dailyReview?: Prisma.DailyReviewOmit
   personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryOmit
   aiConversation?: Prisma.AiConversationOmit
+  aiConsent?: Prisma.AiConsentOmit
   aiConversationMessage?: Prisma.AiConversationMessageOmit
   taxonomyCategory?: Prisma.TaxonomyCategoryOmit
   entityRelationship?: Prisma.EntityRelationshipOmit

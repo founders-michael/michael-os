@@ -3,6 +3,7 @@ import AssistantChat from "@/components/assistant-chat";
 import { requireOrganizationPermission } from "@/lib/organization-authorization";
 import { getAIUiStatus } from "@/lib/ai/config";
 import { sanitizeAssistantPrompt } from "@/lib/ai/assistant-prompt";
+import { getAiConsent } from "@/lib/ai-consent-service";
 
 export const instant = false;
 type PageProps = { params: Promise<{ organizationId: string }>; searchParams: Promise<{ prompt?: string }> };
@@ -16,6 +17,7 @@ export default async function WorkAssistantPage({ params, searchParams }: PagePr
   } catch {
     redirect("/work");
   }
-  return <AssistantChat product="work" organizationId={organizationId} organizationName={context.organization.name} initialPrompt={initialPrompt} {...getAIUiStatus()} />;
+  const consent = await getAiConsent(context.user.id).catch(() => null);
+  return <AssistantChat product="work" organizationId={organizationId} organizationName={context.organization.name} initialPrompt={initialPrompt} consent={consent} {...getAIUiStatus()} />;
 }
 

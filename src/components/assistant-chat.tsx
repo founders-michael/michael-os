@@ -18,6 +18,8 @@ import MichaelActionCard from "@/components/michael/michael-action-card";
 import { useStickToBottom } from "@/components/michael/use-stick-to-bottom";
 import { AnimatedItem, AnimatedList } from "@/components/motion/animated-list";
 import { useConfirmation } from "@/components/ux/confirmation-provider";
+import AiConsentPrompt from "@/components/michael/ai-consent-prompt";
+import type { AiConsentDto } from "@/lib/ai-consent-service";
 
 type Product = "lifestyle" | "work";
 type ChatMessage = { role: "user" | "assistant"; content: string; usedSavedData?: boolean; toolActivity?: { name: string; status: "completed" | "unavailable" | "failed" }[]; planningProposal?: PlannerReviewProposal; drafts?: RecordDraft[]; reveal?: boolean };
@@ -206,7 +208,7 @@ function AssistantProposalCard({ proposal, timeZone, onResolved }: { proposal: P
 
 type ConversationSummary = { id: string; title: string; messageCount: number; lastMessageAt: string | null };
 
-export default function AssistantChat({ product, organizationId, organizationName, timeZone, enabled, requiresUnpaidTierAcknowledgement, providerName, initialPrompt, sources, memory }: {
+export default function AssistantChat({ product, organizationId, organizationName, timeZone, enabled, requiresUnpaidTierAcknowledgement, providerName, consent, initialPrompt, sources, memory }: {
   product: Product;
   organizationId?: string;
   organizationName?: string;
@@ -215,6 +217,8 @@ export default function AssistantChat({ product, organizationId, organizationNam
   requiresUnpaidTierAcknowledgement: boolean;
   /** Who processes messages, from the running configuration; null when AI is not configured. */
   providerName?: string | null;
+  /** The user's stored AI consent; null when AI is not configured. */
+  consent: AiConsentDto | null;
   initialPrompt?: string;
   /** What Michael can read, from its own read tools (LifestyleOS only). */
   sources?: Array<{ label: string; detail: string }>;
@@ -226,6 +230,7 @@ export default function AssistantChat({ product, organizationId, organizationNam
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [acknowledged, setAcknowledged] = useState(false);
+  const [consented, setConsented] = useState(consent?.granted ?? false);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -415,7 +420,9 @@ export default function AssistantChat({ product, organizationId, organizationNam
       // status with a JSON body: a stream only opens for a request that was
       // going to be served.
       if (!response.ok || !response.body) {
-        const refusal = await response.json().catch(() => ({})) as { error?: string };
+        const refusal = await response.json().catch(() => ({})) as { error?: string; code?: string };
+        // Withdrawn in another tab: show the consent step again rather than a dead end.
+        if (refusal.code === "AI_CONSENT_REQUIRED") setConsented(false);
         throw new Error(refusal.error || "Michael couldn't respond. Please try again.");
       }
 
@@ -523,7 +530,7 @@ export default function AssistantChat({ product, organizationId, organizationNam
         </div>
       </header>
 
-      {!enabled ? <div className="m-assist-unavailable" role="status"><AlertCircle size={19} aria-hidden="true" /><div><strong>Assistant unavailable</strong><p>AI is not configured on this server yet. Set an AI provider in the environment to enable Michael.</p></div></div> : <>
+      {enabled && consent && !consented ? <div className="m-assist-transcript"><AiConsentPrompt consent={consent} onAgreed={() => { setConsented(true); setError(""); }} /></div> : !enabled ? <div className="m-assist-unavailable" role="status"><AlertCircle size={19} aria-hidden="true" /><div><strong>Assistant unavailable</strong><p>AI is not configured on this server yet. Set an AI provider in the environment to enable Michael.</p></div></div> : <>
         <div className="m-assist-transcript" ref={listRef} aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
           {messages.length === 0 ? <div className="m-assist-empty">
             <span className="m-orbw" aria-hidden="true"><span className="m-ring" /><span className="m-ring m-r2" /><MichaelPresence state={presenceState} size="lg" /></span>
