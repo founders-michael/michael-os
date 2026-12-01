@@ -1933,6 +1933,30 @@
         }
       }
     },
+    "history.section.earlier" : {
+      "comment" : "History group: older conversations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier"
+          }
+        }
+      }
+    },
+    "history.section.thisWeek" : {
+      "comment" : "History group: conversations used in the last seven days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        }
+      }
+    },
     "history.showActive" : {
       "comment" : "Switches back from the archived list.",
       "extractionState" : "manual",

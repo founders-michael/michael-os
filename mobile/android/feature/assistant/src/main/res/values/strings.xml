@@ -243,4 +243,6 @@
     <string name="report_sent_body" description="Under the sent title.">The MichaelOS team will read your report.</string>
     <string name="report_done" description="Closes the sheet after sending.">Done</string>
     <string name="chat_reply_actions" description="TalkBack name of the long-press menu on a reply: Copy and Report.">Show copy and report</string>
+    <string name="history_section_this_week" description="History group: conversations used in the last seven days.">This week</string>
+    <string name="history_section_earlier" description="History group: older conversations.">Earlier</string>
 </resources>

@@ -92,8 +92,17 @@ struct HistorySheet: View {
                     .foregroundStyle(Color.michael.danger)
                     .listRowBackground(Color.clear)
             }
-            ForEach(content.conversations) { conversation in
-                row(conversation, pending: content.pending.contains(conversation.id))
+            ForEach(HistorySection.group(content.conversations, now: .now), id: \.0) { section, conversations in
+                Section {
+                    ForEach(conversations) { conversation in
+                        row(conversation, pending: content.pending.contains(conversation.id))
+                    }
+                } header: {
+                    Text(Self.title(section))
+                        .michaelText(.eyebrow)
+                        .foregroundStyle(Color.michael.muted)
+                        .accessibilityAddTraits(.isHeader)
+                }
             }
             if content.nextPage != nil {
                 ProgressView()
@@ -188,6 +197,13 @@ struct HistorySheet: View {
         deleting = nil
         _Concurrency.Task {
             if await model.delete(conversation.id) { actions.removed(conversation.id) }
+        }
+    }
+
+    private static func title(_ section: HistorySection) -> String {
+        switch section {
+        case .thisWeek: String(localized: "history.section.thisWeek", bundle: .module)
+        case .earlier: String(localized: "history.section.earlier", bundle: .module)
         }
     }
 
