@@ -64,7 +64,13 @@ data class CalendarContent(
     val habits: List<Habit> = emptyList(),
     val monthEvents: List<CalendarEvent> = emptyList(),
     val monthTruncated: Boolean = false,
+    /** An event dragged to a new time, drawn there until the server answers. */
+    val moving: CalendarEvent? = null,
+    val moveFailure: AppError? = null,
 ) {
+    /** The week's events, with one being moved drawn at its new time. */
+    val shownEvents: List<CalendarEvent> get() = moving?.let { moved -> events.map { if (it.id == moved.id) moved else it } } ?: events
+
     val today: LocalDate get() = clock.today()
 
     fun habitsOn(date: LocalDate): List<CalendarHabit> = CalendarHabit.on(date, habits, today, clock)
@@ -209,6 +215,44 @@ class CalendarViewModel
             show(month.first)
             viewModelScope.launch { loadMonth(month, current.clock) }
         }
+
+        /** Saves a dragged event's new time. The server refuses an overlap; the event then goes back and the screen says why. */
+        fun move(
+            event: CalendarEvent,
+            minute: Int,
+        ) {
+            val current = content ?: return
+            if (current.moving != null) return
+            val moved = EventMove.moved(event, minute, current.day, current.clock)
+            update { it.copy(moving = moved, moveFailure = null) }
+            viewModelScope.launch {
+                when (val outcome = calendar.update(event.id, EventMove.update(moved, current.clock))) {
+                    is Outcome.Success -> {
+                        when (val page = week(CalendarWeek.containing(current.day), current.clock)) {
+                            is Outcome.Success -> {
+                                update {
+                                    it.copy(
+                                        events = page.value.events,
+                                        truncated = page.value.truncated,
+                                        moving = null,
+                                    )
+                                }
+                            }
+
+                            is Outcome.Failure -> {
+                                update { it.copy(moving = null) }
+                            }
+                        }
+                    }
+
+                    is Outcome.Failure -> {
+                        update { it.copy(moving = null, moveFailure = outcome.error) }
+                    }
+                }
+            }
+        }
+
+        fun dismissMoveFailure() = update { it.copy(moveFailure = null) }
 
         /** From the week or month: that day, in the day view. */
         fun openDay(date: LocalDate) {

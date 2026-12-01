@@ -661,6 +661,54 @@
         }
       }
     },
+    "calendar.move.dismiss": {
+      "comment": "Hint on the not-moved line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismisses the message"
+          }
+        }
+      }
+    },
+    "calendar.move.earlier": {
+      "comment": "Accessibility action on an event in the day grid.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move 15 minutes earlier"
+          }
+        }
+      }
+    },
+    "calendar.move.failed %@": {
+      "comment": "A dragged event went back; the server's reason follows.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not moved: %@"
+          }
+        }
+      }
+    },
+    "calendar.move.later": {
+      "comment": "Accessibility action on an event in the day grid.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move 15 minutes later"
+          }
+        }
+      }
+    },
     "calendar.newEvent": {
       "comment": "Button: adds an event",
       "extractionState": "manual",

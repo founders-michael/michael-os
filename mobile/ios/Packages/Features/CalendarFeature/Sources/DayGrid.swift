@@ -40,8 +40,16 @@ struct DayGrid: View {
     let items: [GridItem]
     let onEdit: (CalendarEvent) -> Void
     let onToggle: (ProposedSession) -> Void
+    /// A dragged event's new start, in minutes of the day; nil while a move is being saved.
+    let onMove: ((CalendarEvent, Int) -> Void)?
 
     @ScaledMetric(relativeTo: .body) private var hourHeight = MichaelSize.calendarHour
+    @GestureState private var drag: Drag?
+
+    private struct Drag: Equatable {
+        let id: String
+        var translation: CGFloat
+    }
 
     var body: some View {
         let placed = DayLayout.place(items, on: day, clock: clock)
@@ -53,7 +61,8 @@ struct DayGrid: View {
                     GeometryReader { geometry in
                         let width = max(0, geometry.size.width - MichaelSize.calendarGutter - MichaelSpace.sm)
                         ForEach(placed, id: \.item.id) { entry in
-                            block(entry)
+                            let start = draggedStart(entry)
+                            block(entry, start: start)
                                 .frame(
                                     width: max(0, width / CGFloat(entry.columns) - MichaelSpace.xs),
                                     height: max(0, CGFloat(entry.endMinute - entry.startMinute) / 60 * hourHeight - MichaelSpace.xs)
@@ -61,8 +70,10 @@ struct DayGrid: View {
                                 .offset(
                                     x: MichaelSize.calendarGutter + MichaelSpace.sm + width / CGFloat(entry.columns)
                                         * CGFloat(entry.column),
-                                    y: CGFloat(entry.startMinute) / 60 * hourHeight + MichaelSpace.xs / 2
+                                    y: CGFloat(start) / 60 * hourHeight + MichaelSpace.xs / 2
                                 )
+                                .zIndex(drag?.id == entry.item.id ? 1 : 0)
+                                .shadow(color: drag?.id == entry.item.id ? Color.black.opacity(0.3) : .clear, radius: MichaelSpace.sm)
                         }
                         if day == clock.today() {
                             nowLine(width: geometry.size.width)
@@ -111,20 +122,60 @@ struct DayGrid: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func block(_ entry: PlacedItem<GridItem>) -> some View {
+    /// The minute an entry is drawn at: its own, or where the drag in progress would put it.
+    private func draggedStart(_ entry: PlacedItem<GridItem>) -> Int {
+        guard let drag, drag.id == entry.item.id else { return entry.startMinute }
+        let minutes = Double(drag.translation / hourHeight * 60)
+        return EventMove.startMinute(from: entry.startMinute, dragged: minutes, length: entry.endMinute - entry.startMinute)
+    }
+
+    private func moveGesture(_ entry: PlacedItem<GridItem>, event: CalendarEvent) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.4)
+            .sequenced(before: DragGesture(minimumDistance: 0))
+            .updating($drag) { value, state, _ in
+                if case .second(true, let moved) = value { state = Drag(id: entry.item.id, translation: moved?.translation.height ?? 0) }
+            }
+            .onEnded { value in
+                guard case .second(true, let moved?) = value else { return }
+                let length = entry.endMinute - entry.startMinute
+                let start = EventMove.startMinute(
+                    from: entry.startMinute, dragged: Double(moved.translation.height / hourHeight * 60), length: length)
+                if start != entry.startMinute { onMove?(event, start) }
+            }
+    }
+
+    @ViewBuilder private func eventBlock(_ entry: PlacedItem<GridItem>, event: CalendarEvent, start: Int) -> some View {
+        let shown = start == entry.startMinute ? event : EventMove.moved(event, toMinute: start, on: day, clock: clock)
+        let movable = onMove != nil && EventMove.canMove(entry)
+        let length = entry.endMinute - entry.startMinute
+        Button {
+            onEdit(event)
+        } label: {
+            EventBlock(event: shown, clock: clock, short: length < 45)
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(movable ? moveGesture(entry, event: event) : nil)
+        .accessibilityLabel(
+            [shown.title, CalendarFormat.range(shown.startAt, shown.endAt, clock), CalendarFormat.kind(EventKind(shown.eventType))]
+                .joined(separator: ", ")
+        )
+        .accessibilityHint(String(localized: "calendar.event.editHint", bundle: .module))
+        .accessibilityActions {
+            if movable {
+                Button(String(localized: "calendar.move.earlier", bundle: .module)) {
+                    onMove?(event, EventMove.startMinute(from: entry.startMinute, dragged: -Double(EventMove.step), length: length))
+                }
+                Button(String(localized: "calendar.move.later", bundle: .module)) {
+                    onMove?(event, EventMove.startMinute(from: entry.startMinute, dragged: Double(EventMove.step), length: length))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func block(_ entry: PlacedItem<GridItem>, start: Int) -> some View {
         switch entry.item {
         case .event(let event):
-            Button {
-                onEdit(event)
-            } label: {
-                EventBlock(event: event, clock: clock, short: entry.endMinute - entry.startMinute < 45)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(
-                [event.title, CalendarFormat.range(event.startAt, event.endAt, clock), CalendarFormat.kind(EventKind(event.eventType))]
-                    .joined(separator: ", ")
-            )
-            .accessibilityHint(String(localized: "calendar.event.editHint", bundle: .module))
+            eventBlock(entry, event: event, start: start)
         case .proposed(let session, let title, let kept):
             Button {
                 onToggle(session)

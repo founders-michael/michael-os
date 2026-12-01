@@ -113,10 +113,21 @@ public struct CalendarScreen: View {
         }
         let untimed = model.habits(on: day).filter { $0.startTime == nil }
         if !untimed.isEmpty { HabitChips(habits: untimed) }
+        if let failure = model.moveFailure {
+            Button(action: model.dismissMoveFailure) {
+                Text(String(localized: "calendar.move.failed \(CalendarFormat.message(failure))", bundle: .module))
+                    .michaelText(.caption)
+                    .foregroundStyle(Color.michael.danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(String(localized: "calendar.move.dismiss", bundle: .module))
+        }
         DayGrid(
             day: day, clock: clock, items: items(day: day, clock: clock),
             onEdit: { event in editor = EditorRequest(form: EventForm(event, clock: clock), event: event, clock: clock) },
-            onToggle: { session in model.review?.toggle(session) }
+            onToggle: { session in model.review?.toggle(session) },
+            onMove: model.moving == nil ? { event, minute in _Concurrency.Task { await model.move(event, toMinute: minute) } } : nil
         )
         bar
     }
@@ -171,7 +182,7 @@ public struct CalendarScreen: View {
     }
 
     private func items(day: LocalDate, clock: ZonedClock) -> [GridItem] {
-        var items = model.events.map(GridItem.event)
+        var items = model.shownEvents.map(GridItem.event)
         items += model.habits(on: day).compactMap { habit in
             habit.interval(on: day, clock: clock).map { GridItem.habit(habit, start: $0.start, end: $0.end) }
         }

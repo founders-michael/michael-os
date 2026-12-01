@@ -121,4 +121,9 @@
         <item quantity="one">%1$d habit</item>
         <item quantity="other">%1$d habits</item>
     </plurals>
+    <string name="calendar_move_earlier" description="Accessibility action on an event in the day grid.">Move 15 minutes earlier</string>
+    <string name="calendar_move_later" description="Accessibility action on an event in the day grid.">Move 15 minutes later</string>
+    <string name="calendar_move_failed" description="A dragged event went back; the server\'s reason follows.">Not moved: %1$s</string>
+    <string name="calendar_move_dismiss" description="Hint on the not-moved line.">Dismisses the message</string>
+    <string name="calendar_move_hint" description="Android TalkBack hint on a movable event.">Touch and hold, then drag to change its time</string>
 </resources>

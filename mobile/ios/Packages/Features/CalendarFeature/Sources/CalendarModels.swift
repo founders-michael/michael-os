@@ -24,6 +24,9 @@ final class CalendarModel {
     private(set) var habits: [Habit] = []
     private(set) var monthEvents: [CalendarEvent] = []
     private(set) var monthTruncated = false
+    /// An event dragged to a new time, drawn there until the server answers.
+    private(set) var moving: CalendarEvent?
+    private(set) var moveFailure: AppError?
     private(set) var clock: ZonedClock?
     private(set) var day: LocalDate?
     private(set) var events: [CalendarEvent] = []
@@ -57,6 +60,30 @@ final class CalendarModel {
         let source = loadedWeek?.contains(date) == true ? events : monthEvents
         return source.filter { $0.startAt < end && $0.endAt > start }.sorted { $0.startAt < $1.startAt }
     }
+
+    /// The week's events, with one being moved drawn at its new time.
+    var shownEvents: [CalendarEvent] {
+        guard let moving else { return events }
+        return events.map { $0.id == moving.id ? moving : $0 }
+    }
+
+    /// Saves a dragged event's new time. The server refuses an overlap; the event then goes back and the screen says why.
+    func move(_ event: CalendarEvent, toMinute minute: Int) async {
+        guard let clock, let day, moving == nil else { return }
+        let moved = EventMove.moved(event, toMinute: minute, on: day, clock: clock)
+        moveFailure = nil
+        moving = moved
+        do {
+            _ = try await calendar.update(event.id, EventMove.update(moved, clock: clock))
+            if let week { try? await loadWeek(week, clock: clock) }
+        } catch is CancellationError {
+        } catch {
+            moveFailure = AppError(error)
+        }
+        moving = nil
+    }
+
+    func dismissMoveFailure() { moveFailure = nil }
 
     func setMode(_ mode: Mode) async {
         self.mode = mode
