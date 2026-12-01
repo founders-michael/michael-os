@@ -148,5 +148,5 @@ earlier" and "later" actions. Habits on the calendar stay display only.
 Verified: rule tests on both (snapping, clamping, length kept); iOS `CalendarDragUITests` (an event dragged an hour
 later, the server's `PATCH` answered 200, the event deleted again); Android on the emulator (a 9 AM event dragged to
 10 AM and stored by the server; dragged onto another event, refused with the overlap reason and left at 10 AM). Not
-verified: the refusal on iOS (the same model path, unit-free), the accessibility actions with VoiceOver or TalkBack
+verified: the refusal on iOS (the same path as on Android, not walked), the accessibility actions with VoiceOver or TalkBack
 running, dragging near the top or bottom of the visible grid (the grid does not scroll while dragging).
