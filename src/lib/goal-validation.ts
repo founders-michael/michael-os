@@ -25,9 +25,18 @@ export const goalUpdateSchema = z.object({
   status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "Change at least one goal field.");
 
+/**
+ * The most goals one list request returns (rule 3: every list read is bounded).
+ * Generous on purpose: the Goals screen and the apps read one page, documented
+ * as the whole list, so the default must cover every goal a person keeps.
+ */
+export const GOAL_LIST_LIMIT_MAX = 200;
+
 export const goalListQuerySchema = z.object({
   status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional(),
   sort: z.enum(["recent", "targetDate"]).default("recent"),
+  page: z.coerce.number().int().min(1).max(1_000).default(1),
+  limit: z.coerce.number().int().min(1).max(GOAL_LIST_LIMIT_MAX).default(GOAL_LIST_LIMIT_MAX),
 }).strict();
 
 export const milestoneCreateSchema = z.object({
@@ -45,5 +54,7 @@ export const milestoneUpdateSchema = z.object({
 export type GoalCreateInput = z.infer<typeof goalCreateSchema>;
 export type GoalUpdateInput = z.infer<typeof goalUpdateSchema>;
 export type GoalListQuery = z.infer<typeof goalListQuerySchema>;
+/** What a server-side caller passes to `listGoals`; omitted fields take the schema's defaults. */
+export type GoalListOptions = Partial<GoalListQuery>;
 export type MilestoneCreateInput = z.infer<typeof milestoneCreateSchema>;
 export type MilestoneUpdateInput = z.infer<typeof milestoneUpdateSchema>;

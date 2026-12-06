@@ -16,6 +16,22 @@ import { lifestyleInvalidationTags } from "@/lib/resource-cache";
 
 const taskSelect = { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, completedAt: true, createdAt: true, updatedAt: true, ...reminderFields, ...withRecurrence } as const;
 const dateValue = (value: string) => new Date(`${value}T00:00:00.000Z`);
+/** The plan-history rows that record a task's due date (a session reschedule does not). */
+const DUE_DATE_CHANGE_TYPES = ["DUE_DATE_SNAPSHOT", "DUE_DATE_CHANGED"] as const;
+
+/**
+ * Each task's due date as of `before`: its latest due-date row recorded before then.
+ * Bounded by the task-id set ([userId, taskId, recordedAt] index), never the user's
+ * whole history (rule 3).
+ */
+async function dueDatesBefore(userId: string, taskIds: string[], before: Date) {
+  const rows = taskIds.length ? await prisma.personalTaskPlanHistory.findMany({
+    where: { userId, taskId: { in: taskIds }, changeType: { in: [...DUE_DATE_CHANGE_TYPES] }, recordedAt: { lt: before } },
+    select: { taskId: true, taskDueDate: true, recordedAt: true },
+    orderBy: [{ recordedAt: "desc" }, { id: "desc" }],
+  }) : [];
+  return rows;
+}
 
 type PlannedInterval = { id: string; taskId: string | null; title: string; description: string | null; startAt: string; endAt: string; timeZone: string; cancelled: boolean; source: "calendar" | "history" };
 
@@ -27,23 +43,27 @@ export async function getDailyReviewData(userId: string, timeZone: string, revie
     select: { taskId: true, previousStatus: true, status: true, changedAt: true },
     orderBy: { changedAt: "asc" },
   });
-  const [events, sessionSnapshots, dueSnapshots, review, availability] = await Promise.all([
+  const [events, sessionSnapshots, dueCandidates, review, availability] = await Promise.all([
     prisma.calendarEvent.findMany({ where: { userId, startAt: { lt: end }, endAt: { gt: start } }, orderBy: { startAt: "asc" } }),
     prisma.personalTaskPlanHistory.findMany({ where: { userId, changeType: "SESSION_RESCHEDULED", plannedStartAt: { lt: end }, plannedEndAt: { gt: start } }, orderBy: { recordedAt: "asc" } }),
-    prisma.personalTaskPlanHistory.findMany({ where: { userId, recordedAt: { lt: end } }, orderBy: [{ recordedAt: "desc" }, { id: "desc" }] }),
+    // Only a task whose due date was set to the review date before the day ended can have
+    // been due that day ([userId, taskDueDate, recordedAt] index).
+    prisma.personalTaskPlanHistory.findMany({ where: { userId, taskDueDate: dateValue(reviewDate), changeType: { in: [...DUE_DATE_CHANGE_TYPES] }, recordedAt: { lt: end } }, select: { taskId: true } }),
     prisma.dailyReview.findUnique({ where: { userId_reviewDate: { userId, reviewDate: dateValue(reviewDate) } } }),
     getAvailability(userId),
   ]);
-
-  const dueAtDate = new Map<string, Date | null>();
-  for (const snapshot of dueSnapshots) if (!dueAtDate.has(snapshot.taskId) && snapshot.changeType !== "SESSION_RESCHEDULED") dueAtDate.set(snapshot.taskId, snapshot.taskDueDate);
-  const dueTaskIds = [...dueAtDate].filter(([, dueDate]) => dueDate?.toISOString().slice(0, 10) === reviewDate).map(([taskId]) => taskId);
 
   const intervals: PlannedInterval[] = [
     ...events.map((event): PlannedInterval => ({ id: event.id, taskId: event.taskId, title: event.title, description: event.description, startAt: event.startAt.toISOString(), endAt: event.endAt.toISOString(), timeZone: event.timeZone, cancelled: event.cancelledAt !== null, source: "calendar" })),
     ...sessionSnapshots.filter((item) => item.plannedStartAt && item.plannedEndAt).map((item): PlannedInterval => ({ id: `history-${item.id}`, taskId: item.taskId, title: item.title ?? "Task session", description: null, startAt: item.plannedStartAt!.toISOString(), endAt: item.plannedEndAt!.toISOString(), timeZone: item.timeZone ?? timeZone, cancelled: true, source: "history" })),
   ];
   const uniqueIntervals = [...new Map(intervals.map((item) => [`${item.id}:${item.startAt}:${item.endAt}`, item])).values()];
+  // Due dates as of the day's end, for every task the review can show: the due-date
+  // candidates, the tasks with a session that day and the tasks that changed status.
+  const dueAtDate = new Map<string, Date | null>();
+  const historyTaskIds = [...new Set([...dueCandidates.map((row) => row.taskId), ...uniqueIntervals.flatMap((item) => item.taskId ? [item.taskId] : []), ...dayHistory.map((item) => item.taskId)])];
+  for (const snapshot of await dueDatesBefore(userId, historyTaskIds, end)) if (!dueAtDate.has(snapshot.taskId)) dueAtDate.set(snapshot.taskId, snapshot.taskDueDate);
+  const dueTaskIds = [...dueAtDate].filter(([, dueDate]) => dueDate?.toISOString().slice(0, 10) === reviewDate).map(([taskId]) => taskId);
   const taskIds = [...new Set([...dueTaskIds, ...uniqueIntervals.flatMap((item) => item.taskId ? [item.taskId] : []), ...dayHistory.filter((item) => item.previousStatus !== null || item.status === "COMPLETED").map((item) => item.taskId)])];
   const [tasks, allTaskHistory] = taskIds.length ? await Promise.all([
     prisma.task.findMany({ where: { userId, id: { in: taskIds } }, select: taskSelect }),
@@ -89,7 +109,8 @@ export async function getDailyReviewData(userId: string, timeZone: string, revie
   const taskIntervals = uniqueIntervals.filter((event) => event.taskId && !event.cancelled);
   const calendarIntervals = uniqueIntervals.filter((event) => !event.cancelled && (event.source === "calendar"));
   const [goals, habits] = await Promise.all([
-    listGoals(userId, { status: "ACTIVE", sort: "targetDate" }),
+    // The weekly summary shows at most 8 goals; habit consistency counts every active habit (bounded by the list maximum).
+    listGoals(userId, { status: "ACTIVE", sort: "targetDate", limit: 8 }),
     listHabits(userId, timeZone, { status: "ACTIVE" }),
   ]);
   const weekStartDate = shiftLocalDate(reviewDate, 1 - dayOfWeek);
@@ -115,24 +136,30 @@ async function getWeeklyReviewSummary(userId: string, timeZone: string, firstDat
   const lastDate = shiftLocalDate(firstDate, 7);
   const from = new Date(calendarRange(firstDate, "day", timeZone).from);
   const to = new Date(calendarRange(lastDate, "day", timeZone).from);
-  const [statusChanges, events, snapshots] = await Promise.all([
+  // Every plan-history read is bounded by an index (rule 3): session reschedules by
+  // their planned interval, due dates by the week's dates and then by task id, and the
+  // reschedule count by when it was recorded ([userId, recordedAt]).
+  const [statusChanges, events, sessionSnapshots, dueCandidates, rescheduled] = await Promise.all([
     prisma.taskStatusHistory.findMany({ where: { userId, changedAt: { gte: from, lt: to } }, select: { taskId: true, status: true, changedAt: true }, orderBy: { changedAt: "asc" } }),
     prisma.calendarEvent.findMany({ where: { userId, startAt: { lt: to }, endAt: { gt: from } }, select: { taskId: true, startAt: true, endAt: true } }),
-    prisma.personalTaskPlanHistory.findMany({ where: { userId, recordedAt: { lt: to } }, orderBy: [{ recordedAt: "desc" }, { id: "desc" }] }),
+    prisma.personalTaskPlanHistory.findMany({ where: { userId, changeType: "SESSION_RESCHEDULED", recordedAt: { lt: to }, plannedStartAt: { lt: to }, plannedEndAt: { gt: from } }, select: { taskId: true, plannedStartAt: true, plannedEndAt: true } }),
+    prisma.personalTaskPlanHistory.findMany({ where: { userId, changeType: { in: [...DUE_DATE_CHANGE_TYPES] }, taskDueDate: { gte: dateValue(firstDate), lt: dateValue(lastDate) }, recordedAt: { lt: to } }, select: { taskId: true } }),
+    prisma.personalTaskPlanHistory.count({ where: { userId, recordedAt: { gte: from, lt: to }, changeType: { in: ["DUE_DATE_CHANGED", "SESSION_RESCHEDULED"] } } }),
   ]);
+  // Only a task whose due date was set to one of the week's dates can have been due on one of them.
+  const dueRows = await dueDatesBefore(userId, [...new Set(dueCandidates.map(({ taskId }) => taskId))], to);
   const days = Array.from({ length: 7 }, (_, index) => shiftLocalDate(firstDate, index));
   const daily = days.map((date) => {
     const range = calendarRange(date, "day", timeZone);
     const start = Date.parse(range.from); const end = Date.parse(range.to);
     const dayPlanned = new Set<string>(events.filter((event) => event.taskId && event.startAt.getTime() < end && event.endAt.getTime() > start).map((event) => event.taskId!));
-    for (const snapshot of snapshots) if (snapshot.changeType === "SESSION_RESCHEDULED" && snapshot.taskId && snapshot.plannedStartAt && snapshot.plannedEndAt && snapshot.plannedStartAt.getTime() < end && snapshot.plannedEndAt.getTime() > start) dayPlanned.add(snapshot.taskId);
+    for (const snapshot of sessionSnapshots) if (snapshot.plannedStartAt && snapshot.plannedEndAt && snapshot.plannedStartAt.getTime() < end && snapshot.plannedEndAt.getTime() > start) dayPlanned.add(snapshot.taskId);
     const dueAtDay = new Map<string, Date | null>();
-    for (const snapshot of snapshots) if (snapshot.changeType !== "SESSION_RESCHEDULED" && snapshot.recordedAt < new Date(range.to) && !dueAtDay.has(snapshot.taskId)) dueAtDay.set(snapshot.taskId, snapshot.taskDueDate);
+    for (const row of dueRows) if (row.recordedAt < new Date(range.to) && !dueAtDay.has(row.taskId)) dueAtDay.set(row.taskId, row.taskDueDate);
     for (const [taskId, dueDate] of dueAtDay) if (dueDate?.toISOString().slice(0, 10) === date) dayPlanned.add(taskId);
     const done = new Set(statusChanges.filter((change) => change.status === "COMPLETED" && localDateAt(timeZone, change.changedAt) === date).map((change) => change.taskId));
     return { date, planned: dayPlanned.size, completed: [...done].filter((id) => dayPlanned.has(id)).length, completedActivity: done.size };
   });
-  const rescheduled = snapshots.filter((item) => item.recordedAt >= from && item.recordedAt < to && (item.changeType === "DUE_DATE_CHANGED" || item.changeType === "SESSION_RESCHEDULED")).length;
   const totalPlanned = daily.reduce((sum, item) => sum + item.planned, 0);
   const totalCompleted = daily.reduce((sum, item) => sum + item.completed, 0);
   return { days: daily, planned: totalPlanned, completed: totalCompleted, completionPercent: totalPlanned ? Math.round(totalCompleted / totalPlanned * 100) : 0, incomplete: daily.reduce((sum, item) => sum + item.planned - item.completed, 0), rescheduled, consistencyDays: daily.filter((item) => item.completedActivity > 0).length, actualTrackedMinutes: null as number | null };

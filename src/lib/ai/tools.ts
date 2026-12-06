@@ -188,16 +188,16 @@ const lifestyleTools: ToolDefinition[] = [
     execute: async (context, raw) => {
       await verifyLifestyleContext(context.userId);
       const args = goalInput.parse(raw);
-      const data = await listGoals(context.userId, { status: args.status, sort: "targetDate" });
+      const data = await listGoals(context.userId, { status: args.status, sort: "targetDate", limit: 12 });
       return { goals: data.goals.slice(0, 12).map(({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount }) => ({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount })) };
     },
   },
   {
     declaration: declarations.get_my_habits!, schema: habitInput,
     execute: async (context, raw) => {
-      await verifyLifestyleContext(context.userId);
+      const profile = await verifyLifestyleContext(context.userId);
       habitInput.parse(raw);
-      const { habits } = await listHabits(context.userId, context.timeZone ?? "Asia/Kolkata", { status: "ACTIVE" });
+      const { habits } = await listHabits(context.userId, effectiveTimeZone(profile.timeZone), { status: "ACTIVE", limit: 12 });
       return { habits: habits.slice(0, 12).map(({ title, description, frequency, weekdays, startTime, endTime, todayScheduled, completedToday, currentStreak, bestStreak, completionPercentage, eligibleDays, completedDays }) => ({ title, description, frequency, weekdays, time: startTime ? (endTime ? `${startTime}–${endTime}` : startTime) : "any time", todayScheduled, completedToday, currentStreak, bestStreak, completionPercentage, eligibleDays, completedDays })) };
     },
   },
@@ -256,8 +256,9 @@ const lifestyleTools: ToolDefinition[] = [
         getGoalDashboardData(context.userId, profile.timeZone),
         getHabitDashboardData(context.userId, profile.timeZone),
         listCalendarEvents(context.userId, dayRange.from, dayRange.to),
-        listGoals(context.userId, { status: "ACTIVE", sort: "targetDate" }),
-        listHabits(context.userId, profile.timeZone, { status: "ACTIVE" }),
+        // Bounded reads: the overview lists at most 10 goals, and today's habits come from the active ones.
+        listGoals(context.userId, { status: "ACTIVE", sort: "targetDate", limit: 10 }),
+        listHabits(context.userId, profile.timeZone, { status: "ACTIVE", limit: 50 }),
       ]);
       return buildDailyOverview({
         localDate: today,
