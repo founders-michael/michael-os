@@ -157,7 +157,8 @@ def test_a_planning_question_reads_its_sections_before_the_model_runs(client, sc
     provider = scripted([say("Your mornings start at 6:30 AM; I can propose sessions around Meeting 0 with the design team.")])
     calls: list[dict[str, Any]] = []
     final, _ = drive(client, start_body("Plan my week", allowedTools=TOOLS), lookups(calls))
-    assert [c["name"] for c in calls] == ["get_my_memories", "get_my_context"]
+    # The planner runs too (E6); its stubbed result here is the lookup stub's empty one.
+    assert [c["name"] for c in calls] == ["get_my_memories", "get_my_context", "prepare_schedule_proposal"]
     assert calls[1]["arguments"] == {"sections": list(INTENT_SECTIONS["plan"])}
     sent = provider.calls[0]["messages"][-1]["content"]
     assert "was read for this message" in sent and "6:30 AM" in sent and '"kind":"stated"' in sent

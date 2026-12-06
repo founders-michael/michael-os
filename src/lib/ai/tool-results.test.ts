@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calendarEventsForModel, localWhen, membersForModel, planNotMadeForModel, proposalForModel } from "@/lib/ai/tool-results";
+import { calendarEventsForModel, localMoment, localWhen, membersForModel, planNotMadeForModel, proposalForModel, sessionsForModel } from "@/lib/ai/tool-results";
 
 const proposal = {
   solverStatus: "OPTIMAL",
@@ -58,4 +58,11 @@ test("the directory is bounded", () => {
   const many = Array.from({ length: 150 }, (_, index) => ({ ...rows[1]!, name: `Member ${index}` }));
   assert.equal(membersForModel(many).length, 100);
   assert.equal(membersForModel(many, 5).length, 5);
+});
+
+test("a review's sessions and completions are told on the user's clock, never as UTC instants", () => {
+  assert.equal(localMoment("2026-12-07T09:10:00.000Z", "Asia/Kolkata"), "Mon, Dec 7, 2:40 PM");
+  assert.equal(localMoment(new Date("2026-12-07T23:30:00.000Z"), "Asia/Kolkata"), "Tue, Dec 8, 5:00 AM");
+  assert.deepEqual(sessionsForModel([{ startAt: new Date("2026-12-07T08:30:00.000Z"), endAt: "2026-12-07T10:30:00.000Z" }], "Asia/Kolkata"), ["Mon, Dec 7, 2:00 PM – 4:00 PM"]);
+  assert.deepEqual(sessionsForModel([], "Asia/Kolkata"), []);
 });

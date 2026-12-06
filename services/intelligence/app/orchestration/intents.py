@@ -12,6 +12,7 @@ told to use when it answers the question.
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 
 _FLAGS = re.IGNORECASE
 
@@ -69,3 +70,48 @@ def asks_for_priorities(message: str) -> bool:
 def context_intent(message: str) -> str | None:
     """The kind of question whose answer depends on the user's saved context, if any: plan, review, advice or about."""
     return next((kind for kind, patterns in CONTEXT_PATTERNS.items() if any(pattern.search(message) for pattern in patterns)), None)
+
+
+# E6. A request to plan the user's own time is answered by the deterministic planner, which the engine runs
+# before the model, so a schedule never depends on the model choosing the tool (the pre-Track 1 baseline:
+# the planner was never called). Only "plan / schedule <my time>" counts: "schedule a call for tomorrow" is
+# a calendar draft, and "plan a trip" is not a schedule. A month is not planned here (Track 2): the planner
+# takes up to 7 dates from today, and the instruction offers a week at a time.
+_WEEKDAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_TIME_OBJECT = r"(?:day|week|weekend|morning|afternoon|evening|tasks|work|time|today|tomorrow|tonight|" + "|".join(_WEEKDAY_NAMES) + r")"
+PLAN_REQUEST_PATTERNS = [
+    re.compile(rf"\b(?:plan|schedule|organi[sz]e|time[- ]?block|block out|map out|lay out)\s+(?:out\s+|up\s+)?(?:(?:for\s+)?me\s+)?(?:(?:for|my|the|this|next|rest of(?: the| my)?)\s+){{0,2}}{_TIME_OBJECT}\b", _FLAGS),
+]
+PLANNER_MAX_DATES = 7
+
+
+def asks_to_plan(message: str) -> bool:
+    return any(pattern.search(message) for pattern in PLAN_REQUEST_PATTERNS)
+
+
+def plan_dates(message: str, today: date) -> tuple[date, date] | None:
+    """The dates a planning request is about, within the planner's 7 days from today; None if it is not one."""
+    if not asks_to_plan(message):
+        return None
+    lower = message.lower()
+    if re.search(r"\bnext week\b", lower):
+        monday = today + timedelta(days=7 - today.weekday())
+        return monday, monday + timedelta(days=PLANNER_MAX_DATES - 1)
+    if re.search(r"\bweekend\b", lower):
+        if today.weekday() == 6:
+            return today, today
+        saturday = today + timedelta(days=(5 - today.weekday()) % 7)
+        return saturday, saturday + timedelta(days=1)
+    if re.search(r"\bweek\b", lower):
+        return today, today + timedelta(days=PLANNER_MAX_DATES - 1)
+    if re.search(r"\btomorrow\b", lower):
+        tomorrow = today + timedelta(days=1)
+        return tomorrow, tomorrow
+    for index, name in enumerate(_WEEKDAY_NAMES):
+        if re.search(rf"\b{name}\b", lower):
+            day = today + timedelta(days=(index - today.weekday()) % 7)
+            return day, day
+    if re.search(r"\b(today|tonight|my day|(this |my )?(morning|afternoon|evening))\b", lower):
+        return today, today
+    # "Schedule my tasks" with no date: the planner's whole window.
+    return today, today + timedelta(days=PLANNER_MAX_DATES - 1)

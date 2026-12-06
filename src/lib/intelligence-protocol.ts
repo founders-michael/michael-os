@@ -22,7 +22,8 @@ const activity = z.object({ name: z.string().max(80), status: z.enum(["completed
 const executeStep = z.object({
   action: z.literal("execute"),
   call: z.object({ id: z.string().min(1).max(160), name: z.string().min(1).max(128), arguments: z.unknown() }).strict(),
-  attempt: z.number().int().min(1).max(2),
+  /** 1 or 2 for the model's attempts; 0 for a lookup the engine runs before the model (a prefetch). */
+  attempt: z.number().int().min(0).max(2),
   /** Milliseconds left in the turn, by the engine's clock. */
   remainingMs: z.number().int().nonnegative(),
   state: z.string().min(1),
@@ -187,7 +188,9 @@ export async function driveIntelligenceTurn(input: {
         return {
           message: step.message,
           toolActivity: step.toolActivity,
-          clientPayloads: step.payloadAttempt === null ? [] : payloads.filter(({ attempt }) => attempt === step.payloadAttempt).map(({ payload }) => payload),
+          // The accepted attempt's payloads, and a prefetch's (attempt 0: the planner's proposal for a planning
+          // request), which belongs to whichever attempt is accepted. A withheld reply delivers none.
+          clientPayloads: step.payloadAttempt === null ? [] : payloads.filter(({ attempt }) => attempt === step.payloadAttempt || attempt === 0).map(({ payload }) => payload),
           ...(step.usage ? { usage: step.usage } : {}),
         };
       }

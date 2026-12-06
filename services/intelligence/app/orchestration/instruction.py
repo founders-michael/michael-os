@@ -43,6 +43,11 @@ def priority_context_note(tool: str, result: Any) -> str:
     return MICHAEL.text("priorityNote", tool=tool, result=js_json(result))
 
 
+def plan_context_note(dates: dict[str, str], result: Any) -> str:
+    """Attached when the message asks to plan the user's time (agent prefetch, intents.plan_dates)."""
+    return MICHAEL.text("planNote", from_date=dates["fromDate"], to_date=dates["toDate"], result=js_json(result))
+
+
 def personal_context_note(context: dict[str, Any]) -> str:
     """Attached when the question is about planning, reviewing or advice (agent prefetch, intents.py)."""
     return MICHAEL.text("contextNote", context=js_json(context))

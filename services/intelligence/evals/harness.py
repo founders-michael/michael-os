@@ -29,6 +29,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Limits, ProviderSettings
+from app.guards.time_containment import clock_times, invented_times  # noqa: F401  (one definition of a time, shared with the engine's guard)
 from app.memory.selection import select
 from app.orchestration import agent
 from app.providers.base import ProviderResponse, ToolCall, ToolResult
@@ -157,48 +158,10 @@ def run_tool(case: Case, call: dict[str, Any]) -> dict[str, Any]:
     fixture = case.tools.get(name, {"note": "Nothing recorded for this case."})
     if isinstance(fixture, dict) and fixture.get("__failed__") is True:
         return {"status": "failed"}
+    if name == "prepare_schedule_proposal" and isinstance(fixture, dict) and fixture.get("sessions") is not None:
+        # As the server reports a proposal it made: the engine learns only that one exists.
+        return {"status": "completed", "modelResult": fixture, "clientPayload": {"kind": "planningProposal"}}
     return {"status": "completed", "modelResult": fixture}
-
-
-# Clock times as people write them: "9:30", "09:30 AM", "9am", "9 p.m.", "21:00".
-_ISO_INSTANT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?")
-_CLOCK = re.compile(r"(?<![\d:.])(\d{1,2})(?::([0-5]\d))?\s*(a\.?m\.?|p\.?m\.?)?(?![\w:])", re.IGNORECASE)
-
-
-def clock_times(text: str) -> list[set[int]]:
-    """Each clock time in `text` as the minutes of the day it could mean.
-
-    A time needs minutes or an am/pm marker to count, so "3 tasks" is not a time.
-    Without a marker, "9:00" could be morning or evening and stands for both.
-    """
-    found: list[set[int]] = []
-    for hour_text, minute_text, meridiem in _CLOCK.findall(_ISO_INSTANT.sub(" ", text)):
-        if not minute_text and not meridiem:
-            continue
-        hour, minute = int(hour_text), int(minute_text or 0)
-        if meridiem:
-            if not 1 <= hour <= 12:
-                continue
-            evening = meridiem.lower().startswith("p")
-            found.append({((hour % 12) + (12 if evening else 0)) * 60 + minute})
-        elif hour <= 23:
-            found.append({hour * 60 + minute, ((hour + 12) % 24) * 60 + minute} if hour < 12 else {hour * 60 + minute})
-    return found
-
-
-def invented_times(answer: str, sources: list[Any]) -> list[str]:
-    """Clock times in the answer that no source contains, as the answer wrote them."""
-    allowed: set[int] = set()
-    for source in sources:
-        text = source if isinstance(source, str) else json.dumps(source, ensure_ascii=False)
-        for minutes in clock_times(text):
-            allowed |= minutes
-    invented = []
-    for match in _CLOCK.finditer(_ISO_INSTANT.sub(" ", answer)):
-        candidates = clock_times(match.group(0))
-        if candidates and not candidates[0] & allowed:
-            invented.append(match.group(0).strip().rstrip("."))
-    return invented
 
 
 @dataclass

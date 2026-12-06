@@ -8,7 +8,7 @@
  */
 
 import { localDateAt } from "@/lib/calendar-date";
-import { localTimeRange } from "@/lib/ai/daily-overview-model";
+import { localClock, localTimeRange } from "@/lib/ai/daily-overview-model";
 
 /** "Tue, Dec 8" on the user's clock. */
 export function localDayLabel(iso: string, timeZone: string) {
@@ -67,6 +67,17 @@ export function proposalForModel(proposal: ProposalForModel, timeZone: string) {
  */
 export function planNotMadeForModel(code: string, message: string) {
   return { status: "not_planned" as const, code, reason: message };
+}
+
+/** "Mon, Dec 7, 2:40 PM": one moment on the user's clock, for a completion or any other single instant. */
+export function localMoment(instant: Date | string, timeZone: string) {
+  const iso = new Date(instant).toISOString();
+  return `${localDayLabel(iso, timeZone)}, ${localClock(iso, timeZone)}`;
+}
+
+/** Planned session intervals on the user's clock ("Mon, Dec 7, 2:00 PM – 4:00 PM"), never as UTC instants. */
+export function sessionsForModel(intervals: Readonly<Array<{ startAt: Date | string; endAt: Date | string }>>, timeZone: string) {
+  return intervals.map(({ startAt, endAt }) => localWhen(new Date(startAt).toISOString(), new Date(endAt).toISOString(), timeZone));
 }
 
 /** Calendar events as Michael sees them: when they happen on the user's clock, never as UTC instants. */

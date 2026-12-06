@@ -26,11 +26,13 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, Callable
 
 from app.config import Limits, ProviderSettings
 from app.context.personal import INTENT_SECTIONS, fit_to_budget, parse_context
 from app.guards.figure_containment import check_figure_containment
+from app.guards.time_containment import check_time_containment
 from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
 from app.orchestration import intents
@@ -55,6 +57,12 @@ PRIORITY_PREFETCH_ID = "priority-prefetch"
 # model choosing get_my_context.
 CONTEXT_TOOL = "get_my_context"
 CONTEXT_PREFETCH_ID = "context-prefetch"
+# E6: a request to plan the user's own time runs the deterministic planner first, for the dates the request
+# names (intents.plan_dates), so session times only ever come from it.
+PLAN_PREFETCH_ID = "plan-prefetch"
+# Prefetches run before attempt 1, as attempt 0: what they hand the client (a planner proposal) is delivered
+# with whichever attempt's reply is accepted.
+PREFETCH_ATTEMPT = 0
 MEMORY_QUERY_MAX = 200
 
 
@@ -161,11 +169,13 @@ def _memory_messages(state: dict[str, Any]) -> list[dict[str, str]]:
     return _with_note(state["messages"], "\n\n".join(notes), user_only=True) if notes else state["messages"]
 
 
-def _seed_memories(state: dict[str, Any]) -> None:
-    """Prefetched results are sources of this reply: shown as used, and their figures may be repeated."""
+def _seed_prefetched(state: dict[str, Any]) -> None:
+    """Prefetched results are sources of this reply: shown as used, their figures and times may be repeated,
+    and a prefetched planner proposal is the reply's one proposal."""
     for prefetched in state.get("prefetchedSources") or []:
         state["turn"]["activity"].append({"name": prefetched["name"], "status": "completed"})
         state["turn"]["seen"].append(prefetched["result"])
+    state["turn"]["proposals"] += state.get("prefetchedProposals", 0)
 
 
 def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
@@ -187,6 +197,9 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
         intent = None
     if intent and CONTEXT_TOOL in state["allowedTools"]:
         queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
+    dates = intents.plan_dates(message, date.fromisoformat(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
+    if dates:
+        queue.append({"id": PLAN_PREFETCH_ID, "name": PROPOSAL_TOOL, "kind": "plan", "arguments": {"fromDate": dates[0].isoformat(), "toDate": dates[1].isoformat()}})
     return queue
 
 
@@ -194,7 +207,7 @@ def _execute_next_prefetch(state: dict[str, Any], ctx: StepContext) -> dict[str,
     item = state["prefetchQueue"].pop(0)
     state["phase"] = "prefetch"
     state["prefetch"] = item
-    return {"action": "execute", "call": {"id": item["id"], "name": item["name"], "arguments": item["arguments"]}, "attempt": 1, "remainingMs": _remaining_ms(state, ctx), "state": state}
+    return {"action": "execute", "call": {"id": item["id"], "name": item["name"], "arguments": item["arguments"]}, "attempt": PREFETCH_ATTEMPT, "remainingMs": _remaining_ms(state, ctx), "state": state}
 
 
 async def start(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
@@ -241,6 +254,14 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
             state["contextNotes"].append(inst.personal_context_note(fitted))
         elif outcome.get("status") == "completed":
             log.warning("[ai-agent] A context lookup did not match its contract; answering without it (%s).", state["correlationId"])
+    elif prefetch["kind"] == "plan":
+        if outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
+            bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
+            state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
+            state["contextNotes"].append(inst.plan_context_note(prefetch["arguments"], bounded))
+            # The reply's one proposal: the model may not prepare a second.
+            if (outcome.get("clientPayload") or {}).get("kind") == "planningProposal":
+                state["prefetchedProposals"] = 1
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
         bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
@@ -255,7 +276,7 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
 
 
 async def _first_model_call(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
-    _seed_memories(state)
+    _seed_prefetched(state)
     first = _with_note(_memory_messages(state), inst.FRESH_DATA_NOTE, user_only=True)
     response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
         model=ctx.settings.model, system_instruction=_system(state), messages=first,
@@ -404,22 +425,25 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
         text = safe_text(raw_text, max_chars)
         if not text:
             raise AgentError("INVALID_MODEL_RESPONSE")
-        containment = check_figure_containment(text, [*turn["seen"], *_user_stated(state)])
-        if containment.contained:
+        sources = [*turn["seen"], *_user_stated(state)]
+        containment = check_figure_containment(text, sources)
+        # E6: a clock time no tool result or user message gave is a made-up schedule; it is held to its sources too.
+        times = check_time_containment(text, sources)
+        if containment.contained and times.contained:
             review = review_write_claims(text, turn["draftKinds"])
             if review.corrected:
                 log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
             return _final(state, review.message, turn["activity"], 1, "corrected" if review.corrected else "answered")
         # A retry is a whole second turn: only worth it with most of the budget left.
-        # Logs carry how many figures were unsupported, never the figures: they come from user data.
+        # Logs carry how many figures and times were unsupported, never the values: they come from user data.
         if ctx.now_ms() - state["startedAt"] > state["limits"]["timeoutMs"] * inst.RETRY_BUDGET_FRACTION:
-            log.warning("[ai-agent] Withheld a reply with %d unsupported figure(s); no time to retry (%s).", len(containment.uncontained), state["correlationId"])
+            log.warning("[ai-agent] Withheld a reply with %d unsupported figure(s) and %d invented time(s); no time to retry (%s).", len(containment.uncontained), len(times.invented), state["correlationId"])
             return _final(state, inst.ungrounded_reply(state["product"]), turn["activity"], None, "withheld")
-        log.warning("[ai-agent] Retrying a reply with %d unsupported figure(s) (%s).", len(containment.uncontained), state["correlationId"])
+        log.warning("[ai-agent] Retrying a reply with %d unsupported figure(s) and %d invented time(s) (%s).", len(containment.uncontained), len(times.invented), state["correlationId"])
         state["firstActivity"] = turn["activity"]
         state["attempt"] = 2
         state["turn"] = _new_turn()
-        _seed_memories(state)
+        _seed_prefetched(state)
         retry = _with_note(_memory_messages(state), inst.GROUNDING_RETRY_NOTE, user_only=False)
         response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
             model=ctx.settings.model, system_instruction=_system(state), messages=retry,
@@ -429,7 +453,8 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
     if _expired(state, ctx):
         raise AgentError("REQUEST_TIMEOUT")
     text = "" if limited else safe_text(raw_text, max_chars)
-    if text and check_figure_containment(text, [*turn["seen"], *_user_stated(state)]).contained:
+    sources = [*turn["seen"], *_user_stated(state)]
+    if text and check_figure_containment(text, sources).contained and check_time_containment(text, sources).contained:
         review = review_write_claims(text, turn["draftKinds"])
         if review.corrected:
             log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])

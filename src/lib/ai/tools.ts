@@ -24,7 +24,7 @@ import { workTaskListQuerySchema } from "@/lib/work-task-validation";
 import { dailyReviewDateSchema } from "@/lib/daily-review-validation";
 import { hasProductPermission } from "@/lib/product-authorization";
 import { buildDraft, type DraftKind } from "@/lib/ai/draft-model";
-import { calendarEventsForModel, membersForModel, planNotMadeForModel, proposalForModel } from "@/lib/ai/tool-results";
+import { calendarEventsForModel, localMoment, membersForModel, planNotMadeForModel, proposalForModel, sessionsForModel } from "@/lib/ai/tool-results";
 import { buildDailyOverview } from "@/lib/ai/daily-overview-model";
 import { getPersonalTaskPriorities, getWorkTaskPriorities } from "@/lib/task-intelligence-service";
 import { priorityBreakdown, priorityWhy, type RankedPriority } from "@/lib/task-priority-format";
@@ -285,8 +285,9 @@ const lifestyleTools: ToolDefinition[] = [
         date: review.date,
         timeZone: review.timeZone,
         overview: review.overview,
-        plannedTasks: review.plannedTasks.slice(0, 30).map(({ task, statusAtSelectedDate, dueDateAtSelectedDate, plannedIntervals }) => ({ title: task.title, description: task.description, priority: task.priority, status: statusAtSelectedDate, dueDate: dueDateAtSelectedDate, plannedSessions: plannedIntervals.map(({ startAt, endAt }) => ({ startAt, endAt })) })),
-        completedCycles: review.completedTasks.slice(0, 40).map(({ task, completedAt }) => ({ title: task.title, completedAt })),
+        // Times on the user's clock, never UTC instants: Michael may state only times a tool gave him (E6).
+        plannedTasks: review.plannedTasks.slice(0, 30).map(({ task, statusAtSelectedDate, dueDateAtSelectedDate, plannedIntervals }) => ({ title: task.title, description: task.description, priority: task.priority, status: statusAtSelectedDate, dueDate: dueDateAtSelectedDate, plannedSessions: sessionsForModel(plannedIntervals, review.timeZone) })),
+        completedCycles: review.completedTasks.slice(0, 40).map(({ task, completedAt }) => ({ title: task.title, completedAt: localMoment(completedAt, review.timeZone) })),
         unfinishedTasks: review.missedTasks.slice(0, 30).map(({ task, statusAtSelectedDate, overdueAtSelectedDate, intentionallySkipped }) => ({ title: task.title, status: statusAtSelectedDate, overdue: overdueAtSelectedDate, intentionallySkipped })),
         time: review.time,
         weekly: { planned: review.weekly.planned, completed: review.weekly.completed, completionPercent: review.weekly.completionPercent, incomplete: review.weekly.incomplete, rescheduled: review.weekly.rescheduled, consistencyDays: review.weekly.consistencyDays, actualTrackedMinutes: review.weekly.actualTrackedMinutes },

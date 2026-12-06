@@ -195,3 +195,25 @@ test("the engine's trace is checked like the rest of the step", () => {
   assert.equal(intelligenceStepSchema.safeParse({ ...step, trace: { ...engineTrace, promptDigest: "not-a-digest" } }).success, false);
   assert.equal(intelligenceStepSchema.safeParse({ ...step, trace: { ...engineTrace, reply: "guessed" } }).success, false);
 });
+
+// ---------------------------------------------------------------- prefetched proposals (E6)
+
+test("a proposal the engine prefetched reaches the client with whichever attempt is accepted, and never with a withheld reply", async () => {
+  const proposal = { payloadKind: "planning-proposal", approvalToken: "signed" };
+  const planner = tool("prepare_schedule_proposal", async () => toolResultWithClientPayload({ status: "OPTIMAL" }, proposal), z.object({ fromDate: z.string(), toDate: z.string() }).strict());
+  const prefetch = execute({ id: "plan-prefetch", name: "prepare_schedule_proposal", arguments: { fromDate: "2026-12-08", toDate: "2026-12-14" } }, 0);
+  for (const [payloadAttempt, delivered] of [[1, 1], [2, 1], [null, 0]] as const) {
+    const fake = engine([prefetch, final("Here is the plan.", payloadAttempt)]);
+    const result = await driveIntelligenceTurn({ ...base, context: lifestyle, tools: [planner], executeTool: (t, args) => t.execute(lifestyle, args), postStep: fake.postStep });
+    assert.equal(result.clientPayloads.length, delivered, `payloadAttempt ${payloadAttempt}`);
+    // The engine learns only that a proposal exists: never its token or ids.
+    assert.deepEqual((fake.bodies[1] as { resume: { outcome: unknown } }).resume.outcome, { callId: "plan-prefetch", status: "completed", modelResult: { status: "OPTIMAL" }, clientPayload: { kind: "planningProposal" } });
+  }
+});
+
+test("an attempt outside 0 to 2 is refused", () => {
+  const step = { action: "execute", call: { id: "c1", name: "get_my_tasks", arguments: {} }, remainingMs: 1, state: "s" };
+  assert.equal(intelligenceStepSchema.safeParse({ ...step, attempt: 0 }).success, true);
+  assert.equal(intelligenceStepSchema.safeParse({ ...step, attempt: 3 }).success, false);
+  assert.equal(intelligenceStepSchema.safeParse({ ...step, attempt: -1 }).success, false);
+});
