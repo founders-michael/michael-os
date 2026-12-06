@@ -27,6 +27,45 @@ PRIORITY_PATTERNS = [
 
 PRIORITY_TOOLS = {"lifestyle": "get_task_priorities", "work": "get_work_task_priorities"}
 
+# E2. Questions that need what the user has saved about their life (get_my_context, app/context/personal.py):
+# planning their time, looking back at how it went, or asking for advice. Checked in this order; the first kind
+# that matches chooses the sections read.
+CONTEXT_PATTERNS: dict[str, list[re.Pattern[str]]] = {
+    # "Plan my week", "Help me organize tomorrow", "Build me a routine", "When should I study?", "Can I fit in a run?"
+    "plan": [
+        re.compile(r"\b(plan|organi[sz]e|structure|schedule|map out|block out|arrange|lay out)\b.{0,40}\b(day|week|weekend|morning|afternoon|evening|tomorrow|today|time|month)\b", _FLAGS),
+        re.compile(r"\b(routine|time[- ]?blocks?|timetable|daily plan|weekly plan)\b", _FLAGS),
+        re.compile(r"\bwhen (should|can|could|do) i\b", _FLAGS),
+        re.compile(r"\b(fit in|fit it in|squeeze in|make time for|find time for)\b", _FLAGS),
+    ],
+    # "How did I do this week?", "How was my day?", "Review my week", "What did I get done?"
+    "review": [
+        re.compile(r"\bhow (did|have) i (do|done|been doing|been)\b", _FLAGS),
+        re.compile(r"\bhow (was|is|has been) my (day|week|month)\b", _FLAGS),
+        re.compile(r"\b(review|reflect|recap|look back)\b", _FLAGS),
+        re.compile(r"\bwhat did i (get done|complete|finish|achieve|accomplish)\b", _FLAGS),
+        re.compile(r"\b(my|making) progress\b|\bam i on track\b", _FLAGS),
+    ],
+    # "Any advice?", "Should I take on another project?", "Help me balance work and health", "I'm overwhelmed"
+    "advice": [
+        re.compile(r"\b(advice|advise|recommend\w*|suggest\w*|tips?)\b", _FLAGS),
+        re.compile(r"\bshould i\b", _FLAGS),
+        re.compile(r"\bhelp me (decide|choose|balance|focus|improve|figure|get better)\b", _FLAGS),
+        re.compile(r"\b(balance|burn(ed|t)? ?out|overwhelm\w*|too much on my plate|stressed)\b", _FLAGS),
+    ],
+    # "What are my life priorities?", "What matters to me?", "What do you know about me?"
+    "about": [
+        re.compile(r"\bmy (life )?(priorities|values)\b", _FLAGS),
+        re.compile(r"\bwhat (matters|is important) (most )?to me\b", _FLAGS),
+        re.compile(r"\b(what do you know|tell me) about me\b|\bwho am i\b", _FLAGS),
+    ],
+}
+
 
 def asks_for_priorities(message: str) -> bool:
     return any(pattern.search(message) for pattern in PRIORITY_PATTERNS)
+
+
+def context_intent(message: str) -> str | None:
+    """The kind of question whose answer depends on the user's saved context, if any: plan, review, advice or about."""
+    return next((kind for kind, patterns in CONTEXT_PATTERNS.items() if any(pattern.search(message) for pattern in patterns)), None)

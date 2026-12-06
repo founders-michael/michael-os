@@ -24,11 +24,8 @@ def test_every_guidance_text_is_used_and_every_use_resolves():
 
 
 def test_a_note_is_chosen_by_the_result_and_goes_first():
-    context = catalog()["get_my_context"]
-    empty = context.guide({"preferredName": "Asha", "aboutTheUser": None, "lastUpdated": None})
-    written = context.guide({"preferredName": "Asha", "aboutTheUser": "I teach in the mornings.", "lastUpdated": "2026-12-01"})
-    assert list(empty) == ["note", "preferredName", "aboutTheUser", "lastUpdated"]
-    assert empty["note"] == GUIDANCE["contextEmpty"] and written["note"] == GUIDANCE["contextWritten"]
+    context = catalog()["get_my_context"].guide({"schemaVersion": 1, "asOf": {}, "sections": []})
+    assert list(context) == ["note", "schemaVersion", "asOf", "sections"] and context["note"] == GUIDANCE["personalContext"]
     proposal = catalog()["prepare_schedule_proposal"]
     assert "note" not in proposal.guide({"status": "OPTIMAL", "sessions": []})
     assert proposal.guide({"status": "not_planned", "code": "PLANNER_TIMEOUT", "reason": "r"})["note"] == GUIDANCE["planNotMade"]

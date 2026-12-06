@@ -228,10 +228,13 @@ def test_matching_memories_are_looked_up_and_attached_before_the_model_runs(clie
 
 def test_unmatched_memories_never_reach_the_model(client, scripted):
     provider = scripted([say("Here is your day.")])
-    run = memory_lookup([{"text": "I take my coffee black", "writtenOn": "2026-11-18", "aboutThisQuestion": False}])
+    memories = memory_lookup([{"text": "I take my coffee black", "writtenOn": "2026-11-18", "aboutThisQuestion": False}])
+    # A planning question also reads the user's context (E2); only that lookup is shown as used.
+    context = {"schemaVersion": 1, "asOf": {"date": "2026-11-18", "weekday": "WEDNESDAY", "time": "9:00 AM", "timeZone": "Asia/Kolkata"}, "sections": []}
+    run = lambda call: {"status": "completed", "modelResult": context} if call["name"] == "get_my_context" else memories(call)  # noqa: E731
     final, _ = drive(client, start_body("Plan my day", allowedTools=MEMORY_TOOLS), run)
     assert "coffee" not in provider.calls[0]["messages"][-1]["content"]
-    assert final["toolActivity"] == []
+    assert final["toolActivity"] == [{"name": "get_my_context", "status": "completed"}]
 
 
 def test_a_failed_lookup_never_blocks_the_answer(client, scripted):

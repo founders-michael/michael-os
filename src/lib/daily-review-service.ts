@@ -132,7 +132,11 @@ export async function getDailyReviewData(userId: string, timeZone: string, revie
   };
 }
 
-async function getWeeklyReviewSummary(userId: string, timeZone: string, firstDate: string) {
+/**
+ * Seven local days from `firstDate`: planned versus completed tasks, reschedules and active days, as the Daily
+ * Review defines them. Also Michael's "recent" context (personal-context-service.ts), so the two cannot disagree.
+ */
+export async function getWeeklyReviewSummary(userId: string, timeZone: string, firstDate: string) {
   const lastDate = shiftLocalDate(firstDate, 7);
   const from = new Date(calendarRange(firstDate, "day", timeZone).from);
   const to = new Date(calendarRange(lastDate, "day", timeZone).from);

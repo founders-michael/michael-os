@@ -43,6 +43,11 @@ def priority_context_note(tool: str, result: Any) -> str:
     return MICHAEL.text("priorityNote", tool=tool, result=js_json(result))
 
 
+def personal_context_note(context: dict[str, Any]) -> str:
+    """Attached when the question is about planning, reviewing or advice (agent prefetch, intents.py)."""
+    return MICHAEL.text("contextNote", context=js_json(context))
+
+
 def system_instruction(product: str, today: str, time_zone: str | None = None, display_name: str | None = None) -> str:
     return MICHAEL.compose(product, {
         "today": today,

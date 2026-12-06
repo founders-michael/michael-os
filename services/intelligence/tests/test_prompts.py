@@ -12,7 +12,7 @@ from app.prompts.registry import PromptSet, Section, trace_fields
 
 
 def test_every_placeholder_is_one_the_engine_fills():
-    assert MICHAEL.placeholders() == {"today", "zone", "name", "priority_tool", "owner", "memories", "tool", "result"}
+    assert MICHAEL.placeholders() == {"today", "zone", "name", "priority_tool", "owner", "memories", "tool", "result", "context"}
     assert CLASSIFY.placeholders() == {"key", "name", "description", "title", "categories", "record"}
 
 

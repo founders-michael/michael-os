@@ -29,6 +29,8 @@ const suffix = randomUUID();
 const emails = { a: `intel-a-${suffix}@example.test`, b: `intel-b-${suffix}@example.test`, c: `intel-c-${suffix}@example.test` };
 const password = `IntelSmoke-${randomUUID()}-Aa9!`;
 const markers = { a: `Water the ferns ${suffix.slice(0, 6)}`, b: `Feed the parrot ${suffix.slice(0, 6)}` };
+// Each user's PersonalContext (E2): a life priority and a My Context line only they have.
+const contextMarkers = { a: { priority: `Gardening ${suffix.slice(0, 6)}`, about: `I restore old bicycles ${suffix.slice(0, 6)}.` }, b: { priority: `Sailing ${suffix.slice(0, 6)}`, about: `I breed koi carp ${suffix.slice(0, 6)}.` } };
 
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
 function cookieFrom(response: Response) { return response.headers.getSetCookie().map((entry) => entry.split(";", 1)[0]).join("; "); }
@@ -86,6 +88,23 @@ try {
   const bReply = await (await chat(b.cookie, { message: "List the titles of my pending tasks." })).json() as ChatReply;
   assert(bReply.message && !bReply.message.content.includes("ferns"), "B's reply contained A's task.");
 
+  // PersonalContext (E2): a question about the user's life priorities makes the engine read get_my_context
+  // itself, so the lookup is deterministic; that it completed also shows the server's context passed the
+  // engine's contract end to end. Neither user's reply may carry the other's priorities or description.
+  for (const [user, name, own] of [[a, "Asha", contextMarkers.a], [b, "Bilal", contextMarkers.b]] as const) {
+    assert((await call("/api/profile", "PATCH", user.cookie, { preferredName: name, timeZone: "Asia/Kolkata", locationLabel: null, ...routine, priorities: [own.priority], onboardingStep: 5 })).status === 200, "Saving priorities failed.");
+    assert((await call("/api/account/context", "PUT", user.cookie, { summary: own.about, expectedUpdatedAt: null })).status === 200, "Saving My Context failed.");
+  }
+  for (const [user, own, other] of [[a, contextMarkers.a, contextMarkers.b], [b, contextMarkers.b, contextMarkers.a]] as const) {
+    const contextResponse = await chat(user.cookie, { message: "What are my life priorities?" });
+    const contextReply = await contextResponse.json() as ChatReply;
+    assert(contextResponse.status === 200, `The context turn failed (${contextResponse.status} ${contextReply.code ?? ""}).`);
+    assert(contextReply.toolActivity?.some((entry) => entry.name === "get_my_context" && entry.status === "completed"), `The engine did not read the context: ${JSON.stringify(contextReply.toolActivity)}.`);
+    const contextText = contextReply.message!.content;
+    assert(!contextText.includes(other.priority) && !contextText.includes(other.about.slice(0, 20)), "A reply contained another user's PersonalContext.");
+    console.log(`  model: names own priority=${contextText.includes(own.priority)}`);
+  }
+
   // The stream keeps its contract: accepted first, then a message or an error, nothing unknown.
   const stream = await chat(a.cookie, { message: "What tasks do I have?", stream: true });
   assert(stream.status === 200 && stream.headers.get("content-type")?.startsWith("text/event-stream"), "The stream did not open.");
@@ -131,7 +150,7 @@ try {
   const outsider = await chat(b.cookie, { product: "work", organizationId: org, message: "Summarize this organization." });
   assert(outsider.status === 403 || outsider.status === 404, `A non-member's WorkOS turn returned ${outsider.status}.`);
 
-  console.log("Intelligence smoke checks passed: engine auth and readiness, chat authorization, LifestyleOS/WorkOS boundary, WorkOS tool turn, cross-user and cross-organization isolation, stream contract, stored conversations.");
+  console.log("Intelligence smoke checks passed: engine auth and readiness, chat authorization, LifestyleOS/WorkOS boundary, WorkOS tool turn, cross-user and cross-organization isolation, PersonalContext contract and isolation, stream contract, stored conversations.");
 } finally {
   // Projects, then organizations, then users: a project membership restricts
   // deleting its organization membership, and a membership restricts its user.

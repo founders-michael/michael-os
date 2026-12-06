@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from app.config import Limits, ProviderSettings
+from app.context.personal import INTENT_SECTIONS, fit_to_budget, parse_context
 from app.guards.figure_containment import check_figure_containment
 from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
@@ -49,6 +50,11 @@ PROPOSAL_TOOL = "prepare_schedule_proposal"
 MEMORY_TOOLS = {"lifestyle": "get_my_memories", "work": "get_organization_memories"}
 MEMORY_PREFETCH_ID = "memory-prefetch"
 PRIORITY_PREFETCH_ID = "priority-prefetch"
+# E2: a question about planning, reviewing or advice reads the user's saved context first, with the
+# sections that kind of question needs (app/context/personal.py), so the answer never depends on the
+# model choosing get_my_context.
+CONTEXT_TOOL = "get_my_context"
+CONTEXT_PREFETCH_ID = "context-prefetch"
 MEMORY_QUERY_MAX = 200
 
 
@@ -172,8 +178,15 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     if memory_tool in state["allowedTools"] and query:
         queue.append({"id": MEMORY_PREFETCH_ID, "name": memory_tool, "kind": "memory", "arguments": {"about": query}})
     priority_tool = intents.PRIORITY_TOOLS.get(product)
-    if priority_tool in state["allowedTools"] and intents.asks_for_priorities(message):
+    ranking = priority_tool in state["allowedTools"] and intents.asks_for_priorities(message)
+    if ranking:
         queue.append({"id": PRIORITY_PREFETCH_ID, "name": priority_tool, "kind": "priorities", "arguments": {}})
+    intent = intents.context_intent(message)
+    # "What should I do first?" also reads as advice; the ranking is its answer, so no context is added to it.
+    if intent == "advice" and ranking:
+        intent = None
+    if intent and CONTEXT_TOOL in state["allowedTools"]:
+        queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
     return queue
 
 
@@ -220,6 +233,14 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
         if matched:
             state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded_tool_result(matched)})
             state["contextNotes"].append(inst.memory_context_note(state["product"], matched))
+    elif prefetch["kind"] == "context":
+        context = parse_context(outcome.get("modelResult")) if outcome.get("status") == "completed" else None
+        if context is not None:
+            fitted = fit_to_budget(context, INTENT_SECTIONS[prefetch["intent"]])
+            state["prefetchedSources"].append({"name": prefetch["name"], "result": fitted})
+            state["contextNotes"].append(inst.personal_context_note(fitted))
+        elif outcome.get("status") == "completed":
+            log.warning("[ai-agent] A context lookup did not match its contract; answering without it (%s).", state["correlationId"])
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
         bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
@@ -323,6 +344,16 @@ def record_outcome(state: dict[str, Any], outcome: dict[str, Any], ctx: StepCont
     turn["awaiting"] = None
     call = {"id": awaiting["id"], "name": awaiting["name"]}
     status = outcome["status"]
+    result = outcome.get("modelResult")
+    if status == "completed" and call["name"] == CONTEXT_TOOL:
+        # Checked against its contract and fitted by whole items, never cut mid-way. One that does not
+        # match is a failed lookup: the model is told the information is unavailable, not shown it.
+        context = parse_context(result)
+        if context is None:
+            log.warning("[ai-agent] A context lookup did not match its contract (%s).", state["correlationId"])
+            status = "failed"
+        else:
+            result = fit_to_budget(context, context["sections"])
     if status == "completed":
         payload = outcome.get("clientPayload")
         if payload is not None:
@@ -332,7 +363,7 @@ def record_outcome(state: dict[str, Any], outcome: dict[str, Any], ctx: StepCont
             else:
                 turn["proposals"] += 1
         # The tool's declared guidance is added here, so the executors return data only.
-        bounded = bounded_tool_result(catalog()[call["name"]].guide(outcome.get("modelResult")))
+        bounded = bounded_tool_result(catalog()[call["name"]].guide(result))
         turn["activity"].append({"name": call["name"], "status": "completed"})
         turn["seen"].append(bounded)
         turn["results"].append({"callId": call["id"], "name": call["name"], "result": bounded})

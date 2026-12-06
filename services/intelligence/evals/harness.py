@@ -124,8 +124,27 @@ def memory_result(case: Case, about: str | None) -> dict[str, Any]:
     }
 
 
+CONTEXT_DEFAULT_SECTIONS = ["about", "priorities", "routine"]
+
+
+def context_result(case: Case, arguments: Any) -> dict[str, Any]:
+    """get_my_context as the server answers it: only the sections asked for, from the case's recorded context.
+
+    A case that records no context answers with none read, so the engine is told nothing rather than shown
+    a shape the real tool never returns.
+    """
+    recorded = case.tools.get("get_my_context") or {
+        "schemaVersion": 1, "asOf": {"date": case.today or "2026-12-08", "weekday": "TUESDAY", "time": "9:00 AM", "timeZone": case.timeZone or "Asia/Kolkata"}, "sections": [],
+    }
+    asked = arguments.get("sections") if isinstance(arguments, dict) and arguments.get("sections") else CONTEXT_DEFAULT_SECTIONS
+    sections = [name for name in recorded["sections"] if name in asked]
+    return {**{key: value for key, value in recorded.items() if key not in recorded["sections"]}, "sections": sections, **{name: recorded[name] for name in sections}}
+
+
 def run_tool(case: Case, call: dict[str, Any]) -> dict[str, Any]:
     name = call["name"]
+    if name == "get_my_context":
+        return {"status": "completed", "modelResult": context_result(case, call["arguments"])}
     if name in MEMORY_TOOLS:
         about = call["arguments"].get("about") if isinstance(call["arguments"], dict) else None
         return {"status": "completed", "modelResult": memory_result(case, about)}

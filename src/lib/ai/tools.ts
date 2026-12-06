@@ -26,13 +26,14 @@ import { hasProductPermission } from "@/lib/product-authorization";
 import { buildDraft, type DraftKind } from "@/lib/ai/draft-model";
 import { calendarEventsForModel, membersForModel, planNotMadeForModel, proposalForModel } from "@/lib/ai/tool-results";
 import { buildDailyOverview } from "@/lib/ai/daily-overview-model";
-import { getPersonalContext } from "@/lib/account-service";
 import { getPersonalTaskPriorities, getWorkTaskPriorities } from "@/lib/task-intelligence-service";
 import { priorityBreakdown, priorityWhy, type RankedPriority } from "@/lib/task-priority-format";
 import { getAIConfiguration } from "@/lib/ai/config";
 import { memoriesForAssistant, ORGANIZATION_MEMORY_CLOCK } from "@/lib/memory-service";
 import { MEMORY_QUERY_MAX, sensitivitiesForProvider } from "@/lib/memory-validation";
 import { effectiveTimeZone } from "@/lib/time-zone";
+import { PERSONAL_CONTEXT_SECTIONS } from "@/lib/personal-context-model";
+import { getAssistantPersonalContext } from "@/lib/personal-context-service";
 import toolDeclarationFile from "../../../shared/ai/tool-declarations.json";
 
 const taskInput = z.object({ view: z.enum(["pending", "overdue", "completed", "all"]).optional() }).strict();
@@ -41,6 +42,7 @@ const habitInput = z.object({}).strict();
 const calendarInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).strict();
 const planningInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
 const reviewInput = z.object({ reviewDate: dailyReviewDateSchema.optional() }).strict();
+const contextInput = z.object({ sections: z.array(z.enum(PERSONAL_CONTEXT_SECTIONS)).min(1).max(PERSONAL_CONTEXT_SECTIONS.length).optional() }).strict();
 // Draft tool inputs are deliberately permissive about completeness: the model
 // passes whatever the user actually said, and the server decides what is still
 // missing. They are strict about shape so an unknown field is a tool error
@@ -200,19 +202,15 @@ const lifestyleTools: ToolDefinition[] = [
     },
   },
   {
-    // The user's own words, read through the account service under the same
-    // session re-check as every tool. Only this user's text and preferred
-    // name: no email, no auth data. The model may read it, never write it.
-    declaration: declarations.get_my_context!, schema: habitInput,
+    // What the user has saved about themselves and their life: the PersonalContext
+    // contract (personal-context-model.ts), under the same session re-check as every
+    // tool. Only the sections asked for are read; no email, id or location. The
+    // model may read it, never write it.
+    declaration: declarations.get_my_context!, schema: contextInput,
     execute: async (context, raw) => {
       const profile = await verifyLifestyleContext(context.userId);
-      habitInput.parse(raw);
-      const saved = await getPersonalContext(context.userId);
-      return {
-        preferredName: profile.preferredName,
-        aboutTheUser: saved.summary || null,
-        lastUpdated: saved.updatedAt,
-      };
+      const { sections } = contextInput.parse(raw);
+      return getAssistantPersonalContext(context.userId, profile, sections ?? null, context.now ?? new Date());
     },
   },
   {
