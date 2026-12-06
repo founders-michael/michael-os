@@ -34,6 +34,7 @@ from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
 from app.orchestration import intents
 from app.orchestration.text import bounded_tool_result, safe_text, utf16_slice
+from app.prompts.registry import trace_fields
 from app.providers.base import Provider, ProviderError, ProviderResponse, ToolResult
 from app.tools.catalog import ToolDeclaration, arguments_have_valid_shape, catalog, tools_for
 
@@ -69,7 +70,7 @@ def _new_turn() -> dict[str, Any]:
     return {
         "activity": [], "seen": [], "draftKinds": [], "proposals": 0,
         "totalCalls": 0, "iteration": 0,
-        "continuation": None, "usage": None,
+        "continuation": None,
         "pending": [], "cursor": 0, "results": [], "awaiting": None,
     }
 
@@ -102,10 +103,25 @@ def _with_note(messages: list[dict[str, str]], note: str, user_only: bool) -> li
     return [*messages[:-1], {"role": last["role"], "content": f"{last['content']}\n\n{note}"}]
 
 
-def _final(message: str, activity: list[dict[str, str]], payload_attempt: int | None, usage: dict[str, int] | None = None) -> dict[str, Any]:
+def _trace(state: dict[str, Any]) -> dict[str, Any]:
+    # Pre-trace states (a turn in flight across a deploy) start counting from here.
+    return state.setdefault("trace", {"modelCalls": 0, "modelMs": 0, "usage": {}})
+
+
+def _final(state: dict[str, Any], message: str, activity: list[dict[str, str]], payload_attempt: int | None, reply: str) -> dict[str, Any]:
+    """The reviewed answer, with the turn's trace: which prompt, provider and model, how many calls, how long.
+
+    `usage` is the whole reply's: every model call, both attempts, the withheld ones included.
+    `reply` is what the guards decided: answered, corrected (a false save claim replaced), withheld, lookup_limit.
+    """
+    trace = _trace(state)
     response: dict[str, Any] = {"action": "final", "message": message, "toolActivity": activity, "payloadAttempt": payload_attempt}
-    if usage:
-        response["usage"] = usage
+    if trace["usage"]:
+        response["usage"] = dict(trace["usage"])
+    response["trace"] = {
+        **trace_fields(inst.PROMPT), "provider": state["provider"], "model": state["model"],
+        "attempts": state["attempt"], "modelCalls": trace["modelCalls"], "modelMs": trace["modelMs"], "reply": reply,
+    }
     return response
 
 
@@ -113,12 +129,20 @@ async def _call_model(state: dict[str, Any], ctx: StepContext, call: Callable[[f
     """A provider call bounded by the turn's deadline; a failure after it is a timeout."""
     if _expired(state, ctx):
         raise AgentError("REQUEST_TIMEOUT")
+    trace = _trace(state)
+    started = ctx.now_ms()
     try:
-        return await call(_remaining_s(state, ctx))
+        response = await call(_remaining_s(state, ctx))
     except Exception:
         if _expired(state, ctx):
             raise AgentError("REQUEST_TIMEOUT") from None
         raise
+    trace["modelCalls"] += 1
+    trace["modelMs"] += max(0, ctx.now_ms() - started)
+    for key, value in (response.usage or {}).items():
+        if isinstance(value, int) and value >= 0:
+            trace["usage"][key] = trace["usage"].get(key, 0) + value
+    return response
 
 
 def _latest_user_message(state: dict[str, Any]) -> str:
@@ -231,13 +255,13 @@ def new_state(*, product: str, time_zone: str | None, display_name: str | None, 
         # What the user said may be repeated back; Michael's own earlier replies may not.
         "userStated": [m["content"] for m in messages if m["role"] == "user"],
         "attempt": 1, "firstActivity": None, "turn": _new_turn(), "phase": "model",
+        "trace": {"modelCalls": 0, "modelMs": 0, "usage": {}},
     }
 
 
 async def _advance(state: dict[str, Any], response: ProviderResponse, ctx: StepContext) -> dict[str, Any]:
     turn = state["turn"]
     turn["continuation"] = response.continuation
-    turn["usage"] = response.usage
     if not response.tool_calls:
         return await _finish_turn(state, response.text, ctx, limited=False)
     limits = state["limits"]
@@ -343,7 +367,7 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
     max_chars = state["limits"]["maxOutputChars"]
     if state["attempt"] == 1:
         if limited:
-            return _final(inst.LOOKUP_LIMIT, turn["activity"], 1)
+            return _final(state, inst.LOOKUP_LIMIT, turn["activity"], 1, "lookup_limit")
         if _expired(state, ctx):
             raise AgentError("REQUEST_TIMEOUT")
         text = safe_text(raw_text, max_chars)
@@ -354,12 +378,12 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
             review = review_write_claims(text, turn["draftKinds"])
             if review.corrected:
                 log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
-            return _final(review.message, turn["activity"], 1, turn["usage"])
+            return _final(state, review.message, turn["activity"], 1, "corrected" if review.corrected else "answered")
         # A retry is a whole second turn: only worth it with most of the budget left.
         # Logs carry how many figures were unsupported, never the figures: they come from user data.
         if ctx.now_ms() - state["startedAt"] > state["limits"]["timeoutMs"] * inst.RETRY_BUDGET_FRACTION:
             log.warning("[ai-agent] Withheld a reply with %d unsupported figure(s); no time to retry (%s).", len(containment.uncontained), state["correlationId"])
-            return _final(inst.ungrounded_reply(state["product"]), turn["activity"], None)
+            return _final(state, inst.ungrounded_reply(state["product"]), turn["activity"], None, "withheld")
         log.warning("[ai-agent] Retrying a reply with %d unsupported figure(s) (%s).", len(containment.uncontained), state["correlationId"])
         state["firstActivity"] = turn["activity"]
         state["attempt"] = 2
@@ -378,9 +402,9 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
         review = review_write_claims(text, turn["draftKinds"])
         if review.corrected:
             log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
-        return _final(review.message, turn["activity"], 2, turn["usage"])
+        return _final(state, review.message, turn["activity"], 2, "corrected" if review.corrected else "answered")
     log.warning("[ai-agent] Withheld a reply whose figures no tool result supports (%s).", state["correlationId"])
-    return _final(inst.ungrounded_reply(state["product"]), state["firstActivity"] or [], None)
+    return _final(state, inst.ungrounded_reply(state["product"]), state["firstActivity"] or [], None, "withheld")
 
 
 async def run_step(state: dict[str, Any], ctx: StepContext, outcome: dict[str, Any] | None) -> dict[str, Any]:

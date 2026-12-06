@@ -231,3 +231,51 @@ def test_a_withheld_work_reply_names_only_organization_data(client, scripted):
     final, _ = drive(client, start_body("How risky is the launch?", product="work", allowedTools=["get_organization_overview"], timeZone=None, displayName=None), never_runs)
     assert final["message"] == UNGROUNDED_REPLY_WORK
     assert "habits" not in final["message"] and "calendar" not in final["message"]
+
+
+# --- the trace: which prompt, model and attempts produced a reply, and what it cost -------------
+
+def test_the_trace_sums_every_model_call_and_names_the_prompt(client, scripted):
+    from app.prompts.michael import MICHAEL
+
+    scripted([
+        say(INVENTED_ROUTINE, {"inputTokens": 100, "outputTokens": 20}),
+        call(("get_daily_overview", {})),
+        say("Work hours 10:00 AM – 6:00 PM. Your goal is at 30%.", {"inputTokens": 300, "outputTokens": 30}),
+    ])
+    final, _ = drive(client, start_body("What is my routine?"), lambda c: completed({"routine": {"workHours": "10:00 AM – 6:00 PM"}, "goals": [{"progressPercent": 30}]}))
+    # Both attempts' calls are counted, the withheld first answer included (the call without usage adds none).
+    assert final["usage"] == {"inputTokens": 400, "outputTokens": 50}
+    trace = final["trace"]
+    assert (trace["promptVersion"], trace["promptDigest"]) == (MICHAEL.version, MICHAEL.digest()[:12])
+    assert (trace["attempts"], trace["modelCalls"], trace["reply"]) == (2, 3, "answered")
+
+
+@pytest.mark.parametrize(("script", "reply"), [
+    ([say(INVENTED_ROUTINE), say(INVENTED_ROUTINE)], "withheld"),
+    ([say("I've added the task for you.")], "corrected"),
+])
+def test_the_trace_says_what_the_guards_decided(client, scripted, script, reply):
+    scripted(script)
+    final, _ = drive(client, start_body("Add a task"), never_runs)
+    assert final["trace"]["reply"] == reply and "usage" not in final
+
+
+def test_a_lookup_limit_is_traced_as_one(client, scripted, monkeypatch):
+    monkeypatch.setenv("AI_MAX_TOOL_CALLS", "1")
+    scripted([call(("get_my_tasks", {}), ("get_my_goals", {}))])
+    final, _ = drive(client, start_body(), never_runs)
+    assert final["message"] == LOOKUP_LIMIT and final["trace"]["reply"] == "lookup_limit" and final["trace"]["modelCalls"] == 1
+
+
+def test_a_turn_sealed_before_the_trace_existed_still_finishes(client, scripted):
+    from app.security.state_seal import seal, unseal
+
+    scripted([call(("get_my_tasks", {})), say("You have no tasks.")])
+    first = client.post("/v1/agent/step", headers=AUTH, json=start_body()).json()
+    legacy = unseal(first["state"])
+    del legacy["trace"]
+    resume = {"state": seal(legacy), "outcome": {"callId": first["call"]["id"], "status": "completed", "modelResult": {"tasks": []}}}
+    compose = client.post("/v1/agent/step", headers=AUTH, json={"schemaVersion": 1, "correlationId": "corr-12345678", "resume": resume}).json()
+    final = client.post("/v1/agent/step", headers=AUTH, json={"schemaVersion": 1, "correlationId": "corr-12345678", "resume": {"state": compose["state"]}}).json()
+    assert final["message"] == "You have no tasks." and final["trace"]["modelCalls"] == 1
