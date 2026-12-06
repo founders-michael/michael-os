@@ -89,6 +89,13 @@ TEXTS = {
         "Records are their saved data as it is now, and computed figures summarize their history. "
         "Base the answer on it, copying its times, dates and numbers exactly. A section not listed was not read; call get_my_context for it if the answer needs it."
     ),
+    # E6: the retry note when the reply stated a clock time no source gave. A tool call cannot supply a time the
+    # model must not compute, so this note asks for honesty instead of another lookup.
+    "timeRetry": "(Your previous answer stated clock times that are not in any tool result or the user's message. Do not convert, compute or suggest times: use only times a tool or the user gave, and when the user needs a time you do not have, say so plainly. Task session times come only from the planner.)",
+    # Attached when the message asks to plan a month (intents.asks_to_plan_month): the planner is not run for it.
+    "monthNote": "The user asked to plan a month. The planner plans up to 7 days at a time, so a month cannot be planned in one go: say so, and offer to plan this week now and the next one after. Do not lay out the month's weeks or days yourself.",
+    # Attached when the planner prefetch failed (it was unreachable or timed out).
+    "planFailedNote": "The user asked to plan their time, but the planner could not be run for this message. Tell them no plan could be made right now and that they can try again shortly. Do not suggest times or a schedule of your own.",
     # Attached when the message asks to plan the user's time (agent prefetch, intents.plan_dates; E6).
     "planNote": (
         "The user asked to plan their time, so the planner was run for this message, for ${from_date} to ${to_date}: ${result}. "

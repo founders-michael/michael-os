@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from app.orchestration import agent
-from app.orchestration.instruction import FRESH_DATA_NOTE, GROUNDING_RETRY_NOTE, LOOKUP_LIMIT, UNGROUNDED_REPLY, UNGROUNDED_REPLY_WORK
+from app.orchestration.instruction import FRESH_DATA_NOTE, GROUNDING_RETRY_NOTE, LOOKUP_LIMIT, TIME_RETRY_NOTE, UNGROUNDED_REPLY, UNGROUNDED_REPLY_WORK
 from app.providers.base import ProviderError
 from conftest import AUTH, call, drive, say, start_body
 
@@ -150,9 +150,17 @@ def test_an_ungrounded_reply_is_retried_then_accepted_once_grounded(client, scri
     provider = scripted([say(INVENTED_ROUTINE), call(("get_daily_overview", {})), say("Work hours 10:00 AM – 6:00 PM. Your goal is at 30%.")])
     final, _ = drive(client, start_body("What is my routine?"), lambda c: completed({"routine": {"workHours": "10:00 AM – 6:00 PM"}, "goals": [{"progressPercent": 30}]}))
     assert final["message"] == "Work hours 10:00 AM – 6:00 PM. Your goal is at 30%."
-    assert provider.calls[1]["messages"][-1]["content"].endswith(GROUNDING_RETRY_NOTE)
+    # The invented routine stated made-up times, so the retry asks for honesty rather than another lookup.
+    assert provider.calls[1]["messages"][-1]["content"].endswith(TIME_RETRY_NOTE)
     assert final["toolActivity"] == [{"name": "get_daily_overview", "status": "completed"}]
     assert final["payloadAttempt"] == 2
+
+
+def test_a_reply_with_unsupported_figures_but_no_times_gets_the_grounding_note(client, scripted):
+    provider = scripted([say("Your goal is at 64%."), call(("get_my_goals", {})), say("Your goal is at 30%.")])
+    final, _ = drive(client, start_body("How is my goal going?"), lambda c: completed({"goals": [{"progressPercent": 30}]}))
+    assert provider.calls[1]["messages"][-1]["content"].endswith(GROUNDING_RETRY_NOTE)
+    assert final["message"] == "Your goal is at 30%."
 
 
 def test_a_reply_that_stays_ungrounded_is_withheld(client, scripted):

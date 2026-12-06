@@ -26,7 +26,11 @@ INTENT_SECTIONS: dict[str, tuple[str, ...]] = {
     "plan": ("routine", "availability", "calendar", "tasks", "habits", "priorities", "goals", "about"),
     "review": ("recent", "goals", "habits", "tasks", "priorities"),
     "advice": ("about", "priorities", "goals", "routine", "habits", "tasks"),
+    "goals": ("goals", "tasks", "priorities"),
     "about": ("about", "priorities", "routine"),
+    # A planning request the planner answers: its proposal already covers tasks, calendar, availability and
+    # habits, so the context adds only who the user is and their anchors (and keeps a local model's prompt short).
+    "schedule": ("routine", "priorities", "about"),
 }
 # Under the 8,000-character tool-result bound with room for the guidance note, so a context is shortened by
 # whole items and sections, never cut mid-way.

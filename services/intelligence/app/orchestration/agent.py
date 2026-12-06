@@ -177,6 +177,7 @@ def _seed_prefetched(state: dict[str, Any]) -> None:
     for prefetched in state.get("prefetchedSources") or []:
         state["turn"]["activity"].append({"name": prefetched["name"], "status": "completed"})
         state["turn"]["seen"].append(prefetched["result"])
+    state["turn"]["seen"].extend(state.get("engineFacts") or [])
     state["turn"]["proposals"] += state.get("prefetchedProposals", 0)
 
 
@@ -199,9 +200,12 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     # "What should I do first?" also reads as advice; the ranking is its answer, so no context is added to it.
     if intent == "advice" and ranking:
         intent = None
+    dates = intents.plan_dates(message, date.fromisoformat(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
+    # When the planner answers a planning request, its proposal covers tasks, calendar, availability and habits.
+    if dates and intent == "plan":
+        intent = "schedule"
     if intent and CONTEXT_TOOL in state["allowedTools"]:
         queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
-    dates = intents.plan_dates(message, date.fromisoformat(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
     if dates:
         queue.append({"id": PLAN_PREFETCH_ID, "name": PROPOSAL_TOOL, "kind": "plan", "arguments": {"fromDate": dates[0].isoformat(), "toDate": dates[1].isoformat()}})
     return queue
@@ -219,6 +223,12 @@ async def start(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
     state["prefetchQueue"] = _prefetch_queue(state)
     state["contextNotes"] = []
     state["prefetchedSources"] = []
+    # Facts the engine itself tells the model (the planner's 7-day limit) are sources too, like a tool result.
+    state["engineFacts"] = []
+    # A month is not planned (Track 2): the planner takes 7 days, so Michael is told to offer a week instead.
+    if PROPOSAL_TOOL in state["allowedTools"] and intents.asks_to_plan_month(_latest_user_message(state)):
+        state["contextNotes"].append(inst.MONTH_NOTE)
+        state["engineFacts"].append(inst.MONTH_NOTE)
     if state["prefetchQueue"]:
         return _execute_next_prefetch(state, ctx)
     return await _first_model_call(state, ctx)
@@ -266,6 +276,10 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
             # The reply's one proposal: the model may not prepare a second.
             if (outcome.get("clientPayload") or {}).get("kind") == "planningProposal":
                 state["prefetchedProposals"] = 1
+        else:
+            # The planner was unreachable or timed out: Michael says so instead of planning on his own.
+            state["contextNotes"].append(inst.PLAN_FAILED_NOTE)
+            state.setdefault("engineFacts", []).append(inst.PLAN_FAILED_NOTE)
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
         bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
@@ -448,7 +462,9 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
         state["attempt"] = 2
         state["turn"] = _new_turn()
         _seed_prefetched(state)
-        retry = _with_note(_memory_messages(state), inst.GROUNDING_RETRY_NOTE, user_only=False)
+        # A made-up time cannot be fixed by another lookup: that retry asks for honesty instead.
+        retry_note = inst.GROUNDING_RETRY_NOTE if times.contained else inst.TIME_RETRY_NOTE
+        retry = _with_note(_memory_messages(state), retry_note, user_only=False)
         response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
             model=ctx.settings.model, system_instruction=_system(state), messages=retry,
             tools=[d.for_model() for d in _declarations(state)], timeout_s=timeout))

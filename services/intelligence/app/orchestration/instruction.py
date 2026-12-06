@@ -17,6 +17,9 @@ PROMPT = MICHAEL
 
 FRESH_DATA_NOTE = MICHAEL.text("freshData")
 GROUNDING_RETRY_NOTE = MICHAEL.text("groundingRetry")
+TIME_RETRY_NOTE = MICHAEL.text("timeRetry")
+MONTH_NOTE = MICHAEL.text("monthNote")
+PLAN_FAILED_NOTE = MICHAEL.text("planFailedNote")
 UNGROUNDED_REPLY = MICHAEL.text("ungroundedReply.lifestyle")
 UNGROUNDED_REPLY_WORK = MICHAEL.text("ungroundedReply.work")
 LOOKUP_LIMIT = MICHAEL.text("lookupLimit")

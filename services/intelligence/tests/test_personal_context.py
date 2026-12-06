@@ -51,7 +51,7 @@ def assert_mirrors(cls: type[BaseModel], node: dict[str, Any], path: str) -> Non
 def test_the_pydantic_mirror_matches_the_shared_schema():
     assert_mirrors(PersonalContext, SCHEMA, "context")
     assert tuple(SCHEMA["$defs"]["sectionName"]["enum"]) == SECTIONS
-    assert set(INTENT_SECTIONS) == {"plan", "review", "advice", "about"} and all(set(sections) <= set(SECTIONS) for sections in INTENT_SECTIONS.values())
+    assert set(INTENT_SECTIONS) == {"plan", "review", "advice", "goals", "about", "schedule"} and all(set(sections) <= set(SECTIONS) for sections in INTENT_SECTIONS.values())
 
 
 AS_OF = {"date": "2026-12-08", "weekday": "TUESDAY", "time": "2:05 PM", "timeZone": "Asia/Kolkata"}
@@ -129,8 +129,10 @@ def test_whole_sections_are_left_out_last_and_never_the_most_important():
     ("When should I study for the exam?", "plan"), ("Can I fit in a run today?", "plan"),
     ("How did I do this week?", "review"), ("How was my day?", "review"), ("Let's review last week", "review"), ("What did I get done yesterday?", "review"),
     ("Any advice on staying consistent?", "advice"), ("Should I take on another project?", "advice"), ("I'm feeling overwhelmed", "advice"),
+    ("What did I miss yesterday?", "review"),
+    ("What's my next step for the half marathon?", "goals"), ("Show my goals", "goals"),
     ("What are my life priorities?", "about"), ("What do you know about me?", "about"), ("What matters most to me?", "about"),
-    ("What's on today?", None), ("Add a task to call mum", None), ("Show my goals", None), ("How do I take my coffee?", None),
+    ("What's on today?", None), ("Add a task to call mum", None), ("How do I take my coffee?", None),
 ])
 def test_each_kind_of_question_reads_its_own_sections(message, intent):
     assert context_intent(message) == intent
@@ -157,9 +159,9 @@ def test_a_planning_question_reads_its_sections_before_the_model_runs(client, sc
     provider = scripted([say("Your mornings start at 6:30 AM; I can propose sessions around Meeting 0 with the design team.")])
     calls: list[dict[str, Any]] = []
     final, _ = drive(client, start_body("Plan my week", allowedTools=TOOLS), lookups(calls))
-    # The planner runs too (E6); its stubbed result here is the lookup stub's empty one.
+    # The planner runs too (E6), so the context is the short one: the proposal covers tasks, calendar and habits.
     assert [c["name"] for c in calls] == ["get_my_memories", "get_my_context", "prepare_schedule_proposal"]
-    assert calls[1]["arguments"] == {"sections": list(INTENT_SECTIONS["plan"])}
+    assert calls[1]["arguments"] == {"sections": list(INTENT_SECTIONS["schedule"])}
     sent = provider.calls[0]["messages"][-1]["content"]
     assert "was read for this message" in sent and "6:30 AM" in sent and '"kind":"stated"' in sent
     # The context is a source: its times may be repeated, and it is shown as used.
