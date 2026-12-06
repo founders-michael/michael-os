@@ -131,8 +131,8 @@ def run_tool(case: Case, call: dict[str, Any]) -> dict[str, Any]:
         return {"status": "completed", "modelResult": memory_result(case, about)}
     if name in DRAFT_KINDS:
         kind = DRAFT_KINDS[name]
-        result = {"saved": False, "kind": kind, "draftPresentedToUser": True, "missingRequiredDetails": [], "readyToSave": True,
-                  "nextStep": "Tell the user the draft is below and that it is kept only if they press Save."}
+        # As the Next.js executor returns it: data only. The engine adds the declared next step.
+        result = {"saved": False, "kind": kind, "draftPresentedToUser": True, "missingRequiredDetails": [], "readyToSave": True}
         return {"status": "completed", "modelResult": result,
                 "clientPayload": {"kind": "draft", "draftKind": kind, "draft": {"kind": kind, "values": call["arguments"]}}}
     fixture = case.tools.get(name, {"note": "Nothing recorded for this case."})

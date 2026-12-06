@@ -61,14 +61,12 @@ export function proposalForModel(proposal: ProposalForModel, timeZone: string) {
   };
 }
 
-/** A planning request the planner could not answer, said plainly so Michael can explain it instead of improvising. */
+/**
+ * A planning request the planner could not answer, said plainly so Michael can explain it instead of
+ * improvising. `status: "not_planned"` selects the declaration's note telling him not to offer times of his own.
+ */
 export function planNotMadeForModel(code: string, message: string) {
-  return {
-    status: "not_planned",
-    code,
-    reason: message,
-    note: "No schedule was made. Tell the user why, using the reason, and do not suggest times of your own.",
-  };
+  return { status: "not_planned" as const, code, reason: message };
 }
 
 /** Calendar events as Michael sees them: when they happen on the user's clock, never as UTC instants. */

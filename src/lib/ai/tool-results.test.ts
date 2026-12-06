@@ -25,9 +25,9 @@ test("a proposal reaches Michael in the user's local time, with the planner's re
 });
 
 test("a plan the planner could not make is explained, not hidden", () => {
+  // The note on how to explain it is the declaration's guidance, added by the engine for this status.
   assert.deepEqual(planNotMadeForModel("PLANNER_TIMEOUT", "The planner reached its time limit."), {
     status: "not_planned", code: "PLANNER_TIMEOUT", reason: "The planner reached its time limit.",
-    note: "No schedule was made. Tell the user why, using the reason, and do not suggest times of your own.",
   });
 });
 

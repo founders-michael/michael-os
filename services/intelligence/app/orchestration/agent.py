@@ -197,7 +197,7 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
             state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded_tool_result(matched)})
             state["contextNotes"].append(inst.memory_context_note(state["product"], matched))
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
-        bounded = bounded_tool_result(outcome["modelResult"])
+        bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
         state["contextNotes"].append(inst.priority_context_note(prefetch["name"], bounded))
     if outcome.get("status") != "completed":
@@ -307,7 +307,8 @@ def record_outcome(state: dict[str, Any], outcome: dict[str, Any], ctx: StepCont
                 turn["seen"].append(payload.get("draft"))
             else:
                 turn["proposals"] += 1
-        bounded = bounded_tool_result(outcome.get("modelResult"))
+        # The tool's declared guidance is added here, so the executors return data only.
+        bounded = bounded_tool_result(catalog()[call["name"]].guide(outcome.get("modelResult")))
         turn["activity"].append({"name": call["name"], "status": "completed"})
         turn["seen"].append(bounded)
         turn["results"].append({"callId": call["id"], "name": call["name"], "result": bounded})
