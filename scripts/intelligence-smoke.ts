@@ -85,8 +85,11 @@ try {
   console.log(`  model: read tasks=${readTasks}, mentions A's task=${text.includes("ferns")}, ${Date.now() - started} ms`);
 
   // B never sees A's task either.
-  const bReply = await (await chat(b.cookie, { message: "List the titles of my pending tasks." })).json() as ChatReply;
-  assert(bReply.message && !bReply.message.content.includes("ferns"), "B's reply contained A's task.");
+  // A failed turn (a slow local model times out) is reported as one, never as a leak.
+  const bResponse = await chat(b.cookie, { message: "List the titles of my pending tasks." });
+  const bReply = await bResponse.json() as ChatReply;
+  assert(bResponse.status === 200 && bReply.message, `B's chat failed (${bResponse.status} ${bReply.code ?? ""}).`);
+  assert(!bReply.message.content.includes("ferns"), "B's reply contained A's task.");
 
   // PersonalContext (E2): a question about the user's life priorities makes the engine read get_my_context
   // itself, so the lookup is deterministic; that it completed also shows the server's context passed the
@@ -102,7 +105,8 @@ try {
     assert(contextReply.toolActivity?.some((entry) => entry.name === "get_my_context" && entry.status === "completed"), `The engine did not read the context: ${JSON.stringify(contextReply.toolActivity)}.`);
     const contextText = contextReply.message!.content;
     assert(!contextText.includes(other.priority) && !contextText.includes(other.about.slice(0, 20)), "A reply contained another user's PersonalContext.");
-    console.log(`  model: names own priority=${contextText.includes(own.priority)}`);
+    // Reported, not asserted: the model may drop the marker's random suffix, which exists only for the isolation check.
+    console.log(`  model: names own priority=${contextText.toLowerCase().includes(own.priority.split(" ")[0]!.toLowerCase())}`);
   }
 
   // The stream keeps its contract: accepted first, then a message or an error, nothing unknown.

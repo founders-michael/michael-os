@@ -102,7 +102,7 @@ transport. Run `npm run test:intelligence-smoke` with Gemini on a paid-tier proj
 | both | `INTELLIGENCE_SERVICE_TOKEN` | Shared bearer secret, ≥ 32 characters. |
 | Next.js | `INTELLIGENCE_SERVICE_URL` | The engine's address (private network only). |
 | engine | `GEMINI_API_KEY`, `GEMINI_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Model access. |
-| engine | `OLLAMA_NUM_CTX` | Context window the local model is loaded with (default 32768, 4096–131072); Ollama's own default drops the start of a longer prompt. |
+| engine | `OLLAMA_NUM_CTX` | Context window the local model is loaded with (default 32768, 4096–131072); Ollama's own default drops the start of a longer prompt. Reading the whole prompt makes a local turn slower (20–60 s on a laptop): allow `AI_REQUEST_TIMEOUT_MS` up to 120000 with Ollama (Gemini accepts at most 60000). |
 | engine | `AI_MAX_TOOL_CALLS`, `AI_MAX_ITERATIONS`, `AI_REQUEST_TIMEOUT_MS`, `AI_MAX_OUTPUT_CHARS` | Turn limits. |
 | engine | `INTELLIGENCE_ENV` | `production` refuses Ollama and the unpaid tier. |
 
