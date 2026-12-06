@@ -155,6 +155,34 @@ def test_ollama_errors(status, text, code):
     assert error.value.code == code
 
 
+def test_ollama_loads_the_model_with_an_explicit_context_window():
+    # Ollama's own default window is sized to the machine (4,096 tokens on a laptop) and drops
+    # the front of a longer prompt, system instruction first; the engine names the window instead.
+    reply = {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_my_tasks", "arguments": {}}}]}}
+    transport, seen = recording(lambda r: httpx.Response(200, json=reply))
+    provider = OllamaProvider("http://ollama.test", transport, context_window=32_768)
+    response = run(provider.generate(model="qwen", system_instruction="sys", messages=MESSAGES, tools=TOOLS, timeout_s=5))
+    run(provider.continue_with_tools(model="qwen", system_instruction="sys", tools=TOOLS, continuation=response.continuation, results=[ToolResult("ollama-call-0", "get_my_tasks", [], False)], timeout_s=5))
+    assert [json.loads(request.content)["options"] for request in seen] == [{"temperature": 0.2, "num_predict": 1200, "num_ctx": 32_768}] * 2
+
+
+def test_the_ollama_context_window_is_configured_within_bounds(monkeypatch):
+    from app.config import ConfigurationError, provider_settings
+    from app.providers.factory import create_provider
+
+    monkeypatch.setenv("AI_PROVIDER", "ollama")
+    monkeypatch.delenv("INTELLIGENCE_ENV", raising=False)
+    monkeypatch.delenv("OLLAMA_NUM_CTX", raising=False)
+    assert provider_settings().context_window == 32_768
+    monkeypatch.setenv("OLLAMA_NUM_CTX", "8192")
+    settings = provider_settings()
+    assert settings.context_window == 8_192 and create_provider(settings)._options["num_ctx"] == 8_192
+    for refused in ["2048", "262144", "lots"]:
+        monkeypatch.setenv("OLLAMA_NUM_CTX", refused)
+        with pytest.raises(ConfigurationError):
+            provider_settings()
+
+
 def test_ollama_not_running_is_unavailable():
     def refuse(request):
         raise httpx.ConnectError("refused")

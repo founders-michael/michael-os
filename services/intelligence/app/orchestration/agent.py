@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from app.config import Limits, ProviderSettings
-from app.guards.figure_containment import check_figure_containment, describe_containment_failure
+from app.guards.figure_containment import check_figure_containment
 from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
 from app.orchestration import intents
@@ -201,7 +201,7 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
         state["contextNotes"].append(inst.priority_context_note(prefetch["name"], bounded))
     if outcome.get("status") != "completed":
-        log.warning("[ai-agent] A prefetch lookup failed; answering without it.")
+        log.warning("[ai-agent] A prefetch lookup failed; answering without it (%s).", state["correlationId"])
     state["prefetch"] = None
     if state["prefetchQueue"]:
         return _execute_next_prefetch(state, ctx)
@@ -352,13 +352,14 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
         if containment.contained:
             review = review_write_claims(text, turn["draftKinds"])
             if review.corrected:
-                log.warning("[ai-agent] Replaced a false claim that a record had been saved.")
+                log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
             return _final(review.message, turn["activity"], 1, turn["usage"])
         # A retry is a whole second turn: only worth it with most of the budget left.
+        # Logs carry how many figures were unsupported, never the figures: they come from user data.
         if ctx.now_ms() - state["startedAt"] > state["limits"]["timeoutMs"] * inst.RETRY_BUDGET_FRACTION:
-            log.warning("[ai-agent] Withheld a reply with unsupported figures; no time to retry. %s", describe_containment_failure(containment))
+            log.warning("[ai-agent] Withheld a reply with %d unsupported figure(s); no time to retry (%s).", len(containment.uncontained), state["correlationId"])
             return _final(inst.ungrounded_reply(state["product"]), turn["activity"], None)
-        log.warning("[ai-agent] Retrying a reply with unsupported figures. %s", describe_containment_failure(containment))
+        log.warning("[ai-agent] Retrying a reply with %d unsupported figure(s) (%s).", len(containment.uncontained), state["correlationId"])
         state["firstActivity"] = turn["activity"]
         state["attempt"] = 2
         state["turn"] = _new_turn()
@@ -375,9 +376,9 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
     if text and check_figure_containment(text, [*turn["seen"], *_user_stated(state)]).contained:
         review = review_write_claims(text, turn["draftKinds"])
         if review.corrected:
-            log.warning("[ai-agent] Replaced a false claim that a record had been saved.")
+            log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
         return _final(review.message, turn["activity"], 2, turn["usage"])
-    log.warning("[ai-agent] Withheld a reply whose figures no tool result supports.")
+    log.warning("[ai-agent] Withheld a reply whose figures no tool result supports (%s).", state["correlationId"])
     return _final(inst.ungrounded_reply(state["product"]), state["firstActivity"] or [], None)
 
 
