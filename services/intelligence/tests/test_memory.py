@@ -233,12 +233,12 @@ def test_unmatched_memories_never_reach_the_model(client, scripted):
     context = {"schemaVersion": 1, "asOf": {"date": "2026-11-18", "weekday": "WEDNESDAY", "time": "9:00 AM", "timeZone": "Asia/Kolkata"}, "sections": []}
     not_planned = {"status": "not_planned", "code": "NO_TASKS", "reason": "There are no open tasks to plan."}
 
-    def run(call):
-        if call["name"] == "get_my_context":
+    def run(request):
+        if request["name"] == "get_my_context":
             return {"status": "completed", "modelResult": context}
-        if call["name"] == "prepare_schedule_proposal":
+        if request["name"] == "prepare_schedule_proposal":
             return {"status": "completed", "modelResult": not_planned}
-        return memories(call)
+        return memories(request)
 
     final, _ = drive(client, start_body("Plan my day", allowedTools=MEMORY_TOOLS), run)
     assert "coffee" not in provider.calls[0]["messages"][-1]["content"]
