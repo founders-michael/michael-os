@@ -24,6 +24,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from app.config import limits, provider_settings
+from app.prompts.michael import MICHAEL
+from app.prompts.registry import trace_fields
 from app.providers.factory import create_provider
 from evals.harness import load, run_case, summarize
 
@@ -56,14 +58,15 @@ async def main() -> int:
     print(f"\n{summary['passed']}/{summary['cases']} passed ({summary['passRate']:.0%}) · by area {summary['byArea']} · p50 {summary['secondsP50']}s p90 {summary['secondsP90']}s")
     REPORTS.mkdir(exist_ok=True)
     report = REPORTS / f"{dataset.version}-{settings.provider}-{time.strftime('%Y%m%d-%H%M%S')}.json"
-    report.write_text(json.dumps({"dataset": dataset.version, "provider": settings.provider, "model": settings.model,
+    report.write_text(json.dumps({"dataset": dataset.version, "provider": settings.provider, "model": settings.model, **trace_fields(MICHAEL),
                                   "summary": summary, "cases": [asdict(outcome) for outcome in outcomes]}, indent=2), encoding="utf-8")
     print(f"Report: {report}")
     if args.baseline:
         BASELINES.mkdir(exist_ok=True)
         record = BASELINES / f"{dataset.version}-{settings.provider}-{args.baseline}.json"
         record.write_text(json.dumps({
-            "dataset": dataset.version, "provider": settings.provider, "model": settings.model, "label": args.baseline,
+            # Which prompt was measured; the pre-Track 1 records predate the registry and measured michael-v1.
+            "dataset": dataset.version, "provider": settings.provider, "model": settings.model, **trace_fields(MICHAEL), "label": args.baseline,
             "recordedAt": time.strftime("%Y-%m-%d"), "caseFilter": args.case or None, "summary": summary,
             "cases": [{"id": o.case_id, "passed": o.passed, "failures": o.failures, "tools": o.tools,
                        "seconds": round(o.seconds, 1), "answer": o.answer} for o in outcomes],
