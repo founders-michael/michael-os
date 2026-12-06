@@ -19,7 +19,9 @@ Everything the turn needs between steps travels in a sealed state
 (`app.security.state_seal`). The rules carried over unchanged and are pinned by
 `tests/fixtures/golden.json` and `tests/test_agent.py`: bounded calls and iterations, one planner
 proposal and three drafts per reply, the grounding retry, figure containment and
-the write-claim guard.
+the write-claim guard. Track 1 added time containment (E6) and the lookups the engine
+runs before the model (memories, the ranking, the PersonalContext, the planner), which
+execute as attempt 0 so what they hand the client belongs to the accepted attempt.
 """
 from __future__ import annotations
 
@@ -179,7 +181,9 @@ def _seed_prefetched(state: dict[str, Any]) -> None:
 
 
 def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
-    """What the engine looks up before the model runs: memories always, the ranking when the question asks for an order."""
+    """What the engine looks up before the model runs: memories always; the ranking when the question asks for an
+    order; the PersonalContext for planning, review, advice and "about me" questions; the planner for a request to
+    plan the user's time (intents.py)."""
     product = state["product"]
     message = _latest_user_message(state)
     query = utf16_slice(message.strip(), MEMORY_QUERY_MAX).strip()
