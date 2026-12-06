@@ -5,6 +5,7 @@ import {
   CONVERSATION_TITLE_MAX,
   deriveConversationTitle,
   historyForContext,
+  TRIMMED_TURN_MARKER,
   type StoredTurn,
 } from "@/lib/ai-conversation-model";
 
@@ -66,10 +67,28 @@ test("the character budget drops the oldest turns, keeping the newest", () => {
   assert.equal(history[0]?.content, "y".repeat(80));
 });
 
-test("a turn larger than the whole budget yields no history rather than a truncated turn", () => {
-  const history = historyForContext([turn("USER", "x".repeat(500))], 100);
-  // Never send a partial message: a half-quoted turn would misrepresent it.
-  assert.deepEqual(history, []);
+test("a budget too small to say anything useful yields no history", () => {
+  // Shortening a turn to a few dozen characters would misrepresent it.
+  assert.deepEqual(historyForContext([turn("USER", "x".repeat(500))], 100), []);
+});
+
+test("a long newest reply is shortened and marked, never dropped with everything before it", () => {
+  const reply = `Here is your day.\n${"Standup at 9:30 AM. ".repeat(350)}`;
+  const history = historyForContext([turn("USER", "What's on today?"), turn("ASSISTANT", reply)], 4_000);
+  // The reply survives as its opening, marked; the older question does not fit after it.
+  assert.equal(history.length, 1);
+  assert.equal(history[0]?.role, "assistant");
+  assert.ok(history[0]!.content.startsWith("Here is your day."));
+  assert.ok(history[0]!.content.endsWith(TRIMMED_TURN_MARKER));
+  assert.ok(history[0]!.content.length <= 4_000, `got ${history[0]!.content.length}`);
+});
+
+test("a full-length reply fits the default history budget with the question before it", () => {
+  // The reported failure: a day overview near the 6,000-character reply limit left
+  // the follow-up question with no history at all.
+  const history = historyForContext([turn("USER", "What's on today?"), turn("ASSISTANT", "y".repeat(6_000))], 8_000);
+  assert.deepEqual(history.map((entry) => entry.role), ["user", "assistant"]);
+  assert.equal(history[1]?.content.length, 6_000);
 });
 
 test("blank turns are skipped without consuming budget", () => {

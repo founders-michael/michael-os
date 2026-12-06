@@ -27,8 +27,9 @@ export async function sendEmail(message: OutgoingEmail) {
   const production = process.env.NODE_ENV === "production";
 
   if (isUndeliverableTestAddress(message.to) || (!apiKey && !production)) {
-    // The address is deliberately not logged (rule 5): only that a message was suppressed.
-    console.info(`[email] Not sent (${apiKey ? "reserved test address" : "RESEND_API_KEY not set"}): ${message.subject}${message.devLink && !production ? ` — ${message.devLink}` : ""}`);
+    // Neither the address nor the subject is logged (rule 5): a subject can carry a task or goal title.
+    // Only that a message was suppressed, and in development the verification link the developer needs.
+    console.info(`[email] Not sent (${apiKey ? "reserved test address" : "RESEND_API_KEY not set"})${message.devLink && !production ? `: ${message.devLink}` : "."}`);
     return;
   }
   if (!apiKey) throw new EmailDeliveryError("Email delivery is not configured.");

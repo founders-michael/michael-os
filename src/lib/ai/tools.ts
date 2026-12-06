@@ -24,6 +24,7 @@ import { workTaskListQuerySchema } from "@/lib/work-task-validation";
 import { dailyReviewDateSchema } from "@/lib/daily-review-validation";
 import { hasProductPermission } from "@/lib/product-authorization";
 import { buildDraft, type DraftKind } from "@/lib/ai/draft-model";
+import { membersForModel } from "@/lib/ai/tool-results";
 import { buildDailyOverview } from "@/lib/ai/daily-overview-model";
 import { getPersonalContext } from "@/lib/account-service";
 import { getPersonalTaskPriorities, getWorkTaskPriorities } from "@/lib/task-intelligence-service";
@@ -406,7 +407,8 @@ export async function getAITools(context: ToolContext): Promise<ToolDefinition[]
     declaration: declarations.get_organization_members!, schema: habitInput,
     execute: async () => {
       await requireOrganizationPermission(context.organizationId!, "members.list");
-      return { members: (await listOrganizationMembers(context.organizationId!)).slice(0, 100).map(({ name, email, role, status, joinedAt }) => ({ name, email, role, status, joinedAt })) };
+      // Names and roles only: an email never reaches the engine or the model (§10.3).
+      return { members: membersForModel(await listOrganizationMembers(context.organizationId!)) };
     },
   });
   // W7 execution intelligence. Each re-verifies session identity and WorkOS
