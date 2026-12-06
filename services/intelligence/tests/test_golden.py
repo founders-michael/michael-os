@@ -17,6 +17,8 @@ from app.guards.figure_containment import check_figure_containment
 from app.guards.write_claims import DRAFT_LABELS, review_write_claims
 from app.orchestration import instruction as inst
 from app.orchestration.text import bounded_tool_result, safe_text
+from app.prompts.classify import CLASSIFY
+from app.prompts.michael import MICHAEL
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "golden.json").read_text(encoding="utf-8"))
 
 
@@ -29,6 +31,13 @@ def test_constants_match():
     assert inst.MAX_DRAFTS_PER_REPLY == constants["MAX_DRAFTS_PER_REPLY"]
     assert inst.RETRY_BUDGET_FRACTION == constants["RETRY_BUDGET_FRACTION"]
     assert DRAFT_LABELS == constants["draftLabels"]
+
+
+@pytest.mark.parametrize("prompt", [MICHAEL, CLASSIFY], ids=lambda prompt: prompt.name)
+def test_prompt_sets_match_their_pinned_version_and_digest(prompt):
+    # A changed text changes the digest. Update the fixture in the same commit with the reason, and
+    # give the set a new version if this one has reached main (a version names exactly one text).
+    assert {"version": prompt.version, "digest": prompt.digest()} == FIXTURES["promptSets"][prompt.name]
 
 
 @pytest.mark.parametrize("case", FIXTURES["instruction"], ids=lambda case: f"{case['context']['product']}-{case['today']}")
