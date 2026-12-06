@@ -13,7 +13,7 @@ import { requireOrganizationPermission } from "@/lib/organization-authorization"
 import { hasOrganizationPermission } from "@/lib/organization-permissions";
 import { getOrganization, listOrganizationMembers } from "@/lib/organization-service";
 import { toolResultWithClientPayload, type AIAgentContext, type AIToolDeclaration } from "@/lib/ai/types";
-import { createPlanProposal } from "@/lib/planning-service";
+import { createPlanProposal, PlanningWorkflowError } from "@/lib/planning-service";
 import { getDailyReviewData } from "@/lib/daily-review-service";
 import { getProjectDeliveryRisk } from "@/lib/delivery-risk-service";
 import { getProjectExecutionMetrics } from "@/lib/execution-metrics-service";
@@ -24,7 +24,7 @@ import { workTaskListQuerySchema } from "@/lib/work-task-validation";
 import { dailyReviewDateSchema } from "@/lib/daily-review-validation";
 import { hasProductPermission } from "@/lib/product-authorization";
 import { buildDraft, type DraftKind } from "@/lib/ai/draft-model";
-import { membersForModel } from "@/lib/ai/tool-results";
+import { calendarEventsForModel, membersForModel, planNotMadeForModel, proposalForModel } from "@/lib/ai/tool-results";
 import { buildDailyOverview } from "@/lib/ai/daily-overview-model";
 import { getPersonalContext } from "@/lib/account-service";
 import { getPersonalTaskPriorities, getWorkTaskPriorities } from "@/lib/task-intelligence-service";
@@ -235,7 +235,8 @@ const lifestyleTools: ToolDefinition[] = [
       ]);
       return {
         timeZone: profile.timeZone, fromDate, toDate,
-        events: calendar.events.slice(0, 100).map(({ title, description, eventType, schedulingMode, startAt, endAt, timeZone, taskTitle }) => ({ title, description, eventType, schedulingMode, startAt, endAt, timeZone, taskTitle })),
+        // Each event's date and time on the user's clock, never a UTC instant to convert.
+        events: calendarEventsForModel(calendar.events, effectiveTimeZone(profile.timeZone)),
         truncated: calendar.truncated || calendar.events.length > 100,
         availability: { configured: availability.configured, windows: availability.windows.slice(0, 50).map(({ weekday, startTime, endTime, timeZone, active }) => ({ weekday, startTime, endTime, timeZone, active })) },
       };
@@ -367,19 +368,18 @@ const lifestyleTools: ToolDefinition[] = [
     execute: async (context, raw) => {
       const profile = await verifyLifestyleContext(context.userId);
       const { fromDate, toDate } = planningInput.parse(raw);
-      const proposal = await createPlanProposal(context.userId, fromDate, toDate);
-      const tasksById = new Map(proposal.taskDetails.map((task) => [task.id, task]));
-      const modelResult = {
-        status: proposal.solverStatus,
-        timeZone: profile.timeZone,
-        horizon: proposal.horizon,
-        summary: proposal.summary,
-        sessions: proposal.proposedActivities.map((item) => ({ task: tasksById.get(item.taskId)?.title ?? "Task", startAt: item.startAt, endAt: item.endAt, durationMinutes: item.durationMinutes })),
-        unscheduled: proposal.unscheduledTasks.map((item) => ({ task: tasksById.get(item.taskId)?.title ?? "Task", reason: item.reason })),
-        warnings: proposal.warnings.map(({ code, message }) => ({ code, message })),
-      };
-      // Keep the signed approval capability and internal task/session IDs out of model context.
-      return toolResultWithClientPayload(modelResult, proposal);
+      const timeZone = effectiveTimeZone(profile.timeZone);
+      let proposal;
+      try { proposal = await createPlanProposal(context.userId, fromDate, toDate); }
+      catch (error) {
+        // A plan the planner could not make (bad range, timeout, planner down) is explained,
+        // so Michael says why instead of improvising a schedule of his own.
+        if (error instanceof PlanningWorkflowError) return planNotMadeForModel(error.code, error.message);
+        throw error;
+      }
+      // Times on the user's clock and the planner's reasons; the signed approval capability
+      // and internal task and session ids stay in the client payload only.
+      return toolResultWithClientPayload(proposalForModel(proposal, timeZone), proposal);
     },
   },
 ];

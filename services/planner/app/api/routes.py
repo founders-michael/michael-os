@@ -11,7 +11,7 @@ from app.models.requests import FlexibleTask, PlannerConstraintInput
 from app.models.responses import FeasibilityResponse, HealthResponse, PlannerProposal, ReadinessResponse
 from app.security.authentication import require_planner_token
 from app.services.feasibility import check_feasibility
-from app.services.scheduler import solve_plan
+from app.services.scheduler import ScheduledSegment, priority_order, solve_plan, uses_priority_scores
 from app.services.time_utils import MinuteInterval, deadline_end, existing_conflicts, prepare_intervals, to_minute, from_minute
 
 router = APIRouter()
@@ -35,6 +35,35 @@ def _can_fit_contiguously(intervals: tuple[MinuteInterval, ...], task: FlexibleT
         for interval in intervals
         if interval.start < upper_bound and interval.end > lower_bound
     )
+
+
+def _explanations(request: PlannerConstraintInput, segments: tuple[ScheduledSegment, ...]) -> list[dict[str, str | None]]:
+    """Why the plan looks the way it does, in words a person reads and Michael may repeat.
+
+    Each scheduled task: its place in the priority order the plan followed, and
+    whether its sessions end before its due date. Then what was kept free. Only
+    facts the request and the result state; nothing is inferred.
+    """
+    order = priority_order(request)
+    rank = {task.id: index + 1 for index, task in enumerate(order)}
+    scored = uses_priority_scores(request)
+    last_end: dict[str, int] = {}
+    for segment in segments:
+        last_end[segment.task_id] = max(last_end.get(segment.task_id, 0), segment.start_minute + segment.duration_minutes)
+    explanations: list[dict[str, str | None]] = []
+    for task in order:
+        if task.id not in last_end:
+            continue
+        basis = "in Michael's priority order" if scored else f"by priority ({task.priority.lower()}) and due date"
+        message = f"Ranked {rank[task.id]} of {len(order)} {basis}."
+        if task.due_date and last_end[task.id] <= to_minute(deadline_end(task.due_date, request.user.time_zone)):
+            message += " It finishes before its due date."
+        explanations.append({"taskId": task.id, "code": "SCHEDULED_BY_PRIORITY", "message": message})
+    if request.scheduled_activities:
+        explanations.append({"taskId": None, "code": "COMMITMENTS_KEPT", "message": "Your calendar commitments and planned sessions stay where they are."})
+    if request.habit_blocks:
+        explanations.append({"taskId": None, "code": "HABITS_KEPT_FREE", "message": "The times you set for your habits are kept free."})
+    return explanations
 
 
 @protected.post("/v1/plans/feasibility")
@@ -110,7 +139,7 @@ def generate(request: PlannerConstraintInput) -> PlannerProposal:
         planningDurationMs=max(result.duration_ms, int((perf_counter() - started) * 1000)),
         generatedAt=datetime.now(UTC),
         proposedActivities=proposed,
-        explanations=[],
+        explanations=_explanations(request, result.segments),
         unscheduledTasks=unscheduled,
         conflicts=conflicts,
         warnings=warnings,
