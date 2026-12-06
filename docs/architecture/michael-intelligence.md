@@ -1,11 +1,11 @@
 # Michael Intelligence — Phase 0 audit and architecture
 
-Status: **Phases 0–6 done; Phase 7 remains.** Python (`services/intelligence`) is the only AI engine. Parts
+Status: **Phases 0–6 and the Track 1 foundation done; Phase 7 and Track 2 remain.** Python (`services/intelligence`) is the only AI engine. Parts
 B.3 onward are planned unless marked _Exists_. Part A is the audit as of 2026-11-17 (`main` at `3da2115`) and is kept as the
 record the design was derived from; the TypeScript files it lists under "moves" were removed in Phase 2. Decisions marked _Proposed_ need approval before the phase
 that depends on them starts.
 
-## Where things stand (2026-11-19)
+## Where things stand (2026-12-06)
 
 | Phase | What it delivered | Status |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ that depends on them starts.
 | 5 | `MemoryItem` for users and organizations, scoped retrieval, memory drafts, prefetch before every answer | Done |
 | 6 | `OutcomeEvent`, evaluation suite and live runner, developer quality report, learned preference proposals | Done |
 | 7 | Taxonomy expansion and industry modules, as products need them | **Not started** |
+| Track 1 | Intelligence foundation: stabilisation, prompt registry and trace, PersonalContext, prioritization-v2, planner-only schedules (below) | Done |
+| Track 2 | Monthly allocation | **Not started** |
 
 Still open across phases, not tied to Phase 7:
 
@@ -28,6 +30,39 @@ Still open across phases, not tied to Phase 7:
 - **Tool-execution audit events** (B.10) and a **shared rate limiter** are still planned.
 - The write-claim guard flags "X is/was scheduled for …" even when true (pinned by the golden fixture);
   Michael is told to repeat memories in their own words, which avoids it, but the guard itself is unchanged.
+- **Mobile follow-ups from Track 1** (the apps were not changed): the iOS and Android `ToolLabel` text for
+  `get_my_context` still describes My Context alone, though the tool now reads the PersonalContext sections;
+  and a new LifestyleOS tool needs both label tables, whose tests require them to cover every declaration.
+
+## Track 1 — intelligence foundation (2026-12)
+
+Measured before and after on the same cases (`services/intelligence/evals/baselines/`): the pre-Track 1 runs
+are prompt `michael-v1`; every later run names its prompt version.
+
+- **E0 stabilisation.** Members reach the model as name, role, status and join date (no email or id); the
+  chat keeps the newest history within `AI_HISTORY_MAX_CHARS` and shortens an oversized turn instead of
+  refusing the request; a stream reports one error; the JSON reply uses `privateJson`; Ollama is loaded with
+  an explicit context window (`OLLAMA_NUM_CTX`); engine logs carry the correlation id and counts, never the
+  figures a guard rejected; goals and habits paginate and the Daily Review's plan-history reads are bounded
+  (index `PersonalTaskPlanHistory(userId, recordedAt)`).
+- **Evaluation first.** `michael-v2` (28 cases: conflicts, overdue, undated and deadline work, habits, goals,
+  limited availability, commitments, time zones, reviews, instructions, incomplete context, planning) and
+  `prioritization-scenarios.json` (12 principles) were recorded on the old implementation before any
+  behaviour changed. Fixtures follow tool output contracts; expectations never move to make a run pass.
+- **E1 prompt registry and trace.** `app/prompts/` (sections scoped by product, notes, replies, the classify
+  prompt) composed one way and pinned by version and digest; tool-result guidance moved into the
+  declarations; WorkOS no longer told to call LifestyleOS tools; one `[ai-trace]` line per turn with the
+  engine's trace, tool timings and the whole reply's usage.
+- **E2 PersonalContext.** One typed, sectioned view of a user's saved life (schema in `shared/intelligence/`,
+  TS builder, Pydantic mirror), read through `get_my_context` with the sections a question needs, prefetched
+  for planning, review, advice and "about me" questions, validated and fitted to a budget. No new table; not a
+  memory.
+- **E4 prioritization-v2.** One measure of time pressure (slack), fair to undated work (the goal's or
+  project's target, else capped aging), effort shown but not weighted; all 12 principles pass (9 before).
+- **E6 planner-only schedules.** The planner orders by Michael's score and keeps timed habits free, with an
+  explanation per session; a request to plan the user's time runs it before the model for computed dates (up
+  to 7; a month is offered a week at a time); its proposal survives a grounding retry; the time-containment
+  guard withholds a time no source gave; review times are labelled on the user's clock.
 
 This document is the long form. `CLAUDE.md` §10 carries the rules that every change must follow; this file
 explains them and records the current state they were derived from.
