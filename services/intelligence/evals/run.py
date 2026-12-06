@@ -2,10 +2,14 @@
 
     npm run eval:live                       # every case, provider from services/intelligence/.env
     npm run eval:live -- --case memory.     # cases whose id starts with "memory."
+    npm run eval:live -- --dataset michael-v2 --baseline pre-track1
 
 Prints one line per case and a summary, and writes the full report to
-evals/reports/<dataset>-<provider>-<timestamp>.json (not committed). Uses only
-the dataset's fixed data: no database, no user data, no server.
+evals/reports/<dataset>-<provider>-<timestamp>.json (not committed). With
+--baseline, also writes evals/baselines/<dataset>-<provider>-<label>.json, a
+committed record of each case's result, so a change to the engine can be
+compared with the run before it. Uses only the dataset's fixed data: no
+database, no user data, no server.
 """
 from __future__ import annotations
 
@@ -24,13 +28,17 @@ from app.providers.factory import create_provider
 from evals.harness import load, run_case, summarize
 
 REPORTS = Path(__file__).parent / "reports"
+BASELINES = Path(__file__).parent / "baselines"
 
 
 async def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", default="michael-v1")
     parser.add_argument("--case", default="", help="only cases whose id starts with this")
+    parser.add_argument("--baseline", default="", help="also write a committed baseline record with this label")
     args = parser.parse_args()
+    if args.baseline and not all(ch.isalnum() or ch in "-_" for ch in args.baseline):
+        parser.error("--baseline takes letters, digits, '-' and '_' only")
     load_dotenv(Path(__file__).parents[1] / ".env")
     settings = provider_settings()
     provider = create_provider(settings)
@@ -51,6 +59,16 @@ async def main() -> int:
     report.write_text(json.dumps({"dataset": dataset.version, "provider": settings.provider, "model": settings.model,
                                   "summary": summary, "cases": [asdict(outcome) for outcome in outcomes]}, indent=2), encoding="utf-8")
     print(f"Report: {report}")
+    if args.baseline:
+        BASELINES.mkdir(exist_ok=True)
+        record = BASELINES / f"{dataset.version}-{settings.provider}-{args.baseline}.json"
+        record.write_text(json.dumps({
+            "dataset": dataset.version, "provider": settings.provider, "model": settings.model, "label": args.baseline,
+            "recordedAt": time.strftime("%Y-%m-%d"), "caseFilter": args.case or None, "summary": summary,
+            "cases": [{"id": o.case_id, "passed": o.passed, "failures": o.failures, "tools": o.tools,
+                       "seconds": round(o.seconds, 1), "answer": o.answer} for o in outcomes],
+        }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Baseline: {record}")
     return 0 if summary["passed"] == summary["cases"] else 1
 
 

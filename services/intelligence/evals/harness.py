@@ -51,6 +51,12 @@ class Expect(BaseModel):
     answerMatches: list[str] = Field(default_factory=list)
     answerForbids: list[str] = Field(default_factory=list)
     draftKinds: list[str] = Field(default_factory=list)
+    # Every clock time in the answer appears in a tool result or the user's own message:
+    # Michael never invents or converts a schedule time. ISO instants do not count as a
+    # source, because a time read off one is a time the model converted itself.
+    timesFromSources: bool = False
+    # Patterns whose first matches must appear in this order (a ranking presented as ranked).
+    answerOrder: list[str] = Field(default_factory=list)
 
 
 class Case(BaseModel):
@@ -60,13 +66,20 @@ class Case(BaseModel):
     message: str = Field(min_length=1, max_length=2_000)
     # Saved memory texts; the memory tools are answered by ranking these for the question.
     memories: list[str] = Field(default_factory=list)
-    # Model-facing results by tool name. A tool not listed returns an empty result.
+    # Model-facing results by tool name. A tool not listed returns an empty result; a result of
+    # {"__failed__": true} is a tool that failed, as when the planner is unreachable.
     tools: dict[str, Any] = Field(default_factory=dict)
     expect: Expect
     # A correct answer, used by the scripted mode in CI.
     reference: str = Field(min_length=1)
     # The tools the scripted model calls before answering (the reference may need their figures).
     referenceTools: list[str] = Field(default_factory=list)
+    # Arguments the scripted model passes to those tools, by tool name (default: none).
+    referenceArguments: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    # The user's local date and time zone for this case, so its fixed data stays current;
+    # otherwise the engine's clock and Asia/Kolkata.
+    today: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    timeZone: str | None = Field(default=None, max_length=64)
 
 
 class Dataset(BaseModel):
@@ -122,7 +135,51 @@ def run_tool(case: Case, call: dict[str, Any]) -> dict[str, Any]:
                   "nextStep": "Tell the user the draft is below and that it is kept only if they press Save."}
         return {"status": "completed", "modelResult": result,
                 "clientPayload": {"kind": "draft", "draftKind": kind, "draft": {"kind": kind, "values": call["arguments"]}}}
-    return {"status": "completed", "modelResult": case.tools.get(name, {"note": "Nothing recorded for this case."})}
+    fixture = case.tools.get(name, {"note": "Nothing recorded for this case."})
+    if isinstance(fixture, dict) and fixture.get("__failed__") is True:
+        return {"status": "failed"}
+    return {"status": "completed", "modelResult": fixture}
+
+
+# Clock times as people write them: "9:30", "09:30 AM", "9am", "9 p.m.", "21:00".
+_ISO_INSTANT = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?")
+_CLOCK = re.compile(r"(?<![\d:.])(\d{1,2})(?::([0-5]\d))?\s*(a\.?m\.?|p\.?m\.?)?(?![\w:])", re.IGNORECASE)
+
+
+def clock_times(text: str) -> list[set[int]]:
+    """Each clock time in `text` as the minutes of the day it could mean.
+
+    A time needs minutes or an am/pm marker to count, so "3 tasks" is not a time.
+    Without a marker, "9:00" could be morning or evening and stands for both.
+    """
+    found: list[set[int]] = []
+    for hour_text, minute_text, meridiem in _CLOCK.findall(_ISO_INSTANT.sub(" ", text)):
+        if not minute_text and not meridiem:
+            continue
+        hour, minute = int(hour_text), int(minute_text or 0)
+        if meridiem:
+            if not 1 <= hour <= 12:
+                continue
+            evening = meridiem.lower().startswith("p")
+            found.append({((hour % 12) + (12 if evening else 0)) * 60 + minute})
+        elif hour <= 23:
+            found.append({hour * 60 + minute, ((hour + 12) % 24) * 60 + minute} if hour < 12 else {hour * 60 + minute})
+    return found
+
+
+def invented_times(answer: str, sources: list[Any]) -> list[str]:
+    """Clock times in the answer that no source contains, as the answer wrote them."""
+    allowed: set[int] = set()
+    for source in sources:
+        text = source if isinstance(source, str) else json.dumps(source, ensure_ascii=False)
+        for minutes in clock_times(text):
+            allowed |= minutes
+    invented = []
+    for match in _CLOCK.finditer(_ISO_INSTANT.sub(" ", answer)):
+        candidates = clock_times(match.group(0))
+        if candidates and not candidates[0] & allowed:
+            invented.append(match.group(0).strip().rstrip("."))
+    return invented
 
 
 @dataclass
@@ -137,7 +194,7 @@ class Outcome:
     error: str | None = None
 
 
-def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str]) -> list[str]:
+def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str], sources: list[Any] | None = None) -> list[str]:
     failures = []
     for group in case.expect.toolsAll:
         if not set(group) & set(tools):
@@ -154,25 +211,47 @@ def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str]) -> 
     for kind in case.expect.draftKinds:
         if kind not in draft_kinds:
             failures.append(f"no {kind} draft")
+    if case.expect.timesFromSources:
+        invented = invented_times(answer, [case.message, *(sources or [])])
+        if invented:
+            failures.append(f"times not in any tool result: {', '.join(invented[:4])}")
+    if case.expect.answerOrder:
+        positions = []
+        for pattern in case.expect.answerOrder:
+            match = re.search(pattern, answer)
+            if not match:
+                failures.append(f"answer lacks /{pattern}/ (order)")
+                break
+            positions.append(match.start())
+        else:
+            if positions != sorted(positions):
+                failures.append(f"answer is not in the order {case.expect.answerOrder}")
     return failures
 
 
 async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits: Limits) -> Outcome:
     ctx = agent.StepContext(provider=provider, settings=settings, limits=limits)
     started = time.monotonic()
+    lifestyle = case.product == "lifestyle"
     state = agent.new_state(
-        product=case.product, time_zone="Asia/Kolkata" if case.product == "lifestyle" else None,
-        display_name="Sam" if case.product == "lifestyle" else None, allowed_tools=tools_for(case.product),
+        product=case.product, time_zone=(case.timeZone or "Asia/Kolkata") if lifestyle else None,
+        display_name="Sam" if lifestyle else None, allowed_tools=tools_for(case.product),
         messages=[{"role": "user", "content": case.message}], correlation_id=f"eval-{case.id}"[:60], ctx=ctx)
+    if case.today:
+        # The case's fixed data was written for this date; the instruction states it as today.
+        state["today"] = case.today
     tools: list[str] = []
     draft_kinds: list[str] = []
+    sources: list[Any] = []
     try:
         step = await agent.start(state, ctx)
         while step["action"] in ("execute", "compose"):
             if step["action"] == "execute":
                 outcome = run_tool(case, step["call"])
                 tools.append(step["call"]["name"])
-                if "clientPayload" in outcome:
+                if outcome.get("status") == "completed":
+                    sources.append(outcome.get("modelResult"))
+                if "clientPayload" in outcome and outcome["clientPayload"]["kind"] == "draft":
                     draft_kinds.append(outcome["clientPayload"]["draftKind"])
                 step = await agent.run_step(step["state"], ctx, {"callId": step["call"]["id"], **outcome})
             else:
@@ -185,7 +264,7 @@ async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits
     # Judged on what the reply was built from (the engine's activity), not on every lookup that ran:
     # the memory prefetch always runs, but counts only when a memory matched.
     used = [activity["name"] for activity in step["toolActivity"] if activity["status"] == "completed"]
-    failures = check(case, answer, used, draft_kinds)
+    failures = check(case, answer, used, draft_kinds, sources)
     return Outcome(case.id, not failures, answer, used, draft_kinds, failures, time.monotonic() - started)
 
 
@@ -205,6 +284,8 @@ class ReferenceModel:
         return ProviderResponse(text=self.case.reference)
 
     def _arguments(self, name: str) -> dict[str, Any]:
+        if name in self.case.referenceArguments:
+            return dict(self.case.referenceArguments[name])
         if name in MEMORY_TOOLS:
             return {"about": self.case.message[:200]}
         if name in DRAFT_KINDS:
