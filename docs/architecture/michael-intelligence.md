@@ -60,9 +60,10 @@ are prompt `michael-v1`; every later run names its prompt version.
 - **E4 prioritization-v2.** One measure of time pressure (slack), fair to undated work (the goal's or
   project's target, else capped aging), effort shown but not weighted; all 12 principles pass (9 before).
 - **E6 planner-only schedules.** The planner orders by Michael's score and keeps timed habits free, with an
-  explanation per session; a request to plan the user's time runs it before the model for computed dates (up
-  to 7; a month is offered a week at a time); its proposal survives a grounding retry; the time-containment
-  guard withholds a time no source gave; review times are labelled on the user's clock.
+  explanation per session; a request to plan the user's time, or a feasibility question, runs it before the
+  model for computed dates (up to 7; a month is offered a week at a time); its proposal survives a grounding
+  retry; a planner that cannot be reached is explained; the time-containment guard retries, then withholds, a
+  time no source gave; review times are labelled on the user's clock.
 
 This document is the long form. `CLAUDE.md` §10 carries the rules that every change must follow; this file
 explains them and records the current state they were derived from.

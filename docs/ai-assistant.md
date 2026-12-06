@@ -35,9 +35,11 @@ Browser → POST /api/ai/chat (Next.js)
   through the normal endpoints. Schedule proposals come from the deterministic planner and are applied only
   through the signed approval flow; the approval token never reaches the engine or the model.
 - **Session times come only from the planner.** A request to plan the user's own time ("plan my week",
-  "schedule my tasks for tomorrow") runs `prepare_schedule_proposal` before the model, for dates the engine
-  computes (up to 7 from today; a month is offered a week at a time). The time-containment guard retries, then
-  withholds, a reply stating a clock time that no tool result or user message gave.
+  "schedule my tasks for tomorrow", "build my routine for tomorrow") or a feasibility question ("can I finish the
+  tax return before Friday?") runs `prepare_schedule_proposal` before the model, for dates the engine computes
+  (up to 7 from today). A month request is offered a week at a time; a planner that cannot be reached is
+  explained. The time-containment guard retries a reply stating a clock time that no tool result or user
+  message gave, asking the model to use only given times or say it cannot, then withholds it.
 
 ## Tools
 
@@ -52,7 +54,7 @@ user-facing wording in `src/lib/ai/tool-labels.ts`.
   `get_my_context` reads the **PersonalContext** (`shared/intelligence/personal-context.schema.json`): the
   sections a question needs out of about (My Context), priorities, routine, availability, goals, tasks, habits,
   calendar (next 7 days) and recent (last 7 days), each with its source and kind (stated, record, computed). The
-  engine reads it itself for planning, review, advice and "about me" questions, validates it with Pydantic and
+  engine reads it itself for planning, review, advice, goal and "about me" questions, validates it with Pydantic and
   fits it to a budget by whole items. It is a view over saved records, never stored.
 - **WorkOS:** `get_organization_overview`, `get_organization_members` (only with `members.list`);
   `find_projects`, `get_project_delivery_risk`, `get_project_execution_metrics` (only with `projects.list`);

@@ -550,10 +550,12 @@ answer, never a model's.
 Session times come only from the planner (E6). `planning-service.ts` sends each task's Michael priority score
 (the planner then orders by it, weight `2^(score/5)`, falling back to priority tiers when a score is missing)
 and the user's timed habits as `habitBlocks` (kept free, never reported as conflicts); the planner returns an
-explanation per session. A request to plan the user's own time runs `prepare_schedule_proposal` before the
-model (`intents.plan_dates`: up to 7 dates from today; a month is offered a week at a time), as attempt 0, so
-its proposal is delivered with whichever attempt's reply is accepted. The time-containment guard withholds a
-reply that states a time no source gave.
+explanation per session. A request to plan the user's own time ("plan my week", "my routine for tomorrow") or a
+feasibility question ("can I finish X before Friday?") runs `prepare_schedule_proposal` before the model
+(`intents.plan_dates`: up to 7 dates from today), as attempt 0, so its proposal is delivered with whichever
+attempt's reply is accepted. A month request is told the planner's 7-day limit and offered a week; a planner
+that cannot be reached is explained, never replaced by Michael's own times. The time-containment guard retries a
+reply that states a time no source gave (asking for honesty, not another lookup), then withholds it.
 
 ### 10.7 Memory — _built (Phase 5)_
 
@@ -579,8 +581,8 @@ version history (`lineageId`, `supersedesId`, `supersededAt`).
   message. Recall therefore never depends on the model choosing the tool. A failed lookup never blocks the
   answer. Add a phrasing that should match as a case in `test_memory.py`, not as instruction text. The same
   prefetch runs the ranking (`get_task_priorities` / `get_work_task_priorities`) when the question asks what to
-  do first, next or most, the PersonalContext for planning, review, advice and "about me" questions, and the
-  planner for a request to plan the user's time (`app/orchestration/intents.py`); extend its patterns, with
+  do first, next or most, the PersonalContext for planning, review, advice, goal and "about me" questions, and
+  the planner for a request to plan the user's time (`app/orchestration/intents.py`); extend its patterns, with
   tests, for a missed wording.
 - **Sensitivity.** SENSITIVE ("Private") never reaches a model; PERSONAL only a paid-tier or local provider.
 - **Boundaries.** Personal memory never reaches WorkOS; one organization's memory never reaches another. An
