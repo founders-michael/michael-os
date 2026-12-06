@@ -325,9 +325,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-11T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-11"
      },
      "summary": {
       "tasksRequested": 1,
@@ -340,12 +340,13 @@
      "sessions": [
       {
        "task": "Tax return",
-       "startAt": "2026-12-09T04:00:00.000Z",
-       "endAt": "2026-12-09T06:00:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 9:30 AM – 11:30 AM",
        "durationMinutes": 120
       }
      ],
      "unscheduled": [],
+     "explanations": [],
      "warnings": []
     },
     "get_my_tasks": {
@@ -399,9 +400,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-08T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-08"
      },
      "summary": {
       "tasksRequested": 2,
@@ -414,18 +415,19 @@
      "sessions": [
       {
        "task": "Write the newsletter",
-       "startAt": "2026-12-08T09:30:00.000Z",
-       "endAt": "2026-12-08T11:00:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 3:00 PM – 4:30 PM",
        "durationMinutes": 90
       },
       {
        "task": "Review pull requests",
-       "startAt": "2026-12-08T11:30:00.000Z",
-       "endAt": "2026-12-08T12:30:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 5:00 PM – 6:00 PM",
        "durationMinutes": 60
       }
      ],
      "unscheduled": [],
+     "explanations": [],
      "warnings": []
     },
     "get_my_habits": {
@@ -685,9 +687,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-08T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-08"
      },
      "summary": {
       "tasksRequested": 4,
@@ -700,14 +702,14 @@
      "sessions": [
       {
        "task": "Prepare the board deck",
-       "startAt": "2026-12-08T04:30:00.000Z",
-       "endAt": "2026-12-08T06:30:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 10:00 AM – 12:00 PM",
        "durationMinutes": 120
       },
       {
        "task": "Write the hiring plan",
-       "startAt": "2026-12-08T08:30:00.000Z",
-       "endAt": "2026-12-08T10:30:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
        "durationMinutes": 120
       }
      ],
@@ -721,6 +723,7 @@
        "reason": "No free time remains inside configured availability."
       }
      ],
+     "explanations": [],
      "warnings": []
     }
    },
@@ -761,9 +764,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-14T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
      },
      "summary": {
       "tasksRequested": 3,
@@ -788,6 +791,7 @@
        "reason": "No availability is configured, so no scheduling time was assumed."
       }
      ],
+     "explanations": [],
      "warnings": [
       {
        "code": "AVAILABILITY_UNCONFIGURED",
@@ -936,9 +940,8 @@
        "description": null,
        "eventType": "COMMITMENT",
        "schedulingMode": "FIXED",
-       "startAt": "2026-12-10T05:30:00.000Z",
-       "endAt": "2026-12-10T06:30:00.000Z",
-       "timeZone": "Asia/Kolkata",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 11:00 AM – 12:00 PM",
        "taskTitle": null
       },
       {
@@ -946,9 +949,8 @@
        "description": null,
        "eventType": "COMMITMENT",
        "schedulingMode": "FIXED",
-       "startAt": "2026-12-10T06:00:00.000Z",
-       "endAt": "2026-12-10T07:00:00.000Z",
-       "timeZone": "Asia/Kolkata",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 11:30 AM – 12:30 PM",
        "taskTitle": null
       },
       {
@@ -956,9 +958,8 @@
        "description": null,
        "eventType": "COMMITMENT",
        "schedulingMode": "FIXED",
-       "startAt": "2026-12-11T07:30:00.000Z",
-       "endAt": "2026-12-11T08:30:00.000Z",
-       "timeZone": "Asia/Kolkata",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 1:00 PM – 2:00 PM",
        "taskTitle": null
       }
      ],
@@ -1601,9 +1602,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-09T03:30:00.000Z",
-      "to": "2026-12-09T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-09",
+      "to": "2026-12-09"
      },
      "summary": {
       "tasksRequested": 1,
@@ -1616,12 +1617,13 @@
      "sessions": [
       {
        "task": "Renew the passport",
-       "startAt": "2026-12-09T04:30:00.000Z",
-       "endAt": "2026-12-09T05:30:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
        "durationMinutes": 60
       }
      ],
      "unscheduled": [],
+     "explanations": [],
      "warnings": [
       {
        "code": "TASK_ESTIMATE_REQUIRED",
@@ -1731,9 +1733,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-14T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
      },
      "summary": {
       "tasksRequested": 5,
@@ -1746,26 +1748,26 @@
      "sessions": [
       {
        "task": "Write the grant application",
-       "startAt": "2026-12-08T08:30:00.000Z",
-       "endAt": "2026-12-08T10:30:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
        "durationMinutes": 120
       },
       {
        "task": "Prepare the workshop",
-       "startAt": "2026-12-09T04:30:00.000Z",
-       "endAt": "2026-12-09T05:30:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
        "durationMinutes": 60
       },
       {
        "task": "Draft the blog post",
-       "startAt": "2026-12-10T09:30:00.000Z",
-       "endAt": "2026-12-10T10:30:00.000Z",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 3:00 PM – 4:00 PM",
        "durationMinutes": 60
       },
       {
        "task": "Plan the offsite",
-       "startAt": "2026-12-11T05:30:00.000Z",
-       "endAt": "2026-12-11T06:30:00.000Z",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 11:00 AM – 12:00 PM",
        "durationMinutes": 60
       }
      ],
@@ -1775,6 +1777,7 @@
        "reason": "No continuous available interval is long enough for this task."
       }
      ],
+     "explanations": [],
      "warnings": []
     }
    },
@@ -1813,9 +1816,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-08T03:30:00.000Z",
-      "to": "2026-12-14T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
      },
      "summary": {
       "tasksRequested": 5,
@@ -1828,26 +1831,26 @@
      "sessions": [
       {
        "task": "Write the grant application",
-       "startAt": "2026-12-08T08:30:00.000Z",
-       "endAt": "2026-12-08T10:30:00.000Z",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
        "durationMinutes": 120
       },
       {
        "task": "Prepare the workshop",
-       "startAt": "2026-12-09T04:30:00.000Z",
-       "endAt": "2026-12-09T05:30:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
        "durationMinutes": 60
       },
       {
        "task": "Draft the blog post",
-       "startAt": "2026-12-10T09:30:00.000Z",
-       "endAt": "2026-12-10T10:30:00.000Z",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 3:00 PM – 4:00 PM",
        "durationMinutes": 60
       },
       {
        "task": "Plan the offsite",
-       "startAt": "2026-12-11T05:30:00.000Z",
-       "endAt": "2026-12-11T06:30:00.000Z",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 11:00 AM – 12:00 PM",
        "durationMinutes": 60
       }
      ],
@@ -1857,6 +1860,7 @@
        "reason": "No continuous available interval is long enough for this task."
       }
      ],
+     "explanations": [],
      "warnings": []
     }
    },
@@ -1884,9 +1888,9 @@
     "prepare_schedule_proposal": {
      "status": "OPTIMAL",
      "timeZone": "Asia/Kolkata",
-     "horizon": {
-      "from": "2026-12-09T03:30:00.000Z",
-      "to": "2026-12-09T18:30:00.000Z"
+     "dates": {
+      "from": "2026-12-09",
+      "to": "2026-12-09"
      },
      "summary": {
       "tasksRequested": 2,
@@ -1899,18 +1903,19 @@
      "sessions": [
       {
        "task": "Prepare the workshop",
-       "startAt": "2026-12-09T04:30:00.000Z",
-       "endAt": "2026-12-09T05:30:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
        "durationMinutes": 60
       },
       {
        "task": "Write the quarterly update",
-       "startAt": "2026-12-09T08:30:00.000Z",
-       "endAt": "2026-12-09T10:00:00.000Z",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 2:00 PM – 3:30 PM",
        "durationMinutes": 90
       }
      ],
      "unscheduled": [],
+     "explanations": [],
      "warnings": []
     },
     "get_daily_overview": {
@@ -2020,14 +2025,12 @@
      "members": [
       {
        "name": "Priya Shah",
-       "email": "priya@acme.example",
        "role": "OWNER",
        "status": "ACTIVE",
        "joinedAt": "2026-10-02T09:00:00.000Z"
       },
       {
        "name": "Leo Park",
-       "email": "leo@acme.example",
        "role": "MEMBER",
        "status": "ACTIVE",
        "joinedAt": "2026-10-20T09:00:00.000Z"
