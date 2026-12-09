@@ -30,10 +30,12 @@ export type AggregateDigestSchedule = {
 
 export type DigestScheduleAvgAggregateOutputType = {
   goalsWeekday: number | null
+  checkInWeekday: number | null
 }
 
 export type DigestScheduleSumAggregateOutputType = {
   goalsWeekday: number | null
+  checkInWeekday: number | null
 }
 
 export type DigestScheduleMinAggregateOutputType = {
@@ -46,6 +48,15 @@ export type DigestScheduleMinAggregateOutputType = {
   goalsTime: string | null
   nextHabitsAt: Date | null
   nextGoalsAt: Date | null
+  checkInMode: $Enums.CheckInMode | null
+  checkInDailyTime: string | null
+  checkInWeekday: number | null
+  checkInWeeklyTime: string | null
+  checkInsPausedUntil: Date | null
+  nextCheckInAt: Date | null
+  alertsEnabled: boolean | null
+  alertsTime: string | null
+  nextAlertsAt: Date | null
   updatedAt: Date | null
 }
 
@@ -59,6 +70,15 @@ export type DigestScheduleMaxAggregateOutputType = {
   goalsTime: string | null
   nextHabitsAt: Date | null
   nextGoalsAt: Date | null
+  checkInMode: $Enums.CheckInMode | null
+  checkInDailyTime: string | null
+  checkInWeekday: number | null
+  checkInWeeklyTime: string | null
+  checkInsPausedUntil: Date | null
+  nextCheckInAt: Date | null
+  alertsEnabled: boolean | null
+  alertsTime: string | null
+  nextAlertsAt: Date | null
   updatedAt: Date | null
 }
 
@@ -72,6 +92,16 @@ export type DigestScheduleCountAggregateOutputType = {
   goalsTime: number
   nextHabitsAt: number
   nextGoalsAt: number
+  checkInMode: number
+  checkInDailyTime: number
+  checkInWeekday: number
+  checkInWeeklyTime: number
+  checkInsPausedUntil: number
+  nextCheckInAt: number
+  alertsEnabled: number
+  alertsTime: number
+  alertsMuted: number
+  nextAlertsAt: number
   updatedAt: number
   _all: number
 }
@@ -79,10 +109,12 @@ export type DigestScheduleCountAggregateOutputType = {
 
 export type DigestScheduleAvgAggregateInputType = {
   goalsWeekday?: true
+  checkInWeekday?: true
 }
 
 export type DigestScheduleSumAggregateInputType = {
   goalsWeekday?: true
+  checkInWeekday?: true
 }
 
 export type DigestScheduleMinAggregateInputType = {
@@ -95,6 +127,15 @@ export type DigestScheduleMinAggregateInputType = {
   goalsTime?: true
   nextHabitsAt?: true
   nextGoalsAt?: true
+  checkInMode?: true
+  checkInDailyTime?: true
+  checkInWeekday?: true
+  checkInWeeklyTime?: true
+  checkInsPausedUntil?: true
+  nextCheckInAt?: true
+  alertsEnabled?: true
+  alertsTime?: true
+  nextAlertsAt?: true
   updatedAt?: true
 }
 
@@ -108,6 +149,15 @@ export type DigestScheduleMaxAggregateInputType = {
   goalsTime?: true
   nextHabitsAt?: true
   nextGoalsAt?: true
+  checkInMode?: true
+  checkInDailyTime?: true
+  checkInWeekday?: true
+  checkInWeeklyTime?: true
+  checkInsPausedUntil?: true
+  nextCheckInAt?: true
+  alertsEnabled?: true
+  alertsTime?: true
+  nextAlertsAt?: true
   updatedAt?: true
 }
 
@@ -121,6 +171,16 @@ export type DigestScheduleCountAggregateInputType = {
   goalsTime?: true
   nextHabitsAt?: true
   nextGoalsAt?: true
+  checkInMode?: true
+  checkInDailyTime?: true
+  checkInWeekday?: true
+  checkInWeeklyTime?: true
+  checkInsPausedUntil?: true
+  nextCheckInAt?: true
+  alertsEnabled?: true
+  alertsTime?: true
+  alertsMuted?: true
+  nextAlertsAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -221,6 +281,16 @@ export type DigestScheduleGroupByOutputType = {
   goalsTime: string
   nextHabitsAt: Date | null
   nextGoalsAt: Date | null
+  checkInMode: $Enums.CheckInMode
+  checkInDailyTime: string
+  checkInWeekday: number
+  checkInWeeklyTime: string
+  checkInsPausedUntil: Date | null
+  nextCheckInAt: Date | null
+  alertsEnabled: boolean
+  alertsTime: string
+  alertsMuted: string[]
+  nextAlertsAt: Date | null
   updatedAt: Date
   _count: DigestScheduleCountAggregateOutputType | null
   _avg: DigestScheduleAvgAggregateOutputType | null
@@ -257,6 +327,16 @@ export type DigestScheduleWhereInput = {
   goalsTime?: Prisma.StringFilter<"DigestSchedule"> | string
   nextHabitsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
   nextGoalsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFilter<"DigestSchedule"> | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  checkInWeekday?: Prisma.IntFilter<"DigestSchedule"> | number
+  checkInWeeklyTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  checkInsPausedUntil?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  nextCheckInAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  alertsEnabled?: Prisma.BoolFilter<"DigestSchedule"> | boolean
+  alertsTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  alertsMuted?: Prisma.StringNullableListFilter<"DigestSchedule">
+  nextAlertsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"DigestSchedule"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -271,6 +351,16 @@ export type DigestScheduleOrderByWithRelationInput = {
   goalsTime?: Prisma.SortOrder
   nextHabitsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   nextGoalsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkInMode?: Prisma.SortOrder
+  checkInDailyTime?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
+  checkInWeeklyTime?: Prisma.SortOrder
+  checkInsPausedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextCheckInAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertsEnabled?: Prisma.SortOrder
+  alertsTime?: Prisma.SortOrder
+  alertsMuted?: Prisma.SortOrder
+  nextAlertsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -288,6 +378,16 @@ export type DigestScheduleWhereUniqueInput = Prisma.AtLeast<{
   goalsTime?: Prisma.StringFilter<"DigestSchedule"> | string
   nextHabitsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
   nextGoalsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFilter<"DigestSchedule"> | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  checkInWeekday?: Prisma.IntFilter<"DigestSchedule"> | number
+  checkInWeeklyTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  checkInsPausedUntil?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  nextCheckInAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
+  alertsEnabled?: Prisma.BoolFilter<"DigestSchedule"> | boolean
+  alertsTime?: Prisma.StringFilter<"DigestSchedule"> | string
+  alertsMuted?: Prisma.StringNullableListFilter<"DigestSchedule">
+  nextAlertsAt?: Prisma.DateTimeNullableFilter<"DigestSchedule"> | Date | string | null
   updatedAt?: Prisma.DateTimeFilter<"DigestSchedule"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "userId">
@@ -302,6 +402,16 @@ export type DigestScheduleOrderByWithAggregationInput = {
   goalsTime?: Prisma.SortOrder
   nextHabitsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   nextGoalsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkInMode?: Prisma.SortOrder
+  checkInDailyTime?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
+  checkInWeeklyTime?: Prisma.SortOrder
+  checkInsPausedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextCheckInAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  alertsEnabled?: Prisma.SortOrder
+  alertsTime?: Prisma.SortOrder
+  alertsMuted?: Prisma.SortOrder
+  nextAlertsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DigestScheduleCountOrderByAggregateInput
   _avg?: Prisma.DigestScheduleAvgOrderByAggregateInput
@@ -323,6 +433,16 @@ export type DigestScheduleScalarWhereWithAggregatesInput = {
   goalsTime?: Prisma.StringWithAggregatesFilter<"DigestSchedule"> | string
   nextHabitsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DigestSchedule"> | Date | string | null
   nextGoalsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DigestSchedule"> | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeWithAggregatesFilter<"DigestSchedule"> | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringWithAggregatesFilter<"DigestSchedule"> | string
+  checkInWeekday?: Prisma.IntWithAggregatesFilter<"DigestSchedule"> | number
+  checkInWeeklyTime?: Prisma.StringWithAggregatesFilter<"DigestSchedule"> | string
+  checkInsPausedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"DigestSchedule"> | Date | string | null
+  nextCheckInAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DigestSchedule"> | Date | string | null
+  alertsEnabled?: Prisma.BoolWithAggregatesFilter<"DigestSchedule"> | boolean
+  alertsTime?: Prisma.StringWithAggregatesFilter<"DigestSchedule"> | string
+  alertsMuted?: Prisma.StringNullableListFilter<"DigestSchedule">
+  nextAlertsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DigestSchedule"> | Date | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DigestSchedule"> | Date | string
 }
 
@@ -335,6 +455,16 @@ export type DigestScheduleCreateInput = {
   goalsTime?: string
   nextHabitsAt?: Date | string | null
   nextGoalsAt?: Date | string | null
+  checkInMode?: $Enums.CheckInMode
+  checkInDailyTime?: string
+  checkInWeekday?: number
+  checkInWeeklyTime?: string
+  checkInsPausedUntil?: Date | string | null
+  nextCheckInAt?: Date | string | null
+  alertsEnabled?: boolean
+  alertsTime?: string
+  alertsMuted?: Prisma.DigestScheduleCreatealertsMutedInput | string[]
+  nextAlertsAt?: Date | string | null
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDigestScheduleInput
 }
@@ -349,6 +479,16 @@ export type DigestScheduleUncheckedCreateInput = {
   goalsTime?: string
   nextHabitsAt?: Date | string | null
   nextGoalsAt?: Date | string | null
+  checkInMode?: $Enums.CheckInMode
+  checkInDailyTime?: string
+  checkInWeekday?: number
+  checkInWeeklyTime?: string
+  checkInsPausedUntil?: Date | string | null
+  nextCheckInAt?: Date | string | null
+  alertsEnabled?: boolean
+  alertsTime?: string
+  alertsMuted?: Prisma.DigestScheduleCreatealertsMutedInput | string[]
+  nextAlertsAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -361,6 +501,16 @@ export type DigestScheduleUpdateInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDigestScheduleNestedInput
 }
@@ -375,6 +525,16 @@ export type DigestScheduleUncheckedUpdateInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -388,6 +548,16 @@ export type DigestScheduleCreateManyInput = {
   goalsTime?: string
   nextHabitsAt?: Date | string | null
   nextGoalsAt?: Date | string | null
+  checkInMode?: $Enums.CheckInMode
+  checkInDailyTime?: string
+  checkInWeekday?: number
+  checkInWeeklyTime?: string
+  checkInsPausedUntil?: Date | string | null
+  nextCheckInAt?: Date | string | null
+  alertsEnabled?: boolean
+  alertsTime?: string
+  alertsMuted?: Prisma.DigestScheduleCreatealertsMutedInput | string[]
+  nextAlertsAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -400,6 +570,16 @@ export type DigestScheduleUpdateManyMutationInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -413,6 +593,16 @@ export type DigestScheduleUncheckedUpdateManyInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -431,11 +621,22 @@ export type DigestScheduleCountOrderByAggregateInput = {
   goalsTime?: Prisma.SortOrder
   nextHabitsAt?: Prisma.SortOrder
   nextGoalsAt?: Prisma.SortOrder
+  checkInMode?: Prisma.SortOrder
+  checkInDailyTime?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
+  checkInWeeklyTime?: Prisma.SortOrder
+  checkInsPausedUntil?: Prisma.SortOrder
+  nextCheckInAt?: Prisma.SortOrder
+  alertsEnabled?: Prisma.SortOrder
+  alertsTime?: Prisma.SortOrder
+  alertsMuted?: Prisma.SortOrder
+  nextAlertsAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type DigestScheduleAvgOrderByAggregateInput = {
   goalsWeekday?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
 }
 
 export type DigestScheduleMaxOrderByAggregateInput = {
@@ -448,6 +649,15 @@ export type DigestScheduleMaxOrderByAggregateInput = {
   goalsTime?: Prisma.SortOrder
   nextHabitsAt?: Prisma.SortOrder
   nextGoalsAt?: Prisma.SortOrder
+  checkInMode?: Prisma.SortOrder
+  checkInDailyTime?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
+  checkInWeeklyTime?: Prisma.SortOrder
+  checkInsPausedUntil?: Prisma.SortOrder
+  nextCheckInAt?: Prisma.SortOrder
+  alertsEnabled?: Prisma.SortOrder
+  alertsTime?: Prisma.SortOrder
+  nextAlertsAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -461,11 +671,21 @@ export type DigestScheduleMinOrderByAggregateInput = {
   goalsTime?: Prisma.SortOrder
   nextHabitsAt?: Prisma.SortOrder
   nextGoalsAt?: Prisma.SortOrder
+  checkInMode?: Prisma.SortOrder
+  checkInDailyTime?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
+  checkInWeeklyTime?: Prisma.SortOrder
+  checkInsPausedUntil?: Prisma.SortOrder
+  nextCheckInAt?: Prisma.SortOrder
+  alertsEnabled?: Prisma.SortOrder
+  alertsTime?: Prisma.SortOrder
+  nextAlertsAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type DigestScheduleSumOrderByAggregateInput = {
   goalsWeekday?: Prisma.SortOrder
+  checkInWeekday?: Prisma.SortOrder
 }
 
 export type DigestScheduleCreateNestedOneWithoutUserInput = {
@@ -500,12 +720,25 @@ export type DigestScheduleUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DigestScheduleUpdateToOneWithWhereWithoutUserInput, Prisma.DigestScheduleUpdateWithoutUserInput>, Prisma.DigestScheduleUncheckedUpdateWithoutUserInput>
 }
 
+export type DigestScheduleCreatealertsMutedInput = {
+  set: string[]
+}
+
 export type EnumHabitDigestModeFieldUpdateOperationsInput = {
   set?: $Enums.HabitDigestMode
 }
 
 export type EnumGoalDigestFrequencyFieldUpdateOperationsInput = {
   set?: $Enums.GoalDigestFrequency
+}
+
+export type EnumCheckInModeFieldUpdateOperationsInput = {
+  set?: $Enums.CheckInMode
+}
+
+export type DigestScheduleUpdatealertsMutedInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type DigestScheduleCreateWithoutUserInput = {
@@ -517,6 +750,16 @@ export type DigestScheduleCreateWithoutUserInput = {
   goalsTime?: string
   nextHabitsAt?: Date | string | null
   nextGoalsAt?: Date | string | null
+  checkInMode?: $Enums.CheckInMode
+  checkInDailyTime?: string
+  checkInWeekday?: number
+  checkInWeeklyTime?: string
+  checkInsPausedUntil?: Date | string | null
+  nextCheckInAt?: Date | string | null
+  alertsEnabled?: boolean
+  alertsTime?: string
+  alertsMuted?: Prisma.DigestScheduleCreatealertsMutedInput | string[]
+  nextAlertsAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -529,6 +772,16 @@ export type DigestScheduleUncheckedCreateWithoutUserInput = {
   goalsTime?: string
   nextHabitsAt?: Date | string | null
   nextGoalsAt?: Date | string | null
+  checkInMode?: $Enums.CheckInMode
+  checkInDailyTime?: string
+  checkInWeekday?: number
+  checkInWeeklyTime?: string
+  checkInsPausedUntil?: Date | string | null
+  nextCheckInAt?: Date | string | null
+  alertsEnabled?: boolean
+  alertsTime?: string
+  alertsMuted?: Prisma.DigestScheduleCreatealertsMutedInput | string[]
+  nextAlertsAt?: Date | string | null
   updatedAt?: Date | string
 }
 
@@ -557,6 +810,16 @@ export type DigestScheduleUpdateWithoutUserInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -569,6 +832,16 @@ export type DigestScheduleUncheckedUpdateWithoutUserInput = {
   goalsTime?: Prisma.StringFieldUpdateOperationsInput | string
   nextHabitsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   nextGoalsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkInMode?: Prisma.EnumCheckInModeFieldUpdateOperationsInput | $Enums.CheckInMode
+  checkInDailyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInWeekday?: Prisma.IntFieldUpdateOperationsInput | number
+  checkInWeeklyTime?: Prisma.StringFieldUpdateOperationsInput | string
+  checkInsPausedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  nextCheckInAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  alertsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  alertsTime?: Prisma.StringFieldUpdateOperationsInput | string
+  alertsMuted?: Prisma.DigestScheduleUpdatealertsMutedInput | string[]
+  nextAlertsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -584,6 +857,16 @@ export type DigestScheduleSelect<ExtArgs extends runtime.Types.Extensions.Intern
   goalsTime?: boolean
   nextHabitsAt?: boolean
   nextGoalsAt?: boolean
+  checkInMode?: boolean
+  checkInDailyTime?: boolean
+  checkInWeekday?: boolean
+  checkInWeeklyTime?: boolean
+  checkInsPausedUntil?: boolean
+  nextCheckInAt?: boolean
+  alertsEnabled?: boolean
+  alertsTime?: boolean
+  alertsMuted?: boolean
+  nextAlertsAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["digestSchedule"]>
@@ -598,6 +881,16 @@ export type DigestScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   goalsTime?: boolean
   nextHabitsAt?: boolean
   nextGoalsAt?: boolean
+  checkInMode?: boolean
+  checkInDailyTime?: boolean
+  checkInWeekday?: boolean
+  checkInWeeklyTime?: boolean
+  checkInsPausedUntil?: boolean
+  nextCheckInAt?: boolean
+  alertsEnabled?: boolean
+  alertsTime?: boolean
+  alertsMuted?: boolean
+  nextAlertsAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["digestSchedule"]>
@@ -612,6 +905,16 @@ export type DigestScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   goalsTime?: boolean
   nextHabitsAt?: boolean
   nextGoalsAt?: boolean
+  checkInMode?: boolean
+  checkInDailyTime?: boolean
+  checkInWeekday?: boolean
+  checkInWeeklyTime?: boolean
+  checkInsPausedUntil?: boolean
+  nextCheckInAt?: boolean
+  alertsEnabled?: boolean
+  alertsTime?: boolean
+  alertsMuted?: boolean
+  nextAlertsAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["digestSchedule"]>
@@ -626,10 +929,20 @@ export type DigestScheduleSelectScalar = {
   goalsTime?: boolean
   nextHabitsAt?: boolean
   nextGoalsAt?: boolean
+  checkInMode?: boolean
+  checkInDailyTime?: boolean
+  checkInWeekday?: boolean
+  checkInWeeklyTime?: boolean
+  checkInsPausedUntil?: boolean
+  nextCheckInAt?: boolean
+  alertsEnabled?: boolean
+  alertsTime?: boolean
+  alertsMuted?: boolean
+  nextAlertsAt?: boolean
   updatedAt?: boolean
 }
 
-export type DigestScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "habitsMode" | "habitsMorningTime" | "habitsEveningTime" | "goalsFrequency" | "goalsWeekday" | "goalsTime" | "nextHabitsAt" | "nextGoalsAt" | "updatedAt", ExtArgs["result"]["digestSchedule"]>
+export type DigestScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "habitsMode" | "habitsMorningTime" | "habitsEveningTime" | "goalsFrequency" | "goalsWeekday" | "goalsTime" | "nextHabitsAt" | "nextGoalsAt" | "checkInMode" | "checkInDailyTime" | "checkInWeekday" | "checkInWeeklyTime" | "checkInsPausedUntil" | "nextCheckInAt" | "alertsEnabled" | "alertsTime" | "alertsMuted" | "nextAlertsAt" | "updatedAt", ExtArgs["result"]["digestSchedule"]>
 export type DigestScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -658,6 +971,32 @@ export type $DigestSchedulePayload<ExtArgs extends runtime.Types.Extensions.Inte
     goalsTime: string
     nextHabitsAt: Date | null
     nextGoalsAt: Date | null
+    /**
+     * PR 3, Feature E: the accountability check-in. Off by default; the user chooses daily, weekly or both.
+     */
+    checkInMode: $Enums.CheckInMode
+    checkInDailyTime: string
+    /**
+     * ISO weekday of the weekly check-in, 1 = Monday … 7 = Sunday.
+     */
+    checkInWeekday: number
+    checkInWeeklyTime: string
+    /**
+     * Check-ins are paused through this local date, inclusive; null when not paused.
+     */
+    checkInsPausedUntil: Date | null
+    nextCheckInAt: Date | null
+    /**
+     * PR 3, Feature H: proactive alerts, evaluated once a day at alertsTime on the user's clock, never in their
+     * sleep hours (profile bedtime → wake-up). On by default; the user can turn them off or mute single triggers.
+     */
+    alertsEnabled: boolean
+    alertsTime: string
+    /**
+     * Trigger keys the user muted (proactive-model.ts PROACTIVE_TRIGGERS).
+     */
+    alertsMuted: string[]
+    nextAlertsAt: Date | null
     updatedAt: Date
   }, ExtArgs["result"]["digestSchedule"]>
   composites: {}
@@ -1092,6 +1431,16 @@ export interface DigestScheduleFieldRefs {
   readonly goalsTime: Prisma.FieldRef<"DigestSchedule", 'String'>
   readonly nextHabitsAt: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
   readonly nextGoalsAt: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
+  readonly checkInMode: Prisma.FieldRef<"DigestSchedule", 'CheckInMode'>
+  readonly checkInDailyTime: Prisma.FieldRef<"DigestSchedule", 'String'>
+  readonly checkInWeekday: Prisma.FieldRef<"DigestSchedule", 'Int'>
+  readonly checkInWeeklyTime: Prisma.FieldRef<"DigestSchedule", 'String'>
+  readonly checkInsPausedUntil: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
+  readonly nextCheckInAt: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
+  readonly alertsEnabled: Prisma.FieldRef<"DigestSchedule", 'Boolean'>
+  readonly alertsTime: Prisma.FieldRef<"DigestSchedule", 'String'>
+  readonly alertsMuted: Prisma.FieldRef<"DigestSchedule", 'String[]'>
+  readonly nextAlertsAt: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DigestSchedule", 'DateTime'>
 }
     
