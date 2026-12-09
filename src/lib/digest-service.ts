@@ -33,9 +33,12 @@ import { DEFAULT_DIGEST_SCHEDULE, habitSlotAt, nextGoalDigest, nextHabitDigest, 
  */
 
 const BATCH = 100;
-const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
+/** A send more than six hours late is dropped, not delivered out of context (check-ins and alerts use the same rule). */
+export const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
 
-type Column = "nextHabitsAt" | "nextGoalsAt";
+/** The scheduled sends on `DigestSchedule`, each with its own partial index on the column. */
+export type ScheduleColumn = "nextHabitsAt" | "nextGoalsAt" | "nextCheckInAt" | "nextAlertsAt";
+type Column = ScheduleColumn;
 export type DigestRun = { healed: number; habits: DigestCounts; goals: DigestCounts };
 type DigestCounts = { claimed: number; inApp: number; emailed: number; emailFailed: number; skipped: number };
 
@@ -54,14 +57,14 @@ function scheduleOf(row: Prisma.DigestScheduleGetPayload<{ select: typeof schedu
 }
 
 /** One statement for a batch: each user's next send time (or null when that digest is off). */
-async function setNextTimes(column: Column, rows: Array<{ userId: string; at: Date | null }>) {
+export async function setNextTimes(column: Column, rows: Array<{ userId: string; at: Date | null }>) {
   if (rows.length === 0) return;
   const values = Prisma.join(rows.map(({ userId, at }) => Prisma.sql`(${userId}, ${at}::timestamptz)`));
   await prisma.$executeRaw`UPDATE "DigestSchedule" AS d SET ${Prisma.raw(`"${column}"`)} = v.at FROM (VALUES ${values}) AS v("userId", at) WHERE d."userId" = v."userId"`;
 }
 
 /** Due sends for one column, claimed: their stored time is cleared and returned. */
-async function claim(column: Column, now: Date) {
+export async function claim(column: Column, now: Date) {
   const col = Prisma.raw(`"${column}"`);
   return prisma.$queryRaw<Array<{ userId: string; dueAt: Date }>>(Prisma.sql`
     WITH due AS (

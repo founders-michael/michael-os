@@ -1,12 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { runDueReminders } from "@/lib/reminder-service";
 import { runDueDigests } from "@/lib/digest-service";
+import { runDueCheckIns } from "@/lib/check-in-service";
 import { pruneIdempotencyRecords } from "@/lib/idempotency";
 
 export const instant = false;
 
 /**
- * Sends due task reminders, then due habit nudges and goal check-ins. Called by a scheduler, never by a browser: in
+ * Sends due task reminders, then due habit nudges and goal check-ins, then accountability check-ins (PR 3). Called by a scheduler, never by a browser: in
  * production the host's cron (Vercel Cron sends `Authorization: Bearer
  * $CRON_SECRET` with a GET), locally `npm run reminders:run`.
  *
@@ -36,9 +37,10 @@ async function run(request: Request) {
     // Task reminders first (exact times), then habit nudges and goal check-ins (scheduled digests).
     const reminders = await runDueReminders();
     const digests = await runDueDigests();
+    const checkIns = await runDueCheckIns();
     // E7: retry keys past their retention (idempotency.ts), a bounded batch per run.
     const idempotencyPruned = await pruneIdempotencyRecords();
-    return Response.json({ ...reminders, digests, idempotencyPruned }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ ...reminders, digests, checkIns, idempotencyPruned }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     console.error("[reminders] The reminder run failed.");
     return Response.json({ error: "The reminder run failed." }, { status: 500 });

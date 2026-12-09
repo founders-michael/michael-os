@@ -81,3 +81,6 @@
 .m-focus-outcomes { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
 .m-life-form-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--m-muted); font-weight: 500; }
 .m-focus-next p { margin: 0; }
+
+/* Accountability check-in (PR 3, Feature E) */
+.m-checkin-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }

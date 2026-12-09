@@ -63,6 +63,7 @@ const navigationIcons: Record<WorkspaceNavigationIcon, typeof LayoutGrid> = {
   whatif: FlaskConical,
   knowledge: BookOpen,
   focus: Timer,
+  checkin: ClipboardCheck,
   capacity: Gauge,
   review: ClipboardCheck,
 };
