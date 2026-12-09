@@ -22,3 +22,25 @@
 .m-forecast-assume { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 .m-forecast-assume label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--m-muted); }
 .m-forecast-assume .m-field { width: 150px; }
+
+/* What-if Life Simulator (PR 3, Feature B) */
+.m-whatif-ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-whatif-ask .m-life-grow { flex: 1 1 320px; min-width: 0; display: flex; }
+.m-whatif-ask .m-field { width: 100%; }
+.m-whatif-scenarios { display: flex; flex-direction: column; gap: 14px; }
+.m-whatif-scenario { margin: 0; padding: 14px; border: 1px solid var(--m-border); border-radius: 14px; background: var(--m-raise); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m-whatif-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.m-whatif-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--m-muted); font-weight: 500; min-width: 0; }
+.m-whatif-row .m-life-grow { flex: 1 1 200px; }
+.m-whatif-commitment label:not(.m-life-grow) .m-field { width: 120px; }
+.m-whatif-commitment select.m-field { width: 160px; }
+.m-whatif-add { align-self: flex-start; }
+.m-whatif-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-whatif-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px; align-items: start; }
+.m-whatif-table-wrap { overflow-x: auto; }
+.m-whatif-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.m-whatif-table th, .m-whatif-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--m-border); white-space: nowrap; }
+.m-whatif-table thead th { color: var(--m-muted); font-weight: 500; font-size: 12px; }
+.m-whatif-alternatives { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-whatif-alternatives li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--m-border); border-radius: 12px; }
+.m-whatif-alternatives .m-life-grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }

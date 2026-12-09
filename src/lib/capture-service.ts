@@ -12,9 +12,7 @@ import "server-only";
 import { Prisma, type CaptureItem } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isSerializationConflict, serializableTransaction } from "@/lib/serializable-transaction";
-import { getAIConfiguration } from "@/lib/ai/config";
-import { checkAIRateLimit } from "@/lib/ai/rate-limit";
-import { hasAiConsent } from "@/lib/ai-consent-service";
+import { modelTerms } from "@/lib/ai-model-terms";
 import { CalendarConflictError, afterCalendarEventCreated, createCalendarEventWithin } from "@/lib/calendar-service";
 import {
   captureCreateInput, destinationOf, missingFor, normalizeCaptureValues, type CaptureKind, type CaptureLink, type CaptureValues, type CreateInput,
@@ -186,21 +184,6 @@ export async function createCapture(userId: string, input: CaptureCreateInput) {
     return tx.captureItem.create({ data: { userId, text: input.text } });
   });
   return (await present(userId, [row]))[0];
-}
-
-/** Whether a model may read this capture, by the same gates as a chat turn; otherwise why not (the rules answer). */
-async function modelTerms(userId: string, dataUseAcknowledged: boolean): Promise<
-  { useModel: true; provider: "gemini" | "ollama"; dataUseAcknowledged: boolean } | { useModel: false; fallback: StoredSuggestion["fallback"] }
-> {
-  let config;
-  try { config = getAIConfiguration(); } catch { return { useModel: false, fallback: null }; }
-  if (!config.enabled) return { useModel: false, fallback: null };
-  let consented = false;
-  try { consented = await hasAiConsent(userId, config.provider); } catch { consented = false; }
-  if (!consented) return { useModel: false, fallback: null };
-  if (config.dataTier === "unpaid" && !dataUseAcknowledged) return { useModel: false, fallback: "PROVIDER_TERMS" };
-  if (!checkAIRateLimit(userId).allowed) return { useModel: false, fallback: "RATE_LIMITED" };
-  return { useModel: true, provider: config.provider, dataUseAcknowledged };
 }
 
 /** The user's active goals and open projects, by request-local ref; the refs map back to ids only here. */

@@ -1,4 +1,4 @@
-export type WorkspaceNavigationIcon = "today" | "tasks" | "goals" | "habits" | "calendar" | "plugins" | "insights" | "settings" | "organizations" | "members" | "invitations" | "assistant" | "teams" | "projects" | "capacity" | "review" | "plan" | "inbox" | "life" | "horizons";
+export type WorkspaceNavigationIcon = "today" | "tasks" | "goals" | "habits" | "calendar" | "plugins" | "insights" | "settings" | "organizations" | "members" | "invitations" | "assistant" | "teams" | "projects" | "capacity" | "review" | "plan" | "inbox" | "life" | "horizons" | "whatif";
 
 /** The sidebar heading an item sits under. WorkOS items carry none: its navigation stays one quiet list. */
 export type WorkspaceNavigationGroup = "Ask" | "Your life" | "Reflect" | "Connect";
@@ -32,6 +32,7 @@ const lifestyleNavigation: WorkspaceNavigationItem[] = [
   { name: "Habits", href: "/habits", icon: "habits", group: "Your life" },
   { name: "Calendar", href: "/calendar", icon: "calendar", group: "Your life" },
   { name: "Plan ahead", href: "/plan", icon: "horizons", group: "Your life" },
+  { name: "What if", href: "/scenarios", icon: "whatif", group: "Your life" },
   { name: "Daily Review", href: "/review", icon: "review", group: "Reflect" },
   { name: "Insights & Personal Context", href: "/insights", icon: "insights", group: "Reflect" },
   { name: "Integrations", href: "/plugins", icon: "plugins", group: "Connect" },

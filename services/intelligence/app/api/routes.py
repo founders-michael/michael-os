@@ -6,7 +6,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.models import CaptureInterpretRequest, ClassifyRequest, MemorySelectRequest, PrioritizeRequest, ProposalsRequest, StepRequest
+from app.api.models import CaptureInterpretRequest, ClassifyRequest, MemorySelectRequest, PrioritizeRequest, ProposalsRequest, StepRequest, ScenarioInterpretRequest
 from app.config import ConfigurationError, limits, provider_settings, service_token
 from app.orchestration import agent
 from app.providers.base import Provider, ProviderError
@@ -14,7 +14,9 @@ from app.providers.factory import create_provider
 from app.security.authentication import MIN_TOKEN_LENGTH, require_service_token
 from app.security.state_seal import StateError, seal, unseal
 from app.capture.interpret import interpret_capture
+from app.scenario.interpret import interpret_scenario
 from app.prompts.capture import CAPTURE
+from app.prompts.scenario import SCENARIO
 from app.feedback.proposals import propose
 from app.memory.selection import select as select_memories
 from app.tasks.classification import suggest_category
@@ -190,3 +192,28 @@ async def interpret_capture_route(request: CaptureInterpretRequest) -> dict[str,
     if request.useModel and provider is None:
         result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
     return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": CAPTURE.version}
+
+
+@router.post("/v1/scenario/interpret", dependencies=[Depends(require_service_token)])
+async def interpret_scenario_route(request: ScenarioInterpretRequest) -> dict[str, Any]:
+    """A what-if question as structured assumptions, for the person to confirm before any simulation."""
+    provider = None
+    settings = None
+    if request.useModel:
+        try:
+            settings = provider_settings()
+            provider = provider_factory(settings)
+        except (ConfigurationError, ProviderError):
+            provider = None
+        if settings is not None and provider is not None:
+            if request.expectedProvider != settings.provider:
+                return _error("configuration", "AI_PROVIDER_MISMATCH")
+            if settings.data_tier == "unpaid" and not request.dataUseAcknowledged:
+                return _error("configuration", "DATA_USE_ACKNOWLEDGEMENT_REQUIRED")
+    result = await interpret_scenario(
+        text=request.text, provider=provider, model=settings.model if settings and provider else None,
+        timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
+    )
+    if request.useModel and provider is None:
+        result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
+    return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": SCENARIO.version}

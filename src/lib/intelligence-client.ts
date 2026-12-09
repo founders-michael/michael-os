@@ -278,3 +278,37 @@ export async function interpretCaptureText(input: {
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
 }
+
+const scenarioResponseSchema = z.discriminatedUnion("action", [
+  z.object({
+    schemaVersion: z.literal(1),
+    action: z.literal("interpretation"),
+    commitments: z.array(z.object({
+      title: z.string().min(1).max(80),
+      minutesPerWeek: z.number().int().min(15).max(4200).nullable(),
+      weeks: z.number().int().min(1).max(52),
+      weeksStated: z.boolean(),
+    }).strict()).min(1).max(3),
+    questions: z.array(z.string().max(200)).max(4),
+    source: z.enum(["model", "rules"]),
+    fallbackReason: z.enum(["MODEL_UNAVAILABLE", "MODEL_INVALID"]).nullable(),
+    promptVersion: z.string().min(1).max(40),
+  }).strict(),
+  z.object({ action: z.literal("error"), kind: z.enum(["provider", "agent", "configuration"]), code: z.string().min(1).max(80) }).strict(),
+]);
+export type ScenarioInterpretation = Extract<z.infer<typeof scenarioResponseSchema>, { action: "interpretation" }>;
+
+/**
+ * A what-if question as structured assumptions (PR 3, Feature B): the model when `useModel`, else the engine's
+ * deterministic rules. Only the person's words travel: no id, no record. The simulation is never the engine's.
+ */
+export async function interpretScenarioText(input: { text: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean }): Promise<ScenarioInterpretation | { action: "error"; code: string }> {
+  const json = await postTaskIntelligence("/v1/scenario/interpret", {
+    schemaVersion: 1, text: input.text.slice(0, 500), useModel: input.useModel,
+    expectedProvider: input.expectedProvider, dataUseAcknowledged: input.dataUseAcknowledged,
+  }, input.useModel ? 30_000 : 10_000);
+  const parsed = scenarioResponseSchema.safeParse(json);
+  if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
+  return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
+}
+

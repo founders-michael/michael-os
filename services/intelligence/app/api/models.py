@@ -159,6 +159,17 @@ class CaptureInterpretRequest(BaseModel):
     projects: list[CaptureCandidate] = Field(default_factory=list, max_length=20)
 
 
+class ScenarioInterpretRequest(BaseModel):
+    """One what-if question (PR 3, Feature B): the person's words only, never an id or a record."""
+    model_config = STRICT
+    schemaVersion: Literal[1]
+    text: str = Field(min_length=1, max_length=500)
+    # False when no model may read it (AI off, no consent): the rules answer.
+    useModel: bool
+    expectedProvider: Literal["gemini", "ollama"] | None = None
+    dataUseAcknowledged: bool = False
+
+
 _MEMORY_LIMITS = memory_selection_model().limits
 
 

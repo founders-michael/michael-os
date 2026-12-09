@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getWorkspaceNavigationItems, isNavigationItemActive } from "@/lib/workspace-navigation";
 
-const lifestyleLinks = ["/assistant", "/calendar#planner-heading", "/", "/life", "/inbox", "/tasks", "/goals", "/projects", "/habits", "/calendar", "/plan", "/review", "/insights", "/plugins", "/settings"];
+const lifestyleLinks = ["/assistant", "/calendar#planner-heading", "/", "/life", "/inbox", "/tasks", "/goals", "/projects", "/habits", "/calendar", "/plan", "/scenarios", "/review", "/insights", "/plugins", "/settings"];
 
 test("LifestyleOS navigation is available without onboarding completion or WorkOS membership", () => {
   const items = getWorkspaceNavigationItems("/", []);
