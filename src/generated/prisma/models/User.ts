@@ -230,6 +230,8 @@ export type UserWhereInput = {
   lifeAreas?: Prisma.LifeAreaListRelationFilter
   lifeProjects?: Prisma.LifeProjectListRelationFilter
   lifeProjectEvents?: Prisma.LifeProjectEventListRelationFilter
+  monthlyAllocations?: Prisma.MonthlyAllocationListRelationFilter
+  weeklyAllocations?: Prisma.WeeklyAllocationListRelationFilter
   captures?: Prisma.CaptureItemListRelationFilter
 }
 
@@ -273,6 +275,8 @@ export type UserOrderByWithRelationInput = {
   lifeAreas?: Prisma.LifeAreaOrderByRelationAggregateInput
   lifeProjects?: Prisma.LifeProjectOrderByRelationAggregateInput
   lifeProjectEvents?: Prisma.LifeProjectEventOrderByRelationAggregateInput
+  monthlyAllocations?: Prisma.MonthlyAllocationOrderByRelationAggregateInput
+  weeklyAllocations?: Prisma.WeeklyAllocationOrderByRelationAggregateInput
   captures?: Prisma.CaptureItemOrderByRelationAggregateInput
 }
 
@@ -319,6 +323,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lifeAreas?: Prisma.LifeAreaListRelationFilter
   lifeProjects?: Prisma.LifeProjectListRelationFilter
   lifeProjectEvents?: Prisma.LifeProjectEventListRelationFilter
+  monthlyAllocations?: Prisma.MonthlyAllocationListRelationFilter
+  weeklyAllocations?: Prisma.WeeklyAllocationListRelationFilter
   captures?: Prisma.CaptureItemListRelationFilter
 }, "id" | "email">
 
@@ -388,6 +394,8 @@ export type UserCreateInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -431,6 +439,8 @@ export type UserUncheckedCreateInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -474,6 +484,8 @@ export type UserUpdateInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -517,6 +529,8 @@ export type UserUncheckedUpdateInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -992,6 +1006,34 @@ export type UserUpdateOneRequiredWithoutLifeProjectEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLifeProjectEventsInput, Prisma.UserUpdateWithoutLifeProjectEventsInput>, Prisma.UserUncheckedUpdateWithoutLifeProjectEventsInput>
 }
 
+export type UserCreateNestedOneWithoutMonthlyAllocationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedCreateWithoutMonthlyAllocationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMonthlyAllocationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMonthlyAllocationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedCreateWithoutMonthlyAllocationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMonthlyAllocationsInput
+  upsert?: Prisma.UserUpsertWithoutMonthlyAllocationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMonthlyAllocationsInput, Prisma.UserUpdateWithoutMonthlyAllocationsInput>, Prisma.UserUncheckedUpdateWithoutMonthlyAllocationsInput>
+}
+
+export type UserCreateNestedOneWithoutWeeklyAllocationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedCreateWithoutWeeklyAllocationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWeeklyAllocationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWeeklyAllocationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedCreateWithoutWeeklyAllocationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWeeklyAllocationsInput
+  upsert?: Prisma.UserUpsertWithoutWeeklyAllocationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWeeklyAllocationsInput, Prisma.UserUpdateWithoutWeeklyAllocationsInput>, Prisma.UserUncheckedUpdateWithoutWeeklyAllocationsInput>
+}
+
 export type UserCreateNestedOneWithoutCapturesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCapturesInput, Prisma.UserUncheckedCreateWithoutCapturesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCapturesInput
@@ -1115,6 +1157,8 @@ export type UserCreateWithoutProductPermissionsReceivedInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -1157,6 +1201,8 @@ export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1204,6 +1250,8 @@ export type UserCreateWithoutProductPermissionsGrantedInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -1246,6 +1294,8 @@ export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1304,6 +1354,8 @@ export type UserUpdateWithoutProductPermissionsReceivedInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -1346,6 +1398,8 @@ export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1399,6 +1453,8 @@ export type UserUpdateWithoutProductPermissionsGrantedInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -1441,6 +1497,8 @@ export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1483,6 +1541,8 @@ export type UserCreateWithoutOrganizationMembershipsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -1525,6 +1585,8 @@ export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1583,6 +1645,8 @@ export type UserUpdateWithoutOrganizationMembershipsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -1625,6 +1689,8 @@ export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1667,6 +1733,8 @@ export type UserCreateWithoutProfileInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -1709,6 +1777,8 @@ export type UserUncheckedCreateWithoutProfileInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1767,6 +1837,8 @@ export type UserUpdateWithoutProfileInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -1809,6 +1881,8 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1851,6 +1925,8 @@ export type UserCreateWithoutContextInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -1893,6 +1969,8 @@ export type UserUncheckedCreateWithoutContextInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1951,6 +2029,8 @@ export type UserUpdateWithoutContextInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -1993,6 +2073,8 @@ export type UserUncheckedUpdateWithoutContextInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2035,6 +2117,8 @@ export type UserCreateWithoutProfileImageInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2077,6 +2161,8 @@ export type UserUncheckedCreateWithoutProfileImageInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2135,6 +2221,8 @@ export type UserUpdateWithoutProfileImageInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -2177,6 +2265,8 @@ export type UserUncheckedUpdateWithoutProfileImageInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2219,6 +2309,8 @@ export type UserCreateWithoutTasksInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2261,6 +2353,8 @@ export type UserUncheckedCreateWithoutTasksInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2319,6 +2413,8 @@ export type UserUpdateWithoutTasksInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -2361,6 +2457,8 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2403,6 +2501,8 @@ export type UserCreateWithoutTaskRecurrencesInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2445,6 +2545,8 @@ export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2503,6 +2605,8 @@ export type UserUpdateWithoutTaskRecurrencesInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -2545,6 +2649,8 @@ export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2587,6 +2693,8 @@ export type UserCreateWithoutNotificationsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2629,6 +2737,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2687,6 +2797,8 @@ export type UserUpdateWithoutNotificationsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -2729,6 +2841,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2771,6 +2885,8 @@ export type UserCreateWithoutDigestScheduleInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2813,6 +2929,8 @@ export type UserUncheckedCreateWithoutDigestScheduleInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2871,6 +2989,8 @@ export type UserUpdateWithoutDigestScheduleInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -2913,6 +3033,8 @@ export type UserUncheckedUpdateWithoutDigestScheduleInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2955,6 +3077,8 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -2997,6 +3121,8 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3055,6 +3181,8 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -3097,6 +3225,8 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3139,6 +3269,8 @@ export type UserCreateWithoutDailyReviewsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -3181,6 +3313,8 @@ export type UserUncheckedCreateWithoutDailyReviewsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3239,6 +3373,8 @@ export type UserUpdateWithoutDailyReviewsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -3281,6 +3417,8 @@ export type UserUncheckedUpdateWithoutDailyReviewsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3323,6 +3461,8 @@ export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -3365,6 +3505,8 @@ export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3423,6 +3565,8 @@ export type UserUpdateWithoutPersonalTaskPlanHistoryInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -3465,6 +3609,8 @@ export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3507,6 +3653,8 @@ export type UserCreateWithoutAiConversationsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -3549,6 +3697,8 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3607,6 +3757,8 @@ export type UserUpdateWithoutAiConversationsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -3649,6 +3801,8 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3691,6 +3845,8 @@ export type UserCreateWithoutAiConsentInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -3733,6 +3889,8 @@ export type UserUncheckedCreateWithoutAiConsentInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3791,6 +3949,8 @@ export type UserUpdateWithoutAiConsentInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -3833,6 +3993,8 @@ export type UserUncheckedUpdateWithoutAiConsentInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3875,6 +4037,8 @@ export type UserCreateWithoutAiReplyReportsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -3917,6 +4081,8 @@ export type UserUncheckedCreateWithoutAiReplyReportsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -3975,6 +4141,8 @@ export type UserUpdateWithoutAiReplyReportsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4017,6 +4185,8 @@ export type UserUncheckedUpdateWithoutAiReplyReportsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4059,6 +4229,8 @@ export type UserCreateWithoutRelationshipsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -4101,6 +4273,8 @@ export type UserUncheckedCreateWithoutRelationshipsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4159,6 +4333,8 @@ export type UserUpdateWithoutRelationshipsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4201,6 +4377,8 @@ export type UserUncheckedUpdateWithoutRelationshipsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4243,6 +4421,8 @@ export type UserCreateWithoutClassificationsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -4285,6 +4465,8 @@ export type UserUncheckedCreateWithoutClassificationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4332,6 +4514,8 @@ export type UserCreateWithoutClassificationsCreatedInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -4374,6 +4558,8 @@ export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4432,6 +4618,8 @@ export type UserUpdateWithoutClassificationsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4474,6 +4662,8 @@ export type UserUncheckedUpdateWithoutClassificationsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4527,6 +4717,8 @@ export type UserUpdateWithoutClassificationsCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4569,6 +4761,8 @@ export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4611,6 +4805,8 @@ export type UserCreateWithoutMemoriesInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -4653,6 +4849,8 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4700,6 +4898,8 @@ export type UserCreateWithoutMemoriesCreatedInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -4742,6 +4942,8 @@ export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -4800,6 +5002,8 @@ export type UserUpdateWithoutMemoriesInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4842,6 +5046,8 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4895,6 +5101,8 @@ export type UserUpdateWithoutMemoriesCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -4937,6 +5145,8 @@ export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -4979,6 +5189,8 @@ export type UserCreateWithoutOutcomesInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5021,6 +5233,8 @@ export type UserUncheckedCreateWithoutOutcomesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5068,6 +5282,8 @@ export type UserCreateWithoutOutcomesActedInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5110,6 +5326,8 @@ export type UserUncheckedCreateWithoutOutcomesActedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5168,6 +5386,8 @@ export type UserUpdateWithoutOutcomesInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -5210,6 +5430,8 @@ export type UserUncheckedUpdateWithoutOutcomesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5263,6 +5485,8 @@ export type UserUpdateWithoutOutcomesActedInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -5305,6 +5529,8 @@ export type UserUncheckedUpdateWithoutOutcomesActedInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5347,6 +5573,8 @@ export type UserCreateWithoutGoalsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5389,6 +5617,8 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5447,6 +5677,8 @@ export type UserUpdateWithoutGoalsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -5489,6 +5721,8 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5531,6 +5765,8 @@ export type UserCreateWithoutLifeAreasInput = {
   outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5573,6 +5809,8 @@ export type UserUncheckedCreateWithoutLifeAreasInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5631,6 +5869,8 @@ export type UserUpdateWithoutLifeAreasInput = {
   outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -5673,6 +5913,8 @@ export type UserUncheckedUpdateWithoutLifeAreasInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5715,6 +5957,8 @@ export type UserCreateWithoutLifeProjectsInput = {
   outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5757,6 +6001,8 @@ export type UserUncheckedCreateWithoutLifeProjectsInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5815,6 +6061,8 @@ export type UserUpdateWithoutLifeProjectsInput = {
   outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -5857,6 +6105,8 @@ export type UserUncheckedUpdateWithoutLifeProjectsInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -5899,6 +6149,8 @@ export type UserCreateWithoutLifeProjectEventsInput = {
   outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -5941,6 +6193,8 @@ export type UserUncheckedCreateWithoutLifeProjectEventsInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -5999,6 +6253,8 @@ export type UserUpdateWithoutLifeProjectEventsInput = {
   outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -6041,6 +6297,392 @@ export type UserUncheckedUpdateWithoutLifeProjectEventsInput = {
   outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMonthlyAllocationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMonthlyAllocationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMonthlyAllocationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedCreateWithoutMonthlyAllocationsInput>
+}
+
+export type UserUpsertWithoutMonthlyAllocationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedUpdateWithoutMonthlyAllocationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedCreateWithoutMonthlyAllocationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMonthlyAllocationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMonthlyAllocationsInput, Prisma.UserUncheckedUpdateWithoutMonthlyAllocationsInput>
+}
+
+export type UserUpdateWithoutMonthlyAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMonthlyAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWeeklyAllocationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWeeklyAllocationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWeeklyAllocationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedCreateWithoutWeeklyAllocationsInput>
+}
+
+export type UserUpsertWithoutWeeklyAllocationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedUpdateWithoutWeeklyAllocationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedCreateWithoutWeeklyAllocationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWeeklyAllocationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWeeklyAllocationsInput, Prisma.UserUncheckedUpdateWithoutWeeklyAllocationsInput>
+}
+
+export type UserUpdateWithoutWeeklyAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWeeklyAllocationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6084,6 +6726,8 @@ export type UserCreateWithoutCapturesInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCapturesInput = {
@@ -6126,6 +6770,8 @@ export type UserUncheckedCreateWithoutCapturesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCapturesInput = {
@@ -6184,6 +6830,8 @@ export type UserUpdateWithoutCapturesInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCapturesInput = {
@@ -6226,6 +6874,8 @@ export type UserUncheckedUpdateWithoutCapturesInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCalendarEventsInput = {
@@ -6267,6 +6917,8 @@ export type UserCreateWithoutCalendarEventsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -6309,6 +6961,8 @@ export type UserUncheckedCreateWithoutCalendarEventsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6367,6 +7021,8 @@ export type UserUpdateWithoutCalendarEventsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -6409,6 +7065,8 @@ export type UserUncheckedUpdateWithoutCalendarEventsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6451,6 +7109,8 @@ export type UserCreateWithoutAvailabilityWindowsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -6493,6 +7153,8 @@ export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6551,6 +7213,8 @@ export type UserUpdateWithoutAvailabilityWindowsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -6593,6 +7257,8 @@ export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6635,6 +7301,8 @@ export type UserCreateWithoutHabitsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -6677,6 +7345,8 @@ export type UserUncheckedCreateWithoutHabitsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6735,6 +7405,8 @@ export type UserUpdateWithoutHabitsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -6777,6 +7449,8 @@ export type UserUncheckedUpdateWithoutHabitsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -6819,6 +7493,8 @@ export type UserCreateWithoutSessionsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -6861,6 +7537,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -6919,6 +7597,8 @@ export type UserUpdateWithoutSessionsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -6961,6 +7641,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -7003,6 +7685,8 @@ export type UserCreateWithoutAccountsInput = {
   lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
 }
 
@@ -7045,6 +7729,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
   lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
   captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -7103,6 +7789,8 @@ export type UserUpdateWithoutAccountsInput = {
   lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
 }
 
@@ -7145,6 +7833,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
   lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
   lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
   captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -7180,6 +7870,8 @@ export type UserCountOutputType = {
   lifeAreas: number
   lifeProjects: number
   lifeProjectEvents: number
+  monthlyAllocations: number
+  weeklyAllocations: number
   captures: number
 }
 
@@ -7210,6 +7902,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   lifeAreas?: boolean | UserCountOutputTypeCountLifeAreasArgs
   lifeProjects?: boolean | UserCountOutputTypeCountLifeProjectsArgs
   lifeProjectEvents?: boolean | UserCountOutputTypeCountLifeProjectEventsArgs
+  monthlyAllocations?: boolean | UserCountOutputTypeCountMonthlyAllocationsArgs
+  weeklyAllocations?: boolean | UserCountOutputTypeCountWeeklyAllocationsArgs
   captures?: boolean | UserCountOutputTypeCountCapturesArgs
 }
 
@@ -7408,6 +8102,20 @@ export type UserCountOutputTypeCountLifeProjectEventsArgs<ExtArgs extends runtim
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountMonthlyAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MonthlyAllocationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWeeklyAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WeeklyAllocationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountCapturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CaptureItemWhereInput
 }
@@ -7453,6 +8161,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lifeAreas?: boolean | Prisma.User$lifeAreasArgs<ExtArgs>
   lifeProjects?: boolean | Prisma.User$lifeProjectsArgs<ExtArgs>
   lifeProjectEvents?: boolean | Prisma.User$lifeProjectEventsArgs<ExtArgs>
+  monthlyAllocations?: boolean | Prisma.User$monthlyAllocationsArgs<ExtArgs>
+  weeklyAllocations?: boolean | Prisma.User$weeklyAllocationsArgs<ExtArgs>
   captures?: boolean | Prisma.User$capturesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -7521,6 +8231,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   lifeAreas?: boolean | Prisma.User$lifeAreasArgs<ExtArgs>
   lifeProjects?: boolean | Prisma.User$lifeProjectsArgs<ExtArgs>
   lifeProjectEvents?: boolean | Prisma.User$lifeProjectEventsArgs<ExtArgs>
+  monthlyAllocations?: boolean | Prisma.User$monthlyAllocationsArgs<ExtArgs>
+  weeklyAllocations?: boolean | Prisma.User$weeklyAllocationsArgs<ExtArgs>
   captures?: boolean | Prisma.User$capturesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -7562,6 +8274,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lifeAreas: Prisma.$LifeAreaPayload<ExtArgs>[]
     lifeProjects: Prisma.$LifeProjectPayload<ExtArgs>[]
     lifeProjectEvents: Prisma.$LifeProjectEventPayload<ExtArgs>[]
+    monthlyAllocations: Prisma.$MonthlyAllocationPayload<ExtArgs>[]
+    weeklyAllocations: Prisma.$WeeklyAllocationPayload<ExtArgs>[]
     captures: Prisma.$CaptureItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -7998,6 +8712,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   lifeAreas<T extends Prisma.User$lifeAreasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lifeAreasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeAreaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lifeProjects<T extends Prisma.User$lifeProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lifeProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lifeProjectEvents<T extends Prisma.User$lifeProjectEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lifeProjectEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeProjectEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  monthlyAllocations<T extends Prisma.User$monthlyAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$monthlyAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  weeklyAllocations<T extends Prisma.User$weeklyAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$weeklyAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WeeklyAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   captures<T extends Prisma.User$capturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$capturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -9163,6 +9879,54 @@ export type User$lifeProjectEventsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.LifeProjectEventScalarFieldEnum | Prisma.LifeProjectEventScalarFieldEnum[]
+}
+
+/**
+ * User.monthlyAllocations
+ */
+export type User$monthlyAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MonthlyAllocation
+   */
+  select?: Prisma.MonthlyAllocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MonthlyAllocation
+   */
+  omit?: Prisma.MonthlyAllocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MonthlyAllocationInclude<ExtArgs> | null
+  where?: Prisma.MonthlyAllocationWhereInput
+  orderBy?: Prisma.MonthlyAllocationOrderByWithRelationInput | Prisma.MonthlyAllocationOrderByWithRelationInput[]
+  cursor?: Prisma.MonthlyAllocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MonthlyAllocationScalarFieldEnum | Prisma.MonthlyAllocationScalarFieldEnum[]
+}
+
+/**
+ * User.weeklyAllocations
+ */
+export type User$weeklyAllocationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WeeklyAllocation
+   */
+  select?: Prisma.WeeklyAllocationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WeeklyAllocation
+   */
+  omit?: Prisma.WeeklyAllocationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WeeklyAllocationInclude<ExtArgs> | null
+  where?: Prisma.WeeklyAllocationWhereInput
+  orderBy?: Prisma.WeeklyAllocationOrderByWithRelationInput | Prisma.WeeklyAllocationOrderByWithRelationInput[]
+  cursor?: Prisma.WeeklyAllocationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WeeklyAllocationScalarFieldEnum | Prisma.WeeklyAllocationScalarFieldEnum[]
 }
 
 /**

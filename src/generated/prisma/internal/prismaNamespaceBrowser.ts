@@ -97,6 +97,8 @@ export const ModelName = {
   LifeArea: 'LifeArea',
   LifeProject: 'LifeProject',
   LifeProjectEvent: 'LifeProjectEvent',
+  MonthlyAllocation: 'MonthlyAllocation',
+  WeeklyAllocation: 'WeeklyAllocation',
   CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
@@ -842,6 +844,32 @@ export const LifeProjectEventScalarFieldEnum = {
 } as const
 
 export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
+
+
+export const MonthlyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  month: 'month',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAllocationScalarFieldEnum = (typeof MonthlyAllocationScalarFieldEnum)[keyof typeof MonthlyAllocationScalarFieldEnum]
+
+
+export const WeeklyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStart: 'weekStart',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyAllocationScalarFieldEnum = (typeof WeeklyAllocationScalarFieldEnum)[keyof typeof WeeklyAllocationScalarFieldEnum]
 
 
 export const CaptureItemScalarFieldEnum = {

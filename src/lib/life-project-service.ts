@@ -301,3 +301,25 @@ export async function upcomingProjectMilestones(userId: string, horizon: string,
   });
   return rows.map((row) => ({ title: row.title, targetDate: iso(row.targetDate)!, project: row.project! }));
 }
+
+/**
+ * The user's plannable projects (active, planned) with their effort for allocation (Feature F): the project estimate
+ * and the estimated minutes of its completed and open tasks, from the same grouped task query the project list uses.
+ */
+export async function plannableProjects(userId: string, today: string, limit = 50) {
+  const rows = await prisma.lifeProject.findMany({
+    where: { userId, status: { in: ["PLANNED", "ACTIVE"] } },
+    orderBy: [{ targetDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
+    take: limit,
+    select: { id: true, name: true, status: true, priority: true, startDate: true, targetDate: true, estimatedMinutes: true },
+  });
+  const stats = await taskStats(userId, rows.map(({ id }) => id), today);
+  return rows.map((row) => {
+    const counts = stats.counts.get(row.id);
+    return {
+      id: row.id, name: row.name, status: row.status, priority: row.priority,
+      startDate: iso(row.startDate), targetDate: iso(row.targetDate), estimatedMinutes: row.estimatedMinutes,
+      doneMinutes: counts?.doneMinutes ?? 0, openTaskMinutes: (counts?.totalMinutes ?? 0) - (counts?.doneMinutes ?? 0),
+    };
+  });
+}

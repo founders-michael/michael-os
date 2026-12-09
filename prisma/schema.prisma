@@ -55,6 +55,8 @@ model User {
   lifeAreas              LifeArea[]
   lifeProjects           LifeProject[]
   lifeProjectEvents      LifeProjectEvent[]
+  monthlyAllocations     MonthlyAllocation[]
+  weeklyAllocations      WeeklyAllocation[]
   captures               CaptureItem[]
   @@unique([email])
   @@map("user")
@@ -1308,6 +1310,8 @@ model LifeProject {
   tasks            Task[]
   milestones       GoalMilestone[]
   events           LifeProjectEvent[]
+  monthlyAllocations MonthlyAllocation[]
+  weeklyAllocations  WeeklyAllocation[]
   capture          CaptureItem?       @relation("CaptureProject")
 
   @@unique([id, userId])
@@ -1340,6 +1344,42 @@ model LifeProjectEvent {
   project    LifeProject          @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
 
   @@index([userId, projectId, recordedAt])
+}
+
+/// A month's time for one of the user's projects (PR 2, Feature F, multi-horizon planning): the user's own
+/// allocation, proposed by the deterministic allocator (allocation-model.ts) and saved only when they confirm it.
+/// One row per project per month; `month` is the first day of the month (CHECK). Minutes are planned, never actual.
+model MonthlyAllocation {
+  id        String      @id @default(cuid())
+  userId    String
+  month     DateTime    @db.Date
+  projectId String
+  minutes   Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   LifeProject @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, month, projectId])
+  @@index([userId, projectId])
+}
+
+/// A week's time for one of the user's projects (Feature F): derived from the month's allocation and confirmed by
+/// the user. The daily planner keeps each project's sessions within what is left of it (planner `taskBudgets`).
+/// `weekStart` is the Monday of the ISO week (CHECK).
+model WeeklyAllocation {
+  id        String      @id @default(cuid())
+  userId    String
+  weekStart DateTime    @db.Date
+  projectId String
+  minutes   Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   LifeProject @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, weekStart, projectId])
+  @@index([userId, projectId])
 }
 
 enum CaptureStatus {

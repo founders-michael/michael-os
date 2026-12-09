@@ -201,6 +201,14 @@ class UnavailableInterval(StrictModel):
         return self
 
 
+class TaskBudget(StrictModel):
+    """At most `max_minutes` of these tasks in this plan (PR 2, Feature F): a project's weekly allocation, so the daily
+    plan never spends more of the week on one project than the user allocated. The ids are the request's own tasks."""
+    id: Identifier
+    task_ids: list[Identifier] = Field(min_length=1, max_length=100)
+    max_minutes: int = Field(ge=0, le=10080)
+
+
 class PlanningPreferences(StrictModel):
     granularity_minutes: Literal[15] = 15
     minimum_break_minutes: int = Field(default=0, ge=0, le=120)
@@ -219,6 +227,9 @@ class PlannerConstraintInput(StrictModel):
     # Timed habits (gym at 7 PM): occupied like a commitment, so no session is placed over
     # them, but they are not calendar events and are never reported as calendar conflicts.
     habit_blocks: list[UnavailableInterval] = Field(default_factory=list, max_length=500)
+    # Feature F: each group of tasks (a project) may take at most its remaining weekly allocation. Additive: an
+    # absent or empty list plans exactly as before.
+    task_budgets: list[TaskBudget] = Field(default_factory=list, max_length=50)
     constraints: dict[str, Literal[True]]
     preferences: PlanningPreferences = Field(default_factory=PlanningPreferences)
 
@@ -249,6 +260,12 @@ class PlannerConstraintInput(StrictModel):
         if len(all_ids) != len(set(all_ids)):
             raise ValueError("Interval identifiers must be unique across scheduled activities, unavailable intervals and habit blocks.")
         task_ids = {task.id for task in self.flexible_tasks}
+        self._unique_ids("taskBudgets", [budget.id for budget in self.task_budgets])
+        budgeted = [task_id for budget in self.task_budgets for task_id in budget.task_ids]
+        if len(budgeted) != len(set(budgeted)):
+            raise ValueError("A task may belong to at most one task budget.")
+        if any(task_id not in task_ids for task_id in budgeted):
+            raise ValueError("Task budgets may name only tasks in flexibleTasks.")
         if any(event.task_id is not None and event.task_id in task_ids for event in self.scheduled_activities):
             raise ValueError("A task cannot be both flexible and represented as an existing task session in the same request.")
         for task in self.flexible_tasks:

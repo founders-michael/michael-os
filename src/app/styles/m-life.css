@@ -73,3 +73,10 @@
 .m-replan-details summary { cursor: pointer; font-size: 13px; color: var(--m-muted); }
 .m-replan-details .m-life-list { margin-top: 8px; }
 .m-replan-actions small { margin-left: auto; }
+
+/* Plan ahead: month and week allocation (Feature F). */
+.m-plan-summary { margin: 0; font-size: 13px; }
+.m-plan-rows .m-life-item { align-items: flex-start; }
+.m-plan-hours { display: flex; align-items: center; gap: 6px; flex: none; font-size: 13px; color: var(--m-muted); }
+.m-plan-hours .m-field { width: 84px; text-align: right; }
+.m-plan-pick .m-field { min-width: 0; }

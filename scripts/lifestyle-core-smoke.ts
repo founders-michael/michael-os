@@ -377,7 +377,76 @@ async function adaptiveReplanning({ a, b }: Accounts) {
   assert(!after || after.missed === 0, "A task with a session ahead still counted as slipped.");
 }
 
-export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview], ["morning briefing", morningBriefing], ["adaptive replanning", adaptiveReplanning]];
+async function multiHorizonPlanning({ a, b }: Accounts) {
+  const windows = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, startTime: "00:00", endTime: "23:45", timeZone: "Asia/Kolkata" }));
+  assert((await call("/api/calendar/availability", "PUT", a.cookie, { windows })).status === 200, "A's availability was not saved.");
+  const today = kolkataDate(0);
+  const month = today.slice(0, 7);
+  const project = (await call("/api/projects", "POST", a.cookie, { name: "Allocation project", estimatedMinutes: 600, targetDate: kolkataDate(60) })).json.project as Json;
+  assert(project?.id, "A's project was not created.");
+  for (const title of ["Budget task one", "Budget task two"]) {
+    assert((await call("/api/tasks", "POST", a.cookie, { title, projectId: project.id, estimatedDurationMinutes: 60, priority: "HIGH" })).status === 201, `A's task ${title} was not created.`);
+  }
+
+  // The month: a deterministic suggestion with its reason, saved only as A confirms it.
+  const monthPlan = await call(`/api/planning/month?month=${month}`, "GET", a.cookie);
+  assert(monthPlan.status === 200, `The month plan answered ${monthPlan.status}.`);
+  assert(monthPlan.headers.get("cache-control")?.includes("no-store") && monthPlan.headers.get("vary")?.includes("Cookie"), "The month plan lost the private response headers.");
+  const suggested = ((monthPlan.json.plan as Json).proposal as Json & { lines: Json[] }).lines.find((line) => line.projectId === project.id);
+  assert(suggested && (suggested.minutes as number) > 0 && /left over \d+ months? to its/.test(String(suggested.reason)), `The month suggested ${JSON.stringify(suggested)}.`);
+  assert((monthPlan.json.plan as Json).saved === null, "A new month already had a saved plan.");
+  const savedMonth = await call("/api/planning/month", "PUT", a.cookie, { month, allocations: [{ projectId: project.id, minutes: 600 }] });
+  assert(savedMonth.status === 200 && ((savedMonth.json.plan as Json).saved as Json[])[0]?.minutes === 600, `Saving the month answered ${savedMonth.status}.`);
+  for (const body of [
+    { month, allocations: [{ projectId: project.id, minutes: 7 }] },
+    { month, allocations: [{ projectId: project.id, minutes: 60 }, { projectId: project.id, minutes: 60 }] },
+    { month, allocations: [], userId: b.id },
+    { month: "2020-01", allocations: [] },
+  ]) assert((await call("/api/planning/month", "PUT", a.cookie, body)).status === 400, `The month accepted ${JSON.stringify(body)}.`);
+
+  // B never reads A's month or saves time for A's project.
+  assert((await call("/api/planning/month", "PUT", b.cookie, { month, allocations: [{ projectId: project.id, minutes: 60 }] })).status === 404, "B allocated time to A's project.");
+  const theirMonth = (await call(`/api/planning/month?month=${month}`, "GET", b.cookie)).json.plan as Json & { proposal: { lines: Json[] } };
+  assert(theirMonth.saved === null && !theirMonth.proposal.lines.some((line) => line.projectId === project.id), "B's month showed A's project.");
+  let refused = 0;
+  for (const data of [{ minutes: -15, month: new Date(`${month}-01T00:00:00Z`) }, { minutes: 60, month: new Date(`${month}-02T00:00:00Z`) }]) {
+    try { await prisma.monthlyAllocation.create({ data: { userId: a.id, projectId: String(project.id), ...data } }); } catch { refused++; }
+  }
+  assert(refused === 2, "The database accepted a negative allocation or a month not named by its first day.");
+  let crossUser = false;
+  try { await prisma.monthlyAllocation.create({ data: { userId: b.id, projectId: String(project.id), month: new Date(`${month}-01T00:00:00Z`), minutes: 60 } }); } catch { crossUser = true; }
+  assert(crossUser, "The database let B hold an allocation for A's project.");
+
+  // The week: divided from the saved month, then saved as A sets it.
+  const weekStart = (() => { const date = new Date(`${today}T12:00:00Z`); date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7)); return date.toISOString().slice(0, 10); })();
+  const weekPlan = (await call(`/api/planning/week?weekStart=${weekStart}`, "GET", a.cookie)).json.plan as Json & { proposal: { lines: Json[] } };
+  const weekLine = weekPlan.proposal.lines.find((line) => line.projectId === project.id);
+  assert(weekLine && (weekLine.minutes as number) > 0 && /for .+ left over \d+ available days?; this week holds \d+/.test(String(weekLine.reason)), `The week suggested ${JSON.stringify(weekLine)}.`);
+  const tuesday = new Date(`${weekStart}T12:00:00Z`);
+  tuesday.setUTCDate(tuesday.getUTCDate() + 1);
+  assert((await call(`/api/planning/week?weekStart=${tuesday.toISOString().slice(0, 10)}`, "GET", a.cookie)).status === 400, "A week not named by its Monday was accepted.");
+  const savedWeek = await call("/api/planning/week", "PUT", a.cookie, { weekStart, allocations: [{ projectId: project.id, minutes: 60 }] });
+  assert(savedWeek.status === 200 && ((savedWeek.json.plan as Json).saved as Json[])[0]?.minutes === 60, `Saving the week answered ${savedWeek.status}.`);
+  assert((await call("/api/planning/week", "PUT", b.cookie, { weekStart, allocations: [{ projectId: project.id, minutes: 60 }] })).status === 404, "B allocated A's week.");
+
+  // The day: the planner keeps the project within what is left of its week (60 minutes: one of the two tasks).
+  const plan = await call("/api/calendar/plan", "POST", a.cookie, { fromDate: today, toDate: kolkataDate(1) });
+  assert(plan.status === 200, `Drafting a plan answered ${plan.status}: ${JSON.stringify(plan.json)}.`);
+  const proposal = plan.json.proposal as Json & { proposedActivities: Json[]; unscheduledTasks: Json[]; warnings: Json[]; taskDetails: Json[] };
+  const budgeted = new Set(proposal.taskDetails.filter((task) => String(task.title).startsWith("Budget task")).map((task) => task.id));
+  const placed = proposal.proposedActivities.filter((item) => budgeted.has(item.taskId)).reduce((sum, item) => sum + (item.durationMinutes as number), 0);
+  assert(budgeted.size === 2 && placed === 60, `The plan gave the project ${placed} minutes against a 60-minute week.`);
+  assert(proposal.unscheduledTasks.some((item) => budgeted.has(item.taskId) && item.reasonCode === "WEEKLY_ALLOCATION_REACHED"), "The left-out task did not say its week was used.");
+  assert(proposal.warnings.some((warning) => warning.code === "WEEKLY_ALLOCATION_APPLIED"), "The plan did not say it kept the weekly allocation.");
+  const theirPlan = await call("/api/calendar/plan", "POST", b.cookie, { fromDate: today, toDate: kolkataDate(1) });
+  assert(!((theirPlan.json.proposal as Json | undefined)?.warnings as Json[] | undefined)?.some((warning) => warning.code === "WEEKLY_ALLOCATION_APPLIED"), "A's allocation reached B's plan.");
+
+  // Deleting the project deletes its allocations.
+  assert((await call(`/api/projects/${project.id}`, "DELETE", a.cookie)).status < 300, "A's project was not deleted.");
+  assert(await prisma.monthlyAllocation.count({ where: { projectId: String(project.id) } }) === 0 && await prisma.weeklyAllocation.count({ where: { projectId: String(project.id) } }) === 0, "A deleted project kept its allocations.");
+}
+
+export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview], ["morning briefing", morningBriefing], ["adaptive replanning", adaptiveReplanning], ["multi-horizon planning", multiHorizonPlanning]];
 export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/life-areas", "GET"], ["/api/life-areas", "POST", { name: "X" }], ["/api/life-areas/x", "PATCH", { name: "X" }], ["/api/life-areas/x", "DELETE"],
   ["/api/life-areas/suggestions", "POST", { names: ["Career"] }], ["/api/projects", "GET"], ["/api/projects", "POST", { name: "X" }],
@@ -387,7 +456,8 @@ export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/captures/x", "DELETE"], ["/api/captures/x/interpret", "POST", {}], ["/api/captures/x/convert", "POST", { kind: "TASK", values: { title: "X" } }],
   ["/api/captures/x/status", "POST", { action: "keep" }],
   ["/api/life/overview", "GET"], ["/api/life/overview/widgets", "PUT", { widgets: ["tasks"] }],
-  ["/api/planning/replan", "POST", {}],
+  ["/api/planning/replan", "POST", {}], ["/api/planning/month?month=2026-12", "GET"], ["/api/planning/month", "PUT", { month: "2026-12", allocations: [] }],
+  ["/api/planning/week?weekStart=2026-12-07", "GET"], ["/api/planning/week", "PUT", { weekStart: "2026-12-07", allocations: [] }],
 ];
 
 async function main() {

@@ -443,6 +443,8 @@ export const ModelName = {
   LifeArea: 'LifeArea',
   LifeProject: 'LifeProject',
   LifeProjectEvent: 'LifeProjectEvent',
+  MonthlyAllocation: 'MonthlyAllocation',
+  WeeklyAllocation: 'WeeklyAllocation',
   CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
@@ -466,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3874,6 +3876,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MonthlyAllocation: {
+      payload: Prisma.$MonthlyAllocationPayload<ExtArgs>
+      fields: Prisma.MonthlyAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MonthlyAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MonthlyAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.MonthlyAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MonthlyAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.MonthlyAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.MonthlyAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.MonthlyAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MonthlyAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.MonthlyAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        update: {
+          args: Prisma.MonthlyAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.MonthlyAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MonthlyAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MonthlyAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.MonthlyAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.MonthlyAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMonthlyAllocation>
+        }
+        groupBy: {
+          args: Prisma.MonthlyAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MonthlyAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
+    WeeklyAllocation: {
+      payload: Prisma.$WeeklyAllocationPayload<ExtArgs>
+      fields: Prisma.WeeklyAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WeeklyAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WeeklyAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.WeeklyAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WeeklyAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.WeeklyAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.WeeklyAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.WeeklyAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WeeklyAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.WeeklyAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        update: {
+          args: Prisma.WeeklyAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.WeeklyAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WeeklyAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WeeklyAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.WeeklyAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.WeeklyAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklyAllocation>
+        }
+        groupBy: {
+          args: Prisma.WeeklyAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WeeklyAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
     CaptureItem: {
       payload: Prisma.$CaptureItemPayload<ExtArgs>
       fields: Prisma.CaptureItemFieldRefs
@@ -5226,6 +5376,32 @@ export const LifeProjectEventScalarFieldEnum = {
 export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
 
 
+export const MonthlyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  month: 'month',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAllocationScalarFieldEnum = (typeof MonthlyAllocationScalarFieldEnum)[keyof typeof MonthlyAllocationScalarFieldEnum]
+
+
+export const WeeklyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStart: 'weekStart',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyAllocationScalarFieldEnum = (typeof WeeklyAllocationScalarFieldEnum)[keyof typeof WeeklyAllocationScalarFieldEnum]
+
+
 export const CaptureItemScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -6314,6 +6490,8 @@ export type GlobalOmitConfig = {
   lifeArea?: Prisma.LifeAreaOmit
   lifeProject?: Prisma.LifeProjectOmit
   lifeProjectEvent?: Prisma.LifeProjectEventOmit
+  monthlyAllocation?: Prisma.MonthlyAllocationOmit
+  weeklyAllocation?: Prisma.WeeklyAllocationOmit
   captureItem?: Prisma.CaptureItemOmit
   calendarEvent?: Prisma.CalendarEventOmit
   availabilityWindow?: Prisma.AvailabilityWindowOmit
