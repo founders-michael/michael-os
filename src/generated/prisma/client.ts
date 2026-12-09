@@ -284,9 +284,27 @@ export type OutcomeEvent = Prisma.OutcomeEventModel
 export type Goal = Prisma.GoalModel
 /**
  * Model GoalMilestone
- * 
+ * A checkpoint on the way to a goal or a Life Project: one milestone system for both. Exactly one of goalId and
+ * projectId is set (CHECK "GoalMilestone_one_owner"); ownership is the goal's or the project's user.
  */
 export type GoalMilestone = Prisma.GoalMilestoneModel
+/**
+ * Model LifeArea
+ * A part of life the user chose to track (Career, Health, ...). User-defined and optional: never a fixed list.
+ */
+export type LifeArea = Prisma.LifeAreaModel
+/**
+ * Model LifeProject
+ * A personal project between a goal and its tasks ("Prepare for senior frontend interviews"). Works with or
+ * without a goal. Progress is computed from its milestones and tasks, never stored.
+ */
+export type LifeProject = Prisma.LifeProjectModel
+/**
+ * Model LifeProjectEvent
+ * Append-only history of a project's own changes. Milestone and task completions are read from their own
+ * records (completedAt, TaskStatusHistory), never copied here.
+ */
+export type LifeProjectEvent = Prisma.LifeProjectEventModel
 /**
  * Model CalendarEvent
  * A persisted calendar interval. Timestamps are absolute instants; timeZone

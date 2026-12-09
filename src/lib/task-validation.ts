@@ -22,6 +22,8 @@ export const taskCreateSchema = z.object({
   /** Repeat this task on a schedule; its due date is the first occurrence. */
   recurrence: recurrenceInputSchema.nullable().optional(),
   reminder: reminder.nullable().optional(),
+  /** One of the user's own Life Projects (checked against their userId), or none. */
+  projectId: z.string().trim().min(1).max(128).nullable().optional(),
 }).strict().refine((value) => !value.recurrence || Boolean(value.dueDate), { path: ["dueDate"], message: "Choose a due date for the first occurrence of a repeating task." });
 
 export const taskUpdateSchema = z.object({
@@ -36,6 +38,8 @@ export const taskUpdateSchema = z.object({
   recurrence: recurrenceInputSchema.nullable().optional(),
   /** Sets a new reminder (sent once, at that time) or, with null, removes it. */
   reminder: reminder.nullable().optional(),
+  /** Moves the task into one of the user's own Life Projects, or with null out of its project. */
+  projectId: z.string().trim().min(1).max(128).nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "Change at least one task field.");
 
 export const taskListQuerySchema = z.object({

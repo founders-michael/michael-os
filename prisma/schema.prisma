@@ -52,6 +52,9 @@ model User {
   notificationPreference NotificationPreference?
   digestSchedule         DigestSchedule?
   outcomesActed          OutcomeEvent[]         @relation("OutcomeEventActor")
+  lifeAreas              LifeArea[]
+  lifeProjects           LifeProject[]
+  lifeProjectEvents      LifeProjectEvent[]
   @@unique([email])
   @@map("user")
 }
@@ -676,11 +679,14 @@ model Task {
   remindAt                 DateTime?    @db.Timestamptz(3)
   /// When the reminder job claimed this reminder; cleared whenever `remindAt` changes. Never sent twice.
   reminderSentAt           DateTime?    @db.Timestamptz(3)
+  /// The Life Project this task belongs to, if any. Composite with userId: a task can only join its owner's project.
+  projectId                String?
   createdAt                DateTime     @default(now())
   updatedAt                DateTime     @updatedAt
   user                     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Same owner as the series by construction: the composite key only matches the user's own series.
   recurrence               TaskRecurrence? @relation(fields: [recurrenceId, userId], references: [id, userId], onDelete: NoAction)
+  project                  LifeProject? @relation(fields: [projectId, userId], references: [id, userId], onDelete: NoAction)
   calendarEvents           CalendarEvent[]
   statusHistory             TaskStatusHistory[]
   planningHistory           PersonalTaskPlanHistory[]
@@ -696,6 +702,7 @@ model Task {
   @@index([userId, status, dueDate])
   @@index([userId, dueDate])
   @@index([userId, createdAt])
+  @@index([userId, projectId, status])
 }
 
 /// A repeating task's schedule. Each occurrence is its own Task (with its own history); the next one is
@@ -1201,10 +1208,14 @@ model Goal {
   /// Calendar target date without a time; interpreted in the owner's time zone.
   targetDate  DateTime?       @db.Date
   completedAt DateTime?
+  /// The user's own life area for this goal, if any (composite with userId: only their own areas).
+  lifeAreaId  String?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   milestones  GoalMilestone[]
+  lifeArea    LifeArea?       @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
+  projects    LifeProject[]
 
   classifications EntityClassification[]
   taskLinks       EntityRelationship[] @relation("EntityRelationshipGoal")
@@ -1214,22 +1225,115 @@ model Goal {
   @@index([userId, status])
   @@index([userId, targetDate])
   @@index([userId, createdAt])
+  @@index([userId, lifeAreaId])
 }
 
+/// A checkpoint on the way to a goal or a Life Project: one milestone system for both. Exactly one of goalId and
+/// projectId is set (CHECK "GoalMilestone_one_owner"); ownership is the goal's or the project's user.
 model GoalMilestone {
   id          String              @id @default(cuid())
-  goalId      String
+  goalId      String?
+  projectId   String?
   title       String              @db.VarChar(160)
   description String?             @db.Text
   status      GoalMilestoneStatus @default(PENDING)
   position    Int                 @default(0)
+  /// Optional local calendar date the milestone should be reached by.
+  targetDate  DateTime?           @db.Date
   completedAt DateTime?
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
-  goal        Goal                @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goal        Goal?               @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  project     LifeProject?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([goalId, position])
   @@index([goalId, status])
+  @@index([projectId, position])
+  @@index([projectId, status])
+}
+
+/// A part of life the user chose to track (Career, Health, ...). User-defined and optional: never a fixed list.
+model LifeArea {
+  id         String        @id @default(cuid())
+  userId     String
+  name       String        @db.VarChar(60)
+  position   Int           @default(0)
+  archivedAt DateTime?     @db.Timestamptz(3)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goals      Goal[]
+  projects   LifeProject[]
+
+  @@unique([id, userId])
+  @@unique([userId, name])
+  @@index([userId, archivedAt, position])
+}
+
+enum LifeProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+/// A personal project between a goal and its tasks ("Prepare for senior frontend interviews"). Works with or
+/// without a goal. Progress is computed from its milestones and tasks, never stored.
+model LifeProject {
+  id               String             @id @default(cuid())
+  userId           String
+  name             String             @db.VarChar(160)
+  description      String?            @db.Text
+  notes            String?            @db.Text
+  status           LifeProjectStatus  @default(ACTIVE)
+  priority         TaskPriority       @default(MEDIUM)
+  startDate        DateTime?          @db.Date
+  targetDate       DateTime?          @db.Date
+  /// The user's estimate of the whole project's effort, used by monthly and weekly allocation.
+  estimatedMinutes Int?
+  goalId           String?
+  lifeAreaId       String?
+  completedAt      DateTime?          @db.Timestamptz(3)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal             Goal?              @relation(fields: [goalId, userId], references: [id, userId], onDelete: NoAction)
+  lifeArea         LifeArea?          @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
+  tasks            Task[]
+  milestones       GoalMilestone[]
+  events           LifeProjectEvent[]
+
+  @@unique([id, userId])
+  @@index([userId, status, targetDate])
+  @@index([userId, goalId])
+  @@index([userId, lifeAreaId])
+}
+
+enum LifeProjectEventKind {
+  CREATED
+  STATUS_CHANGED
+  TARGET_DATE_CHANGED
+  PRIORITY_CHANGED
+  GOAL_CHANGED
+  AREA_CHANGED
+}
+
+/// Append-only history of a project's own changes. Milestone and task completions are read from their own
+/// records (completedAt, TaskStatusHistory), never copied here.
+model LifeProjectEvent {
+  id         String               @id @default(cuid())
+  userId     String
+  projectId  String
+  kind       LifeProjectEventKind
+  /// Enum values or ISO dates only: never titles or other user text.
+  fromValue  String?              @db.VarChar(40)
+  toValue    String?              @db.VarChar(40)
+  recordedAt DateTime             @default(now()) @db.Timestamptz(3)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project    LifeProject          @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId, projectId, recordedAt])
 }
 
 enum HabitFrequency {

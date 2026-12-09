@@ -875,6 +875,40 @@ export type EnumGoalMilestoneStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumGoalMilestoneStatusFilter<$PrismaModel>
 }
 
+export type EnumLifeProjectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectStatus | Prisma.EnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel> | $Enums.LifeProjectStatus
+}
+
+export type EnumLifeProjectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectStatus | Prisma.EnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectStatusWithAggregatesFilter<$PrismaModel> | $Enums.LifeProjectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel>
+}
+
+export type EnumLifeProjectEventKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectEventKind | Prisma.EnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel> | $Enums.LifeProjectEventKind
+}
+
+export type EnumLifeProjectEventKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectEventKind | Prisma.EnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectEventKindWithAggregatesFilter<$PrismaModel> | $Enums.LifeProjectEventKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel>
+}
+
 export type EnumCalendarEventTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.CalendarEventType | Prisma.EnumCalendarEventTypeFieldRefInput<$PrismaModel>
   in?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
@@ -1788,6 +1822,40 @@ export type NestedEnumGoalMilestoneStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumGoalMilestoneStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumGoalMilestoneStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLifeProjectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectStatus | Prisma.EnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel> | $Enums.LifeProjectStatus
+}
+
+export type NestedEnumLifeProjectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectStatus | Prisma.EnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectStatus[] | Prisma.ListEnumLifeProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectStatusWithAggregatesFilter<$PrismaModel> | $Enums.LifeProjectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifeProjectStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLifeProjectEventKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectEventKind | Prisma.EnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel> | $Enums.LifeProjectEventKind
+}
+
+export type NestedEnumLifeProjectEventKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LifeProjectEventKind | Prisma.EnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LifeProjectEventKind[] | Prisma.ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLifeProjectEventKindWithAggregatesFilter<$PrismaModel> | $Enums.LifeProjectEventKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLifeProjectEventKindFilter<$PrismaModel>
 }
 
 export type NestedEnumCalendarEventTypeFilter<$PrismaModel = never> = {

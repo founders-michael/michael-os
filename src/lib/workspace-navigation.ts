@@ -26,6 +26,7 @@ const lifestyleNavigation: WorkspaceNavigationItem[] = [
   { name: "My Day", href: "/", icon: "today", group: "Your life" },
   { name: "Tasks", href: "/tasks", icon: "tasks", group: "Your life" },
   { name: "Goals", href: "/goals", icon: "goals", group: "Your life" },
+  { name: "Projects", href: "/projects", icon: "projects", group: "Your life" },
   { name: "Habits", href: "/habits", icon: "habits", group: "Your life" },
   { name: "Calendar", href: "/calendar", icon: "calendar", group: "Your life" },
   { name: "Daily Review", href: "/review", icon: "review", group: "Reflect" },

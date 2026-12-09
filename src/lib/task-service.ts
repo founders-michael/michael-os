@@ -24,6 +24,13 @@ export class TaskRecurrenceError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }
 }
 
+/** A Life Project id from the client must be one of the user's own projects that is not archived. */
+async function assertOwnProject(tx: Prisma.TransactionClient, userId: string, projectId: string | null | undefined) {
+  if (!projectId) return;
+  const project = await tx.lifeProject.findFirst({ where: { id: projectId, userId, status: { not: "ARCHIVED" } }, select: { id: true } });
+  if (!project) throw new TaskRecurrenceError(400, "PROJECT_NOT_FOUND", "Choose one of your own active projects.");
+}
+
 function dateOnly(value: string | null | undefined) {
   return value ? new Date(`${value}T00:00:00.000Z`) : null;
 }
@@ -134,6 +141,7 @@ export async function createTask(userId: string, input: TaskCreateInput) {
   // Read before the transaction: the clock a reminder is set on is not part of what the write must keep consistent.
   const remindAt = input.reminder ? reminderInstant(input.reminder, await ownerTimeZone(prisma, userId)) : null;
   const task = await prisma.$transaction(async (tx) => {
+    await assertOwnProject(tx, userId, input.projectId);
     const series = input.recurrence && input.dueDate
       ? await tx.taskRecurrence.create({ data: seriesData(userId, input.recurrence, input.dueDate), select: { id: true } })
       : null;
@@ -147,6 +155,7 @@ export async function createTask(userId: string, input: TaskCreateInput) {
       dueDate: dateOnly(input.dueDate),
       recurrenceId: series?.id ?? null,
       remindAt,
+      projectId: input.projectId ?? null,
     }, include: withRecurrence });
     await tx.taskStatusHistory.create({ data: { userId, taskId: created.id, previousStatus: null, status: created.status, changedAt: created.createdAt } });
     if (input.dueDate) await tx.personalTaskPlanHistory.create({ data: { userId, taskId: created.id, changeType: "DUE_DATE_SNAPSHOT", taskDueDate: dateOnly(input.dueDate) } });
@@ -225,7 +234,9 @@ async function updateTaskOnce(userId: string, taskId: string, input: TaskUpdateI
     const statusChangedAt = statusChanged ? new Date() : null;
     const dueDateChanged = input.dueDate !== undefined && dateOnly(input.dueDate)?.getTime() !== current.dueDate?.getTime();
     const planChangedAt = dueDateChanged ? new Date() : null;
+    if (input.projectId) await assertOwnProject(tx, userId, input.projectId);
     const data = {
+      ...(input.projectId !== undefined ? { projectId: input.projectId } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.priority !== undefined ? { priority: input.priority } : {}),
@@ -360,7 +371,7 @@ export async function getTaskDashboardData(userId: string, timeZone: string, sel
   const selectedDueDate = dateOnly(selectedDay)!;
   const selectedNextDate = dateOnly(shiftLocalDate(selectedDay, 1))!;
   const active = { userId, status: { in: ["TODO", "IN_PROGRESS"] as TaskStatus[] } };
-  const dashboardSelect = { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, completedAt: true, createdAt: true, updatedAt: true } as const;
+  const dashboardSelect = { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, completedAt: true, createdAt: true, updatedAt: true, projectId: true } as const;
   const [summary, dueTodayRows, overdueRows, upcomingRows, backlogRows, selectedCalendar, futureSessions, dueSelectedRows, historyForDay] = await Promise.all([
     getTaskSummary(userId, timeZone),
     prisma.task.findMany({ where: { ...active, dueDate: { gte: today, lt: tomorrow } }, orderBy: [{ priority: "desc" }, { createdAt: "asc" }], take: 20, select: dashboardSelect }),

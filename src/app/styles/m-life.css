@@ -1,0 +1,35 @@
+/* LifestyleOS core screens (PR 2 onward): Inbox, Projects, Life overview, Plan. Tokens only (michael-theme.css). */
+.m-life-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.m-life-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.m-life-card h2, .m-life-card h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.m-life-card a.m-life-title { color: var(--m-text); }
+.m-life-card a.m-life-title:hover { color: var(--m-atext); }
+.m-life-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--m-muted); }
+.m-life-section { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.m-life-section > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.m-life-section > header h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.m-life-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .m-life-columns { grid-template-columns: minmax(0, 1fr); } }
+.m-life-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.m-life-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--m-muted); font-weight: 500; min-width: 0; }
+.m-life-form .m-life-wide { grid-column: 1 / -1; }
+.m-life-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.m-life-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-life-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--m-border); background: var(--m-raise); min-width: 0; }
+.m-life-item > .m-life-grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m-life-item .m-life-grow strong { font-weight: 500; overflow-wrap: anywhere; }
+.m-life-item.m-life-done strong { text-decoration: line-through; color: var(--m-muted); }
+.m-life-empty { padding: 18px; border-radius: 14px; border: 1px dashed var(--m-border2); color: var(--m-muted); font-size: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.m-life-error { padding: 10px 12px; border-radius: 12px; background: var(--m-dangerbg); color: var(--m-danger); font-size: 13px; }
+.m-life-note { font-size: 12px; color: var(--m-faint); }
+.m-life-progress { display: flex; flex-direction: column; gap: 6px; }
+.m-life-progress-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--m-muted); }
+.m-life-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.m-life-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.m-life-history li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--m-border2); font-size: 13px; }
+.m-life-history time { color: var(--m-faint); font-size: 12px; }
+.m-life-dialog { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--m-bg) 72%, transparent); backdrop-filter: blur(4px); }
+.m-life-dialog > .m-card { width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: var(--m-solid); }
+.m-life-badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-life-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.m-life-kpis .m-stat span { font-size: 12px; color: var(--m-muted); }
