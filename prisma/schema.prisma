@@ -55,6 +55,7 @@ model User {
   lifeAreas              LifeArea[]
   lifeProjects           LifeProject[]
   lifeProjectEvents      LifeProjectEvent[]
+  captures               CaptureItem[]
   @@unique([email])
   @@map("user")
 }
@@ -694,6 +695,7 @@ model Task {
   classifications EntityClassification[]
   goalLinks       EntityRelationship[] @relation("EntityRelationshipTask")
   notifications   Notification[]
+  capture         CaptureItem?         @relation("CaptureTask")
   @@unique([id, userId])
   /// One occurrence per series and date: completing twice at once cannot create two next occurrences.
   @@unique([recurrenceId, dueDate])
@@ -1219,6 +1221,7 @@ model Goal {
 
   classifications EntityClassification[]
   taskLinks       EntityRelationship[] @relation("EntityRelationshipGoal")
+  capture         CaptureItem?         @relation("CaptureGoal")
 
   /// Lets classifications reference (id, userId), so the owner is enforced by the database.
   @@unique([id, userId])
@@ -1303,6 +1306,7 @@ model LifeProject {
   tasks            Task[]
   milestones       GoalMilestone[]
   events           LifeProjectEvent[]
+  capture          CaptureItem?       @relation("CaptureProject")
 
   @@unique([id, userId])
   @@index([userId, status, targetDate])
@@ -1334,6 +1338,70 @@ model LifeProjectEvent {
   project    LifeProject          @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
 
   @@index([userId, projectId, recordedAt])
+}
+
+enum CaptureStatus {
+  /// Captured; not interpreted yet.
+  NEW
+  /// An interpretation is ready to review.
+  INTERPRETED
+  /// Interpreted, but a required detail is missing or ambiguous: the user must fill it in.
+  NEEDS_INPUT
+  /// Interpretation failed (engine unreachable); the user may retry or choose a kind themselves.
+  FAILED
+  /// Confirmed by the user and turned into a record (exactly once).
+  CONVERTED
+  /// Kept as a note or idea in the inbox.
+  KEPT
+  DISMISSED
+}
+
+enum CaptureKind {
+  TASK
+  GOAL
+  HABIT
+  REMINDER
+  CALENDAR_EVENT
+  NOTE
+  PROJECT
+}
+
+/// Universal Capture Inbox (PR 2, Feature A): anything the user wants Michael to organise, in their own words.
+/// The text is never changed. Michael (or the rules when AI is off) only suggests; the user confirms, and the
+/// conversion creates the record through the domain services in the same transaction that marks the capture
+/// CONVERTED, so a capture becomes at most one record (CHECK "CaptureItem_one_target", unique targets).
+model CaptureItem {
+  id                 String         @id @default(cuid())
+  userId             String
+  text               String         @db.VarChar(1000)
+  status             CaptureStatus  @default(NEW)
+  suggestedKind      CaptureKind?
+  /// The suggested values for the preview, per kind (validated on conversion by the target's own schema).
+  suggestion         Json?
+  /// Which interpreter produced the suggestion ("rules:capture-v1", "model:capture-v1"); never a model name with ids.
+  interpretedBy      String?        @db.VarChar(80)
+  /// A stable code when interpretation failed (ENGINE_UNAVAILABLE ...); never a provider message.
+  failureCode        String?        @db.VarChar(60)
+  attempts           Int            @default(0)
+  convertedKind      CaptureKind?
+  convertedTaskId    String?        @unique
+  convertedGoalId    String?        @unique
+  convertedHabitId   String?        @unique
+  convertedEventId   String?        @unique
+  convertedProjectId String?        @unique
+  convertedAt        DateTime?      @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task               Task?          @relation("CaptureTask", fields: [convertedTaskId], references: [id], onDelete: SetNull)
+  goal               Goal?          @relation("CaptureGoal", fields: [convertedGoalId], references: [id], onDelete: SetNull)
+  habit              Habit?         @relation("CaptureHabit", fields: [convertedHabitId], references: [id], onDelete: SetNull)
+  event              CalendarEvent? @relation("CaptureEvent", fields: [convertedEventId], references: [id], onDelete: SetNull)
+  project            LifeProject?   @relation("CaptureProject", fields: [convertedProjectId], references: [id], onDelete: SetNull)
+
+  @@unique([id, userId])
+  @@index([userId, status, createdAt])
+  @@index([userId, createdAt])
 }
 
 enum HabitFrequency {
@@ -1377,6 +1445,7 @@ model CalendarEvent {
   user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Removing a task removes only its task sessions; unrelated commitments remain.
   task           Task?             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  capture        CaptureItem?      @relation("CaptureEvent")
 
   classifications EntityClassification[]
 
@@ -1422,6 +1491,7 @@ model Habit {
   updatedAt   DateTime       @updatedAt
   user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   checkIns    HabitCheckIn[]
+  capture     CaptureItem?   @relation("CaptureHabit")
 
   classifications EntityClassification[]
 

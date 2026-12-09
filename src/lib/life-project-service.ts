@@ -12,6 +12,7 @@ import "server-only";
 import { Prisma, type LifeProjectEventKind } from "@/generated/prisma/client";
 import { DomainError } from "@/lib/domain-error";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import { historyTimeline, milestoneState, nextMilestone, projectFlags, projectProgress, type ProjectFlags, type ProjectProgress, type TaskCounts } from "@/lib/life-project-model";
 import type { ProjectCreateInput, ProjectListQuery, ProjectStatus, ProjectUpdateInput } from "@/lib/life-validation";
 import { invalidateCacheTags } from "@/lib/server-cache";
@@ -20,21 +21,11 @@ import { lifestyleInvalidationTags, resourceCacheTags } from "@/lib/resource-cac
 export class LifeProjectError extends DomainError {}
 
 type Tx = Prisma.TransactionClient;
-const SERIALIZABLE = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 } as const;
 /** Most tasks and milestones a project detail lists; counts and progress always cover all of them. */
 export const PROJECT_DETAIL_TASK_LIMIT = 200;
 const MILESTONE_LIMIT_PER_PROJECT = 100;
 
-async function serializable<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await prisma.$transaction(work, SERIALIZABLE);
-    } catch (error) {
-      const conflict = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!conflict || attempt >= 3) throw error;
-    }
-  }
-}
+const serializable = serializableTransaction;
 
 const iso = (value: Date | null) => value?.toISOString().slice(0, 10) ?? null;
 const dateOnly = (value: string | null | undefined) => (value ? new Date(`${value}T00:00:00.000Z`) : null);
@@ -205,20 +196,23 @@ async function assertLinks(tx: Tx, userId: string, input: { goalId?: string | nu
   }
 }
 
-export async function createProject(userId: string, input: ProjectCreateInput, today: string) {
-  const id = await serializable(async (tx) => {
-    await assertLinks(tx, userId, input);
-    const created = await tx.lifeProject.create({
-      data: {
-        userId, name: input.name, description: input.description ?? null, notes: input.notes ?? null,
-        status: input.status, priority: input.priority, startDate: dateOnly(input.startDate), targetDate: dateOnly(input.targetDate),
-        estimatedMinutes: input.estimatedMinutes ?? null, goalId: input.goalId ?? null, lifeAreaId: input.lifeAreaId ?? null,
-      },
-      select: { id: true },
-    });
-    await tx.lifeProjectEvent.create({ data: { userId, projectId: created.id, kind: "CREATED", toValue: input.status } });
-    return created.id;
+/** Creates a project inside the caller's transaction (capture conversion); createProject wraps it. */
+export async function createProjectWithin(tx: Tx, userId: string, input: ProjectCreateInput) {
+  await assertLinks(tx, userId, input);
+  const created = await tx.lifeProject.create({
+    data: {
+      userId, name: input.name, description: input.description ?? null, notes: input.notes ?? null,
+      status: input.status, priority: input.priority, startDate: dateOnly(input.startDate), targetDate: dateOnly(input.targetDate),
+      estimatedMinutes: input.estimatedMinutes ?? null, goalId: input.goalId ?? null, lifeAreaId: input.lifeAreaId ?? null,
+    },
+    select: { id: true },
   });
+  await tx.lifeProjectEvent.create({ data: { userId, projectId: created.id, kind: "CREATED", toValue: input.status } });
+  return created.id;
+}
+
+export async function createProject(userId: string, input: ProjectCreateInput, today: string) {
+  const id = await serializable((tx) => createProjectWithin(tx, userId, input));
   return getProject(userId, id, today);
 }
 

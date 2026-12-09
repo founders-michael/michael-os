@@ -368,6 +368,32 @@ export const LifeProjectEventKind = {
 export type LifeProjectEventKind = (typeof LifeProjectEventKind)[keyof typeof LifeProjectEventKind]
 
 
+export const CaptureStatus = {
+  NEW: 'NEW',
+  INTERPRETED: 'INTERPRETED',
+  NEEDS_INPUT: 'NEEDS_INPUT',
+  FAILED: 'FAILED',
+  CONVERTED: 'CONVERTED',
+  KEPT: 'KEPT',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type CaptureStatus = (typeof CaptureStatus)[keyof typeof CaptureStatus]
+
+
+export const CaptureKind = {
+  TASK: 'TASK',
+  GOAL: 'GOAL',
+  HABIT: 'HABIT',
+  REMINDER: 'REMINDER',
+  CALENDAR_EVENT: 'CALENDAR_EVENT',
+  NOTE: 'NOTE',
+  PROJECT: 'PROJECT'
+} as const
+
+export type CaptureKind = (typeof CaptureKind)[keyof typeof CaptureKind]
+
+
 export const HabitFrequency = {
   DAILY: 'DAILY',
   SELECTED_DAYS: 'SELECTED_DAYS'

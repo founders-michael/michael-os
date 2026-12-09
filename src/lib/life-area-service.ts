@@ -8,6 +8,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { DomainError } from "@/lib/domain-error";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import { LIFE_AREA_LIMIT, type LifeAreaCreateInput, type LifeAreaUpdateInput } from "@/lib/life-validation";
 import { invalidateCacheTags } from "@/lib/server-cache";
 import { lifestyleInvalidationTags } from "@/lib/resource-cache";
@@ -17,17 +18,13 @@ export class LifeAreaError extends DomainError {}
 export type LifeAreaDto = { id: string; name: string; position: number; archived: boolean; activeGoals: number; openProjects: number };
 
 type Tx = Prisma.TransactionClient;
-const SERIALIZABLE = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 } as const;
-
+/** Serializable with retry (rule 4); a duplicate name is the one constraint answered as a refusal. */
 async function serializable<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await prisma.$transaction(work, SERIALIZABLE);
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new LifeAreaError(409, "AREA_EXISTS", "You already have an area with that name.");
-      const conflict = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!conflict || attempt >= 3) throw error;
-    }
+  try {
+    return await serializableTransaction(work);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new LifeAreaError(409, "AREA_EXISTS", "You already have an area with that name.");
+    throw error;
   }
 }
 

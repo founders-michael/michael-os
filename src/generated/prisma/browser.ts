@@ -282,6 +282,14 @@ export type LifeProject = Prisma.LifeProjectModel
  */
 export type LifeProjectEvent = Prisma.LifeProjectEventModel
 /**
+ * Model CaptureItem
+ * Universal Capture Inbox (PR 2, Feature A): anything the user wants Michael to organise, in their own words.
+ * The text is never changed. Michael (or the rules when AI is off) only suggests; the user confirms, and the
+ * conversion creates the record through the domain services in the same transaction that marks the capture
+ * CONVERTED, so a capture becomes at most one record (CHECK "CaptureItem_one_target", unique targets).
+ */
+export type CaptureItem = Prisma.CaptureItemModel
+/**
  * Model CalendarEvent
  * A persisted calendar interval. Timestamps are absolute instants; timeZone
  * retains the IANA zone used for local display and calendar operations.

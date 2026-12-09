@@ -443,6 +443,7 @@ export const ModelName = {
   LifeArea: 'LifeArea',
   LifeProject: 'LifeProject',
   LifeProjectEvent: 'LifeProjectEvent',
+  CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
   Habit: 'Habit',
@@ -465,7 +466,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3873,6 +3874,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CaptureItem: {
+      payload: Prisma.$CaptureItemPayload<ExtArgs>
+      fields: Prisma.CaptureItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        findMany: {
+          args: Prisma.CaptureItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        create: {
+          args: Prisma.CaptureItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        createMany: {
+          args: Prisma.CaptureItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        update: {
+          args: Prisma.CaptureItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureItem>
+        }
+        groupBy: {
+          args: Prisma.CaptureItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureItemCountAggregateOutputType> | number
+        }
+      }
+    }
     CalendarEvent: {
       payload: Prisma.$CalendarEventPayload<ExtArgs>
       fields: Prisma.CalendarEventFieldRefs
@@ -5150,6 +5225,30 @@ export const LifeProjectEventScalarFieldEnum = {
 export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
 
 
+export const CaptureItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  text: 'text',
+  status: 'status',
+  suggestedKind: 'suggestedKind',
+  suggestion: 'suggestion',
+  interpretedBy: 'interpretedBy',
+  failureCode: 'failureCode',
+  attempts: 'attempts',
+  convertedKind: 'convertedKind',
+  convertedTaskId: 'convertedTaskId',
+  convertedGoalId: 'convertedGoalId',
+  convertedHabitId: 'convertedHabitId',
+  convertedEventId: 'convertedEventId',
+  convertedProjectId: 'convertedProjectId',
+  convertedAt: 'convertedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureItemScalarFieldEnum = (typeof CaptureItemScalarFieldEnum)[keyof typeof CaptureItemScalarFieldEnum]
+
+
 export const CalendarEventScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -5270,6 +5369,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -5913,6 +6020,34 @@ export type ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel> = FieldRefIn
 
 
 /**
+ * Reference to a field of type 'CaptureStatus'
+ */
+export type EnumCaptureStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureStatus[]'
+ */
+export type ListEnumCaptureStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureKind'
+ */
+export type EnumCaptureKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureKind'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureKind[]'
+ */
+export type ListEnumCaptureKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'CalendarEventType'
  */
 export type EnumCalendarEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarEventType'>
@@ -6178,6 +6313,7 @@ export type GlobalOmitConfig = {
   lifeArea?: Prisma.LifeAreaOmit
   lifeProject?: Prisma.LifeProjectOmit
   lifeProjectEvent?: Prisma.LifeProjectEventOmit
+  captureItem?: Prisma.CaptureItemOmit
   calendarEvent?: Prisma.CalendarEventOmit
   availabilityWindow?: Prisma.AvailabilityWindowOmit
   habit?: Prisma.HabitOmit

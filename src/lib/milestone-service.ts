@@ -6,14 +6,13 @@ import "server-only";
  * caller's userId first (CLAUDE.md rule 2): a milestone id alone never reaches another user's row.
  */
 import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import type { MilestoneCreateInput, MilestoneUpdateInput } from "@/lib/goal-validation";
 
 export type MilestoneOwner = { kind: "goal"; goalId: string } | { kind: "project"; projectId: string };
 
 type Tx = Prisma.TransactionClient;
 
-const SERIALIZABLE = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 } as const;
 
 function ownerWhere(owner: MilestoneOwner) {
   return owner.kind === "goal" ? { goalId: owner.goalId } : { projectId: owner.projectId };
@@ -31,16 +30,7 @@ function dateOnly(value: string | null | undefined) {
 }
 
 /** Retried on a serialization conflict, so a lost race re-reads and fails on its own guard (rule 4). */
-async function serializable<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await prisma.$transaction(work, SERIALIZABLE);
-    } catch (error) {
-      const conflict = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
-      if (!conflict || attempt >= 3) throw error;
-    }
-  }
-}
+const serializable = serializableTransaction;
 
 export async function createMilestone(userId: string, owner: MilestoneOwner, input: MilestoneCreateInput) {
   return serializable(async (tx) => {

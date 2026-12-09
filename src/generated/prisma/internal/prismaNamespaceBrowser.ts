@@ -97,6 +97,7 @@ export const ModelName = {
   LifeArea: 'LifeArea',
   LifeProject: 'LifeProject',
   LifeProjectEvent: 'LifeProjectEvent',
+  CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
   Habit: 'Habit',
@@ -842,6 +843,30 @@ export const LifeProjectEventScalarFieldEnum = {
 export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
 
 
+export const CaptureItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  text: 'text',
+  status: 'status',
+  suggestedKind: 'suggestedKind',
+  suggestion: 'suggestion',
+  interpretedBy: 'interpretedBy',
+  failureCode: 'failureCode',
+  attempts: 'attempts',
+  convertedKind: 'convertedKind',
+  convertedTaskId: 'convertedTaskId',
+  convertedGoalId: 'convertedGoalId',
+  convertedHabitId: 'convertedHabitId',
+  convertedEventId: 'convertedEventId',
+  convertedProjectId: 'convertedProjectId',
+  convertedAt: 'convertedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureItemScalarFieldEnum = (typeof CaptureItemScalarFieldEnum)[keyof typeof CaptureItemScalarFieldEnum]
+
+
 export const CalendarEventScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -962,6 +987,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

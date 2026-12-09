@@ -106,12 +106,21 @@ export async function getGoal(userId: string, goalId: string) {
   });
 }
 
-export async function createGoal(userId: string, input: GoalCreateInput) {
-  await assertOwnLifeArea(prisma, userId, input.lifeAreaId);
-  const goal = await prisma.goal.create({
+/** Creates a goal inside the caller's transaction (capture conversion); createGoal wraps it. */
+export async function createGoalWithin(tx: Prisma.TransactionClient, userId: string, input: GoalCreateInput) {
+  await assertOwnLifeArea(tx, userId, input.lifeAreaId);
+  return tx.goal.create({
     data: { userId, title: input.title, description: input.description ?? null, category: input.category || null, targetDate: dateOnly(input.targetDate), progress: input.progress, lifeAreaId: input.lifeAreaId ?? null },
     include: goalInclude,
   });
+}
+
+export async function afterGoalCreated(userId: string, goalId: string) {
+  await invalidateGoalCache(userId, goalId);
+}
+
+export async function createGoal(userId: string, input: GoalCreateInput) {
+  const goal = await prisma.$transaction((tx) => createGoalWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
   await invalidateGoalCache(userId, goal.id);
   return toDto(goal);
 }

@@ -139,6 +139,26 @@ class ClassifyRequest(BaseModel):
     dataUseAcknowledged: bool
 
 
+class CaptureCandidate(BaseModel):
+    """One of the person's goals or projects, by a request-local ref: never an id."""
+    model_config = STRICT
+    ref: str = Field(pattern=r"^[a-z][0-9]{1,3}$")
+    title: str = Field(min_length=1, max_length=160)
+
+
+class CaptureInterpretRequest(BaseModel):
+    model_config = STRICT
+    schemaVersion: Literal[1]
+    text: str = Field(min_length=1, max_length=1000)
+    today: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    # False when no model may read it (AI off, no consent): the rules answer.
+    useModel: bool
+    expectedProvider: Literal["gemini", "ollama"] | None = None
+    dataUseAcknowledged: bool = False
+    goals: list[CaptureCandidate] = Field(default_factory=list, max_length=20)
+    projects: list[CaptureCandidate] = Field(default_factory=list, max_length=20)
+
+
 _MEMORY_LIMITS = memory_selection_model().limits
 
 

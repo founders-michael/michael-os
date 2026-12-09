@@ -278,6 +278,7 @@ export type GoalWhereInput = {
   projects?: Prisma.LifeProjectListRelationFilter
   classifications?: Prisma.EntityClassificationListRelationFilter
   taskLinks?: Prisma.EntityRelationshipListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }
 
 export type GoalOrderByWithRelationInput = {
@@ -299,6 +300,7 @@ export type GoalOrderByWithRelationInput = {
   projects?: Prisma.LifeProjectOrderByRelationAggregateInput
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
   taskLinks?: Prisma.EntityRelationshipOrderByRelationAggregateInput
+  capture?: Prisma.CaptureItemOrderByWithRelationInput
 }
 
 export type GoalWhereUniqueInput = Prisma.AtLeast<{
@@ -324,6 +326,7 @@ export type GoalWhereUniqueInput = Prisma.AtLeast<{
   projects?: Prisma.LifeProjectListRelationFilter
   classifications?: Prisma.EntityClassificationListRelationFilter
   taskLinks?: Prisma.EntityRelationshipListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }, "id" | "id_userId">
 
 export type GoalOrderByWithAggregationInput = {
@@ -381,6 +384,7 @@ export type GoalCreateInput = {
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateInput = {
@@ -400,6 +404,7 @@ export type GoalUncheckedCreateInput = {
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUpdateInput = {
@@ -419,6 +424,7 @@ export type GoalUpdateInput = {
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateInput = {
@@ -438,6 +444,7 @@ export type GoalUncheckedUpdateInput = {
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalCreateManyInput = {
@@ -708,6 +715,22 @@ export type GoalUpdateOneWithoutProjectsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutProjectsInput, Prisma.GoalUpdateWithoutProjectsInput>, Prisma.GoalUncheckedUpdateWithoutProjectsInput>
 }
 
+export type GoalCreateNestedOneWithoutCaptureInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutCaptureInput, Prisma.GoalUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutCaptureInput
+  connect?: Prisma.GoalWhereUniqueInput
+}
+
+export type GoalUpdateOneWithoutCaptureNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutCaptureInput, Prisma.GoalUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutCaptureInput
+  upsert?: Prisma.GoalUpsertWithoutCaptureInput
+  disconnect?: Prisma.GoalWhereInput | boolean
+  delete?: Prisma.GoalWhereInput | boolean
+  connect?: Prisma.GoalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutCaptureInput, Prisma.GoalUpdateWithoutCaptureInput>, Prisma.GoalUncheckedUpdateWithoutCaptureInput>
+}
+
 export type GoalCreateWithoutUserInput = {
   id?: string
   title: string
@@ -724,6 +747,7 @@ export type GoalCreateWithoutUserInput = {
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutUserInput = {
@@ -742,6 +766,7 @@ export type GoalUncheckedCreateWithoutUserInput = {
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutUserInput = {
@@ -804,6 +829,7 @@ export type GoalCreateWithoutTaskLinksInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutTaskLinksInput = {
@@ -822,6 +848,7 @@ export type GoalUncheckedCreateWithoutTaskLinksInput = {
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutTaskLinksInput = {
@@ -856,6 +883,7 @@ export type GoalUpdateWithoutTaskLinksInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutTaskLinksInput = {
@@ -874,6 +902,7 @@ export type GoalUncheckedUpdateWithoutTaskLinksInput = {
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutClassificationsInput = {
@@ -892,6 +921,7 @@ export type GoalCreateWithoutClassificationsInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutClassificationsInput = {
@@ -910,6 +940,7 @@ export type GoalUncheckedCreateWithoutClassificationsInput = {
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutClassificationsInput = {
@@ -944,6 +975,7 @@ export type GoalUpdateWithoutClassificationsInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutClassificationsInput = {
@@ -962,6 +994,7 @@ export type GoalUncheckedUpdateWithoutClassificationsInput = {
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutMilestonesInput = {
@@ -980,6 +1013,7 @@ export type GoalCreateWithoutMilestonesInput = {
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutMilestonesInput = {
@@ -998,6 +1032,7 @@ export type GoalUncheckedCreateWithoutMilestonesInput = {
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutMilestonesInput = {
@@ -1032,6 +1067,7 @@ export type GoalUpdateWithoutMilestonesInput = {
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutMilestonesInput = {
@@ -1050,6 +1086,7 @@ export type GoalUncheckedUpdateWithoutMilestonesInput = {
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutLifeAreaInput = {
@@ -1068,6 +1105,7 @@ export type GoalCreateWithoutLifeAreaInput = {
   projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutLifeAreaInput = {
@@ -1085,6 +1123,7 @@ export type GoalUncheckedCreateWithoutLifeAreaInput = {
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutLifeAreaInput = {
@@ -1129,6 +1168,7 @@ export type GoalCreateWithoutProjectsInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutProjectsInput = {
@@ -1147,6 +1187,7 @@ export type GoalUncheckedCreateWithoutProjectsInput = {
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
   taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutProjectsInput = {
@@ -1181,6 +1222,7 @@ export type GoalUpdateWithoutProjectsInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutProjectsInput = {
@@ -1197,6 +1239,99 @@ export type GoalUncheckedUpdateWithoutProjectsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
+  taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
+}
+
+export type GoalCreateWithoutCaptureInput = {
+  id?: string
+  title: string
+  description?: string | null
+  category?: string | null
+  status?: $Enums.GoalStatus
+  progress?: number
+  targetDate?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
+  projects?: Prisma.LifeProjectCreateNestedManyWithoutGoalInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutGoalInput
+  taskLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutCaptureInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  category?: string | null
+  status?: $Enums.GoalStatus
+  progress?: number
+  targetDate?: Date | string | null
+  completedAt?: Date | string | null
+  lifeAreaId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
+  projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutGoalInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutGoalInput
+  taskLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutCaptureInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutCaptureInput, Prisma.GoalUncheckedCreateWithoutCaptureInput>
+}
+
+export type GoalUpsertWithoutCaptureInput = {
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutCaptureInput, Prisma.GoalUncheckedUpdateWithoutCaptureInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutCaptureInput, Prisma.GoalUncheckedCreateWithoutCaptureInput>
+  where?: Prisma.GoalWhereInput
+}
+
+export type GoalUpdateToOneWithWhereWithoutCaptureInput = {
+  where?: Prisma.GoalWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutCaptureInput, Prisma.GoalUncheckedUpdateWithoutCaptureInput>
+}
+
+export type GoalUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
+  progress?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
+  projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
+  taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGoalStatusFieldUpdateOperationsInput | $Enums.GoalStatus
+  progress?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
 }
@@ -1231,6 +1366,7 @@ export type GoalUpdateWithoutUserInput = {
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutUserInput = {
@@ -1249,6 +1385,7 @@ export type GoalUncheckedUpdateWithoutUserInput = {
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateManyWithoutUserInput = {
@@ -1294,6 +1431,7 @@ export type GoalUpdateWithoutLifeAreaInput = {
   projects?: Prisma.LifeProjectUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutLifeAreaInput = {
@@ -1311,6 +1449,7 @@ export type GoalUncheckedUpdateWithoutLifeAreaInput = {
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutGoalNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutGoalNestedInput
   taskLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateManyWithoutLifeAreaInput = {
@@ -1403,6 +1542,7 @@ export type GoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   projects?: boolean | Prisma.Goal$projectsArgs<ExtArgs>
   classifications?: boolean | Prisma.Goal$classificationsArgs<ExtArgs>
   taskLinks?: boolean | Prisma.Goal$taskLinksArgs<ExtArgs>
+  capture?: boolean | Prisma.Goal$captureArgs<ExtArgs>
   _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goal"]>
 
@@ -1463,6 +1603,7 @@ export type GoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   projects?: boolean | Prisma.Goal$projectsArgs<ExtArgs>
   classifications?: boolean | Prisma.Goal$classificationsArgs<ExtArgs>
   taskLinks?: boolean | Prisma.Goal$taskLinksArgs<ExtArgs>
+  capture?: boolean | Prisma.Goal$captureArgs<ExtArgs>
   _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GoalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1483,6 +1624,7 @@ export type $GoalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     projects: Prisma.$LifeProjectPayload<ExtArgs>[]
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
     taskLinks: Prisma.$EntityRelationshipPayload<ExtArgs>[]
+    capture: Prisma.$CaptureItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1906,6 +2048,7 @@ export interface Prisma__GoalClient<T, Null = never, ExtArgs extends runtime.Typ
   projects<T extends Prisma.Goal$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   classifications<T extends Prisma.Goal$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   taskLinks<T extends Prisma.Goal$taskLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$taskLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityRelationshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  capture<T extends Prisma.Goal$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2460,6 +2603,25 @@ export type Goal$taskLinksArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.EntityRelationshipScalarFieldEnum | Prisma.EntityRelationshipScalarFieldEnum[]
+}
+
+/**
+ * Goal.capture
+ */
+export type Goal$captureArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CaptureItem
+   */
+  select?: Prisma.CaptureItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CaptureItem
+   */
+  omit?: Prisma.CaptureItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CaptureItemInclude<ExtArgs> | null
+  where?: Prisma.CaptureItemWhereInput
 }
 
 /**

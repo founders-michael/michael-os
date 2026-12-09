@@ -303,6 +303,7 @@ export type LifeProjectWhereInput = {
   tasks?: Prisma.TaskListRelationFilter
   milestones?: Prisma.GoalMilestoneListRelationFilter
   events?: Prisma.LifeProjectEventListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }
 
 export type LifeProjectOrderByWithRelationInput = {
@@ -327,6 +328,7 @@ export type LifeProjectOrderByWithRelationInput = {
   tasks?: Prisma.TaskOrderByRelationAggregateInput
   milestones?: Prisma.GoalMilestoneOrderByRelationAggregateInput
   events?: Prisma.LifeProjectEventOrderByRelationAggregateInput
+  capture?: Prisma.CaptureItemOrderByWithRelationInput
 }
 
 export type LifeProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -355,6 +357,7 @@ export type LifeProjectWhereUniqueInput = Prisma.AtLeast<{
   tasks?: Prisma.TaskListRelationFilter
   milestones?: Prisma.GoalMilestoneListRelationFilter
   events?: Prisma.LifeProjectEventListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }, "id" | "id_userId">
 
 export type LifeProjectOrderByWithAggregationInput = {
@@ -420,6 +423,7 @@ export type LifeProjectCreateInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateInput = {
@@ -441,6 +445,7 @@ export type LifeProjectUncheckedCreateInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUpdateInput = {
@@ -462,6 +467,7 @@ export type LifeProjectUpdateInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateInput = {
@@ -483,6 +489,7 @@ export type LifeProjectUncheckedUpdateInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectCreateManyInput = {
@@ -799,6 +806,22 @@ export type LifeProjectUpdateOneRequiredWithoutEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LifeProjectUpdateToOneWithWhereWithoutEventsInput, Prisma.LifeProjectUpdateWithoutEventsInput>, Prisma.LifeProjectUncheckedUpdateWithoutEventsInput>
 }
 
+export type LifeProjectCreateNestedOneWithoutCaptureInput = {
+  create?: Prisma.XOR<Prisma.LifeProjectCreateWithoutCaptureInput, Prisma.LifeProjectUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.LifeProjectCreateOrConnectWithoutCaptureInput
+  connect?: Prisma.LifeProjectWhereUniqueInput
+}
+
+export type LifeProjectUpdateOneWithoutCaptureNestedInput = {
+  create?: Prisma.XOR<Prisma.LifeProjectCreateWithoutCaptureInput, Prisma.LifeProjectUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.LifeProjectCreateOrConnectWithoutCaptureInput
+  upsert?: Prisma.LifeProjectUpsertWithoutCaptureInput
+  disconnect?: Prisma.LifeProjectWhereInput | boolean
+  delete?: Prisma.LifeProjectWhereInput | boolean
+  connect?: Prisma.LifeProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LifeProjectUpdateToOneWithWhereWithoutCaptureInput, Prisma.LifeProjectUpdateWithoutCaptureInput>, Prisma.LifeProjectUncheckedUpdateWithoutCaptureInput>
+}
+
 export type LifeProjectCreateWithoutUserInput = {
   id?: string
   name: string
@@ -817,6 +840,7 @@ export type LifeProjectCreateWithoutUserInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutUserInput = {
@@ -837,6 +861,7 @@ export type LifeProjectUncheckedCreateWithoutUserInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutUserInput = {
@@ -904,6 +929,7 @@ export type LifeProjectCreateWithoutTasksInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutProjectsInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutTasksInput = {
@@ -924,6 +950,7 @@ export type LifeProjectUncheckedCreateWithoutTasksInput = {
   updatedAt?: Date | string
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutTasksInput = {
@@ -960,6 +987,7 @@ export type LifeProjectUpdateWithoutTasksInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutProjectsNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutTasksInput = {
@@ -980,6 +1008,7 @@ export type LifeProjectUncheckedUpdateWithoutTasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutGoalInput = {
@@ -1000,6 +1029,7 @@ export type LifeProjectCreateWithoutGoalInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutGoalInput = {
@@ -1019,6 +1049,7 @@ export type LifeProjectUncheckedCreateWithoutGoalInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutGoalInput = {
@@ -1065,6 +1096,7 @@ export type LifeProjectCreateWithoutMilestonesInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutProjectsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutMilestonesInput = {
@@ -1085,6 +1117,7 @@ export type LifeProjectUncheckedCreateWithoutMilestonesInput = {
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutMilestonesInput = {
@@ -1121,6 +1154,7 @@ export type LifeProjectUpdateWithoutMilestonesInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutProjectsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutMilestonesInput = {
@@ -1141,6 +1175,7 @@ export type LifeProjectUncheckedUpdateWithoutMilestonesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutLifeAreaInput = {
@@ -1161,6 +1196,7 @@ export type LifeProjectCreateWithoutLifeAreaInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutLifeAreaInput = {
@@ -1180,6 +1216,7 @@ export type LifeProjectUncheckedCreateWithoutLifeAreaInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutLifeAreaInput = {
@@ -1226,6 +1263,7 @@ export type LifeProjectCreateWithoutEventsInput = {
   lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutProjectsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutEventsInput = {
@@ -1246,6 +1284,7 @@ export type LifeProjectUncheckedCreateWithoutEventsInput = {
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutEventsInput = {
@@ -1282,6 +1321,7 @@ export type LifeProjectUpdateWithoutEventsInput = {
   lifeArea?: Prisma.LifeAreaUpdateOneWithoutProjectsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutEventsInput = {
@@ -1302,6 +1342,107 @@ export type LifeProjectUncheckedUpdateWithoutEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+}
+
+export type LifeProjectCreateWithoutCaptureInput = {
+  id?: string
+  name: string
+  description?: string | null
+  notes?: string | null
+  status?: $Enums.LifeProjectStatus
+  priority?: $Enums.TaskPriority
+  startDate?: Date | string | null
+  targetDate?: Date | string | null
+  estimatedMinutes?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLifeProjectsInput
+  goal?: Prisma.GoalCreateNestedOneWithoutProjectsInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutProjectsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
+  events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+}
+
+export type LifeProjectUncheckedCreateWithoutCaptureInput = {
+  id?: string
+  userId: string
+  name: string
+  description?: string | null
+  notes?: string | null
+  status?: $Enums.LifeProjectStatus
+  priority?: $Enums.TaskPriority
+  startDate?: Date | string | null
+  targetDate?: Date | string | null
+  estimatedMinutes?: number | null
+  goalId?: string | null
+  lifeAreaId?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
+  events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type LifeProjectCreateOrConnectWithoutCaptureInput = {
+  where: Prisma.LifeProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.LifeProjectCreateWithoutCaptureInput, Prisma.LifeProjectUncheckedCreateWithoutCaptureInput>
+}
+
+export type LifeProjectUpsertWithoutCaptureInput = {
+  update: Prisma.XOR<Prisma.LifeProjectUpdateWithoutCaptureInput, Prisma.LifeProjectUncheckedUpdateWithoutCaptureInput>
+  create: Prisma.XOR<Prisma.LifeProjectCreateWithoutCaptureInput, Prisma.LifeProjectUncheckedCreateWithoutCaptureInput>
+  where?: Prisma.LifeProjectWhereInput
+}
+
+export type LifeProjectUpdateToOneWithWhereWithoutCaptureInput = {
+  where?: Prisma.LifeProjectWhereInput
+  data: Prisma.XOR<Prisma.LifeProjectUpdateWithoutCaptureInput, Prisma.LifeProjectUncheckedUpdateWithoutCaptureInput>
+}
+
+export type LifeProjectUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLifeProjectStatusFieldUpdateOperationsInput | $Enums.LifeProjectStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLifeProjectsNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutProjectsNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutProjectsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
+  events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+}
+
+export type LifeProjectUncheckedUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLifeProjectStatusFieldUpdateOperationsInput | $Enums.LifeProjectStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
+  events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type LifeProjectCreateManyUserInput = {
@@ -1339,6 +1480,7 @@ export type LifeProjectUpdateWithoutUserInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutUserInput = {
@@ -1359,6 +1501,7 @@ export type LifeProjectUncheckedUpdateWithoutUserInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutUserInput = {
@@ -1412,6 +1555,7 @@ export type LifeProjectUpdateWithoutGoalInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutGoalInput = {
@@ -1431,6 +1575,7 @@ export type LifeProjectUncheckedUpdateWithoutGoalInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutGoalInput = {
@@ -1483,6 +1628,7 @@ export type LifeProjectUpdateWithoutLifeAreaInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutLifeAreaInput = {
@@ -1502,6 +1648,7 @@ export type LifeProjectUncheckedUpdateWithoutLifeAreaInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutLifeAreaInput = {
@@ -1591,6 +1738,7 @@ export type LifeProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   tasks?: boolean | Prisma.LifeProject$tasksArgs<ExtArgs>
   milestones?: boolean | Prisma.LifeProject$milestonesArgs<ExtArgs>
   events?: boolean | Prisma.LifeProject$eventsArgs<ExtArgs>
+  capture?: boolean | Prisma.LifeProject$captureArgs<ExtArgs>
   _count?: boolean | Prisma.LifeProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lifeProject"]>
 
@@ -1662,6 +1810,7 @@ export type LifeProjectInclude<ExtArgs extends runtime.Types.Extensions.Internal
   tasks?: boolean | Prisma.LifeProject$tasksArgs<ExtArgs>
   milestones?: boolean | Prisma.LifeProject$milestonesArgs<ExtArgs>
   events?: boolean | Prisma.LifeProject$eventsArgs<ExtArgs>
+  capture?: boolean | Prisma.LifeProject$captureArgs<ExtArgs>
   _count?: boolean | Prisma.LifeProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LifeProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1684,6 +1833,7 @@ export type $LifeProjectPayload<ExtArgs extends runtime.Types.Extensions.Interna
     tasks: Prisma.$TaskPayload<ExtArgs>[]
     milestones: Prisma.$GoalMilestonePayload<ExtArgs>[]
     events: Prisma.$LifeProjectEventPayload<ExtArgs>[]
+    capture: Prisma.$CaptureItemPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2104,6 +2254,7 @@ export interface Prisma__LifeProjectClient<T, Null = never, ExtArgs extends runt
   tasks<T extends Prisma.LifeProject$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   milestones<T extends Prisma.LifeProject$milestonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$milestonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   events<T extends Prisma.LifeProject$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeProjectEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  capture<T extends Prisma.LifeProject$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2656,6 +2807,25 @@ export type LifeProject$eventsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.LifeProjectEventScalarFieldEnum | Prisma.LifeProjectEventScalarFieldEnum[]
+}
+
+/**
+ * LifeProject.capture
+ */
+export type LifeProject$captureArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CaptureItem
+   */
+  select?: Prisma.CaptureItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CaptureItem
+   */
+  omit?: Prisma.CaptureItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CaptureItemInclude<ExtArgs> | null
+  where?: Prisma.CaptureItemWhereInput
 }
 
 /**

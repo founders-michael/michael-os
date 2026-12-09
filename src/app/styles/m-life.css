@@ -33,3 +33,16 @@
 .m-life-badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .m-life-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; }
 .m-life-kpis .m-stat span { font-size: 12px; color: var(--m-muted); }
+/* Capture Inbox (Feature A). The spinner reuses ux-states' keyframes; reduced motion stops it. */
+.m-spin { animation: ux-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .m-spin { animation: none; } }
+.m-capture-box { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.m-capture-box textarea { resize: vertical; min-height: 64px; }
+.m-capture-stack { display: flex; flex-direction: column; gap: 14px; }
+.m-capture-text { margin: 0; font-size: 16px; line-height: 1.5; color: var(--m-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-capture-questions { margin: 0; padding-left: 18px; font-size: 13px; color: var(--m-atext); display: flex; flex-direction: column; gap: 2px; }
+.m-capture-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--m-muted); font-weight: 500; }
+.m-capture-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-capture-days .m-on { background: var(--m-chip); border-color: var(--m-chipb); color: var(--m-atext); }
+.m-capture-notice { font-size: 13px; color: var(--m-muted); }
+.m-capture-closed .m-life-grow strong { white-space: pre-wrap; }

@@ -137,12 +137,136 @@ async function lifeProjects({ a, b }: Accounts) {
   assert((await prisma.goalMilestone.count({ where: { projectId: String(project.id) } })) === 0, "The project's milestones outlived it.");
 }
 
-export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects]];
+/** The smoke accounts' clock (Asia/Kolkata): the server judges "tomorrow" on it, so the expectations do too. */
+function kolkataDate(offsetDays: number) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const date = new Date(`${today}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + offsetDays);
+  return date.toISOString().slice(0, 10);
+}
+
+async function newCapture(cookie: string, text: string) {
+  const created = await call("/api/captures", "POST", cookie, { text });
+  assert(created.status === 201, `Capture create failed (${created.status}).`);
+  return created.json.capture as Json;
+}
+
+async function captureInbox({ a, b }: Accounts) {
+  const tomorrow = kolkataDate(1);
+
+  // Saved first, organised after: the create answers before any interpretation.
+  const created = await call("/api/captures", "POST", a.cookie, { text: "Remind me to call the dentist tomorrow at 10am" });
+  assert(created.status === 201 && (created.json.capture as Json).status === "NEW", "A capture was not saved as NEW.");
+  assert(created.headers.get("cache-control")?.includes("no-store") && created.headers.get("vary")?.includes("Cookie"), "Captures lost the private response headers.");
+  const reminder = created.json.capture as Json;
+  assert((await call("/api/captures", "POST", a.cookie, { text: "   " })).status === 400, "An empty capture was accepted.");
+  assert((await call("/api/captures", "POST", a.cookie, { text: "x", userId: b.id })).status === 400, "A capture accepted a client-supplied user.");
+
+  // B reaches none of A's capture, through any route.
+  const probes: Array<[string, string, unknown?]> = [
+    [`/api/captures/${reminder.id}`, "GET"], [`/api/captures/${reminder.id}`, "PATCH", { kind: "TASK", values: { title: "Mine" } }],
+    [`/api/captures/${reminder.id}/interpret`, "POST", {}], [`/api/captures/${reminder.id}/convert`, "POST", { kind: "TASK", values: { title: "Mine", priority: "MEDIUM" } }],
+    [`/api/captures/${reminder.id}/status`, "POST", { action: "dismiss" }], [`/api/captures/${reminder.id}`, "DELETE"],
+  ];
+  for (const [path, method, body] of probes) assert((await call(path, method, b.cookie, body)).status === 404, `B could ${method} ${path}.`);
+  const bList = (await call("/api/captures", "GET", b.cookie)).json;
+  assert((bList.captures as Json[]).length === 0 && (bList.counts as Json).inbox === 0, "B listed or counted A's captures.");
+  assert((await prisma.captureItem.findUniqueOrThrow({ where: { id: String(reminder.id) } })).status === "NEW", "B's probes changed A's capture.");
+
+  // Without the user's AI consent no model reads the words: the deterministic rules answer, and say no model was involved.
+  assert((await call("/api/account/ai-consent", "DELETE", a.cookie)).status < 300, "Withdrawing A's AI consent failed.");
+  const interpreted = await call(`/api/captures/${reminder.id}/interpret`, "POST", a.cookie, {});
+  assert(interpreted.status === 200, `Interpretation failed (${interpreted.status}).`);
+  const read = interpreted.json.capture as Json;
+  assert(read.status === "INTERPRETED" && read.kind === "REMINDER" && read.source === "rules" && read.fallback === null, `Interpretation was ${JSON.stringify({ status: read.status, kind: read.kind, source: read.source, fallback: read.fallback })}.`);
+  assert((read.values as Json).date === tomorrow && (read.values as Json).time === "10:00", `The reminder was read as ${JSON.stringify(read.values)}, expected ${tomorrow} 10:00.`);
+  assert(String((await prisma.captureItem.findUniqueOrThrow({ where: { id: String(reminder.id) } })).interpretedBy).startsWith("rules:capture-v"), "The interpreter was not recorded.");
+
+  // Incomplete details are refused, never filled in.
+  const incomplete = await call(`/api/captures/${reminder.id}/convert`, "POST", a.cookie, { kind: "REMINDER", values: { title: "Call the dentist", date: tomorrow } });
+  assert(incomplete.status === 400 && incomplete.json.code === "CAPTURE_INCOMPLETE", "A reminder without a time was converted.");
+
+  // Conversion creates one task with its reminder and first history row; converting again creates nothing.
+  const body = { kind: "REMINDER", values: read.values, link: null };
+  const first = await call(`/api/captures/${reminder.id}/convert`, "POST", a.cookie, body);
+  assert(first.status === 201 && first.json.created === true && (first.json.capture as Json).status === "CONVERTED", `Conversion failed (${first.status}).`);
+  const again = await call(`/api/captures/${reminder.id}/convert`, "POST", a.cookie, body);
+  assert(again.status === 200 && again.json.created === false, "Converting twice did not return the first conversion.");
+  const converted = await prisma.captureItem.findUniqueOrThrow({ where: { id: String(reminder.id) } });
+  const task = await prisma.task.findUniqueOrThrow({ where: { id: String(converted.convertedTaskId) } });
+  assert(task.userId === a.id && task.title === "Call the dentist" && task.remindAt !== null && task.dueDate?.toISOString().slice(0, 10) === tomorrow, "The reminder task is wrong.");
+  assert((await prisma.task.count({ where: { userId: a.id, title: "Call the dentist" } })) === 1, "More than one task was created.");
+  assert((await prisma.taskStatusHistory.count({ where: { taskId: task.id } })) === 1, "The converted task has no first status-history row.");
+
+  // A concurrent double submit still creates exactly one record.
+  const rent = await newCapture(a.cookie, "Pay rent by Friday, high priority, 30 minutes");
+  const rentRead = (await call(`/api/captures/${rent.id}/interpret`, "POST", a.cookie, {})).json.capture as Json;
+  assert(rentRead.kind === "TASK" && (rentRead.values as Json).priority === "HIGH" && (rentRead.values as Json).estimatedDurationMinutes === 30, "The rent task was misread.");
+  const racing = await Promise.all([1, 2].map(() => call(`/api/captures/${rent.id}/convert`, "POST", a.cookie, { kind: "TASK", values: rentRead.values })));
+  assert(racing.every(({ status }) => status === 200 || status === 201) && racing.filter(({ json }) => json.created === true).length === 1, `Racing conversions answered ${racing.map(({ status }) => status).join(", ")}.`);
+  assert((await prisma.task.count({ where: { userId: a.id, title: "Pay rent" } })) === 1, "A double submit created two tasks.");
+
+  // Links: a task joins only the owner's goal (as a TASK_SUPPORTS_GOAL relationship) or project.
+  const goal = (await call("/api/goals", "POST", a.cookie, { title: "Get fit" })).json.goal as Json;
+  const bGoal = (await call("/api/goals", "POST", b.cookie, { title: "B's goal" })).json.goal as Json;
+  const bProject = (await call("/api/projects", "POST", b.cookie, { name: "B's project" })).json.project as Json;
+  const physio = await newCapture(a.cookie, "Book a physio appointment");
+  const taskValues = { title: "Book a physio appointment", priority: "MEDIUM" };
+  assert((await call(`/api/captures/${physio.id}/convert`, "POST", a.cookie, { kind: "TASK", values: taskValues, link: { goalId: bGoal.id } })).status === 400, "A's capture linked to B's goal.");
+  assert((await call(`/api/captures/${physio.id}/convert`, "POST", a.cookie, { kind: "TASK", values: taskValues, link: { projectId: bProject.id } })).status === 400, "A's capture joined B's project.");
+  assert((await call(`/api/captures/${physio.id}`, "PATCH", a.cookie, { kind: "TASK", values: taskValues, link: { goalId: bGoal.id } })).status === 400, "A's preview linked to B's goal.");
+  const linked = await call(`/api/captures/${physio.id}/convert`, "POST", a.cookie, { kind: "TASK", values: taskValues, link: { goalId: goal.id } });
+  assert(linked.status === 201, `Converting with a goal failed (${linked.status}).`);
+  const physioTask = (await prisma.captureItem.findUniqueOrThrow({ where: { id: String(physio.id) } })).convertedTaskId;
+  assert((await prisma.entityRelationship.count({ where: { userId: a.id, kind: "TASK_SUPPORTS_GOAL", taskId: String(physioTask), goalId: String(goal.id) } })) === 1, "The goal link was not written as a relationship.");
+
+  // A calendar overlap is refused (nothing created, the capture stays open); a free slot converts.
+  const busy = await call("/api/calendar/events", "POST", a.cookie, { title: "Gym", eventType: "COMMITMENT", schedulingMode: "FIXED", startAt: `${tomorrow}T19:00:00+05:30`, endAt: `${tomorrow}T21:00:00+05:30`, timeZone: "Asia/Kolkata" });
+  assert(busy.status === 201, `The blocking event was not created (${busy.status}).`);
+  const dinner = await newCapture(a.cookie, "Dinner with Sam tomorrow 7:30pm to 8:30pm");
+  const eventValues = { title: "Dinner with Sam", eventType: "COMMITMENT", date: tomorrow, startTime: "19:30", endTime: "20:30" };
+  const clash = await call(`/api/captures/${dinner.id}/convert`, "POST", a.cookie, { kind: "CALENDAR_EVENT", values: eventValues });
+  assert(clash.status === 409 && clash.json.code === "CALENDAR_CONFLICT", `An overlapping event answered ${clash.status}.`);
+  assert((await prisma.captureItem.findUniqueOrThrow({ where: { id: String(dinner.id) } })).status !== "CONVERTED", "A refused conversion marked the capture converted.");
+  assert((await prisma.calendarEvent.count({ where: { userId: a.id, title: "Dinner with Sam" } })) === 0, "A refused conversion created an event.");
+  const free = await call(`/api/captures/${dinner.id}/convert`, "POST", a.cookie, { kind: "CALENDAR_EVENT", values: { ...eventValues, startTime: "21:00", endTime: "22:00" } });
+  assert(free.status === 201, `A free slot did not convert (${free.status}).`);
+
+  // Keep, dismiss, restore and delete move only the capture; deleting a converted capture keeps its record.
+  const idea = await newCapture(a.cookie, "Idea: a podcast about maps");
+  assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "keep" })).json.capture as Json).status === "KEPT", "Keeping failed.");
+  assert(((await call("/api/captures?view=kept", "GET", a.cookie)).json.captures as Json[]).some((item) => item.id === idea.id), "The kept note is not in Kept.");
+  assert((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "keep" })).status === 409, "A kept note was kept twice.");
+  assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "dismiss" })).json.capture as Json).status === "DISMISSED", "Dismissing failed.");
+  assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" })).json.capture as Json).status === "NEW", "Restoring an uninterpreted capture did not return it as NEW.");
+  assert((await call(`/api/captures/${reminder.id}/status`, "POST", a.cookie, { action: "dismiss" })).status === 409, "A converted capture was dismissed.");
+  assert((await call(`/api/captures/${idea.id}`, "DELETE", a.cookie)).status === 204, "Deleting a capture failed.");
+  assert((await prisma.captureItem.count({ where: { id: String(idea.id) } })) === 0, "The deleted capture is still stored.");
+  assert((await call(`/api/captures/${reminder.id}`, "DELETE", a.cookie)).status === 204, "Deleting a converted capture failed.");
+  assert((await prisma.task.count({ where: { id: task.id } })) === 1, "Deleting a capture deleted the task it became.");
+  assert((await call(`/api/tasks/${physioTask}`, "DELETE", a.cookie)).status < 300, "Deleting the physio task failed.");
+  const orphan = (await call(`/api/captures/${physio.id}`, "GET", a.cookie)).json.capture as Json;
+  assert(orphan.status === "CONVERTED" && (orphan.converted as Json).available === false, "A capture whose record was deleted does not say so.");
+
+  // The database holds the rules even against a direct write.
+  let twoTargets = false;
+  try { await prisma.captureItem.update({ where: { id: String(rent.id) }, data: { convertedGoalId: String(goal.id) } }); } catch { twoTargets = true; }
+  assert(twoTargets, "The database let a capture point at two records.");
+  let halfConverted = false;
+  try { await prisma.captureItem.update({ where: { id: String(dinner.id) }, data: { status: "NEW" } }); } catch { halfConverted = true; }
+  assert(halfConverted, "The database let a converted capture lose its converted state.");
+  assert((await call("/api/account/ai-consent", "PUT", a.cookie)).status < 300, "Restoring A's AI consent failed.");
+}
+
+export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox]];
 export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/life-areas", "GET"], ["/api/life-areas", "POST", { name: "X" }], ["/api/life-areas/x", "PATCH", { name: "X" }], ["/api/life-areas/x", "DELETE"],
   ["/api/life-areas/suggestions", "POST", { names: ["Career"] }], ["/api/projects", "GET"], ["/api/projects", "POST", { name: "X" }],
   ["/api/projects/x", "GET"], ["/api/projects/x", "PATCH", { name: "X" }], ["/api/projects/x", "DELETE"],
   ["/api/projects/x/milestones", "POST", { title: "X" }], ["/api/projects/x/milestones/y", "PATCH", { title: "X" }], ["/api/projects/x/milestones/y", "DELETE"],
+  ["/api/captures", "GET"], ["/api/captures", "POST", { text: "X" }], ["/api/captures/x", "GET"], ["/api/captures/x", "PATCH", { kind: "TASK", values: { title: "X" } }],
+  ["/api/captures/x", "DELETE"], ["/api/captures/x/interpret", "POST", {}], ["/api/captures/x/convert", "POST", { kind: "TASK", values: { title: "X" } }],
+  ["/api/captures/x/status", "POST", { action: "keep" }],
 ];
 
 async function main() {
