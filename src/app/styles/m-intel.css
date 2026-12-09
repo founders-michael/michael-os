@@ -69,3 +69,15 @@
 .m-knowledge-links legend { padding: 0 6px; font-size: 13px; color: var(--m-muted); }
 .m-knowledge-links summary { cursor: pointer; font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
 .m-knowledge-links ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+/* Focus Mode (PR 3, Feature D) */
+.m-focus-session { align-items: stretch; }
+.m-focus-context { display: flex; flex-direction: column; gap: 4px; }
+.m-focus-context p { margin: 0; font-size: 13.5px; }
+.m-focus-clock { margin: 6px 0 0; font-size: clamp(48px, 9vw, 84px); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: center; color: var(--m-text); }
+.m-focus-over { color: var(--m-warn); }
+.m-focus-sub { margin: 0; text-align: center; }
+.m-focus-session .m-whatif-actions { justify-content: center; }
+.m-focus-outcomes { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-life-form-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--m-muted); font-weight: 500; }
+.m-focus-next p { margin: 0; }

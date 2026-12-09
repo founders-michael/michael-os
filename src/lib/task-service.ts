@@ -369,7 +369,12 @@ export async function deleteTask(userId: string, taskId: string) {
     const later = await prisma.task.count({ where: { userId, recurrenceId: task.recurrenceId, dueDate: { gt: task.dueDate } } });
     if (later === 0) await prisma.taskRecurrence.updateMany({ where: { id: task.recurrenceId, userId }, data: { active: false } });
   }
-  const result = await prisma.task.deleteMany({ where: { id: taskId, userId } });
+  // Focus sessions keep their history without the task (their link is NoAction: a composite SET NULL would also
+  // null the owner), so the link is cleared in the same transaction as the delete.
+  const [, result] = await prisma.$transaction([
+    prisma.focusSession.updateMany({ where: { userId, taskId }, data: { taskId: null } }),
+    prisma.task.deleteMany({ where: { id: taskId, userId } }),
+  ]);
   if (result.count > 0) await invalidatePersonalTaskCache(userId, taskId);
   return result.count > 0;
 }
