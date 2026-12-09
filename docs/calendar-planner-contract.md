@@ -12,6 +12,12 @@ The planner receives a `PlannerConstraintInput` from `src/lib/calendar-planner-c
 - Recurring availability windows using ISO weekdays (Monday `1` through Sunday `7`) and local `HH:mm` values in each window's IANA timezone.
 - Explicit unavailable intervals with stable event IDs.
 - Constraints that fixed events must be preserved and all persisted intervals use half-open overlap rules.
+- Optional `taskBudgets` (PR 2, Feature F): `{ id, taskIds, maxMinutes }` groups whose scheduled minutes may not
+  exceed `maxMinutes`. Next.js sends one per project with a saved weekly allocation in the weeks the plan touches,
+  holding what is left of it (`weeklyTaskBudgets`, `allocation-service.ts`); ids are request-local (`budget-1`). A task
+  belongs to at most one budget and every id must be a flexible task. A task left out because its budget is used is
+  unscheduled with `WEEKLY_ALLOCATION_REACHED`, and the proposal explains `WEEKLY_ALLOCATION_KEPT`. Absent or empty,
+  the plan is exactly as before (`services/planner/tests/test_task_budgets.py`).
 
 ## Proposal
 
