@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { runDueReminders } from "@/lib/reminder-service";
 import { runDueDigests } from "@/lib/digest-service";
+import { pruneIdempotencyRecords } from "@/lib/idempotency";
 
 export const instant = false;
 
@@ -35,7 +36,9 @@ async function run(request: Request) {
     // Task reminders first (exact times), then habit nudges and goal check-ins (scheduled digests).
     const reminders = await runDueReminders();
     const digests = await runDueDigests();
-    return Response.json({ ...reminders, digests }, { headers: { "Cache-Control": "no-store" } });
+    // E7: retry keys past their retention (idempotency.ts), a bounded batch per run.
+    const idempotencyPruned = await pruneIdempotencyRecords();
+    return Response.json({ ...reminders, digests, idempotencyPruned }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     console.error("[reminders] The reminder run failed.");
     return Response.json({ error: "The reminder run failed." }, { status: 500 });

@@ -55,6 +55,9 @@ const draftTaskInput = z.object({
   priority: z.string().trim().max(40).optional(),
   dueDate: z.string().trim().max(40).optional(),
   estimatedDurationMinutes: z.union([z.number(), z.string().trim().max(20)]).optional(),
+  repeat: z.string().trim().max(40).optional(),
+  reminderDate: z.string().trim().max(40).optional(),
+  reminderTime: z.string().trim().max(20).optional(),
 }).strict();
 const draftGoalInput = z.object({
   title: z.string().trim().max(400).optional(),

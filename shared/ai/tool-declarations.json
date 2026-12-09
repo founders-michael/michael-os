@@ -421,6 +421,23 @@
           "estimatedDurationMinutes": {
             "type": "number",
             "description": "Whole minutes, 5 to 1440, only if the user said how long"
+          },
+          "repeat": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "WEEKLY",
+              "MONTHLY"
+            ],
+            "description": "Only if the user asked for the task to repeat. It repeats from its due date, so ask for a due date if there is none."
+          },
+          "reminderDate": {
+            "type": "string",
+            "description": "Local date YYYY-MM-DD, only if the user asked to be reminded on a day"
+          },
+          "reminderTime": {
+            "type": "string",
+            "description": "Local time HH:mm (24-hour), only if the user gave a time for the reminder"
           }
         },
         "additionalProperties": false

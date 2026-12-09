@@ -14,6 +14,7 @@ import type { AIAgentContext } from "@/lib/ai/types";
 import {
   driveIntelligenceTurn, IntelligenceConfigurationError, intelligenceStepSchema, newCorrelationId, type IntelligenceStep, type TurnTrace,
 } from "@/lib/intelligence-protocol";
+import { recordToolAudit } from "@/lib/tool-audit-service";
 
 /**
  * Runs one chat turn on Michael's Python engine (services/intelligence).
@@ -88,12 +89,18 @@ export async function runIntelligenceTurn(input: {
 }): Promise<AgentResult> {
   const config = serviceConfiguration();
   const correlationId = newCorrelationId();
-  return driveIntelligenceTurn({
-    ...input,
-    correlationId,
-    onTrace: logTurnTrace,
-    postStep: (body, timeoutMs) => postStep(config, correlationId, body, timeoutMs),
-  });
+  let trace: TurnTrace | null = null;
+  try {
+    return await driveIntelligenceTurn({
+      ...input,
+      correlationId,
+      onTrace: (turn) => { trace = turn; logTurnTrace(turn); },
+      postStep: (body, timeoutMs) => postStep(config, correlationId, body, timeoutMs),
+    });
+  } finally {
+    // E7: one audit row per tool run, written before the reply leaves (tool-audit-service.ts).
+    if (trace) await recordToolAudit(input.context, trace);
+  }
 }
 
 /**

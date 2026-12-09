@@ -4,6 +4,7 @@ import { taskCreateSchema, taskListQuerySchema } from "@/lib/task-validation";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { privateJson } from "@/lib/private-api-response";
 import { authenticatedLifestyleUserId } from "@/lib/product-authorization";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const instant = false;
 
@@ -40,11 +41,14 @@ export async function POST(request: Request) {
   const parsed = taskCreateSchema.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Check the task details and try again.", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
 
-  try {
-    return Response.json({ task: await createTask(user.id, parsed.data) }, { status: 201 });
-  } catch (error) {
-    if (error instanceof TaskRecurrenceError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
-    console.error("[tasks] Could not create a task.", { code: (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown") });
-    return Response.json({ error: "We couldn't create that task. Please try again." }, { status: 500 });
-  }
+  // E7: a retried draft Save with the same Idempotency-Key gets the first response, never a second task.
+  return withIdempotency(request, user.id, "POST /api/tasks", body, async () => {
+    try {
+      return Response.json({ task: await createTask(user.id, parsed.data) }, { status: 201 });
+    } catch (error) {
+      if (error instanceof TaskRecurrenceError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
+      console.error("[tasks] Could not create a task.", { code: (error as { code?: unknown })?.code ?? (error instanceof Error ? error.name : "unknown") });
+      return Response.json({ error: "We couldn't create that task. Please try again." }, { status: 500 });
+    }
+  });
 }

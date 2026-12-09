@@ -122,4 +122,4 @@ TEXTS = {
 # get_my_context reads the PersonalContext, attached for planning, review and advice questions; session times come
 # only from the planner, which runs first for a request to plan the user's time. v3 (PR 2): the daily overview carries
 # the morning briefing, and a question about how the day looks reads it first (briefingNote).
-MICHAEL = PromptSet(name="michael", version="michael-v3", sections=SECTIONS, texts=TEXTS, shared_files=("ai/tool-declarations.json",))
+MICHAEL = PromptSet(name="michael", version="michael-v4", sections=SECTIONS, texts=TEXTS, shared_files=("ai/tool-declarations.json",))
