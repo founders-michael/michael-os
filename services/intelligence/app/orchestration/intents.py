@@ -98,6 +98,7 @@ def context_intent(message: str) -> str | None:
 # before the model, so a schedule never depends on the model choosing the tool (the pre-Track 1 baseline:
 # the planner was never called). Three kinds of message count:
 #   "plan / schedule / organize <my time>"      "Plan my week", "Schedule my tasks for tomorrow"
+#   "replan / reschedule <my time>"              "Replan the rest of my day" (PR 2, Feature E: today slipped)
 #   "<a routine> for <a day>"                    "Build my routine for tomorrow"
 #   "can I finish X before / by <a day>?"        feasibility is the solver's answer, never a model's (CLAUDE.md §10.6)
 # "Schedule a call for tomorrow" is a calendar draft and "plan a trip" is not a schedule. A month is not planned here
@@ -106,7 +107,7 @@ _WEEKDAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "satur
 _DAY_WORDS = r"(?:today|tomorrow|tonight|" + "|".join(_WEEKDAY_NAMES) + r")"
 _TIME_OBJECT = r"(?:day|week|weekend|morning|afternoon|evening|tasks|work|time|" + _DAY_WORDS[3:-1] + r")"
 PLAN_REQUEST_PATTERNS = [
-    re.compile(rf"\b(?:plan|schedule|organi[sz]e|time[- ]?block|block out|map out|lay out)\s+(?:out\s+|up\s+)?(?:(?:for\s+)?me\s+)?(?:(?:for|my|the|this|next|rest of(?: the| my)?)\s+){{0,2}}{_TIME_OBJECT}\b", _FLAGS),
+    re.compile(rf"\b(?:(?:re-?)?plan|(?:re-?)?schedule|organi[sz]e|time[- ]?block|block out|map out|lay out)\s+(?:out\s+|up\s+)?(?:(?:for\s+)?me\s+)?(?:(?:for|my|the|this|next|rest of(?: the| my)?)\s+){{0,2}}{_TIME_OBJECT}\b", _FLAGS),
     re.compile(rf"\broutine\s+(?:for|on)\s+(?:the\s+|this\s+|next\s+)?(?:{_DAY_WORDS}|week|weekend)\b", _FLAGS),
 ]
 FEASIBILITY_PATTERN = re.compile(r"\b(?:can|could|will) (?:i|we) (?:finish|complete|fit|make it|manage|get\b.{0,60}?\bdone)\b", _FLAGS)

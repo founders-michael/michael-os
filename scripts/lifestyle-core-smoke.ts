@@ -332,7 +332,52 @@ async function morningBriefing({ a, b }: Accounts) {
   assert(!/waiting in your inbox/.test(theirs), "B's briefing counted A's inbox.");
 }
 
-export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview], ["morning briefing", morningBriefing]];
+async function adaptiveReplanning({ a, b }: Accounts) {
+  // A is available all day, so the rest of today can take the slipped task wherever the smoke runs.
+  const windows = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, startTime: "00:00", endTime: "23:45", timeZone: "Asia/Kolkata" }));
+  assert((await call("/api/calendar/availability", "PUT", a.cookie, { windows })).status === 200, "A's availability was not saved.");
+  const task = (await call("/api/tasks", "POST", a.cookie, { title: "Slipped report", dueDate: kolkataDate(0), estimatedDurationMinutes: 30 })).json.task as Json;
+  assert(task?.id, "A's task was not created.");
+  // A session that ended a few minutes ago, inserted directly: the calendar only plans forward.
+  const end = new Date(Date.now() - 5 * 60_000);
+  const start = new Date(end.getTime() - 30 * 60_000);
+  const dayStart = Date.parse(`${kolkataDate(0)}T00:00:00+05:30`);
+  if (start.getTime() < dayStart) { console.log("    (skipped: too early in the Kolkata day for a session to have ended today)"); return; }
+  const missed = await prisma.calendarEvent.create({ data: { userId: a.id, taskId: String(task.id), eventType: "TASK_SESSION", schedulingMode: "FLEXIBLE", title: "Slipped report", startAt: start, endAt: end, timeZone: "Asia/Kolkata" } });
+
+  const response = await call("/api/planning/replan", "POST", a.cookie, {});
+  if (response.status === 422 && response.json.code === "DAY_OVER") { console.log("    (skipped: no time left in the Kolkata day)"); return; }
+  assert(response.status === 200, `Replanning answered ${response.status}: ${JSON.stringify(response.json)}.`);
+  assert(response.headers.get("cache-control")?.includes("no-store") && response.headers.get("vary")?.includes("Cookie"), "The replan lost the private response headers.");
+  const replan = response.json.replan as Json & { changes: Array<Json & { proposed: string[] }>; proposal: Json & { proposedActivities: Json[]; taskDetails: Json[] } };
+  assert(replan.missed === 1 && replan.changes[0]?.title === "Slipped report" && /AM|PM/.test(String(replan.changes[0].was)), `The replan reported ${JSON.stringify(replan.changes)}.`);
+  assert(typeof replan.proposal.approvalToken === "string" && replan.proposal.taskDetails.some((item) => item.id === task.id), "The replan did not offer the slipped task.");
+  const sessions = replan.proposal.proposedActivities.filter((item) => item.taskId === task.id).map((item) => String(item.selectionId));
+  assert(sessions.length >= 1 && replan.changes[0].proposed.length === sessions.length, `The planner placed ${sessions.length} sessions for the slipped task.`);
+  assert((await call("/api/planning/replan", "POST", a.cookie, { userId: b.id })).status === 400, "The replan accepted a client-supplied user.");
+
+  // B's replan holds none of A's tasks, and A's approval token is A's alone.
+  const theirs = await call("/api/planning/replan", "POST", b.cookie, {});
+  assert(theirs.status === 200 || theirs.status === 422, `B's replan answered ${theirs.status}.`);
+  if (theirs.status === 200) {
+    const other = theirs.json.replan as Json & { proposal: { taskDetails: Json[] } };
+    assert(other.missed === 0 && !other.proposal.taskDetails.some((item) => item.id === task.id), "B's replan included A's task.");
+  }
+  const stolen = await call("/api/calendar/plan/apply", "POST", b.cookie, { approvalToken: replan.proposal.approvalToken, selectedSessionIds: sessions });
+  assert(stolen.status >= 400 && stolen.status < 500, `B applied A's replan (${stolen.status}).`);
+
+  // A approves: the new session is added and the missed one stays as the record of what was planned.
+  const applied = await call("/api/calendar/plan/apply", "POST", a.cookie, { approvalToken: replan.proposal.approvalToken, selectedSessionIds: sessions });
+  assert(applied.status === 200 && ((applied.json.result as Json).createdCount as number) === sessions.length, `Approving the replan answered ${applied.status}.`);
+  const kept = await prisma.calendarEvent.findUniqueOrThrow({ where: { id: missed.id }, select: { startAt: true, endAt: true, cancelledAt: true } });
+  assert(kept.cancelledAt === null && kept.startAt.getTime() === start.getTime() && kept.endAt.getTime() === end.getTime(), "The missed session was changed by the replan.");
+  assert(await prisma.calendarEvent.count({ where: { userId: a.id, taskId: String(task.id), eventType: "TASK_SESSION", cancelledAt: null } }) === 1 + sessions.length, "The approved sessions were not added.");
+  assert((await call("/api/calendar/plan/apply", "POST", a.cookie, { approvalToken: replan.proposal.approvalToken, selectedSessionIds: sessions })).status >= 400, "A replan was applied twice.");
+  const after = (await call("/api/planning/replan", "POST", a.cookie, {})).json.replan as Json | undefined;
+  assert(!after || after.missed === 0, "A task with a session ahead still counted as slipped.");
+}
+
+export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview], ["morning briefing", morningBriefing], ["adaptive replanning", adaptiveReplanning]];
 export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/life-areas", "GET"], ["/api/life-areas", "POST", { name: "X" }], ["/api/life-areas/x", "PATCH", { name: "X" }], ["/api/life-areas/x", "DELETE"],
   ["/api/life-areas/suggestions", "POST", { names: ["Career"] }], ["/api/projects", "GET"], ["/api/projects", "POST", { name: "X" }],
@@ -342,6 +387,7 @@ export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/captures/x", "DELETE"], ["/api/captures/x/interpret", "POST", {}], ["/api/captures/x/convert", "POST", { kind: "TASK", values: { title: "X" } }],
   ["/api/captures/x/status", "POST", { action: "keep" }],
   ["/api/life/overview", "GET"], ["/api/life/overview/widgets", "PUT", { widgets: ["tasks"] }],
+  ["/api/planning/replan", "POST", {}],
 ];
 
 async function main() {

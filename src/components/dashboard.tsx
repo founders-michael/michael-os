@@ -21,6 +21,7 @@ import {
   priorityMyDayTasks, unscheduledMyDayTasks,
 } from "@/lib/my-day-model";
 import MichaelHomeHero from "@/components/michael/michael-home-hero";
+import ReplanCard from "@/components/replan-card";
 import MichaelPresence from "@/components/michael/michael-presence";
 import { AnimatedItem, AnimatedList } from "@/components/motion/animated-list";
 import type { DailyTaskEntry, DailyTaskSummary, MichaelNotice } from "@/lib/my-day-model";
@@ -373,6 +374,7 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
       <div className="m-myday-main">
         <DailyTimeline items={timeline} dailyTasks={dailyTasks} dailySummary={dailySummary} timeZone={timeZone} locationLabel={locationLabel} selectedDate={selectedDate} actualToday={actualToday} onOpen={openEvent} onOpenTask={openDailyTask} />
         <PriorityList tasks={priorityTasks} actualToday={actualToday} onOpen={openTask} unavailable={taskSections === null} onRetry={() => router.refresh()} />
+        {selectedDate === actualToday && <ReplanCard missedSessions={todayBriefing?.missedSessions ?? 0} timeZone={timeZone} />}
       </div>
       <div className="m-myday-side">
         {todayBriefing && <TodayBriefing briefing={todayBriefing} />}

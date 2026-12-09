@@ -13,6 +13,7 @@
  */
 import { shiftLocalDate } from "@/lib/calendar-date";
 import { localClock } from "@/lib/ai/daily-overview-model";
+import { missedSessions } from "@/lib/replanning-model";
 
 export type BriefingLineId = "replan" | "next" | "unplanned" | "milestones" | "goals" | "inbox";
 
@@ -31,7 +32,7 @@ export type BriefingGoal = { title: string; status: string; targetDate: string |
 
 export type MorningBriefing = {
   lines: BriefingLine[];
-  /** Planned sessions that ended earlier today with their task still open: the replanning signal (Feature E). */
+  /** Tasks whose planned session ended earlier today with the task still open: the replanning signal (Feature E). */
   missedSessions: number;
 };
 
@@ -55,13 +56,9 @@ export function relativeDay(date: string, today: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00Z`));
 }
 
-/**
- * Planned task sessions that have ended with their task still open. A session for a completed task is not listed
- * by the calendar at all, so every ended `TASK_SESSION` here belongs to an open task. Counted per task.
- */
+/** Tasks whose session today ended with the task still open and nothing ahead (`missedSessions`, Feature E). */
 export function missedSessionTasks(events: BriefingEvent[], now: string) {
-  const at = Date.parse(now);
-  return new Set(events.filter((event) => event.eventType === "TASK_SESSION" && event.taskId && Date.parse(event.endAt) <= at).map((event) => event.taskId!)).size;
+  return missedSessions(events, now).length;
 }
 
 /**

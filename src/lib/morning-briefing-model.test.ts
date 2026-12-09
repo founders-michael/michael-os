@@ -54,6 +54,9 @@ test("ended sessions of open tasks are counted once per task and lead the briefi
     // Still running and later today: not missed.
     event({ eventType: "TASK_SESSION", taskId: "c", startAt: "2026-12-09T04:45:00.000Z", endAt: "2026-12-09T05:15:00.000Z" }),
     event({ eventType: "TASK_SESSION", taskId: "d", startAt: "2026-12-09T09:00:00.000Z", endAt: "2026-12-09T10:00:00.000Z" }),
+    // Ended, but already given a later session: replanned, so not missed.
+    event({ eventType: "TASK_SESSION", taskId: "e", startAt: "2026-12-09T03:00:00.000Z", endAt: "2026-12-09T03:30:00.000Z" }),
+    event({ eventType: "TASK_SESSION", taskId: "e", startAt: "2026-12-09T10:00:00.000Z", endAt: "2026-12-09T10:30:00.000Z" }),
   ];
   assert.equal(missedSessionTasks(events, now), 2);
   const briefing = morningBriefing({ ...empty, events });
