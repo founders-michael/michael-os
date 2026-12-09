@@ -125,9 +125,12 @@ def select_memory(request: MemorySelectRequest) -> dict[str, Any]:
 
 @router.post("/v1/feedback/proposals", dependencies=[Depends(require_service_token)])
 def feedback_proposals(request: ProposalsRequest) -> dict[str, Any]:
-    """Deterministic preference proposals from one user's planning outcomes: no model, no ids."""
+    """Deterministic preference proposals from one user's counts (plan outcomes, focus lengths, habit weekdays): no model, no ids."""
     rows = [row.model_dump() for row in request.sessionsByHour]
-    return {"schemaVersion": 1, **propose(rows, list(request.suppressed))}
+    return {"schemaVersion": 1, **propose(
+        rows, list(request.suppressed), sessions_latest_days_ago=request.sessionsLatestDaysAgo,
+        focus=request.focus.model_dump() if request.focus else None, habits=[habit.model_dump() for habit in request.habits],
+    )}
 
 
 @router.post("/v1/tasks/classify", dependencies=[Depends(require_service_token)])

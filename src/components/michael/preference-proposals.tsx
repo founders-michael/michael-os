@@ -13,7 +13,7 @@ import { requestJson } from "@/components/michael/task-intelligence";
 import { notify } from "@/lib/notifications";
 
 type Proposal = {
-  key: string; dayPart: "morning" | "evening";
+  key: string; kind: "AVOID_DAY_PART"; dayPart: "morning" | "evening";
   change: { field: "startTime" | "endTime"; value: string };
   evidence: { proposedInPart: number; deselectedInPart: number; proposedOutside: number; deselectedOutside: number };
   preview: string[];
@@ -39,9 +39,10 @@ export default function PreferenceProposals({ onAvailabilityChanged }: { onAvail
   const query = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const result = await requestJson<{ proposals: Proposal[] }>("/api/feedback/proposals");
-      // Suggestions are optional: if they can't load, show nothing rather than an error.
-      return result.ok ? result.data.proposals : [];
+      const result = await requestJson<{ proposals: Array<Proposal | { kind: string }> }>("/api/feedback/proposals");
+      // Suggestions are optional: if they can't load, show nothing rather than an error. The calendar shows the
+      // availability ones only; focus-length and habit-day proposals live on Insights (learning-panel.tsx).
+      return result.ok ? result.data.proposals.filter((proposal): proposal is Proposal => proposal.kind === "AVOID_DAY_PART") : [];
     },
     staleTime: 60_000,
     retry: false,

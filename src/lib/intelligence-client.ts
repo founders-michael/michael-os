@@ -210,27 +210,63 @@ export async function selectMemories(input: { product: "lifestyle" | "work"; que
   return parsed.data;
 }
 
+const confidence = z.enum(["medium", "high"]);
 const proposalResponseSchema = z.object({
   schemaVersion: z.literal(1),
   modelVersion: z.string().min(1).max(40),
-  proposals: z.array(z.object({
-    key: z.string().regex(/^avoid_day_part:(morning|evening)$/),
-    kind: z.literal("AVOID_DAY_PART"),
-    dayPart: z.enum(["morning", "evening"]),
-    change: z.object({ field: z.enum(["startTime", "endTime"]), value: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/) }).strict(),
-    evidence: z.object({
-      proposedInPart: z.number().int().min(0), deselectedInPart: z.number().int().min(0),
-      proposedOutside: z.number().int().min(0), deselectedOutside: z.number().int().min(0),
+  proposals: z.array(z.discriminatedUnion("kind", [
+    z.object({
+      key: z.string().regex(/^avoid_day_part:(morning|evening)$/),
+      kind: z.literal("AVOID_DAY_PART"),
+      dayPart: z.enum(["morning", "evening"]),
+      change: z.object({ field: z.enum(["startTime", "endTime"]), value: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/) }).strict(),
+      evidence: z.object({
+        proposedInPart: z.number().int().min(0), deselectedInPart: z.number().int().min(0),
+        proposedOutside: z.number().int().min(0), deselectedOutside: z.number().int().min(0),
+      }).strict(),
+      confidence,
     }).strict(),
-  }).strict()).max(4),
+    z.object({
+      key: z.literal("focus_length"),
+      kind: z.literal("FOCUS_LENGTH"),
+      change: z.object({ field: z.literal("focusSessionMinutes"), value: z.number().int().min(15).max(180) }).strict(),
+      evidence: z.object({
+        sessions: z.number().int().min(0), nearMedian: z.number().int().min(0), medianMinutes: z.number().min(0),
+        currentMinutes: z.number().int().min(0), latestDaysAgo: z.number().int().min(0),
+      }).strict(),
+      confidence,
+    }).strict(),
+    z.object({
+      key: z.string().regex(/^habit_weekday:h\d{1,3}:[1-7]$/),
+      kind: z.literal("HABIT_WEEKDAY"),
+      habitRef: z.string().regex(/^h\d{1,3}$/),
+      weekday: z.number().int().min(1).max(7),
+      change: z.object({ field: z.literal("weekdays"), value: z.array(z.number().int().min(1).max(7)).min(1).max(6) }).strict(),
+      evidence: z.object({
+        scheduledOnDay: z.number().int().min(0), doneOnDay: z.number().int().min(0),
+        scheduledOtherDays: z.number().int().min(0), doneOtherDays: z.number().int().min(0),
+      }).strict(),
+      confidence,
+    }).strict(),
+  ])).max(60),
 }).strict();
 export type PreferenceProposal = z.infer<typeof proposalResponseSchema>["proposals"][number];
 
+export type ProposalEvidenceInput = {
+  sessionsByHour: Array<{ hour: number; kept: number; deselected: number }>;
+  suppressed: string[];
+  /** PR 3 (E8): how many days ago the newest plan outcome was recorded; null when none. */
+  sessionsLatestDaysAgo?: number | null;
+  focus?: { currentMinutes: number; sessions: Array<{ plannedMinutes: number; focusedMinutes: number; daysAgo: number }> } | null;
+  habits?: Array<{ ref: string; weekdays: number[]; byWeekday: Array<{ weekday: number; scheduled: number; done: number }>; latestDaysAgo: number | null }>;
+};
+
 /**
- * Michael's preference proposals from one user's planning outcomes (no model).
- * Counts per local start hour only: no ids, no titles, no times beyond the hour.
+ * Michael's preference proposals from one user's evidence (no model): plan outcomes per local start hour,
+ * completed focus-session lengths, and habit check-ins per weekday under request-local refs. No ids, no titles,
+ * no dates beyond "days ago".
  */
-export async function proposePreferences(input: { sessionsByHour: Array<{ hour: number; kept: number; deselected: number }>; suppressed: string[] }) {
+export async function proposePreferences(input: ProposalEvidenceInput) {
   const json = await postTaskIntelligence("/v1/feedback/proposals", { schemaVersion: 1, ...input }, 10_000);
   const parsed = proposalResponseSchema.safeParse(json);
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");

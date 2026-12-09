@@ -7,10 +7,10 @@ conversation.
 """
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 from app.memory.selection import model as memory_selection_model
 from app.tasks.signal import DATE, TaskSignal
@@ -204,14 +204,66 @@ class HourOutcomes(BaseModel):
     deselected: int = Field(ge=0, le=100_000)
 
 
+class FocusLengthSession(BaseModel):
+    """One completed focus session: its planned and measured minutes and how many days ago it started. No id, no task."""
+    model_config = STRICT
+    plannedMinutes: int = Field(ge=1, le=240)
+    focusedMinutes: int = Field(ge=0, le=240)
+    daysAgo: int = Field(ge=0, le=400)
+
+
+class FocusEvidence(BaseModel):
+    model_config = STRICT
+    currentMinutes: int = Field(ge=15, le=180)
+    sessions: list[FocusLengthSession] = Field(max_length=200)
+
+
+class WeekdayCheckIns(BaseModel):
+    model_config = STRICT
+    weekday: int = Field(ge=1, le=7)
+    scheduled: int = Field(ge=0, le=1000)
+    done: int = Field(ge=0, le=1000)
+
+    @model_validator(mode="after")
+    def done_within_scheduled(self) -> "WeekdayCheckIns":
+        if self.done > self.scheduled:
+            raise ValueError("done exceeds scheduled")
+        return self
+
+
+class HabitEvidence(BaseModel):
+    """One habit under a request-local ref: its scheduled weekdays and check-ins per weekday. No id, no title."""
+    model_config = STRICT
+    ref: str = Field(pattern=r"^h\d{1,3}$")
+    weekdays: list[int] = Field(min_length=1, max_length=7)
+    byWeekday: list[WeekdayCheckIns] = Field(max_length=7)
+    latestDaysAgo: int | None = Field(default=None, ge=0, le=400)
+
+    @model_validator(mode="after")
+    def valid_days(self) -> "HabitEvidence":
+        if len(set(self.weekdays)) != len(self.weekdays) or any(not 1 <= day <= 7 for day in self.weekdays):
+            raise ValueError("weekdays must be distinct ISO weekdays")
+        if len({row.weekday for row in self.byWeekday}) != len(self.byWeekday):
+            raise ValueError("one row per weekday")
+        return self
+
+
+SUPPRESSIBLE = r"^(avoid_day_part:(morning|evening)|focus_length|habit_weekday:h\d{1,3}:[1-7])$"
+
+
 class ProposalsRequest(BaseModel):
     model_config = STRICT
     schemaVersion: Literal[1]
     sessionsByHour: list[HourOutcomes] = Field(max_length=24)
-    suppressed: list[Literal["avoid_day_part:morning", "avoid_day_part:evening"]] = Field(default_factory=list, max_length=4)
+    suppressed: list[Annotated[str, StringConstraints(pattern=SUPPRESSIBLE)]] = Field(default_factory=list, max_length=360)
+    sessionsLatestDaysAgo: int | None = Field(default=None, ge=0, le=400)
+    focus: FocusEvidence | None = None
+    habits: list[HabitEvidence] = Field(default_factory=list, max_length=50)
 
     @model_validator(mode="after")
     def one_row_per_hour(self) -> "ProposalsRequest":
         if len({row.hour for row in self.sessionsByHour}) != len(self.sessionsByHour):
             raise ValueError("one row per hour")
+        if len({habit.ref for habit in self.habits}) != len(self.habits):
+            raise ValueError("refs must be unique")
         return self
