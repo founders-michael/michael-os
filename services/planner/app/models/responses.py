@@ -37,6 +37,8 @@ class UnscheduledTask(ResponseModel):
         "HIGHER_PRIORITY_TASKS_SCHEDULED",
         "SOLVER_TIMEOUT",
         "SOLVER_COULD_NOT_PLACE_TASK",
+        # Feature F: the task's project already used its weekly allocation in this plan or on the calendar.
+        "WEEKLY_ALLOCATION_REACHED",
     ]
     reason: str
 

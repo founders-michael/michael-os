@@ -94,6 +94,12 @@ export const ModelName = {
   OutcomeEvent: 'OutcomeEvent',
   Goal: 'Goal',
   GoalMilestone: 'GoalMilestone',
+  LifeArea: 'LifeArea',
+  LifeProject: 'LifeProject',
+  LifeProjectEvent: 'LifeProjectEvent',
+  MonthlyAllocation: 'MonthlyAllocation',
+  WeeklyAllocation: 'WeeklyAllocation',
+  CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
   Habit: 'Habit',
@@ -453,6 +459,7 @@ export const UserProfileScalarFieldEnum = {
   planningStyle: 'planningStyle',
   onboardingStep: 'onboardingStep',
   onboardingCompleted: 'onboardingCompleted',
+  lifeDashboardWidgets: 'lifeDashboardWidgets',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -496,6 +503,7 @@ export const TaskScalarFieldEnum = {
   recurrenceId: 'recurrenceId',
   remindAt: 'remindAt',
   reminderSentAt: 'reminderSentAt',
+  projectId: 'projectId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -766,6 +774,7 @@ export const GoalScalarFieldEnum = {
   progress: 'progress',
   targetDate: 'targetDate',
   completedAt: 'completedAt',
+  lifeAreaId: 'lifeAreaId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -776,16 +785,115 @@ export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof Goal
 export const GoalMilestoneScalarFieldEnum = {
   id: 'id',
   goalId: 'goalId',
+  projectId: 'projectId',
   title: 'title',
   description: 'description',
   status: 'status',
   position: 'position',
+  targetDate: 'targetDate',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type GoalMilestoneScalarFieldEnum = (typeof GoalMilestoneScalarFieldEnum)[keyof typeof GoalMilestoneScalarFieldEnum]
+
+
+export const LifeAreaScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  position: 'position',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeAreaScalarFieldEnum = (typeof LifeAreaScalarFieldEnum)[keyof typeof LifeAreaScalarFieldEnum]
+
+
+export const LifeProjectScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  notes: 'notes',
+  status: 'status',
+  priority: 'priority',
+  startDate: 'startDate',
+  targetDate: 'targetDate',
+  estimatedMinutes: 'estimatedMinutes',
+  goalId: 'goalId',
+  lifeAreaId: 'lifeAreaId',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeProjectScalarFieldEnum = (typeof LifeProjectScalarFieldEnum)[keyof typeof LifeProjectScalarFieldEnum]
+
+
+export const LifeProjectEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectId: 'projectId',
+  kind: 'kind',
+  fromValue: 'fromValue',
+  toValue: 'toValue',
+  recordedAt: 'recordedAt'
+} as const
+
+export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
+
+
+export const MonthlyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  month: 'month',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAllocationScalarFieldEnum = (typeof MonthlyAllocationScalarFieldEnum)[keyof typeof MonthlyAllocationScalarFieldEnum]
+
+
+export const WeeklyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStart: 'weekStart',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyAllocationScalarFieldEnum = (typeof WeeklyAllocationScalarFieldEnum)[keyof typeof WeeklyAllocationScalarFieldEnum]
+
+
+export const CaptureItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  text: 'text',
+  status: 'status',
+  suggestedKind: 'suggestedKind',
+  suggestion: 'suggestion',
+  interpretedBy: 'interpretedBy',
+  failureCode: 'failureCode',
+  attempts: 'attempts',
+  convertedKind: 'convertedKind',
+  convertedTaskId: 'convertedTaskId',
+  convertedGoalId: 'convertedGoalId',
+  convertedHabitId: 'convertedHabitId',
+  convertedEventId: 'convertedEventId',
+  convertedProjectId: 'convertedProjectId',
+  convertedAt: 'convertedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureItemScalarFieldEnum = (typeof CaptureItemScalarFieldEnum)[keyof typeof CaptureItemScalarFieldEnum]
 
 
 export const CalendarEventScalarFieldEnum = {
@@ -908,6 +1016,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

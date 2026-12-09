@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model GoalMilestone
- * 
+ * A checkpoint on the way to a goal or a Life Project: one milestone system for both. Exactly one of goalId and
+ * projectId is set (CHECK "GoalMilestone_one_owner"); ownership is the goal's or the project's user.
  */
 export type GoalMilestoneModel = runtime.Types.Result.DefaultSelection<Prisma.$GoalMilestonePayload>
 
@@ -37,10 +38,12 @@ export type GoalMilestoneSumAggregateOutputType = {
 export type GoalMilestoneMinAggregateOutputType = {
   id: string | null
   goalId: string | null
+  projectId: string | null
   title: string | null
   description: string | null
   status: $Enums.GoalMilestoneStatus | null
   position: number | null
+  targetDate: Date | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,10 +52,12 @@ export type GoalMilestoneMinAggregateOutputType = {
 export type GoalMilestoneMaxAggregateOutputType = {
   id: string | null
   goalId: string | null
+  projectId: string | null
   title: string | null
   description: string | null
   status: $Enums.GoalMilestoneStatus | null
   position: number | null
+  targetDate: Date | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,10 +66,12 @@ export type GoalMilestoneMaxAggregateOutputType = {
 export type GoalMilestoneCountAggregateOutputType = {
   id: number
   goalId: number
+  projectId: number
   title: number
   description: number
   status: number
   position: number
+  targetDate: number
   completedAt: number
   createdAt: number
   updatedAt: number
@@ -83,10 +90,12 @@ export type GoalMilestoneSumAggregateInputType = {
 export type GoalMilestoneMinAggregateInputType = {
   id?: true
   goalId?: true
+  projectId?: true
   title?: true
   description?: true
   status?: true
   position?: true
+  targetDate?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -95,10 +104,12 @@ export type GoalMilestoneMinAggregateInputType = {
 export type GoalMilestoneMaxAggregateInputType = {
   id?: true
   goalId?: true
+  projectId?: true
   title?: true
   description?: true
   status?: true
   position?: true
+  targetDate?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -107,10 +118,12 @@ export type GoalMilestoneMaxAggregateInputType = {
 export type GoalMilestoneCountAggregateInputType = {
   id?: true
   goalId?: true
+  projectId?: true
   title?: true
   description?: true
   status?: true
   position?: true
+  targetDate?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -205,11 +218,13 @@ export type GoalMilestoneGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type GoalMilestoneGroupByOutputType = {
   id: string
-  goalId: string
+  goalId: string | null
+  projectId: string | null
   title: string
   description: string | null
   status: $Enums.GoalMilestoneStatus
   position: number
+  targetDate: Date | null
   completedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -240,28 +255,34 @@ export type GoalMilestoneWhereInput = {
   OR?: Prisma.GoalMilestoneWhereInput[]
   NOT?: Prisma.GoalMilestoneWhereInput | Prisma.GoalMilestoneWhereInput[]
   id?: Prisma.StringFilter<"GoalMilestone"> | string
-  goalId?: Prisma.StringFilter<"GoalMilestone"> | string
+  goalId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
+  projectId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   title?: Prisma.StringFilter<"GoalMilestone"> | string
   description?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   status?: Prisma.EnumGoalMilestoneStatusFilter<"GoalMilestone"> | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFilter<"GoalMilestone"> | number
+  targetDate?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
-  goal?: Prisma.XOR<Prisma.GoalScalarRelationFilter, Prisma.GoalWhereInput>
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  project?: Prisma.XOR<Prisma.LifeProjectNullableScalarRelationFilter, Prisma.LifeProjectWhereInput> | null
 }
 
 export type GoalMilestoneOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  goalId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  targetDate?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   goal?: Prisma.GoalOrderByWithRelationInput
+  project?: Prisma.LifeProjectOrderByWithRelationInput
 }
 
 export type GoalMilestoneWhereUniqueInput = Prisma.AtLeast<{
@@ -269,24 +290,29 @@ export type GoalMilestoneWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.GoalMilestoneWhereInput | Prisma.GoalMilestoneWhereInput[]
   OR?: Prisma.GoalMilestoneWhereInput[]
   NOT?: Prisma.GoalMilestoneWhereInput | Prisma.GoalMilestoneWhereInput[]
-  goalId?: Prisma.StringFilter<"GoalMilestone"> | string
+  goalId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
+  projectId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   title?: Prisma.StringFilter<"GoalMilestone"> | string
   description?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   status?: Prisma.EnumGoalMilestoneStatusFilter<"GoalMilestone"> | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFilter<"GoalMilestone"> | number
+  targetDate?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
-  goal?: Prisma.XOR<Prisma.GoalScalarRelationFilter, Prisma.GoalWhereInput>
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  project?: Prisma.XOR<Prisma.LifeProjectNullableScalarRelationFilter, Prisma.LifeProjectWhereInput> | null
 }, "id">
 
 export type GoalMilestoneOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  goalId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  targetDate?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -302,11 +328,13 @@ export type GoalMilestoneScalarWhereWithAggregatesInput = {
   OR?: Prisma.GoalMilestoneScalarWhereWithAggregatesInput[]
   NOT?: Prisma.GoalMilestoneScalarWhereWithAggregatesInput | Prisma.GoalMilestoneScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"GoalMilestone"> | string
-  goalId?: Prisma.StringWithAggregatesFilter<"GoalMilestone"> | string
+  goalId?: Prisma.StringNullableWithAggregatesFilter<"GoalMilestone"> | string | null
+  projectId?: Prisma.StringNullableWithAggregatesFilter<"GoalMilestone"> | string | null
   title?: Prisma.StringWithAggregatesFilter<"GoalMilestone"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"GoalMilestone"> | string | null
   status?: Prisma.EnumGoalMilestoneStatusWithAggregatesFilter<"GoalMilestone"> | $Enums.GoalMilestoneStatus
   position?: Prisma.IntWithAggregatesFilter<"GoalMilestone"> | number
+  targetDate?: Prisma.DateTimeNullableWithAggregatesFilter<"GoalMilestone"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GoalMilestone"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GoalMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GoalMilestone"> | Date | string
@@ -318,19 +346,23 @@ export type GoalMilestoneCreateInput = {
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  goal: Prisma.GoalCreateNestedOneWithoutMilestonesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutMilestonesInput
+  project?: Prisma.LifeProjectCreateNestedOneWithoutMilestonesInput
 }
 
 export type GoalMilestoneUncheckedCreateInput = {
   id?: string
-  goalId: string
+  goalId?: string | null
+  projectId?: string | null
   title: string
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -342,19 +374,23 @@ export type GoalMilestoneUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  goal?: Prisma.GoalUpdateOneRequiredWithoutMilestonesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutMilestonesNestedInput
+  project?: Prisma.LifeProjectUpdateOneWithoutMilestonesNestedInput
 }
 
 export type GoalMilestoneUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  goalId?: Prisma.StringFieldUpdateOperationsInput | string
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,11 +398,13 @@ export type GoalMilestoneUncheckedUpdateInput = {
 
 export type GoalMilestoneCreateManyInput = {
   id?: string
-  goalId: string
+  goalId?: string | null
+  projectId?: string | null
   title: string
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +416,7 @@ export type GoalMilestoneUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -385,11 +424,13 @@ export type GoalMilestoneUpdateManyMutationInput = {
 
 export type GoalMilestoneUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  goalId?: Prisma.StringFieldUpdateOperationsInput | string
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,10 +449,12 @@ export type GoalMilestoneOrderByRelationAggregateInput = {
 export type GoalMilestoneCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  targetDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -424,10 +467,12 @@ export type GoalMilestoneAvgOrderByAggregateInput = {
 export type GoalMilestoneMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  targetDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -436,10 +481,12 @@ export type GoalMilestoneMaxOrderByAggregateInput = {
 export type GoalMilestoneMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  projectId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  targetDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -495,23 +542,69 @@ export type EnumGoalMilestoneStatusFieldUpdateOperationsInput = {
   set?: $Enums.GoalMilestoneStatus
 }
 
+export type GoalMilestoneCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput> | Prisma.GoalMilestoneCreateWithoutProjectInput[] | Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput | Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.GoalMilestoneCreateManyProjectInputEnvelope
+  connect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+}
+
+export type GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput = {
+  create?: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput> | Prisma.GoalMilestoneCreateWithoutProjectInput[] | Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput | Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput[]
+  createMany?: Prisma.GoalMilestoneCreateManyProjectInputEnvelope
+  connect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+}
+
+export type GoalMilestoneUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput> | Prisma.GoalMilestoneCreateWithoutProjectInput[] | Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput | Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.GoalMilestoneUpsertWithWhereUniqueWithoutProjectInput | Prisma.GoalMilestoneUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.GoalMilestoneCreateManyProjectInputEnvelope
+  set?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  disconnect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  delete?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  connect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  update?: Prisma.GoalMilestoneUpdateWithWhereUniqueWithoutProjectInput | Prisma.GoalMilestoneUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.GoalMilestoneUpdateManyWithWhereWithoutProjectInput | Prisma.GoalMilestoneUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.GoalMilestoneScalarWhereInput | Prisma.GoalMilestoneScalarWhereInput[]
+}
+
+export type GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput> | Prisma.GoalMilestoneCreateWithoutProjectInput[] | Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput[]
+  connectOrCreate?: Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput | Prisma.GoalMilestoneCreateOrConnectWithoutProjectInput[]
+  upsert?: Prisma.GoalMilestoneUpsertWithWhereUniqueWithoutProjectInput | Prisma.GoalMilestoneUpsertWithWhereUniqueWithoutProjectInput[]
+  createMany?: Prisma.GoalMilestoneCreateManyProjectInputEnvelope
+  set?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  disconnect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  delete?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  connect?: Prisma.GoalMilestoneWhereUniqueInput | Prisma.GoalMilestoneWhereUniqueInput[]
+  update?: Prisma.GoalMilestoneUpdateWithWhereUniqueWithoutProjectInput | Prisma.GoalMilestoneUpdateWithWhereUniqueWithoutProjectInput[]
+  updateMany?: Prisma.GoalMilestoneUpdateManyWithWhereWithoutProjectInput | Prisma.GoalMilestoneUpdateManyWithWhereWithoutProjectInput[]
+  deleteMany?: Prisma.GoalMilestoneScalarWhereInput | Prisma.GoalMilestoneScalarWhereInput[]
+}
+
 export type GoalMilestoneCreateWithoutGoalInput = {
   id?: string
   title: string
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  project?: Prisma.LifeProjectCreateNestedOneWithoutMilestonesInput
 }
 
 export type GoalMilestoneUncheckedCreateWithoutGoalInput = {
   id?: string
+  projectId?: string | null
   title: string
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -548,22 +641,78 @@ export type GoalMilestoneScalarWhereInput = {
   OR?: Prisma.GoalMilestoneScalarWhereInput[]
   NOT?: Prisma.GoalMilestoneScalarWhereInput | Prisma.GoalMilestoneScalarWhereInput[]
   id?: Prisma.StringFilter<"GoalMilestone"> | string
-  goalId?: Prisma.StringFilter<"GoalMilestone"> | string
+  goalId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
+  projectId?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   title?: Prisma.StringFilter<"GoalMilestone"> | string
   description?: Prisma.StringNullableFilter<"GoalMilestone"> | string | null
   status?: Prisma.EnumGoalMilestoneStatusFilter<"GoalMilestone"> | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFilter<"GoalMilestone"> | number
+  targetDate?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"GoalMilestone"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GoalMilestone"> | Date | string
 }
 
-export type GoalMilestoneCreateManyGoalInput = {
+export type GoalMilestoneCreateWithoutProjectInput = {
   id?: string
   title: string
   description?: string | null
   status?: $Enums.GoalMilestoneStatus
   position?: number
+  targetDate?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  goal?: Prisma.GoalCreateNestedOneWithoutMilestonesInput
+}
+
+export type GoalMilestoneUncheckedCreateWithoutProjectInput = {
+  id?: string
+  goalId?: string | null
+  title: string
+  description?: string | null
+  status?: $Enums.GoalMilestoneStatus
+  position?: number
+  targetDate?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type GoalMilestoneCreateOrConnectWithoutProjectInput = {
+  where: Prisma.GoalMilestoneWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput>
+}
+
+export type GoalMilestoneCreateManyProjectInputEnvelope = {
+  data: Prisma.GoalMilestoneCreateManyProjectInput | Prisma.GoalMilestoneCreateManyProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type GoalMilestoneUpsertWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.GoalMilestoneWhereUniqueInput
+  update: Prisma.XOR<Prisma.GoalMilestoneUpdateWithoutProjectInput, Prisma.GoalMilestoneUncheckedUpdateWithoutProjectInput>
+  create: Prisma.XOR<Prisma.GoalMilestoneCreateWithoutProjectInput, Prisma.GoalMilestoneUncheckedCreateWithoutProjectInput>
+}
+
+export type GoalMilestoneUpdateWithWhereUniqueWithoutProjectInput = {
+  where: Prisma.GoalMilestoneWhereUniqueInput
+  data: Prisma.XOR<Prisma.GoalMilestoneUpdateWithoutProjectInput, Prisma.GoalMilestoneUncheckedUpdateWithoutProjectInput>
+}
+
+export type GoalMilestoneUpdateManyWithWhereWithoutProjectInput = {
+  where: Prisma.GoalMilestoneScalarWhereInput
+  data: Prisma.XOR<Prisma.GoalMilestoneUpdateManyMutationInput, Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectInput>
+}
+
+export type GoalMilestoneCreateManyGoalInput = {
+  id?: string
+  projectId?: string | null
+  title: string
+  description?: string | null
+  status?: $Enums.GoalMilestoneStatus
+  position?: number
+  targetDate?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -575,17 +724,21 @@ export type GoalMilestoneUpdateWithoutGoalInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.LifeProjectUpdateOneWithoutMilestonesNestedInput
 }
 
 export type GoalMilestoneUncheckedUpdateWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -593,10 +746,64 @@ export type GoalMilestoneUncheckedUpdateWithoutGoalInput = {
 
 export type GoalMilestoneUncheckedUpdateManyWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type GoalMilestoneCreateManyProjectInput = {
+  id?: string
+  goalId?: string | null
+  title: string
+  description?: string | null
+  status?: $Enums.GoalMilestoneStatus
+  position?: number
+  targetDate?: Date | string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type GoalMilestoneUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  goal?: Prisma.GoalUpdateOneWithoutMilestonesNestedInput
+}
+
+export type GoalMilestoneUncheckedUpdateWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type GoalMilestoneUncheckedUpdateManyWithoutProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGoalMilestoneStatusFieldUpdateOperationsInput | $Enums.GoalMilestoneStatus
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -607,77 +814,97 @@ export type GoalMilestoneUncheckedUpdateManyWithoutGoalInput = {
 export type GoalMilestoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   goalId?: boolean
+  projectId?: boolean
   title?: boolean
   description?: boolean
   status?: boolean
   position?: boolean
+  targetDate?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }, ExtArgs["result"]["goalMilestone"]>
 
 export type GoalMilestoneSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   goalId?: boolean
+  projectId?: boolean
   title?: boolean
   description?: boolean
   status?: boolean
   position?: boolean
+  targetDate?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }, ExtArgs["result"]["goalMilestone"]>
 
 export type GoalMilestoneSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   goalId?: boolean
+  projectId?: boolean
   title?: boolean
   description?: boolean
   status?: boolean
   position?: boolean
+  targetDate?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }, ExtArgs["result"]["goalMilestone"]>
 
 export type GoalMilestoneSelectScalar = {
   id?: boolean
   goalId?: boolean
+  projectId?: boolean
   title?: boolean
   description?: boolean
   status?: boolean
   position?: boolean
+  targetDate?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoalMilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "goalId" | "title" | "description" | "status" | "position" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["goalMilestone"]>
+export type GoalMilestoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "goalId" | "projectId" | "title" | "description" | "status" | "position" | "targetDate" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["goalMilestone"]>
 export type GoalMilestoneInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }
 export type GoalMilestoneIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }
 export type GoalMilestoneIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  goal?: boolean | Prisma.GoalDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.GoalMilestone$goalArgs<ExtArgs>
+  project?: boolean | Prisma.GoalMilestone$projectArgs<ExtArgs>
 }
 
 export type $GoalMilestonePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GoalMilestone"
   objects: {
-    goal: Prisma.$GoalPayload<ExtArgs>
+    goal: Prisma.$GoalPayload<ExtArgs> | null
+    project: Prisma.$LifeProjectPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    goalId: string
+    goalId: string | null
+    projectId: string | null
     title: string
     description: string | null
     status: $Enums.GoalMilestoneStatus
     position: number
+    /**
+     * Optional local calendar date the milestone should be reached by.
+     */
+    targetDate: Date | null
     completedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1075,7 +1302,8 @@ readonly fields: GoalMilestoneFieldRefs;
  */
 export interface Prisma__GoalMilestoneClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  goal<T extends Prisma.GoalDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoalDefaultArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  goal<T extends Prisma.GoalMilestone$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoalMilestone$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  project<T extends Prisma.GoalMilestone$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GoalMilestone$projectArgs<ExtArgs>>): Prisma.Prisma__LifeProjectClient<runtime.Types.Result.GetResult<Prisma.$LifeProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1107,10 +1335,12 @@ export interface Prisma__GoalMilestoneClient<T, Null = never, ExtArgs extends ru
 export interface GoalMilestoneFieldRefs {
   readonly id: Prisma.FieldRef<"GoalMilestone", 'String'>
   readonly goalId: Prisma.FieldRef<"GoalMilestone", 'String'>
+  readonly projectId: Prisma.FieldRef<"GoalMilestone", 'String'>
   readonly title: Prisma.FieldRef<"GoalMilestone", 'String'>
   readonly description: Prisma.FieldRef<"GoalMilestone", 'String'>
   readonly status: Prisma.FieldRef<"GoalMilestone", 'GoalMilestoneStatus'>
   readonly position: Prisma.FieldRef<"GoalMilestone", 'Int'>
+  readonly targetDate: Prisma.FieldRef<"GoalMilestone", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"GoalMilestone", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"GoalMilestone", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GoalMilestone", 'DateTime'>
@@ -1512,6 +1742,44 @@ export type GoalMilestoneDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many GoalMilestones to delete.
    */
   limit?: number
+}
+
+/**
+ * GoalMilestone.goal
+ */
+export type GoalMilestone$goalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Goal
+   */
+  select?: Prisma.GoalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Goal
+   */
+  omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  where?: Prisma.GoalWhereInput
+}
+
+/**
+ * GoalMilestone.project
+ */
+export type GoalMilestone$projectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeProject
+   */
+  select?: Prisma.LifeProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeProject
+   */
+  omit?: Prisma.LifeProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeProjectInclude<ExtArgs> | null
+  where?: Prisma.LifeProjectWhereInput
 }
 
 /**

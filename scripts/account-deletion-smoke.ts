@@ -71,6 +71,18 @@ async function fill(cookie: string) {
     call("/api/account/notifications", "PUT", cookie, { inApp: { tasks: true, goals: true, habits: false }, email: { tasks: false, goals: false, habits: false } }),
   ]);
   for (const response of results) assert(response.ok, `A fixture request failed (${response.status}): ${await response.text()}`);
+  // PR 2: life areas, projects with their history and milestones, captures and the month's allocation.
+  const project = await call("/api/projects", "POST", cookie, { name: "Project to delete", estimatedMinutes: 120 });
+  assert(project.ok, `Could not create a project (${project.status}).`);
+  const projectId = (await project.json() as { project: { id: string } }).project.id;
+  const month = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).slice(0, 7);
+  const lifeResults = await Promise.all([
+    call("/api/life-areas", "POST", cookie, { name: "Area to delete" }),
+    call(`/api/projects/${projectId}/milestones`, "POST", cookie, { title: "Project milestone to delete" }),
+    call("/api/captures", "POST", cookie, { text: "Capture to delete" }),
+    call("/api/planning/month", "PUT", cookie, { month, allocations: [{ projectId, minutes: 60 }] }),
+  ]);
+  for (const response of lifeResults) assert(response.ok, `A PR 2 fixture request failed (${response.status}): ${await response.text()}`);
 }
 
 async function ownedRows(userId: string) {
@@ -81,6 +93,8 @@ async function ownedRows(userId: string) {
     prisma.calendarEvent.count(where), prisma.availabilityWindow.count(where),
     prisma.userContext.count(where), prisma.aiConversation.count(where), prisma.userProductPermission.count(where),
     prisma.taskStatusHistory.count(where), prisma.entityClassification.count(where), prisma.memoryItem.count(where), prisma.outcomeEvent.count(where), prisma.taskRecurrence.count(where), prisma.notificationPreference.count(where), prisma.notification.count(where), prisma.digestSchedule.count(where), prisma.aiConsent.count(where), prisma.aiReplyReport.count(where),
+    prisma.lifeArea.count(where), prisma.lifeProject.count(where), prisma.lifeProjectEvent.count(where), prisma.goalMilestone.count({ where: { project: { userId } } }),
+    prisma.captureItem.count(where), prisma.monthlyAllocation.count(where), prisma.weeklyAllocation.count(where),
   ]);
   return counts.reduce((total, count) => total + count, 0);
 }

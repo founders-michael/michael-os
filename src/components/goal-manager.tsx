@@ -21,8 +21,8 @@ import AppDialog from "@/components/ui/app-dialog";
 import { AnimatedItem, AnimatedList } from "@/components/motion/animated-list";
 
 type GoalStatus = "ACTIVE" | "COMPLETED" | "ARCHIVED";
-type GoalForm = { title: string; description: string; category: string; targetDate: string; progress: number };
-const blankForm: GoalForm = { title: "", description: "", category: "", targetDate: "", progress: 0 };
+type GoalForm = { title: string; description: string; category: string; targetDate: string; progress: number; lifeAreaId: string };
+const blankForm: GoalForm = { title: "", description: "", category: "", targetDate: "", progress: 0, lifeAreaId: "" };
 
 async function readResponse(response: Response) {
   const data = await response.json() as { error?: string; goal?: GoalDto; goals?: GoalDto[]; milestone?: GoalDto["milestones"][number] };
@@ -48,7 +48,7 @@ function GoalRing({ progress, id, title }: { progress: number; id: string; title
   </div>;
 }
 
-export default function GoalManager({ initialGoals, today }: { initialGoals: GoalDto[]; today: string }) {
+export default function GoalManager({ initialGoals, today, areas = [] }: { initialGoals: GoalDto[]; today: string; areas?: Array<{ id: string; name: string; archived: boolean }> }) {
   const router = useRouter();
   const confirm = useConfirmation();
   const queryClient = useQueryClient();
@@ -70,6 +70,7 @@ export default function GoalManager({ initialGoals, today }: { initialGoals: Goa
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const visible = useMemo(() => goals.filter((goal) => goal.status === filter), [filter, goals]);
+  const areaNames = useMemo(() => new Map(areas.map((area) => [area.id, area.name])), [areas]);
 
   async function refresh() {
     const key = queryKeys.lifestyle.goals(userId, { sort: "recent" });
@@ -82,14 +83,14 @@ export default function GoalManager({ initialGoals, today }: { initialGoals: Goa
   }
   function openCreate() { setEditing(null); setForm(blankForm); setError(""); setDialogOpen(true); }
   function openEdit(goal: GoalDto) {
-    setEditing(goal); setForm({ title: goal.title, description: goal.description ?? "", category: goal.category ?? "", targetDate: goal.targetDate ?? "", progress: goal.progress }); setError(""); setDialogOpen(true);
+    setEditing(goal); setForm({ title: goal.title, description: goal.description ?? "", category: goal.category ?? "", targetDate: goal.targetDate ?? "", progress: goal.progress, lifeAreaId: goal.lifeAreaId ?? "" }); setError(""); setDialogOpen(true);
   }
   async function submitGoal(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy("form"); setError("");
     try {
       const response = await fetch(editing ? `/api/goals/${editing.id}` : "/api/goals", {
         method: editing ? "PATCH" : "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ title: form.title, description: form.description || null, category: form.category || null, targetDate: form.targetDate || null, ...(editing?.status === "COMPLETED" ? {} : { progress: Number(form.progress) }) }),
+        body: JSON.stringify({ title: form.title, description: form.description || null, category: form.category || null, targetDate: form.targetDate || null, ...(editing && (editing.lifeAreaId ?? "") === form.lifeAreaId ? {} : { lifeAreaId: form.lifeAreaId || null }), ...(editing?.status === "COMPLETED" ? {} : { progress: Number(form.progress) }) }),
       });
       await readResponse(response); await refresh(); setDialogOpen(false); notify.success(editing ? "Goal updated" : "Goal created");
     } catch (cause) { const message = cause instanceof Error ? cause.message : "We couldn't save that goal."; setError(message); notify.error("Goal could not be saved", message); }
@@ -147,6 +148,7 @@ export default function GoalManager({ initialGoals, today }: { initialGoals: Goa
               <div className="m-goal-main">
                 <div className="m-goal-chips">
                   <span className={`m-chip ${goal.status === "ACTIVE" ? "m-chip-ai" : ""}`}>{goal.status === "ACTIVE" && <span className="m-live" aria-hidden="true" />}{goal.status === "ACTIVE" ? "In progress" : goal.status === "COMPLETED" ? "Completed" : "Archived"}</span>
+                  {goal.lifeAreaId && areaNames.get(goal.lifeAreaId) && <span className="m-chip">{areaNames.get(goal.lifeAreaId)}</span>}
                   {goal.category && <span className="m-chip">{goal.category}</span>}
                   <span className={`m-chip ${read.targetPassed ? "m-chip-warn" : ""}`}><CalendarDays size={12} aria-hidden="true" />{goal.targetDate ? `Target ${new Date(`${goal.targetDate}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}${read.targetPassed ? " · passed" : ""}` : "No target date"}</span>
                 </div>
@@ -189,6 +191,9 @@ export default function GoalManager({ initialGoals, today }: { initialGoals: Goa
       <label className="task-form-field">Title<input autoFocus required maxLength={160} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="What would you like to work toward?" /></label>
       <label className="task-form-field">Description <span>Optional</span><textarea rows={3} maxLength={5000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="A little context for future you" /></label>
       <div className="task-form-grid"><label className="task-form-field">Category <span>Optional</span><input maxLength={80} value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} placeholder="Personal, learning…" /></label><label className="task-form-field">Target date <span>Optional</span><input type="date" value={form.targetDate} onChange={(event) => setForm((current) => ({ ...current, targetDate: event.target.value }))} /></label></div>
+      <label className="task-form-field">Life area <span>Optional</span>{areas.some((area) => !area.archived || area.id === form.lifeAreaId)
+        ? <select value={form.lifeAreaId} onChange={(event) => setForm((current) => ({ ...current, lifeAreaId: event.target.value }))}><option value="">No area</option>{areas.filter((area) => !area.archived || area.id === editing?.lifeAreaId).map((area) => <option key={area.id} value={area.id}>{area.archived ? `${area.name} (archived)` : area.name}</option>)}</select>
+        : <small>Add life areas on <Link href="/life">Life overview</Link> to group goals by them.</small>}</label>
       <label className="task-form-field">Manual progress <span>{form.progress}%</span><input type="range" min={0} max={100} step={5} value={form.progress} onChange={(event) => setForm((current) => ({ ...current, progress: Number(event.target.value) }))} /></label>
       {error && <div className="task-alert" role="alert">{error}</div>}<footer><button type="button" className="task-cancel-button" disabled={busy === "form"} onClick={() => setDialogOpen(false)}>Cancel</button><button className="task-create-button" type="submit" disabled={busy === "form"}>{busy === "form" && <LoaderCircle size={13} />}{editing ? "Save changes" : "Create goal"}</button></footer>
     </form></AppDialog>

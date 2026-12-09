@@ -1,11 +1,23 @@
 import "server-only";
 
-import type { GoalMilestoneStatus, GoalStatus, Prisma } from "@/generated/prisma/client";
+import { Prisma, type GoalMilestoneStatus, type GoalStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { localDateAt } from "@/lib/task-service";
 import { GOAL_LIST_LIMIT_MAX, type GoalCreateInput, type GoalListOptions, type GoalUpdateInput, type MilestoneCreateInput, type MilestoneUpdateInput } from "@/lib/goal-validation";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
 import { cacheTtlSeconds, resourceCacheTags, lifestyleInvalidationTags } from "@/lib/resource-cache";
+import { createMilestone as createOwnedMilestone, deleteMilestone as deleteOwnedMilestone, updateMilestone as updateOwnedMilestone } from "@/lib/milestone-service";
+
+/** A life area id from the client that is not one of the user's own active areas. */
+export class GoalLifeAreaError extends Error {
+  constructor() { super("GOAL_LIFE_AREA_NOT_FOUND"); }
+}
+
+async function assertOwnLifeArea(tx: Prisma.TransactionClient | typeof prisma, userId: string, lifeAreaId: string | null | undefined) {
+  if (!lifeAreaId) return;
+  const area = await tx.lifeArea.findFirst({ where: { id: lifeAreaId, userId, archivedAt: null }, select: { id: true } });
+  if (!area) throw new GoalLifeAreaError();
+}
 
 async function invalidateGoalCache(userId: string, goalId?: string) {
   await invalidateCacheTags(lifestyleInvalidationTags.goalMutation(userId, goalId));
@@ -17,7 +29,9 @@ type GoalWithMilestones = Prisma.GoalGetPayload<{ include: typeof goalInclude }>
 export type GoalDto = {
   id: string; title: string; description: string | null; category: string | null; status: GoalStatus; progress: number;
   targetDate: string | null; completedAt: string | null; createdAt: string; updatedAt: string;
-  milestones: { id: string; title: string; description: string | null; status: GoalMilestoneStatus; position: number; completedAt: string | null; createdAt: string; updatedAt: string }[];
+  /** The user's own life area, if any (additive: the apps ignore fields they do not read). */
+  lifeAreaId: string | null;
+  milestones: { id: string; title: string; description: string | null; status: GoalMilestoneStatus; position: number; targetDate: string | null; completedAt: string | null; createdAt: string; updatedAt: string }[];
   milestoneCount: number; completedMilestoneCount: number;
 };
 
@@ -27,8 +41,10 @@ function toDto(goal: GoalWithMilestones): GoalDto {
     targetDate: goal.targetDate?.toISOString().slice(0, 10) ?? null,
     completedAt: goal.completedAt?.toISOString() ?? null,
     createdAt: goal.createdAt.toISOString(), updatedAt: goal.updatedAt.toISOString(),
+    lifeAreaId: goal.lifeAreaId,
     milestones: goal.milestones.map((milestone) => ({
       id: milestone.id, title: milestone.title, description: milestone.description, status: milestone.status, position: milestone.position,
+      targetDate: milestone.targetDate?.toISOString().slice(0, 10) ?? null,
       completedAt: milestone.completedAt?.toISOString() ?? null, createdAt: milestone.createdAt.toISOString(), updatedAt: milestone.updatedAt.toISOString(),
     })),
     milestoneCount: goal.milestones.length,
@@ -90,11 +106,21 @@ export async function getGoal(userId: string, goalId: string) {
   });
 }
 
-export async function createGoal(userId: string, input: GoalCreateInput) {
-  const goal = await prisma.goal.create({
-    data: { userId, title: input.title, description: input.description ?? null, category: input.category || null, targetDate: dateOnly(input.targetDate), progress: input.progress },
+/** Creates a goal inside the caller's transaction (capture conversion); createGoal wraps it. */
+export async function createGoalWithin(tx: Prisma.TransactionClient, userId: string, input: GoalCreateInput) {
+  await assertOwnLifeArea(tx, userId, input.lifeAreaId);
+  return tx.goal.create({
+    data: { userId, title: input.title, description: input.description ?? null, category: input.category || null, targetDate: dateOnly(input.targetDate), progress: input.progress, lifeAreaId: input.lifeAreaId ?? null },
     include: goalInclude,
   });
+}
+
+export async function afterGoalCreated(userId: string, goalId: string) {
+  await invalidateGoalCache(userId, goalId);
+}
+
+export async function createGoal(userId: string, input: GoalCreateInput) {
+  const goal = await prisma.$transaction((tx) => createGoalWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
   await invalidateGoalCache(userId, goal.id);
   return toDto(goal);
 }
@@ -107,12 +133,14 @@ export async function updateGoal(userId: string, goalId: string, input: GoalUpda
     if (current.status === "COMPLETED" && input.progress !== undefined && input.status !== "ACTIVE" && input.status !== "COMPLETED") {
       throw new Error("GOAL_REOPEN_REQUIRED");
     }
-    const data: Prisma.GoalUpdateManyMutationInput = {
+    if (input.lifeAreaId) await assertOwnLifeArea(tx, userId, input.lifeAreaId);
+    const data: Prisma.GoalUncheckedUpdateManyInput = {
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
       ...(input.category !== undefined ? { category: input.category || null } : {}),
       ...(input.targetDate !== undefined ? { targetDate: dateOnly(input.targetDate) } : {}),
       ...(input.progress !== undefined ? { progress: input.progress } : {}),
+      ...(input.lifeAreaId !== undefined ? { lifeAreaId: input.lifeAreaId } : {}),
     };
     if (input.status === "COMPLETED") {
       data.status = "COMPLETED";
@@ -133,62 +161,32 @@ export async function updateGoal(userId: string, goalId: string, input: GoalUpda
 }
 
 export async function deleteGoal(userId: string, goalId: string) {
-  const result = await prisma.goal.deleteMany({ where: { id: goalId, userId } });
-  if (result.count > 0) await invalidateGoalCache(userId, goalId);
-  return result.count > 0;
+  // A project linked to the goal outlives it: the link is cleared in the same transaction (the composite
+  // foreign key would otherwise refuse the delete). Scoped by userId on both statements.
+  const deleted = await prisma.$transaction(async (tx) => {
+    await tx.lifeProject.updateMany({ where: { userId, goalId }, data: { goalId: null } });
+    return tx.goal.deleteMany({ where: { id: goalId, userId } });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 });
+  if (deleted.count > 0) await invalidateGoalCache(userId, goalId);
+  return deleted.count > 0;
 }
 
 export async function createMilestone(userId: string, goalId: string, input: MilestoneCreateInput) {
-  const milestone = await prisma.$transaction(async (tx) => {
-    const goal = await tx.goal.findFirst({ where: { id: goalId, userId }, select: { id: true } });
-    if (!goal) return null;
-    const last = await tx.goalMilestone.aggregate({ where: { goalId }, _max: { position: true } });
-    const milestone = await tx.goalMilestone.create({ data: { goalId, title: input.title, description: input.description ?? null, position: (last._max.position ?? -1) + 1 } });
-    return milestone;
-  });
+  const milestone = await createOwnedMilestone(userId, { kind: "goal", goalId }, input);
   if (milestone) await invalidateGoalCache(userId, goalId);
   return milestone;
 }
 
 export async function updateMilestone(userId: string, goalId: string, milestoneId: string, input: MilestoneUpdateInput) {
-  const milestone = await prisma.$transaction(async (tx) => {
-    const parent = await tx.goal.findFirst({ where: { id: goalId, userId }, select: { id: true } });
-    if (!parent) return null;
-    const current = await tx.goalMilestone.findFirst({ where: { id: milestoneId, goalId } });
-    if (!current) return null;
-    const data: Prisma.GoalMilestoneUpdateManyMutationInput = {
-      ...(input.title !== undefined ? { title: input.title } : {}),
-      ...(input.description !== undefined ? { description: input.description } : {}),
-      ...(input.position !== undefined ? { position: input.position } : {}),
-      ...(input.status !== undefined ? { status: input.status, completedAt: input.status === "COMPLETED" ? new Date() : null } : {}),
-    };
-    if (input.position !== undefined && input.position !== current.position) {
-      const siblings = await tx.goalMilestone.findMany({ where: { goalId }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
-      const newPosition = Math.min(input.position, siblings.length - 1);
-      const reordered = siblings.filter(({ id }) => id !== milestoneId);
-      reordered.splice(newPosition, 0, current);
-      for (const [position, milestone] of reordered.entries()) {
-        await tx.goalMilestone.updateMany({ where: { id: milestone.id, goalId }, data: { position: 10001 + position } });
-      }
-      for (const [position, milestone] of reordered.entries()) {
-        await tx.goalMilestone.updateMany({ where: { id: milestone.id, goalId }, data: { position } });
-      }
-      await tx.goalMilestone.updateMany({ where: { id: milestoneId, goalId }, data: { ...data, position: newPosition } });
-    } else {
-      await tx.goalMilestone.updateMany({ where: { id: milestoneId, goalId }, data });
-    }
-    return tx.goalMilestone.findFirst({ where: { id: milestoneId, goalId } });
-  });
+  const milestone = await updateOwnedMilestone(userId, { kind: "goal", goalId }, milestoneId, input);
   if (milestone) await invalidateGoalCache(userId, goalId);
   return milestone;
 }
 
 export async function deleteMilestone(userId: string, goalId: string, milestoneId: string) {
-  const parent = await prisma.goal.findFirst({ where: { id: goalId, userId }, select: { id: true } });
-  if (!parent) return false;
-  const deleted = await prisma.goalMilestone.deleteMany({ where: { id: milestoneId, goalId } });
-  if (deleted.count > 0) await invalidateGoalCache(userId, goalId);
-  return deleted.count > 0;
+  const deleted = await deleteOwnedMilestone(userId, { kind: "goal", goalId }, milestoneId);
+  if (deleted) await invalidateGoalCache(userId, goalId);
+  return deleted;
 }
 
 export async function getGoalDashboardData(userId: string, timeZone: string) {

@@ -1,6 +1,6 @@
 # Michael Intelligence — Phase 0 audit and architecture
 
-Status: **Phases 0–6 and the Track 1 foundation done; Phase 7 and Track 2 remain.** Python (`services/intelligence`) is the only AI engine. Parts
+Status: **Phases 0–6, the Track 1 foundation and Track 2's deterministic allocation done; Phase 7 remains.** Python (`services/intelligence`) is the only AI engine. Parts
 B.3 onward are planned unless marked _Exists_. Part A is the audit as of 2026-11-17 (`main` at `3da2115`) and is kept as the
 record the design was derived from; the TypeScript files it lists under "moves" were removed in Phase 2. Decisions marked _Proposed_ need approval before the phase
 that depends on them starts.
@@ -17,7 +17,7 @@ that depends on them starts.
 | 6 | `OutcomeEvent`, evaluation suite and live runner, developer quality report, learned preference proposals | Done |
 | 7 | Taxonomy expansion and industry modules, as products need them | **Not started** |
 | Track 1 | Intelligence foundation: stabilisation, prompt registry and trace, PersonalContext, prioritization-v2, planner-only schedules (below) | Done |
-| Track 2 | Monthly allocation | **Not started** |
+| Track 2 | Monthly allocation: month → week allocation per life project (`allocation-model.ts`), saved by the user, kept by the daily planner as `taskBudgets` (PR 2, LC F). No model involved | Done (deterministic) |
 
 Still open across phases, not tied to Phase 7:
 

@@ -169,7 +169,7 @@
     {
       "product": "lifestyle",
       "name": "get_daily_overview",
-      "description": "Read the authenticated user's whole day: their routine (wake, bed, work hours, focus length), today's timed schedule, the tasks due, planned, overdue, completed and coming up, active goals with progress and next milestone, and habits with today's check-in and streak. Times are already on the user's clock. Use it for questions about today, the user's routine or plan. It holds records, not the user's preferences: for what the user prefers, likes or usually does, use get_my_memories.",
+      "description": "Read the authenticated user's whole day: their routine (wake, bed, work hours, focus length), today's timed schedule, the tasks due, planned, overdue, completed and coming up, active goals with progress and next milestone, habits with today's check-in and streak, and a morning briefing of what needs attention (the next commitment, planned sessions that slipped, tasks due today without time, project milestones this week, goals near their date, inbox captures waiting). Times are already on the user's clock. Use it for questions about today, the user's routine or plan. It holds records, not the user's preferences: for what the user prefers, likes or usually does, use get_my_memories.",
       "parameters": {
         "type": "object",
         "properties": {},

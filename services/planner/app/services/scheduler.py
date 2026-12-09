@@ -181,6 +181,11 @@ def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[Minut
         objective_terms.append(scheduled * task.duration_minutes * minute_weight)
         objective_terms.append(-split_presence * split_penalty)
 
+    # Feature F: a budgeted group of tasks takes at most its minutes (a project's remaining weekly allocation).
+    scheduled_by_id = {variables.task.id: variables for variables in task_variables}
+    for budget in request.task_budgets:
+        model.Add(sum(scheduled_by_id[task_id].scheduled * scheduled_by_id[task_id].task.duration_minutes for task_id in budget.task_ids) <= budget.max_minutes)
+
     if buffered_intervals:
         model.AddNoOverlap(buffered_intervals)
     if start_variables:

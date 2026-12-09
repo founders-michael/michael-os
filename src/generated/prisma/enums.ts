@@ -345,6 +345,55 @@ export const GoalMilestoneStatus = {
 export type GoalMilestoneStatus = (typeof GoalMilestoneStatus)[keyof typeof GoalMilestoneStatus]
 
 
+export const LifeProjectStatus = {
+  PLANNED: 'PLANNED',
+  ACTIVE: 'ACTIVE',
+  ON_HOLD: 'ON_HOLD',
+  COMPLETED: 'COMPLETED',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type LifeProjectStatus = (typeof LifeProjectStatus)[keyof typeof LifeProjectStatus]
+
+
+export const LifeProjectEventKind = {
+  CREATED: 'CREATED',
+  STATUS_CHANGED: 'STATUS_CHANGED',
+  TARGET_DATE_CHANGED: 'TARGET_DATE_CHANGED',
+  PRIORITY_CHANGED: 'PRIORITY_CHANGED',
+  GOAL_CHANGED: 'GOAL_CHANGED',
+  AREA_CHANGED: 'AREA_CHANGED'
+} as const
+
+export type LifeProjectEventKind = (typeof LifeProjectEventKind)[keyof typeof LifeProjectEventKind]
+
+
+export const CaptureStatus = {
+  NEW: 'NEW',
+  INTERPRETED: 'INTERPRETED',
+  NEEDS_INPUT: 'NEEDS_INPUT',
+  FAILED: 'FAILED',
+  CONVERTED: 'CONVERTED',
+  KEPT: 'KEPT',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type CaptureStatus = (typeof CaptureStatus)[keyof typeof CaptureStatus]
+
+
+export const CaptureKind = {
+  TASK: 'TASK',
+  GOAL: 'GOAL',
+  HABIT: 'HABIT',
+  REMINDER: 'REMINDER',
+  CALENDAR_EVENT: 'CALENDAR_EVENT',
+  NOTE: 'NOTE',
+  PROJECT: 'PROJECT'
+} as const
+
+export type CaptureKind = (typeof CaptureKind)[keyof typeof CaptureKind]
+
+
 export const HabitFrequency = {
   DAILY: 'DAILY',
   SELECTED_DAYS: 'SELECTED_DAYS'

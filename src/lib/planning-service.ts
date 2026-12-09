@@ -9,6 +9,7 @@ import { localDateAt, localDayStartIso, shiftLocalDate } from "@/lib/calendar-da
 import { expandAvailabilityIntervals, intervalFitsAvailability } from "@/lib/calendar-availability";
 import { habitBlocksFor } from "@/lib/plan-habit-blocks";
 import { personalPriorityScores } from "@/lib/task-intelligence-service";
+import { weeklyTaskBudgets } from "@/lib/allocation-service";
 import type { PlannerConstraintInput, PlannerProposal } from "@/lib/calendar-planner-contract";
 import { PlannerClientError, generatePlannerProposal } from "@/lib/planner-client";
 import { issuePlanningApprovalToken, verifyPlanningApprovalToken } from "@/lib/planning-approval-token";
@@ -60,6 +61,12 @@ function assertPlannerProposalMatchesInput(input: PlannerConstraintInput, propos
     if (activities.reduce((sum, activity) => sum + activity.durationMinutes, 0) !== task.durationMinutes ||
       activities.some((activity) => activity.sessionCount !== activities.length) ||
       activities.map((activity) => activity.sessionIndex).sort((a, b) => a - b).some((value, index) => value !== index + 1)) invalid();
+  }
+
+  // A budgeted project never takes more than its remaining weekly allocation.
+  for (const budget of input.taskBudgets ?? []) {
+    const minutes = proposal.proposedActivities.filter((activity) => budget.taskIds.includes(activity.taskId)).reduce((sum, activity) => sum + activity.durationMinutes, 0);
+    if (minutes > budget.maxMinutes) invalid();
   }
 
   const scheduledIds = new Set(byTask.keys());
@@ -132,7 +139,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
       where: schedulableWhere,
       orderBy: [{ priority: "desc" }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
       take: 100,
-      select: { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, createdAt: true, updatedAt: true },
+      select: { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, projectId: true, createdAt: true, updatedAt: true },
     }),
     prisma.task.count({ where: { ...planningRelevantWhere, calendarEvents: { some: { eventType: "TASK_SESSION", cancelledAt: null, endAt: { gt: now } } } } }),
     prisma.task.count({ where: { AND: [
@@ -163,7 +170,11 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
   // One priority definition (Track 1 E4/E6): the plan follows Michael's ranking, which
   // already holds due-date and overdue urgency. Without it, the planner's priority tier
   // and due date decide, and the proposal says so.
-  const scores = await personalPriorityScores(userId, timeZone, eligibleTasks);
+  // Feature F: each project with a weekly allocation keeps within what is left of it (planner taskBudgets).
+  const [scores, taskBudgets] = await Promise.all([
+    personalPriorityScores(userId, timeZone, eligibleTasks),
+    weeklyTaskBudgets(userId, fromDate, toDate, timeZone, eligibleTasks, now),
+  ]);
   const ranked = scores !== null && eligibleTasks.every((task) => scores.has(task.id));
   const input: PlannerConstraintInput = {
     user: { timeZone }, horizon: { from, to },
@@ -173,6 +184,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
     unavailableIntervals: events.filter((event) => event.eventType === "UNAVAILABLE").map((event) => ({ id: event.id, startAt: event.startAt.toISOString(), endAt: event.endAt.toISOString(), timeZone: effectiveTimeZone(event.timeZone) })),
     // Timed habits are kept free, from the day before the range so one that crosses midnight is too.
     habitBlocks: habitBlocksFor(timedHabits, fromDate, toDate, timeZone),
+    ...(taskBudgets.length ? { taskBudgets } : {}),
     constraints: { preserveFixedEvents: true, noOverlaps: true, dueDatesAreDeadlinesOnly: true },
     preferences: { granularityMinutes: 15, minimumBreakMinutes: profile?.breakDurationMinutes ?? 0, preferredSessionMinutes: profile?.focusSessionMinutes ?? 50, allowTaskSplitting: false, minimumSplitSessionMinutes: 30 },
   };
@@ -198,6 +210,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
   if (tasksWithoutEstimate) warnings.push({ code: "TASK_ESTIMATE_REQUIRED", message: tasksWithoutEstimate + " task(s) need an estimated duration before they can be planned." });
   if (backlogOmitted) warnings.push({ code: "TASK_BACKLOG_LIMIT", message: backlogOmitted + " additional eligible task(s) remain in your backlog. The planner selected by priority, nearest deadline, creation time, then task ID." });
   if (windows.length === 0) warnings.push({ code: "AVAILABILITY_UNCONFIGURED", message: "Configure weekly availability before asking MichaelOS to suggest work times." });
+  if (taskBudgets.length) warnings.push({ code: "WEEKLY_ALLOCATION_APPLIED", message: "Project work is kept within the time you allocated to each project this week (Plan)." });
   if (!ranked && eligibleTasks.length) warnings.push({ code: "PRIORITY_ORDER_UNAVAILABLE", message: "Michael's priority order was unavailable, so tasks were ordered by their priority setting and due date." });
   const availabilityVersions = Object.fromEntries(windows.map((window) => [window.id, {
     updatedAt: window.updatedAt.toISOString(), weekday: window.weekday, startTime: window.startTime, endTime: window.endTime, timeZone: window.timeZone,

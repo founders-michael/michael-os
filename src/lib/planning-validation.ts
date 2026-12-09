@@ -12,3 +12,5 @@ export const applyPlanningProposalSchema = z.object({
   approvalToken: z.string().min(20).max(100_000),
   selectedSessionIds: z.array(z.string().uuid()).min(1).max(500),
 }).strict();
+/** A replan is always the rest of the caller's own today: the body carries nothing. */
+export const replanRequestSchema = z.object({}).strict();

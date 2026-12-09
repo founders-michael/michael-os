@@ -21,10 +21,13 @@ import {
   priorityMyDayTasks, unscheduledMyDayTasks,
 } from "@/lib/my-day-model";
 import MichaelHomeHero from "@/components/michael/michael-home-hero";
+import ReplanCard from "@/components/replan-card";
 import MichaelPresence from "@/components/michael/michael-presence";
 import { AnimatedItem, AnimatedList } from "@/components/motion/animated-list";
 import type { DailyTaskEntry, DailyTaskSummary, MichaelNotice } from "@/lib/my-day-model";
 import { shiftLocalDate } from "@/lib/calendar-date";
+import { dueTodayPlanning, morningBriefing, type MorningBriefing } from "@/lib/morning-briefing-model";
+import type { BriefingSources } from "@/lib/morning-briefing-service";
 
 type HabitSummary = { active: number; scheduledToday: number; completedToday: number };
 type GoalSummary = { active: number; completed: number; approaching: number; today: string };
@@ -216,6 +219,22 @@ function MichaelNoticed({ notices, unavailable }: { notices: MichaelNotice[]; un
 }
 
 /**
+ * The morning briefing (`morningBriefing`): what deserves attention today beyond the counts above, from saved data
+ * by fixed rules. Links open the screen that owns the item; an assistant link only prefills a question.
+ */
+function TodayBriefing({ briefing }: { briefing: MorningBriefing }) {
+  return <section className="m-card m-myday-card" aria-labelledby="my-day-briefing-title">
+    <div className="m-myday-noticed-head"><Sparkles size={16} aria-hidden="true" /><h2 className="m-h2" id="my-day-briefing-title">Today’s briefing</h2></div>
+    {briefing.lines.length ? <ul className="m-myday-notices">{briefing.lines.map((line) => <li key={line.id} className="m-myday-notice">
+      <span className={`m-chip ${line.tone === "warn" ? "m-chip-warn" : line.tone === "ai" ? "m-chip-ai" : ""}`}>{line.tag}</span>
+      <p>{line.text}</p>
+      {line.action && <Link className="m-btn m-btn-sm" href={line.action.href}>{line.action.href.startsWith("/assistant") && <Sparkles size={14} aria-hidden="true" />}{line.action.label}</Link>}
+    </li>)}</ul>
+      : <p className="m-muted m-myday-quiet">Nothing else stands out today: no commitments ahead, milestones due this week or captures waiting.</p>}
+  </section>;
+}
+
+/**
  * The way into a plan for the rest of the day. Michael's planner drafts
  * sessions on the planning calendar and nothing is added until the user
  * approves it there, so this card opens that flow rather than drafting on
@@ -267,7 +286,7 @@ function TimelineDetails({ selection, timeZone, onClose }: { selection: DetailSe
   </dialog>;
 }
 
-export default function Dashboard({ greetingName, locationLabel, priorities, timeZone, wakeUpTime, focusSessionMinutes, taskSections, taskSummary, dailyTasks, dailySummary, selectedDate, actualToday, initialGoals, goalSummary, initialHabits, habitSummary, calendarEvents, availabilityConfigured, now }: {
+export default function Dashboard({ greetingName, locationLabel, priorities, timeZone, wakeUpTime, focusSessionMinutes, taskSections, taskSummary, dailyTasks, dailySummary, selectedDate, actualToday, initialGoals, goalSummary, initialHabits, habitSummary, calendarEvents, availabilityConfigured, briefingSources, now }: {
   /** From the shared identity (`user-identity.ts`): the preferred name as written, else a first name. */
   greetingName: string;
   /** The city the user chose for their time zone; null when they picked a zone directly. */
@@ -288,6 +307,8 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
   habitSummary: HabitSummary | null;
   calendarEvents: CalendarEventDto[] | null;
   availabilityConfigured: boolean | null;
+  /** Today's milestones and inbox counts for the briefing; null when another date is shown. */
+  briefingSources: BriefingSources | null;
   now: string;
 }) {
   const router = useRouter();
@@ -313,6 +334,14 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
   const onHabitSummaryChange = (summary: HabitSummary) => { setLocalHabitSummary({ source: habitSummary, value: summary }); setHabitSummary(summary); };
   const formattedDate = formatLocalDate(actualToday);
   const greeting = greetingForTimeZone(timeZone, new Date(now));
+  const todayBriefing = useMemo(() => briefingSources && selectedDate === actualToday ? morningBriefing({
+    now, today: actualToday, timeZone,
+    events: calendarEvents,
+    dueToday: taskSections && calendarEvents ? dueTodayPlanning(Object.values(taskSections).flat(), calendarEvents, actualToday) : null,
+    milestones: briefingSources.milestones,
+    goals: initialGoals,
+    inbox: briefingSources.inbox,
+  }) : null, [briefingSources, selectedDate, actualToday, now, timeZone, calendarEvents, taskSections, initialGoals]);
   const notices = michaelNotices({ overdue: taskSummary?.overdue ?? 0, goals: initialGoals ?? [], habits: initialHabits ?? [], today: actualToday });
   const askPrompts = homeAskPrompts({
     overdue: taskSummary?.overdue ?? 0,
@@ -345,8 +374,10 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
       <div className="m-myday-main">
         <DailyTimeline items={timeline} dailyTasks={dailyTasks} dailySummary={dailySummary} timeZone={timeZone} locationLabel={locationLabel} selectedDate={selectedDate} actualToday={actualToday} onOpen={openEvent} onOpenTask={openDailyTask} />
         <PriorityList tasks={priorityTasks} actualToday={actualToday} onOpen={openTask} unavailable={taskSections === null} onRetry={() => router.refresh()} />
+        {selectedDate === actualToday && <ReplanCard missedSessions={todayBriefing?.missedSessions ?? 0} timeZone={timeZone} />}
       </div>
       <div className="m-myday-side">
+        {todayBriefing && <TodayBriefing briefing={todayBriefing} />}
         <DailyPulse taskSummary={taskSummary} habitSummary={currentHabitSummary} focusSessions={taskSessionCount} scheduledCount={calendarEvents?.length ?? null} />
         <MichaelNoticed notices={notices} unavailable={initialGoals === null || initialHabits === null} />
       </div>

@@ -52,6 +52,12 @@ model User {
   notificationPreference NotificationPreference?
   digestSchedule         DigestSchedule?
   outcomesActed          OutcomeEvent[]         @relation("OutcomeEventActor")
+  lifeAreas              LifeArea[]
+  lifeProjects           LifeProject[]
+  lifeProjectEvents      LifeProjectEvent[]
+  monthlyAllocations     MonthlyAllocation[]
+  weeklyAllocations      WeeklyAllocation[]
+  captures               CaptureItem[]
   @@unique([email])
   @@map("user")
 }
@@ -590,6 +596,8 @@ model UserProfile {
   planningStyle        PlanningStyle @default(BALANCED)
   onboardingStep       Int           @default(0)
   onboardingCompleted  Boolean       @default(false)
+  /// The Life overview's widgets, in order (life-overview-model.ts keys); empty shows every widget.
+  lifeDashboardWidgets String[]      @default([])
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
   user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -676,11 +684,14 @@ model Task {
   remindAt                 DateTime?    @db.Timestamptz(3)
   /// When the reminder job claimed this reminder; cleared whenever `remindAt` changes. Never sent twice.
   reminderSentAt           DateTime?    @db.Timestamptz(3)
+  /// The Life Project this task belongs to, if any. Composite with userId: a task can only join its owner's project.
+  projectId                String?
   createdAt                DateTime     @default(now())
   updatedAt                DateTime     @updatedAt
   user                     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Same owner as the series by construction: the composite key only matches the user's own series.
   recurrence               TaskRecurrence? @relation(fields: [recurrenceId, userId], references: [id, userId], onDelete: NoAction)
+  project                  LifeProject? @relation(fields: [projectId, userId], references: [id, userId], onDelete: NoAction)
   calendarEvents           CalendarEvent[]
   statusHistory             TaskStatusHistory[]
   planningHistory           PersonalTaskPlanHistory[]
@@ -688,6 +699,7 @@ model Task {
   classifications EntityClassification[]
   goalLinks       EntityRelationship[] @relation("EntityRelationshipTask")
   notifications   Notification[]
+  capture         CaptureItem?         @relation("CaptureTask")
   @@unique([id, userId])
   /// One occurrence per series and date: completing twice at once cannot create two next occurrences.
   @@unique([recurrenceId, dueDate])
@@ -696,6 +708,7 @@ model Task {
   @@index([userId, status, dueDate])
   @@index([userId, dueDate])
   @@index([userId, createdAt])
+  @@index([userId, projectId, status])
 }
 
 /// A repeating task's schedule. Each occurrence is its own Task (with its own history); the next one is
@@ -1201,35 +1214,236 @@ model Goal {
   /// Calendar target date without a time; interpreted in the owner's time zone.
   targetDate  DateTime?       @db.Date
   completedAt DateTime?
+  /// The user's own life area for this goal, if any (composite with userId: only their own areas).
+  lifeAreaId  String?
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   milestones  GoalMilestone[]
+  lifeArea    LifeArea?       @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
+  projects    LifeProject[]
 
   classifications EntityClassification[]
   taskLinks       EntityRelationship[] @relation("EntityRelationshipGoal")
+  capture         CaptureItem?         @relation("CaptureGoal")
 
   /// Lets classifications reference (id, userId), so the owner is enforced by the database.
   @@unique([id, userId])
   @@index([userId, status])
   @@index([userId, targetDate])
   @@index([userId, createdAt])
+  @@index([userId, lifeAreaId])
 }
 
+/// A checkpoint on the way to a goal or a Life Project: one milestone system for both. Exactly one of goalId and
+/// projectId is set (CHECK "GoalMilestone_one_owner"); ownership is the goal's or the project's user.
 model GoalMilestone {
   id          String              @id @default(cuid())
-  goalId      String
+  goalId      String?
+  projectId   String?
   title       String              @db.VarChar(160)
   description String?             @db.Text
   status      GoalMilestoneStatus @default(PENDING)
   position    Int                 @default(0)
+  /// Optional local calendar date the milestone should be reached by.
+  targetDate  DateTime?           @db.Date
   completedAt DateTime?
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
-  goal        Goal                @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goal        Goal?               @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  project     LifeProject?        @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([goalId, position])
   @@index([goalId, status])
+  @@index([projectId, position])
+  @@index([projectId, status])
+}
+
+/// A part of life the user chose to track (Career, Health, ...). User-defined and optional: never a fixed list.
+model LifeArea {
+  id         String        @id @default(cuid())
+  userId     String
+  name       String        @db.VarChar(60)
+  position   Int           @default(0)
+  archivedAt DateTime?     @db.Timestamptz(3)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goals      Goal[]
+  projects   LifeProject[]
+
+  @@unique([id, userId])
+  @@unique([userId, name])
+  @@index([userId, archivedAt, position])
+}
+
+enum LifeProjectStatus {
+  PLANNED
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+/// A personal project between a goal and its tasks ("Prepare for senior frontend interviews"). Works with or
+/// without a goal. Progress is computed from its milestones and tasks, never stored.
+model LifeProject {
+  id               String             @id @default(cuid())
+  userId           String
+  name             String             @db.VarChar(160)
+  description      String?            @db.Text
+  notes            String?            @db.Text
+  status           LifeProjectStatus  @default(ACTIVE)
+  priority         TaskPriority       @default(MEDIUM)
+  startDate        DateTime?          @db.Date
+  targetDate       DateTime?          @db.Date
+  /// The user's estimate of the whole project's effort, used by monthly and weekly allocation.
+  estimatedMinutes Int?
+  goalId           String?
+  lifeAreaId       String?
+  completedAt      DateTime?          @db.Timestamptz(3)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal             Goal?              @relation(fields: [goalId, userId], references: [id, userId], onDelete: NoAction)
+  lifeArea         LifeArea?          @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
+  tasks            Task[]
+  milestones       GoalMilestone[]
+  events           LifeProjectEvent[]
+  monthlyAllocations MonthlyAllocation[]
+  weeklyAllocations  WeeklyAllocation[]
+  capture          CaptureItem?       @relation("CaptureProject")
+
+  @@unique([id, userId])
+  @@index([userId, status, targetDate])
+  @@index([userId, goalId])
+  @@index([userId, lifeAreaId])
+}
+
+enum LifeProjectEventKind {
+  CREATED
+  STATUS_CHANGED
+  TARGET_DATE_CHANGED
+  PRIORITY_CHANGED
+  GOAL_CHANGED
+  AREA_CHANGED
+}
+
+/// Append-only history of a project's own changes. Milestone and task completions are read from their own
+/// records (completedAt, TaskStatusHistory), never copied here.
+model LifeProjectEvent {
+  id         String               @id @default(cuid())
+  userId     String
+  projectId  String
+  kind       LifeProjectEventKind
+  /// Enum values or ISO dates only: never titles or other user text.
+  fromValue  String?              @db.VarChar(40)
+  toValue    String?              @db.VarChar(40)
+  recordedAt DateTime             @default(now()) @db.Timestamptz(3)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project    LifeProject          @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId, projectId, recordedAt])
+}
+
+/// A month's time for one of the user's projects (PR 2, Feature F, multi-horizon planning): the user's own
+/// allocation, proposed by the deterministic allocator (allocation-model.ts) and saved only when they confirm it.
+/// One row per project per month; `month` is the first day of the month (CHECK). Minutes are planned, never actual.
+model MonthlyAllocation {
+  id        String      @id @default(cuid())
+  userId    String
+  month     DateTime    @db.Date
+  projectId String
+  minutes   Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   LifeProject @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, month, projectId])
+  @@index([userId, projectId])
+}
+
+/// A week's time for one of the user's projects (Feature F): derived from the month's allocation and confirmed by
+/// the user. The daily planner keeps each project's sessions within what is left of it (planner `taskBudgets`).
+/// `weekStart` is the Monday of the ISO week (CHECK).
+model WeeklyAllocation {
+  id        String      @id @default(cuid())
+  userId    String
+  weekStart DateTime    @db.Date
+  projectId String
+  minutes   Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   LifeProject @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, weekStart, projectId])
+  @@index([userId, projectId])
+}
+
+enum CaptureStatus {
+  /// Captured; not interpreted yet.
+  NEW
+  /// An interpretation is ready to review.
+  INTERPRETED
+  /// Interpreted, but a required detail is missing or ambiguous: the user must fill it in.
+  NEEDS_INPUT
+  /// Interpretation failed (engine unreachable); the user may retry or choose a kind themselves.
+  FAILED
+  /// Confirmed by the user and turned into a record (exactly once).
+  CONVERTED
+  /// Kept as a note or idea in the inbox.
+  KEPT
+  DISMISSED
+}
+
+enum CaptureKind {
+  TASK
+  GOAL
+  HABIT
+  REMINDER
+  CALENDAR_EVENT
+  NOTE
+  PROJECT
+}
+
+/// Universal Capture Inbox (PR 2, Feature A): anything the user wants Michael to organise, in their own words.
+/// The text is never changed. Michael (or the rules when AI is off) only suggests; the user confirms, and the
+/// conversion creates the record through the domain services in the same transaction that marks the capture
+/// CONVERTED, so a capture becomes at most one record (CHECK "CaptureItem_one_target", unique targets).
+model CaptureItem {
+  id                 String         @id @default(cuid())
+  userId             String
+  text               String         @db.VarChar(1000)
+  status             CaptureStatus  @default(NEW)
+  suggestedKind      CaptureKind?
+  /// The suggested values for the preview, per kind (validated on conversion by the target's own schema).
+  suggestion         Json?
+  /// Which interpreter produced the suggestion ("rules:capture-v1", "model:capture-v1"); never a model name with ids.
+  interpretedBy      String?        @db.VarChar(80)
+  /// A stable code when interpretation failed (ENGINE_UNAVAILABLE ...); never a provider message.
+  failureCode        String?        @db.VarChar(60)
+  attempts           Int            @default(0)
+  convertedKind      CaptureKind?
+  convertedTaskId    String?        @unique
+  convertedGoalId    String?        @unique
+  convertedHabitId   String?        @unique
+  convertedEventId   String?        @unique
+  convertedProjectId String?        @unique
+  convertedAt        DateTime?      @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task               Task?          @relation("CaptureTask", fields: [convertedTaskId], references: [id], onDelete: SetNull)
+  goal               Goal?          @relation("CaptureGoal", fields: [convertedGoalId], references: [id], onDelete: SetNull)
+  habit              Habit?         @relation("CaptureHabit", fields: [convertedHabitId], references: [id], onDelete: SetNull)
+  event              CalendarEvent? @relation("CaptureEvent", fields: [convertedEventId], references: [id], onDelete: SetNull)
+  project            LifeProject?   @relation("CaptureProject", fields: [convertedProjectId], references: [id], onDelete: SetNull)
+
+  @@unique([id, userId])
+  @@index([userId, status, createdAt])
+  @@index([userId, createdAt])
 }
 
 enum HabitFrequency {
@@ -1273,6 +1487,7 @@ model CalendarEvent {
   user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Removing a task removes only its task sessions; unrelated commitments remain.
   task           Task?             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  capture        CaptureItem?      @relation("CaptureEvent")
 
   classifications EntityClassification[]
 
@@ -1318,6 +1533,7 @@ model Habit {
   updatedAt   DateTime       @updatedAt
   user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   checkIns    HabitCheckIn[]
+  capture     CaptureItem?   @relation("CaptureHabit")
 
   classifications EntityClassification[]
 

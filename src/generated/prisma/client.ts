@@ -284,9 +284,49 @@ export type OutcomeEvent = Prisma.OutcomeEventModel
 export type Goal = Prisma.GoalModel
 /**
  * Model GoalMilestone
- * 
+ * A checkpoint on the way to a goal or a Life Project: one milestone system for both. Exactly one of goalId and
+ * projectId is set (CHECK "GoalMilestone_one_owner"); ownership is the goal's or the project's user.
  */
 export type GoalMilestone = Prisma.GoalMilestoneModel
+/**
+ * Model LifeArea
+ * A part of life the user chose to track (Career, Health, ...). User-defined and optional: never a fixed list.
+ */
+export type LifeArea = Prisma.LifeAreaModel
+/**
+ * Model LifeProject
+ * A personal project between a goal and its tasks ("Prepare for senior frontend interviews"). Works with or
+ * without a goal. Progress is computed from its milestones and tasks, never stored.
+ */
+export type LifeProject = Prisma.LifeProjectModel
+/**
+ * Model LifeProjectEvent
+ * Append-only history of a project's own changes. Milestone and task completions are read from their own
+ * records (completedAt, TaskStatusHistory), never copied here.
+ */
+export type LifeProjectEvent = Prisma.LifeProjectEventModel
+/**
+ * Model MonthlyAllocation
+ * A month's time for one of the user's projects (PR 2, Feature F, multi-horizon planning): the user's own
+ * allocation, proposed by the deterministic allocator (allocation-model.ts) and saved only when they confirm it.
+ * One row per project per month; `month` is the first day of the month (CHECK). Minutes are planned, never actual.
+ */
+export type MonthlyAllocation = Prisma.MonthlyAllocationModel
+/**
+ * Model WeeklyAllocation
+ * A week's time for one of the user's projects (Feature F): derived from the month's allocation and confirmed by
+ * the user. The daily planner keeps each project's sessions within what is left of it (planner `taskBudgets`).
+ * `weekStart` is the Monday of the ISO week (CHECK).
+ */
+export type WeeklyAllocation = Prisma.WeeklyAllocationModel
+/**
+ * Model CaptureItem
+ * Universal Capture Inbox (PR 2, Feature A): anything the user wants Michael to organise, in their own words.
+ * The text is never changed. Michael (or the rules when AI is off) only suggests; the user confirms, and the
+ * conversion creates the record through the domain services in the same transaction that marks the capture
+ * CONVERTED, so a capture becomes at most one record (CHECK "CaptureItem_one_target", unique targets).
+ */
+export type CaptureItem = Prisma.CaptureItemModel
 /**
  * Model CalendarEvent
  * A persisted calendar interval. Timestamps are absolute instants; timeZone
