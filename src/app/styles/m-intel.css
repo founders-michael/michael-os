@@ -1,0 +1,24 @@
+/* LifestyleOS advanced intelligence (PR 3): forecasts, scenarios, knowledge, focus, check-ins, insights. Tokens only. */
+
+/* Goal forecast (Feature A) */
+.m-forecast { margin-top: 14px; border-top: 1px solid var(--m-border); padding-top: 12px; }
+.m-forecast-toggle { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--m-text); font: inherit; font-weight: 500; cursor: pointer; }
+.m-forecast-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.m-forecast-body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; font-size: 13.5px; }
+.m-forecast-evidence { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 0; }
+.m-forecast-evidence div { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--m-border); background: var(--m-raise); min-width: 0; }
+.m-forecast-evidence dt { font-size: 12px; color: var(--m-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.m-forecast-evidence dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.m-forecast-kind { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--m-border2); color: var(--m-faint); }
+.m-forecast-kind-measured { border-color: var(--m-chipb); color: var(--m-atext); }
+.m-forecast-kind-estimated, .m-forecast-kind-assumed { border-color: var(--m-warn); color: var(--m-warn); }
+.m-forecast-status { font-size: 12px; }
+.m-forecast-behind, .m-forecast-target_passed { background: var(--m-warnbg); color: var(--m-warn); border-color: transparent; }
+.m-forecast-range { margin: 0; }
+.m-forecast-note { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--m-border2); color: var(--m-muted); }
+.m-forecast-note ul, .m-forecast-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.m-forecast-h { margin: 0; font-size: 13px; font-weight: 600; }
+.m-forecast-small { font-size: 12px; margin: 0; }
+.m-forecast-assume { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.m-forecast-assume label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--m-muted); }
+.m-forecast-assume .m-field { width: 150px; }

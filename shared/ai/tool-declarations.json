@@ -35,7 +35,7 @@
     {
       "product": "lifestyle",
       "name": "get_my_goals",
-      "description": "Read the authenticated user's own goals and milestone counts.",
+      "description": "Read the authenticated user's own goals and milestone counts. Each active goal carries a deterministic forecast: measured progress and pace, the pace its target date needs, an estimated completion date, a range only when their history supports one, risks and adjustments, each figure labelled measured, estimated, assumed or stated. Explain it in words and copy its dates and numbers; never compute a pace, date or likelihood yourself, and say plainly when it reports not enough data.",
       "parameters": {
         "type": "object",
         "properties": {

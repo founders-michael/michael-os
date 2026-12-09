@@ -37,6 +37,8 @@ import { effectiveTimeZone } from "@/lib/time-zone";
 import { PERSONAL_CONTEXT_SECTIONS } from "@/lib/personal-context-model";
 import { getAssistantPersonalContext } from "@/lib/personal-context-service";
 import toolDeclarationFile from "../../../shared/ai/tool-declarations.json";
+import { getGoalForecasts } from "@/lib/goal-forecast-service";
+import { forecastForModel } from "@/lib/goal-forecast-model";
 
 const taskInput = z.object({ view: z.enum(["pending", "overdue", "completed", "all"]).optional() }).strict();
 const goalInput = z.object({ status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional() }).strict();
@@ -194,7 +196,11 @@ const lifestyleTools: ToolDefinition[] = [
       await verifyLifestyleContext(context.userId);
       const args = goalInput.parse(raw);
       const data = await listGoals(context.userId, { status: args.status, sort: "targetDate", limit: 12 });
-      return { goals: data.goals.slice(0, 12).map(({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount }) => ({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount })) };
+      const goals = data.goals.slice(0, 12);
+      // PR 3, Feature A: each active goal's deterministic forecast, so Michael explains figures it was given and
+      // never estimates a pace or a date himself (figure containment holds him to these).
+      const forecasts = await getGoalForecasts(context.userId, goals.filter((goal) => goal.status === "ACTIVE").map(({ id }) => id));
+      return { goals: goals.map(({ id, title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount }) => ({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount, forecast: forecastForModel(forecasts.get(id)) })) };
     },
   },
   {
