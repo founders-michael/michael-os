@@ -11,16 +11,22 @@ Browser → POST /api/ai/chat (Next.js)
   auth · product entitlement · organization membership + role · rate limit · input limits
   history loaded from the database for a stored conversation
   → POST /v1/agent/step (services/intelligence, Python)
-       instruction, model call, tool loop, limits, grounding retry, output guards
+       lookups the question needs, run before the model (memories; the ranking; the PersonalContext;
+       the planner for a request to plan the user's time), then instruction, model call, tool loop,
+       limits, grounding retry, output guards
   ← "run tool X with these arguments"
   Next.js validates the arguments with the tool's Zod schema and runs the tool HERE, in the user's own request
   → outcome back to the engine … until it returns the reviewed answer
   ← answer, streamed to the browser as progress events, saved to the conversation
 ```
 
-- **All AI logic is in Python** (`services/intelligence`): the system instruction, the Gemini and Ollama
-  providers, the loop and its limits, the grounding retry, figure containment and the write-claim guard.
-  There is no model SDK in the Next.js app.
+- **All AI logic is in Python** (`services/intelligence`): the prompt registry (`app/prompts`), the Gemini and
+  Ollama providers, the loop and its limits, the grounding retry, and the three output guards (figure
+  containment, time containment, write claims). There is no model SDK in the Next.js app.
+- **Every model-facing text is versioned.** `app/prompts` holds the instruction's sections (each scoped to its
+  products), the notes a turn attaches and the fixed replies; the tool declarations, including each tool's
+  result guidance, are part of the same prompt. Its version and digest (`michael-v2`) are pinned in the golden
+  fixture and reported with every reply.
 - **The engine has no access to data.** It holds no credentials and never calls the app. Every tool runs in
   Next.js inside the user's request, through `src/lib/ai/tools.ts` executors that re-check the session,
   entitlement and organization permission and call the existing domain services. Model arguments never carry
@@ -28,15 +34,28 @@ Browser → POST /api/ai/chat (Next.js)
 - **Michael cannot write.** Draft tools return an unsaved form that the user saves with their own Save button
   through the normal endpoints. Schedule proposals come from the deterministic planner and are applied only
   through the signed approval flow; the approval token never reaches the engine or the model.
+- **Session times come only from the planner.** A request to plan the user's own time ("plan my week",
+  "schedule my tasks for tomorrow", "build my routine for tomorrow") or a feasibility question ("can I finish the
+  tax return before Friday?") runs `prepare_schedule_proposal` before the model, for dates the engine computes
+  (up to 7 from today). A month request is offered a week at a time; a planner that cannot be reached is
+  explained. The time-containment guard retries a reply stating a clock time that no tool result or user
+  message gave, asking the model to use only given times or say it cannot, then withholds it.
 
 ## Tools
 
-Declared once in `shared/ai/tool-declarations.json` (the model-facing name, description and parameters); the
-executors are in `src/lib/ai/tools.ts`; user-facing wording in `src/lib/ai/tool-labels.ts`.
+Declared once in `shared/ai/tool-declarations.json` (the model-facing name, description, parameters and result
+guidance: the note telling the model how to read a result and a draft's next step, named once in
+`resultGuidance` and added by the engine); the executors in `src/lib/ai/tools.ts` return data only;
+user-facing wording in `src/lib/ai/tool-labels.ts`.
 
 - **LifestyleOS:** `get_my_tasks`, `get_my_goals`, `get_my_context`, `get_my_habits`, `get_my_calendar`,
   `get_daily_overview`, `get_daily_review`, `get_task_priorities`, `get_my_memories`, `draft_task`, `draft_goal`,
   `draft_habit`, `draft_calendar_event`, `draft_memory`, `prepare_schedule_proposal`.
+  `get_my_context` reads the **PersonalContext** (`shared/intelligence/personal-context.schema.json`): the
+  sections a question needs out of about (My Context), priorities, routine, availability, goals, tasks, habits,
+  calendar (next 7 days) and recent (last 7 days), each with its source and kind (stated, record, computed). The
+  engine reads it itself for planning, review, advice, goal and "about me" questions, validates it with Pydantic and
+  fits it to a budget by whole items. It is a view over saved records, never stored.
 - **WorkOS:** `get_organization_overview`, `get_organization_members` (only with `members.list`);
   `find_projects`, `get_project_delivery_risk`, `get_project_execution_metrics` (only with `projects.list`);
   `find_work_tasks`, `get_task_dependency_analysis`, `get_work_task_priorities` (only with `workTasks.list`);
@@ -51,7 +70,9 @@ executors are in `src/lib/ai/tools.ts`; user-facing wording in `src/lib/ai/tool-
   in place of its id. A WorkOS turn never receives LifestyleOS tools, the user's time zone or their name.
 
 To add a tool: declaration in the JSON (with its `product`), executor in `tools.ts` calling a domain service,
-label in `tool-labels.ts`. Tests fail if any of the three is missing.
+label in `tool-labels.ts`. Tests fail if any of the three is missing. A new **LifestyleOS** tool also needs the
+iOS and Android label tables (`ToolLabel`): their tests require them to cover every LifestyleOS declaration, so
+it lands with a mobile change.
 
 ## Local setup
 
@@ -79,9 +100,11 @@ transport. Run `npm run test:intelligence-smoke` with Gemini on a paid-tier proj
 | both | `AI_PROVIDER` | `gemini` or `ollama`; the engine refuses a turn if the two differ. |
 | both | `GEMINI_DATA_TIER` | `unpaid` (default) or `paid`; unpaid is refused in production. |
 | Next.js | `AI_MAX_INPUT_CHARS` | Longest message accepted (default 4000). |
+| Next.js | `AI_HISTORY_MAX_CHARS` | Earlier turns sent with a message (default 8000, 2000–32000); the newest are kept and an oversized turn is shortened, never dropped silently. |
 | both | `INTELLIGENCE_SERVICE_TOKEN` | Shared bearer secret, ≥ 32 characters. |
 | Next.js | `INTELLIGENCE_SERVICE_URL` | The engine's address (private network only). |
 | engine | `GEMINI_API_KEY`, `GEMINI_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Model access. |
+| engine | `OLLAMA_NUM_CTX` | Context window the local model is loaded with (default 32768, 4096–131072); Ollama's own default drops the start of a longer prompt. Reading the whole prompt makes a local turn slower (20–60 s on a laptop): allow `AI_REQUEST_TIMEOUT_MS` up to 120000 with Ollama (Gemini accepts at most 60000). |
 | engine | `AI_MAX_TOOL_CALLS`, `AI_MAX_ITERATIONS`, `AI_REQUEST_TIMEOUT_MS`, `AI_MAX_OUTPUT_CHARS` | Turn limits. |
 | engine | `INTELLIGENCE_ENV` | `production` refuses Ollama and the unpaid tier. |
 
@@ -112,23 +135,35 @@ transport. Run `npm run test:intelligence-smoke` with Gemini on a paid-tier proj
 - Authorization is the backend's, never the prompt's: entitlement, membership and permission are checked by
   the route and again by each tool executor.
 - Never sent to the engine: user or organization ids, email, sessions, approval tokens, selection ids, tool
-  error details. Engine and app logs carry codes, tool names and a correlation id — never prompts, replies,
-  records or tool arguments.
+  error details. Members reach Michael as name, role, status and join date only. Engine and app logs carry
+  codes, tool names, counts and a correlation id — never prompts, replies, records, tool arguments or the
+  figures a guard rejected.
+- One `[ai-trace]` line per turn (`runIntelligenceTurn`): correlation id, product, outcome or failure code, the
+  engine's trace (prompt version and digest, provider, model, attempts, model calls, model time, what the
+  guards decided), each tool's name, status and time, steps, total time and usage. Usage is the whole
+  reply's, every model call included; it is stored on the assistant message as before.
 - Retrieved titles and notes are untrusted data; the instruction says so, and the guards do not rely on it.
 - The per-user rate limit (12 requests/minute) is process-local: fine for one instance, not for several.
 
 ## Tests
 
-- `npm run verify` — includes `test:unit` (gateway, transport, labels) and `test:intelligence` (engine:
-  contract, authentication, turn rules, providers against mocked HTTP, golden instruction and guard cases).
+- `npm run verify` — includes `test:unit` (gateway, transport, trace, labels, PersonalContext against the
+  shared schema) and `test:intelligence` (engine: contract, authentication, turn rules, providers against mocked
+  HTTP, golden instruction, prompt pins and guard cases, PersonalContext, scheduling, eval replay).
 - `npm run test:intelligence-smoke` — end to end with the dev server, the engine and a model: authorization,
-  LifestyleOS/WorkOS boundary, a WorkOS tool turn, cross-user isolation, stream contract, stored conversations.
+  LifestyleOS/WorkOS boundary, a WorkOS tool turn, cross-user isolation (tasks and PersonalContext), the
+  PersonalContext contract end to end, stream contract, stored conversations.
+- `npm run eval:live` — scores the configured model on `services/intelligence/evals/datasets` (tool choice,
+  answer content, forbidden claims, times from sources, latency); `--baseline LABEL` records a committed run
+  with its prompt version.
 - `scripts/ai-live-smoke.ts` — a live WorkOS delivery-risk turn against a local database
   (`AUTHZ_LIVE_MODEL=true AUTHZ_SUITES=scripts/ai-live-smoke.ts npm run test:authorization`).
 
 ## Known limitations
 
 - Gemini not verified live (see above).
-- No memory beyond the user's saved data and the conversation (planned: Phase 5).
+- Michael remembers only the user's saved data, their saved memories and the conversation; nothing is learned
+  silently.
+- A month is not planned (Track 2): the planner takes up to 7 dates, and Michael offers a week at a time.
 - Process-local rate limiting; no shared limiter yet.
 - Durations are user estimates; actual time is not tracked, and Michael says so.

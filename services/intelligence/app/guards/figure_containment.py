@@ -77,14 +77,3 @@ def check_figure_containment(response_text: str, tool_results: list[Any], allow_
         elif figure["value"] not in allowed and not (allow_discourse_numbers and figure["value"] in DISCOURSE_NUMBERS):
             uncontained.append(figure)
     return ContainmentResult(contained=not uncontained, uncontained=uncontained, checked_figure_count=len(stated))
-
-
-def describe_containment_failure(result: ContainmentResult) -> str:
-    if result.contained:
-        return ""
-    def shown(figure: dict[str, Any]) -> str:
-        if figure["kind"] == "date":
-            return figure["value"]
-        value = figure["value"]
-        return str(int(value)) if float(value).is_integer() else str(value)
-    return f"Response stated {len(result.uncontained)} figure(s) absent from every tool result: {', '.join(shown(f) for f in result.uncontained)}"

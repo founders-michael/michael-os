@@ -28,7 +28,7 @@ export type ToolLabel = {
 export const TOOL_LABELS: Record<string, ToolLabel> = {
   get_my_tasks: { kind: "read", label: "Your tasks", doing: "Reading your tasks", detail: "A page of your saved tasks — titles, status, due dates and priority." },
   get_my_goals: { kind: "read", label: "Your goals", doing: "Reading your goals", detail: "Your goals and how many of their milestones are complete." },
-  get_my_context: { kind: "read", label: "Your context", doing: "Reading what you told Michael", detail: "What you wrote about yourself in Settings → My Context, and the name you want Michael to use." },
+  get_my_context: { kind: "read", label: "Your context", doing: "Reading what you told Michael", detail: "What you wrote in Settings → My Context and the name you use, with — when a question needs them — your priorities, routine, availability, goals, tasks, habits, the next 7 days of your calendar and last week's results." },
   get_my_memories: { kind: "read", label: "Your memories", doing: "Checking what you asked Michael to remember", detail: "The memories you saved in Settings → My Context that fit the question. Private and expired ones are never read." },
   draft_memory: { kind: "draft", label: "Draft memory", doing: "Drafting a memory", detail: "Prepares a memory for you to review. Nothing is saved, and Michael keeps nothing, until you press Save." },
   get_my_habits: { kind: "read", label: "Your habits", doing: "Reading your habits", detail: "Your active habits and their recent completion streaks." },

@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "prioritization-v1",
-  "description": "Michael's deterministic task prioritization: the published components, their default weights and the constants they use. Read by services/intelligence/app/tasks/prioritization.py (which computes) and src/lib/task-priority-format.ts (which explains). A score is 100 × the weighted mean of the components that apply to a task; a component that cannot apply (no dependencies in LifestyleOS, no estimate, unknown history) is left out and the remaining weights renormalized, never guessed.",
+  "modelVersion": "prioritization-v2",
+  "description": "Michael's deterministic task prioritization: the published components, their default weights and the constants they use. Read by services/intelligence/app/tasks/prioritization.py (which computes) and src/lib/task-priority-format.ts and the mobile apps (which explain). A score is 100 × the weighted mean of the components that apply to a task; a component that cannot apply is left out and the remaining weights renormalized, never guessed. v2 measures time pressure once (days left minus the work still to do), gives an undated task its goal's or project's target as a deadline or a slowly rising urgency while it stays open, keeps target dates out of goal alignment, and weighs the user's own priority as much as time pressure. Every change is checked against shared/intelligence/prioritization-scenarios.json.",
   "components": [
-    { "name": "user_priority", "weight": 0.30, "label": "Your priority", "description": "The priority you set: low 0.1, medium 0.4, high 0.75, urgent 1." },
-    { "name": "due_proximity", "weight": 0.25, "label": "Due date", "description": "1 when overdue or due today, halving every 7 days after that; 0 with no due date." },
-    { "name": "goal_alignment", "weight": 0.15, "label": "Goal or project", "description": "Personal: 0.6 for supporting an active goal, rising to 1 as its target date nears. Work: the project's priority (low 0.3, medium 0.6, high 0.9), weighted up as its target date nears. 0 when unlinked." },
-    { "name": "blocking_impact", "weight": 0.15, "label": "Holds up other work", "description": "Work only: 0.5 for one open task waiting on this one, 0.75 for two, approaching 1." },
-    { "name": "effort_vs_time_left", "weight": 0.10, "label": "Effort vs time left", "description": "Remaining (or estimated) minutes against 240 focus minutes per day until the due date, capped at 1. Applies only with both an estimate and a due date." },
+    { "name": "user_priority", "weight": 0.35, "label": "Your priority", "description": "The priority you set: low 0.1, medium 0.4, high 0.75, urgent 1." },
+    { "name": "due_proximity", "weight": 0.35, "label": "Due date", "description": "Time pressure. 1 when overdue, due today, or when the work still to do (at 240 focus minutes a day) fills every day left; otherwise halving for every 7 days of slack. A task with no due date takes the nearest target date of the goals it supports, or its project's, as its deadline; with none, it rises slowly while it stays open, to at most 0.5 (half of that after 14 days)." },
+    { "name": "goal_alignment", "weight": 0.15, "label": "Goal or project", "description": "Personal: 0.6 for supporting an active goal. Work: the project's priority (low 0.3, medium 0.6, high 0.9). 0 when unlinked. A target date counts only as a deadline, under Due date." },
+    { "name": "blocking_impact", "weight": 0.10, "label": "Holds up other work", "description": "Work only: 0.5 for one open task waiting on this one, 0.75 for two, approaching 1." },
+    { "name": "effort_vs_time_left", "weight": 0.0, "label": "Effort vs time left", "description": "Shown for context and not weighted: the work still to do is already part of Due date's time pressure, so it never counts twice." },
     { "name": "postponement_history", "weight": 0.05, "label": "Postponed before", "description": "0.5 after one postponement, 0.75 after two, approaching 1. Applies only where due-date history is recorded." }
   ],
   "parameters": {
     "priorityValues": { "low": 0.1, "medium": 0.4, "high": 0.75, "urgent": 1.0 },
     "projectPriorityValues": { "low": 0.3, "medium": 0.6, "high": 0.9 },
     "dueHalfLifeDays": 7,
-    "targetHalfLifeDays": 60,
-    "goalBase": 0.6,
-    "projectTargetShare": 0.3,
-    "focusMinutesPerDay": 240
+    "goalAlignmentValue": 0.6,
+    "focusMinutesPerDay": 240,
+    "undatedPressureCap": 0.5,
+    "undatedHalfLifeDays": 14
   },
   "ordering": "Actionable tasks first (not BLOCKED and no open blocker), then score descending, then due date ascending with undated last, then priority descending, then the order the server sent."
 }

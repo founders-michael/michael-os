@@ -19,7 +19,7 @@ before writing Next.js code — this version differs from training data.
 | W6 | Adaptive Planning, Scheduling and Timelines | shipped |
 | W7 | Execution Intelligence | shipped — W7.1 milestones and metrics, W7.2 dependency analysis, W7.3 delivery risk, W7.4 AI recommendations |
 | W8 | Reporting and Analytics | **not started** |
-| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Phase 7 **not started** |
+| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Track 1 foundation done (E0 stabilisation, E1 prompt registry and trace, E2 PersonalContext, E4 prioritization-v2, E6 planner-only schedules); Phase 7 and Track 2 (monthly allocation) **not started** |
 
 W7 ships in four phases: W7.1 project milestones and execution metrics, W7.2 dependency analysis, W7.3 delivery
 risk scoring and deadline forecasting, W7.4 Michael AI recommendations over all three.
@@ -134,9 +134,9 @@ another tenant.
 - **Every history read is bounded** by an explicit date range *or* an explicit task-id set, and the bound must
   match an index in `prisma/schema.prisma`. `TaskStatusHistory` indexes `[userId, changedAt]` and
   `[taskId, changedAt]`; `PersonalTaskPlanHistory` indexes `[userId, taskId, recordedAt]`,
-  `[userId, taskDueDate, recordedAt]`, `[userId, plannedStartAt, plannedEndAt]`. There is no
-  `[userId, recordedAt]` index, so filtering on `userId` plus an upper `recordedAt` bound alone is a full
-  per-user scan.
+  `[userId, taskDueDate, recordedAt]`, `[userId, plannedStartAt, plannedEndAt]` and `[userId, recordedAt]`.
+  The last needs a lower bound too: `userId` plus an upper `recordedAt` bound alone is still every row before
+  it, which is how the Daily Review once read the whole history before E0 bounded it.
 - **Do not filter in application memory what the database can filter.** Loading a whole history and narrowing it
   in JavaScript is not "bounded".
 - Hot read paths go through `getCached`; `src/lib/resource-cache.ts` owns TTLs and tags. A new uncached
@@ -222,6 +222,24 @@ Reuse before writing. Already present:
   tool loop, limits, grounding retry and output guards. The Next.js route drives it step by step and runs
   every tool itself (§10.3). New AI logic goes there; `src/lib/ai/` holds only the gateway, tool executors
   and presentation.
+- **Prompt registry** — `services/intelligence/app/prompts/` is the only place a model-facing text lives:
+  Michael's instruction as ordered sections, each scoped to its products (a section naming a product's tools
+  is scoped to that product), the notes a turn attaches, the fixed replies, and the category-suggestion prompt.
+  `registry.py` composes them one way (`${name}` placeholders). Each set's version and digest are pinned in
+  `golden.json` and named in every reply's trace; a text change updates the pin in the same commit, and a
+  version that reached `main` is never reused. Tool-result guidance (how to read a result, a draft's next
+  step) is part of the same prompt: named once in `resultGuidance` in `shared/ai/tool-declarations.json` and
+  added by the engine, so executors return data only.
+- **Turn trace** — one `[ai-trace]` line per turn from `runIntelligenceTurn` (`TurnTrace`,
+  `intelligence-protocol.ts`): the engine's trace (prompt version, provider, model, attempts, model calls and
+  time, what the guards decided), each tool's status and time, usage for the whole reply. Counts, names and
+  the correlation id only; never a message, argument, result or id.
+- **PersonalContext** — `shared/intelligence/personal-context.schema.json` is the one shape of what a
+  LifestyleOS user has saved about their life (about, priorities, routine, availability, goals, tasks, habits,
+  calendar, recent), each section with its source and kind. `personal-context-model.ts` builds it (pure, an
+  allowlist), `personal-context-service.ts` loads only the sections asked for through the services that own
+  the data, and `app/context/personal.py` validates it (Pydantic), chooses sections by the kind of question and
+  fits it to a budget. Read only through `get_my_context`; never stored, and not a memory.
 - **AI record drafts** — `src/lib/ai/draft-model.ts` is the single definition of what Michael may propose:
   field specs, defaults, missing-field computation and the create body for each endpoint. The draft tools and
   the chat form both read it, so the fields the model fills and the form renders cannot drift. Michael has no
@@ -236,9 +254,10 @@ Reuse before writing. Already present:
 - **Output guards** — `services/intelligence/app/guards/`: `write_claims.py` replaces any past-tense claim
   that a record was saved (the instruction forbade it and the model did it anyway, so the check is code; its
   correction text is phrased to pass the check), and `figure_containment.py` withholds a reply stating a
-  figure no tool result or user message contains (W7.4: Michael interprets numbers, never computes them).
-  Both run on every reply before it leaves the engine. Extend them; never add a second guard elsewhere,
-  including in the browser.
+  figure no tool result or user message contains (W7.4: Michael interprets numbers, never computes them), and
+  `time_containment.py` holds clock times to the same rule (E6: a time no source gave reads as a schedule the
+  planner made; UTC instants are not sources). All three run on every reply before it leaves the engine.
+  Extend them; never add a guard elsewhere, including in the browser.
 - **Taxonomy and classifications** — `src/lib/taxonomy-registry.ts` (registry rules and its migration SQL)
   and `src/lib/classification-service.ts` (the only writer of `EntityClassification`). Classify a record
   through them; never add a per-domain table or a category column on a model (§10.4).
@@ -339,7 +358,7 @@ per row. This compounds with rule 3: an unbounded list that is also N+1 is N unb
 
 ### 9.2 Index every column you filter, sort or join on
 
-`prisma/schema.prisma` carries 68 `@@index` declarations and every new query shape needs one. Two
+`prisma/schema.prisma` carries 91 `@@index` declarations and every new query shape needs one. Two
 rules decide the index:
 
 - **Compound, in the right order**: equality columns first, then the range or sort column —
@@ -351,7 +370,7 @@ rules decide the index:
 Adding a `where`, `orderBy` or `cursor` on an unindexed shape is a full per-tenant scan and must
 ship with the matching `@@index` and its migration in the same change. This is the same
 requirement rule 3 makes of history reads, generalized: **the bound must match an index.** The
-`PersonalTaskPlanHistory` entry in the violations table is what the gap looks like in production.
+Daily Review's plan-history reads, unbounded until E0, are what the gap looked like in production.
 
 ### 9.3 Cache what rarely changes
 
@@ -406,7 +425,8 @@ Three cases where the default is wrong, and the UI must wait for the server:
 ## 10. Michael Intelligence — one Python brain, one data foundation
 
 Long form, current-state audit and open decisions: `docs/architecture/michael-intelligence.md`. Read it before
-any AI, taxonomy, memory or task-intelligence change. **Status: Phases 0–6 are built; Phase 7 is not started.** What remains is listed at the top of the long form. Nothing below marked
+any AI, taxonomy, memory or task-intelligence change. **Status: Phases 0–6 and the Track 1 foundation are built;
+Phase 7 and Track 2 (monthly allocation) are not started.** What remains is listed at the top of the long form. Nothing below marked
 _planned_ is built; do not describe it as built, and do not code against paths that do not exist yet.
 
 ### 10.1 Product intent
@@ -502,6 +522,11 @@ failing test pass.
 - **Prioritization** is deterministic Python (`app/tasks/prioritization.py`, `POST /v1/tasks/prioritize`) over
   the components and weights published in `shared/intelligence/prioritization.json`. A component that cannot
   apply is left out and the weights renormalized; every ranked task returns its components and reason codes.
+  `prioritization-v2` (E4) has one measure of time pressure (due proximity from slack: days left minus the
+  work left at 240 minutes a day), so a due date is never counted twice; an undated task inherits its goal's or
+  project's target, else gains aging pressure capped at half; effort is shown, not weighted. The principles it
+  must satisfy are `shared/intelligence/prioritization-scenarios.json` (pytest and `evals/priorities.py`).
+  Component names and reason codes are unchanged: the apps' formatters map them.
   `src/lib/task-intelligence-service.ts` loads at most 100 open tasks under the caller's scope, builds signals
   and caches the ranking (`taskPriorities`, invalidated by task, goal and project writes); it does no scoring.
   `src/lib/task-priority-format.ts` is the only place reason codes become words. Routes:
@@ -521,6 +546,16 @@ failing test pass.
 `services/planner` is reused, never replaced without behaviour parity. Extensions are additive request fields
 with tests; the half-open interval and time-zone fixtures must keep passing. Feasibility is the solver's
 answer, never a model's.
+
+Session times come only from the planner (E6). `planning-service.ts` sends each task's Michael priority score
+(the planner then orders by it, weight `2^(score/5)`, falling back to priority tiers when a score is missing)
+and the user's timed habits as `habitBlocks` (kept free, never reported as conflicts); the planner returns an
+explanation per session. A request to plan the user's own time ("plan my week", "my routine for tomorrow") or a
+feasibility question ("can I finish X before Friday?") runs `prepare_schedule_proposal` before the model
+(`intents.plan_dates`: up to 7 dates from today), as attempt 0, so its proposal is delivered with whichever
+attempt's reply is accepted. A month request is told the planner's 7-day limit and offered a week; a planner
+that cannot be reached is explained, never replaced by Michael's own times. The time-containment guard retries a
+reply that states a time no source gave (asking for honesty, not another lookup), then withholds it.
 
 ### 10.7 Memory — _built (Phase 5)_
 
@@ -546,7 +581,9 @@ version history (`lineageId`, `supersedesId`, `supersededAt`).
   message. Recall therefore never depends on the model choosing the tool. A failed lookup never blocks the
   answer. Add a phrasing that should match as a case in `test_memory.py`, not as instruction text. The same
   prefetch runs the ranking (`get_task_priorities` / `get_work_task_priorities`) when the question asks what to
-  do first, next or most (`app/orchestration/intents.py`); extend its patterns, with tests, for a missed wording.
+  do first, next or most, the PersonalContext for planning, review, advice, goal and "about me" questions, and
+  the planner for a request to plan the user's time (`app/orchestration/intents.py`); extend its patterns, with
+  tests, for a missed wording.
 - **Sensitivity.** SENSITIVE ("Private") never reaches a model; PERSONAL only a paid-tier or local provider.
 - **Boundaries.** Personal memory never reaches WorkOS; one organization's memory never reaches another. An
   organization draft's endpoint carries `:organizationId`, filled in by the chat page, so the engine never
@@ -598,8 +635,6 @@ an unverified database · claiming an untested phase is done.
 
 | Rule | Violation |
 | --- | --- |
-| 3 | `goal-service.ts:55` `listGoals` and `habit-service.ts:53` `listHabits` have no `page`/`limit` and no `take`; `goal-validation.ts` and `habit-validation.ts` define no pagination |
-| 3 | `daily-review-service.ts:32` and `:120` read `personalTaskPlanHistory` with only `userId` and an upper `recordedAt` bound — unbounded, unindexed for that shape, then filtered in memory |
-| 4 | Default isolation instead of Serializable: `task-service.ts:124`, `:143`; `goal-service.ts:87`, `:126`, `:138`; `habit-service.ts:86`; `calendar-service.ts:163`, `:219`; `daily-review-service.ts:163` |
+| 4 | Default isolation instead of Serializable: `task-service.ts:136`, `:218`, `:308`; `goal-service.ts:103`, `:142`, `:154`; `habit-service.ts:109`; `calendar-service.ts:163`, `:219`; `daily-review-service.ts:195` |
 | 5 | GET returns private data without the envelope: `api/organizations/[organizationId]/route.ts`, `.../members/route.ts:11`, `.../policy/route.ts`, `.../invitations/route.ts` |
-| 8 | `task-service.ts:201` `deleteTask` hard-deletes, cascading away `TaskStatusHistory`, `PersonalTaskPlanHistory` and calendar events; `WorkTask` uses `archivedAt` instead |
+| 8 | `task-service.ts:332` `deleteTask` hard-deletes, cascading away `TaskStatusHistory`, `PersonalTaskPlanHistory` and calendar events; `WorkTask` uses `archivedAt` instead |

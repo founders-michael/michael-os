@@ -12,6 +12,7 @@ from conftest import LIFESTYLE_TOOLS, drive, say, start_body
     "What should I work on first?", "what should i do first", "Which task matters most right now?", "What's next?",
     "How should I prioritize today?", "Help me prioritise my tasks", "What is most important today?", "Where should I start?",
     "What should I focus on?", "Which one should I do next?", "What's my top priority?", "What can I tackle first?",
+    "I have an overdue errand and an important presentation due today. Which comes first?",
 ])
 def test_priority_questions_are_recognised(message):
     assert asks_for_priorities(message)

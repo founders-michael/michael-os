@@ -63,7 +63,12 @@ export function describeReason(item: Pick<PriorityComponent, "reason">): string 
     case "OVERDUE": return `Overdue by ${plural(n("days"), "day")}`;
     case "DUE_TODAY": return "Due today";
     case "DUE_IN": return `Due ${inDays(n("days"))}`;
-    case "NO_DUE_DATE": return "No due date";
+    // v2 adds what an undated task's urgency came from; the mobile apps read only the code.
+    case "NO_DUE_DATE":
+      if (typeof r.goalTargetInDays === "number") return `No due date; goal target ${inDays(r.goalTargetInDays)}`;
+      if (typeof r.projectTargetInDays === "number") return `No due date; project target ${inDays(r.projectTargetInDays)}`;
+      if (typeof r.openDays === "number" && r.openDays >= 7) return `No due date; open ${plural(r.openDays, "day")}`;
+      return "No due date";
     case "SUPPORTS_GOALS": {
       const goals = n("count") === 1 ? "Supports a goal" : `Supports ${plural(n("count"), "goal")}`;
       return typeof r.nearestTargetInDays === "number" ? `${goals} with a target ${inDays(r.nearestTargetInDays)}` : goals;

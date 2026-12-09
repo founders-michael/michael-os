@@ -115,6 +115,10 @@ class FlexibleTask(StrictModel):
     priority: Priority
     due_date: DateOnly | None = None
     earliest_start: AwareDatetime | None = None
+    # Michael's ranking score (0-100) from the intelligence service: the same priority
+    # definition the Tasks screen shows. When every task carries one, it orders the plan
+    # instead of the coarse LOW/MEDIUM/HIGH tier (it already includes due-date urgency).
+    priority_score: float | None = Field(default=None, ge=0, le=100)
 
     @field_validator("earliest_start", mode="before")
     @classmethod
@@ -212,6 +216,9 @@ class PlannerConstraintInput(StrictModel):
     flexible_tasks: list[FlexibleTask] = Field(max_length=100)
     recurring_availability: list[AvailabilityWindow] = Field(max_length=50)
     unavailable_intervals: list[UnavailableInterval] = Field(max_length=500)
+    # Timed habits (gym at 7 PM): occupied like a commitment, so no session is placed over
+    # them, but they are not calendar events and are never reported as calendar conflicts.
+    habit_blocks: list[UnavailableInterval] = Field(default_factory=list, max_length=500)
     constraints: dict[str, Literal[True]]
     preferences: PlanningPreferences = Field(default_factory=PlanningPreferences)
 
@@ -233,12 +240,14 @@ class PlannerConstraintInput(StrictModel):
         self._unique_ids("flexibleTasks", [task.id for task in self.flexible_tasks])
         self._unique_ids("recurringAvailability", [window.id for window in self.recurring_availability])
         self._unique_ids("unavailableIntervals", [item.id for item in self.unavailable_intervals])
+        self._unique_ids("habitBlocks", [item.id for item in self.habit_blocks])
         all_ids = [event.id for event in self.scheduled_activities]
         all_ids.extend(item.id for item in self.unavailable_intervals)
-        if len(all_ids) != len(set(all_ids)):
-            raise ValueError("Calendar event identifiers must be unique across scheduled activities and unavailable intervals.")
         if len(all_ids) > 500:
             raise ValueError("scheduledActivities and unavailableIntervals may contain at most 500 combined intervals.")
+        all_ids.extend(item.id for item in self.habit_blocks)
+        if len(all_ids) != len(set(all_ids)):
+            raise ValueError("Interval identifiers must be unique across scheduled activities, unavailable intervals and habit blocks.")
         task_ids = {task.id for task in self.flexible_tasks}
         if any(event.task_id is not None and event.task_id in task_ids for event in self.scheduled_activities):
             raise ValueError("A task cannot be both flexible and represented as an existing task session in the same request.")

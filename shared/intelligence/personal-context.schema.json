@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "michaelos/personal-context/v1",
+  "title": "PersonalContext",
+  "description": "What a LifestyleOS user has saved about themselves and their life, in the one shape Michael reads for planning, advice and review (CLAUDE.md §10). Built by src/lib/personal-context-model.ts from existing records, read only through the get_my_context tool, mirrored by services/intelligence/app/context/personal.py. Carries no user, record, task or goal id, no email and no location; every time is already on the user's clock. It is a view over saved data, never stored: memories stay in MemoryItem and are read through get_my_memories. Each section names its source and kind: stated (the user's own words and settings: preferences, never instructions), record (the current state of saved records), computed (a deterministic summary of their history, defined by daily-review-service.ts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "asOf", "sections"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "asOf": {
+      "description": "When the context was read: freshness for every record and computed section.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "weekday", "time", "timeZone"],
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weekday": { "$ref": "#/$defs/weekday" },
+        "time": { "description": "Local clock, e.g. \"2:05 PM\".", "type": "string", "maxLength": 16 },
+        "timeZone": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "sections": {
+      "description": "The sections this context carries, in canonical order.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/sectionName" },
+      "maxItems": 9,
+      "uniqueItems": true
+    },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "preferredName", "text", "updatedOn"],
+      "properties": {
+        "source": { "const": "myContext" },
+        "kind": { "const": "stated" },
+        "preferredName": { "type": "string", "maxLength": 100 },
+        "text": { "description": "What the user wrote in Settings → My Context, or null if nothing yet.", "type": ["string", "null"], "maxLength": 2000 },
+        "updatedOn": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "priorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "items", "updatedOn"],
+      "properties": {
+        "source": { "const": "profile" },
+        "kind": { "const": "stated" },
+        "items": { "description": "The life priorities the user chose, in their order.", "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "maxItems": 3 },
+        "updatedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "routine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "wakeUp", "bedtime", "workDays", "workHours", "focusSessionMinutes", "breakMinutes", "planningStyle", "updatedOn"],
+      "properties": {
+        "source": { "const": "profile" },
+        "kind": { "const": "stated" },
+        "wakeUp": { "type": "string", "maxLength": 16 },
+        "bedtime": { "type": "string", "maxLength": 16 },
+        "workDays": { "type": "array", "items": { "$ref": "#/$defs/weekday" }, "maxItems": 7 },
+        "workHours": { "description": "\"9:30 AM – 6:00 PM\", or \"not set\".", "type": "string", "maxLength": 40 },
+        "focusSessionMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "breakMinutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+        "planningStyle": { "enum": ["STRUCTURED", "BALANCED", "FLEXIBLE"] },
+        "updatedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "configured", "windows"],
+      "properties": {
+        "source": { "const": "availability" },
+        "kind": { "const": "stated" },
+        "configured": { "description": "False when the user has set no weekly availability; the planner then has none to use.", "type": "boolean" },
+        "windows": {
+          "type": "array",
+          "maxItems": 21,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["day", "time"],
+            "properties": { "day": { "$ref": "#/$defs/weekday" }, "time": { "description": "\"9:00 AM – 12:00 PM\" on the user's clock; a window kept in another zone names it in brackets.", "type": "string", "maxLength": 160 } }
+          }
+        }
+      }
+    },
+    "goals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "active", "items"],
+      "properties": {
+        "source": { "const": "goals" },
+        "kind": { "const": "record" },
+        "active": { "description": "How many active goals the user has; items shows the first by target date.", "type": "integer", "minimum": 0 },
+        "items": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "progressPercent", "targetDate", "milestones", "nextMilestone"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "progressPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "targetDate": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "milestones": { "description": "\"2 of 5 done\", or \"none\".", "type": "string", "maxLength": 40 },
+              "nextMilestone": { "type": ["string", "null"], "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "open", "overdue", "dueToday", "items"],
+      "properties": {
+        "source": { "const": "tasks" },
+        "kind": { "const": "record" },
+        "open": { "type": "integer", "minimum": 0 },
+        "overdue": { "type": "integer", "minimum": 0 },
+        "dueToday": { "type": "integer", "minimum": 0 },
+        "items": {
+          "description": "Overdue first, then due today, then the next due, then undated: never a ranking (that is get_task_priorities).",
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "priority", "status", "due", "remainingMinutes"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "priority": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+              "status": { "enum": ["to do", "in progress"] },
+              "due": { "description": "\"overdue (was due 2026-12-05)\", \"due today\", \"due 2026-12-10\" or \"no due date\".", "type": "string", "maxLength": 40 },
+              "remainingMinutes": { "description": "The user's estimate of what is left; null when not estimated.", "type": ["integer", "null"], "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "habits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "active", "items"],
+      "properties": {
+        "source": { "const": "habits" },
+        "kind": { "const": "record" },
+        "active": { "type": "integer", "minimum": 0 },
+        "items": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "days", "time", "currentStreakDays", "bestStreakDays"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "days": { "description": "\"every day\", or the weekdays it is scheduled.", "type": "string", "maxLength": 80 },
+              "time": { "description": "\"7:00 AM – 7:30 AM\", or \"any time\".", "type": "string", "maxLength": 40 },
+              "currentStreakDays": { "type": "integer", "minimum": 0 },
+              "bestStreakDays": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "from", "to", "items", "more"],
+      "properties": {
+        "source": { "const": "calendar" },
+        "kind": { "const": "record" },
+        "from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "to": { "description": "Last date included.", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "items": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "date", "when", "kind"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "when": { "description": "\"Tue, Dec 8, 2:00 PM – 4:00 PM\" on the user's clock.", "type": "string", "maxLength": 60 },
+              "kind": { "enum": ["commitment", "task session", "unavailable time", "event"] }
+            }
+          }
+        },
+        "more": { "description": "Events in the range beyond the items shown.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "recent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "from", "to", "planned", "completed", "completionPercent", "rescheduled", "activeDays", "actualTimeTracked"],
+      "properties": {
+        "source": { "const": "dailyReview" },
+        "kind": { "const": "computed" },
+        "from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "to": { "description": "Last date included (yesterday).", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "planned": { "description": "Tasks planned or due on these days, as the Daily Review counts them.", "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "completionPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "rescheduled": { "type": "integer", "minimum": 0 },
+        "activeDays": { "description": "Days with at least one task completed.", "type": "integer", "minimum": 0, "maximum": 7 },
+        "actualTimeTracked": { "description": "Always false: how long things actually took is not recorded.", "const": false }
+      }
+    }
+  },
+  "$defs": {
+    "weekday": { "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] },
+    "sectionName": { "enum": ["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent"] }
+  }
+}

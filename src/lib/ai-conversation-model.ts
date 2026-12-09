@@ -24,9 +24,20 @@ export function deriveConversationTitle(firstMessage: string): string {
 
 export type StoredTurn = { role: "USER" | "ASSISTANT"; content: string };
 
+/** Marks an earlier message shortened to fit the history budget, so it is never read as the whole of it. */
+export const TRIMMED_TURN_MARKER = "\n\n[Earlier message shortened to fit; the rest is not shown.]";
+/** A shortened turn shorter than this says too little to be worth sending; the history stops there instead. */
+export const MIN_TRIMMED_TURN_CHARS = 400;
+
 /**
  * The most recent turns, oldest first, capped by count and by total characters
  * so a long conversation cannot grow the prompt without bound.
+ *
+ * Walking back from the newest turn, each turn that fits is kept whole. The
+ * first one that does not fit is kept as its opening part, marked as shortened,
+ * when enough budget is left for that to mean something; older turns are
+ * dropped. So a single long reply can no longer leave the next question with no
+ * history at all: its opening, where the answer itself usually is, survives.
  */
 export function historyForContext(
   turns: readonly StoredTurn[],
@@ -40,7 +51,11 @@ export function historyForContext(
   for (let index = recent.length - 1; index >= 0; index--) {
     const turn = recent[index]!;
     if (turn.content.trim().length === 0) continue;
-    if (total + turn.content.length > maxChars) break;
+    if (total + turn.content.length > maxChars) {
+      const room = maxChars - total - TRIMMED_TURN_MARKER.length;
+      if (room >= MIN_TRIMMED_TURN_CHARS) kept.unshift({ role: turn.role, content: `${turn.content.slice(0, room).trimEnd()}${TRIMMED_TURN_MARKER}` });
+      break;
+    }
     total += turn.content.length;
     kept.unshift(turn);
   }

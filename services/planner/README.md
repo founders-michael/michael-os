@@ -98,6 +98,9 @@ services/planner/.venv/bin/pytest -q services/planner/tests
 - Task due dates are inclusive local calendar deadlines in the user's timezone. They do not imply a start time.
 - Task splitting is off by default. When explicitly enabled, a task is either scheduled in full as one session or split into 2–4 equal-ish sessions meeting the configured minimum; partial task completion is never represented as fully scheduled.
 - Priority is lexicographic: the count of HIGH tasks, then MEDIUM tasks, then LOW tasks dominates lower-priority work. Within each priority tier, nearer deadlines dominate useful scheduled minutes; after those, an unsplit session is preferred. Fixed single-worker search, sorted task/variable construction, earliest-start tie-breaking, and a fixed seed provide deterministic placement for identical requests/configuration.
+- When **every** flexible task carries `priorityScore` (0–100, Michael's deterministic ranking; Next.js sends it), the scores replace the tiers: each task's weight is `2^(score/5)`, so a task five points higher outweighs one five points lower, and the order follows the ranking the user sees. If any task lacks a score, the tier order above applies unchanged; Next.js sends no scores when Michael's ranking is unavailable and tells the user so (`PRIORITY_ORDER_UNAVAILABLE`).
+- `habitBlocks` (the user's timed habits, expanded per local date by Next.js) are occupied like commitments, so no task session is placed over them, but they are not reported as conflicts with existing events.
+- Each proposed session comes with an explanation ("Ranked 2 of 5 in Michael's priority order. It finishes before its due date."), plus notes that commitments and habit times were kept free.
 - Timeout remains `TIMEOUT`/unknown feasibility, never a claim of infeasibility. Internal model failure is returned as a sanitized 500.
 
 ## Next.js integration contract
@@ -106,7 +109,7 @@ services/planner/.venv/bin/pytest -q services/planner/tests
 
 ## Limitations and troubleshooting
 
-- The planner handles one-off existing events and weekly availability. Recurring calendar commitments, habits-as-constraints, task splitting beyond four sessions, calendar integrations, and automatic persistence are out of scope.
+- The planner handles one-off existing events, weekly availability and timed habits (as `habitBlocks`). Recurring calendar commitments, task splitting beyond four sessions, calendar integrations, automatic persistence and planning beyond seven days (monthly allocation is Track 2) are out of scope.
 - Availability is never inferred. With no windows, the planner returns no proposed work and an explicit unconfigured warning.
 - A local 401 usually means the two local token settings do not match. A 503 on planning endpoints means the planner token is missing/too short. A `/ready` response can be checked without exposing secrets.
 - A 422 indicates a contract validation issue. Check timestamps for explicit offsets (`Z` or `+05:30`), ensure dates use `YYYY-MM-DD`, use ISO weekdays, use valid IANA zones, and keep the request within the configured bounds.

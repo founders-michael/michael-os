@@ -1,8 +1,10 @@
 # MichaelOS Intelligence
 
-Michael's AI engine: the system instruction, the model providers (Gemini, Ollama), the tool-use loop and its
-limits, and the output guards (figure containment, write-claim review). Python is the single home for AI logic
-in MichaelOS (`CLAUDE.md` §10).
+Michael's AI engine: the prompt registry (`app/prompts`), the model providers (Gemini, Ollama), the tool-use
+loop and its limits, the lookups it runs before the model (memories, the ranking, the PersonalContext, the
+planner for a request to plan the user's time; `app/orchestration/intents.py`), the PersonalContext contract
+and budget (`app/context`), and the output guards (figure containment, time containment, write-claim review).
+Python is the single home for AI logic in MichaelOS (`CLAUDE.md` §10).
 
 The service **holds no credentials and reads no data**. The Next.js chat route drives each turn through
 `POST /v1/agent/step`; when the model asks for a tool, the step returns `execute`, Next.js runs that tool inside
@@ -34,6 +36,7 @@ refuses a turn whose expected provider differs from its own.
 | `AI_PROVIDER` | `gemini` or `ollama`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_DATA_TIER` | As in the Next.js config. The unpaid tier requires the user's acknowledgement on every turn. |
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | Local model, development only. |
+| `OLLAMA_NUM_CTX` | Context window the local model is loaded with (default 32768, 4096–131072). Ollama's own default is sized to the machine and drops the start of a longer prompt. |
 | `AI_MAX_TOOL_CALLS`, `AI_MAX_ITERATIONS`, `AI_REQUEST_TIMEOUT_MS`, `AI_MAX_OUTPUT_CHARS` | Turn limits; same names, defaults and bounds as before. |
 | `MICHAELOS_SHARED_DIR` | Optional; where `shared/` lives if not at the repository root (deployment). |
 
@@ -60,8 +63,14 @@ npm run test:intelligence-smoke    # end to end: needs this service, `npm run de
 ```
 
 The provider tests use a mocked HTTP transport: no network, no quota. `tests/test_golden.py` pins the
-instruction text, both guards and the text limits to `tests/fixtures/golden.json` (generated from the
-TypeScript engine at the cut-over; owned here now).
+instruction text, the figure and write-claim guards, the text limits, and each prompt set's version and digest
+to `tests/fixtures/golden.json` (generated from the TypeScript engine at the cut-over; owned here now). A
+prompt change updates the fixture in the same commit with the reason.
+
+```sh
+npm run eval:live -- --dataset michael-v2 --baseline <label>   # score the configured model; record a baseline
+cd services/intelligence && .venv/bin/python -m evals.priorities   # the ranking against its 12 principles
+```
 
 **Gemini has not been checked live.** The configured Google project has no free-tier access (403), so the
 Gemini adapter is verified only against its documented wire format with a mocked transport. All end-to-end

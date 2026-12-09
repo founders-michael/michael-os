@@ -27,8 +27,9 @@ export async function POST(request: Request) {
   catch (error) {
     if (error instanceof CalendarConflictError) return Response.json({ error: "This time overlaps another calendar event.", conflicts: error.conflicts }, { status: 409 });
     if (error instanceof Error && error.message === "CALENDAR_TASK_NOT_FOUND") return Response.json({ error: "That task is unavailable." }, { status: 404 });
+    // The error code or name only: a Prisma validation message repeats the query's arguments,
+    // which include the event's title and description (rule 5: never user data in logs).
     const diagnostic = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : error instanceof Error ? error.name : "unknown";
-    const safeMessage = error instanceof Error ? error.message.replace(/postgres(?:ql)?:\/\/[^\s"'<>]+/gi, "[redacted database URL]").replace(/((?:password|token|secret)=)[^&\s]+/gi, "$1[redacted]").slice(0, 240) : "Unknown failure.";
-    console.error(`[calendar] Could not create an event (${diagnostic}): ${safeMessage}`); return Response.json({ error: "We couldn't create that event. Please try again." }, { status: 500 });
+    console.error(`[calendar] Could not create an event (${diagnostic}).`); return Response.json({ error: "We couldn't create that event. Please try again." }, { status: 500 });
   }
 }
