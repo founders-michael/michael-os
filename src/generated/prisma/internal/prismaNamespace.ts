@@ -4839,6 +4839,7 @@ export const UserProfileScalarFieldEnum = {
   planningStyle: 'planningStyle',
   onboardingStep: 'onboardingStep',
   onboardingCompleted: 'onboardingCompleted',
+  lifeDashboardWidgets: 'lifeDashboardWidgets',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

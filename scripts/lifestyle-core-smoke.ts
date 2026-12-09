@@ -258,7 +258,51 @@ async function captureInbox({ a, b }: Accounts) {
   assert((await call("/api/account/ai-consent", "PUT", a.cookie)).status < 300, "Restoring A's AI consent failed.");
 }
 
-export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox]];
+async function lifeOverview({ a, b }: Accounts) {
+  // A's records, as the overview should count them.
+  const area = (await call("/api/life-areas", "POST", a.cookie, { name: "Health & fitness" })).json.area as Json;
+  const quiet = (await call("/api/life-areas", "POST", a.cookie, { name: "Finance" })).json.area as Json;
+  assert(area?.id && quiet?.id, "A's areas were not created.");
+  for (const progress of [20, 60]) {
+    assert((await call("/api/goals", "POST", a.cookie, { title: `Fitness goal ${progress}`, lifeAreaId: area.id, progress })).status === 201, "A's goal was not created.");
+  }
+  assert((await call("/api/tasks", "POST", a.cookie, { title: "Old chore", dueDate: kolkataDate(-2) })).status === 201, "A's overdue task was not created.");
+  const waiting = await newCapture(a.cookie, "Remind me to stretch");
+  assert((await call(`/api/captures/${waiting.id}`, "PATCH", a.cookie, { kind: "REMINDER", values: { title: "Stretch" } })).status === 200, "A's capture preview was not saved.");
+
+  const response = await call("/api/life/overview", "GET", a.cookie);
+  assert(response.status === 200, `The overview failed (${response.status}).`);
+  assert(response.headers.get("cache-control")?.includes("no-store") && response.headers.get("vary")?.includes("Cookie"), "The overview lost the private response headers.");
+  const overview = response.json.overview as Json;
+  const areas = overview.areas as Json[];
+  const health = areas.find((item) => item.id === area.id);
+  assert(health?.activeGoals === 2 && health.goalProgress === 40, `The area summary was ${JSON.stringify(health)}, expected 2 goals at 40% on average.`);
+  assert(((overview.tasks as Json).overdue as number) >= 1, "The overdue task was not counted.");
+  assert((overview.inbox as Json).needsInput === 1, `The inbox count was ${JSON.stringify(overview.inbox)}.`);
+  const notices = (overview.notices as Json[]).map((notice) => notice.key);
+  assert(notices.includes("tasks-overdue") && notices.includes("inbox-details") && notices.includes("areas-quiet"), `The notices were ${JSON.stringify(notices)}.`);
+  assert(JSON.stringify(overview.layout) === JSON.stringify(["notices", "areas", "tasks", "goals", "projects", "habits", "inbox"]), "A new user's layout is not every widget.");
+
+  // B's overview holds none of A's records.
+  const theirs = (await call("/api/life/overview", "GET", b.cookie)).json.overview as Json;
+  assert(!(theirs.areas as Json[]).some((item) => item.id === area.id || item.id === quiet.id), "B's overview showed A's areas.");
+  assert((theirs.inbox as Json).open === 0 && (theirs.inbox as Json).needsInput === 0, "B's overview counted A's inbox.");
+  assert(((theirs.goals as Json).recent as Json[]).every((goal) => !String(goal.title).startsWith("Fitness goal")), "B's overview showed A's goals.");
+
+  // The layout is A's own: saved in order, refused when malformed, never B's.
+  const saved = await call("/api/life/overview/widgets", "PUT", a.cookie, { widgets: ["inbox", "tasks"] });
+  assert(saved.status === 200 && JSON.stringify(saved.json.widgets) === JSON.stringify(["inbox", "tasks"]), `Saving the layout answered ${saved.status}.`);
+  for (const widgets of [[], ["tasks", "tasks"], ["weather"]]) {
+    assert((await call("/api/life/overview/widgets", "PUT", a.cookie, { widgets })).status === 400, `The layout ${JSON.stringify(widgets)} was accepted.`);
+  }
+  assert((await call("/api/life/overview/widgets", "PUT", a.cookie, { widgets: ["tasks"], userId: b.id })).status === 400, "The layout accepted a client-supplied user.");
+  assert(JSON.stringify(((await call("/api/life/overview", "GET", a.cookie)).json.overview as Json).layout) === JSON.stringify(["inbox", "tasks"]), "A's saved layout was not shown.");
+  assert(((await call("/api/life/overview", "GET", b.cookie)).json.overview as Json as { layout: string[] }).layout.length === 7, "A's layout reached B.");
+  const stored = await prisma.userProfile.findUniqueOrThrow({ where: { userId: a.id }, select: { lifeDashboardWidgets: true } });
+  assert(JSON.stringify(stored.lifeDashboardWidgets) === JSON.stringify(["inbox", "tasks"]), "The layout was not stored on A's profile.");
+}
+
+export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview]];
 export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/life-areas", "GET"], ["/api/life-areas", "POST", { name: "X" }], ["/api/life-areas/x", "PATCH", { name: "X" }], ["/api/life-areas/x", "DELETE"],
   ["/api/life-areas/suggestions", "POST", { names: ["Career"] }], ["/api/projects", "GET"], ["/api/projects", "POST", { name: "X" }],
@@ -267,13 +311,16 @@ export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/captures", "GET"], ["/api/captures", "POST", { text: "X" }], ["/api/captures/x", "GET"], ["/api/captures/x", "PATCH", { kind: "TASK", values: { title: "X" } }],
   ["/api/captures/x", "DELETE"], ["/api/captures/x/interpret", "POST", {}], ["/api/captures/x/convert", "POST", { kind: "TASK", values: { title: "X" } }],
   ["/api/captures/x/status", "POST", { action: "keep" }],
+  ["/api/life/overview", "GET"], ["/api/life/overview/widgets", "PUT", { widgets: ["tasks"] }],
 ];
 
 async function main() {
   try {
     const accounts = await setUp();
     await checkAuthorization(accounts.c, endpoints);
-    for (const [name, run] of sections) {
+    // `-- --section "life overview"` reruns one section; authorization always covers every endpoint.
+    const only = process.argv.includes("--section") ? process.argv[process.argv.indexOf("--section") + 1] : null;
+    for (const [name, run] of sections.filter(([name]) => !only || name === only)) {
       await run(accounts);
       console.log(`  ✓ ${name}`);
     }

@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { calendarDate, recordId } from "@/lib/goal-validation";
+import { LIFE_WIDGETS } from "@/lib/life-overview-model";
 
 export const LIFE_AREA_LIMIT = 20;
 /** Offered to the user, never created for them: life areas are theirs to choose (Feature C). */
@@ -76,3 +77,10 @@ export type ProjectCreateInput = z.infer<typeof projectCreateSchema>;
 export type ProjectUpdateInput = z.infer<typeof projectUpdateSchema>;
 export type ProjectListQuery = z.infer<typeof projectListQuerySchema>;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+
+/** The Life overview's layout: the widgets to show, in order (Feature C). */
+export const lifeWidgetsSchema = z.object({
+  widgets: z.array(z.enum(LIFE_WIDGETS)).min(1, "Show at least one widget.").max(LIFE_WIDGETS.length)
+    .refine((widgets) => new Set(widgets).size === widgets.length, "Show each widget once."),
+}).strict();
+export type LifeWidgetsInput = z.infer<typeof lifeWidgetsSchema>;

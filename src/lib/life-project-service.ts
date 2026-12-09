@@ -113,11 +113,12 @@ function summary(row: ProjectRow, milestones: MilestoneRow[], counts: TaskCounts
   };
 }
 
-export async function listProjects(userId: string, query: ProjectListQuery, today: string) {
+/** `open` (server callers only) narrows to planned, active and on-hold projects in the query itself. */
+export async function listProjects(userId: string, query: ProjectListQuery, today: string, options: { open?: boolean } = {}) {
   const where: Prisma.LifeProjectWhereInput = {
     userId,
     // Archived projects appear only when asked for by status.
-    ...(query.status ? { status: query.status } : { status: { not: "ARCHIVED" } }),
+    ...(options.open ? { status: { in: ["PLANNED", "ACTIVE", "ON_HOLD"] } } : query.status ? { status: query.status } : { status: { not: "ARCHIVED" } }),
     ...(query.lifeAreaId ? { lifeAreaId: query.lifeAreaId } : {}),
     ...(query.goalId ? { goalId: query.goalId } : {}),
   };
