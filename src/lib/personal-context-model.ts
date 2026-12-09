@@ -12,8 +12,9 @@ import { localClock, wallClock, weekdayOf } from "@/lib/ai/daily-overview-model"
 import { localWhen } from "@/lib/ai/tool-results";
 import { localDateAt } from "@/lib/calendar-date";
 import { habitTimeLabel } from "@/lib/calendar-habits";
+import type { KnowledgeContextSection } from "@/lib/knowledge-model";
 
-export const PERSONAL_CONTEXT_SECTIONS = ["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent"] as const;
+export const PERSONAL_CONTEXT_SECTIONS = ["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent", "knowledge"] as const;
 export type PersonalContextSection = (typeof PERSONAL_CONTEXT_SECTIONS)[number];
 /** What get_my_context reads when the caller names no sections: who the user is and how they work (two cheap reads). */
 export const DEFAULT_CONTEXT_SECTIONS: readonly PersonalContextSection[] = ["about", "priorities", "routine"];
@@ -43,6 +44,8 @@ export type PersonalContext = {
   habits?: Recorded<"habits"> & { active: number; items: { title: string; days: string; time: string; currentStreakDays: number; bestStreakDays: number }[] };
   calendar?: Recorded<"calendar"> & { from: string; to: string; items: { title: string; date: string; when: string; kind: "commitment" | "task session" | "unavailable time" | "event" }[]; more: number };
   recent?: { source: "dailyReview"; kind: "computed"; from: string; to: string; planned: number; completed: number; completionPercent: number; rescheduled: number; activeDays: number; actualTimeTracked: false };
+  /** A few Knowledge Hub entries chosen for one question (knowledge-service.ts `knowledgeForAssistant`), never the whole hub. */
+  knowledge?: KnowledgeContextSection;
 };
 
 type ContextTask = { title: string; priority: "LOW" | "MEDIUM" | "HIGH"; status: string; dueDate: string | null; remainingDurationMinutes: number | null };
@@ -61,6 +64,8 @@ export type PersonalContextInput = {
   habits?: { total: number; habits: { title: string; frequency: string; weekdays: number[]; startTime: string | null; endTime: string | null; currentStreak: number; bestStreak: number }[] };
   calendar?: { from: string; to: string; events: { title: string; eventType: string; startAt: Instant; endAt: Instant; taskTitle?: string | null }[] };
   recent?: { from: string; to: string; planned: number; completed: number; completionPercent: number; rescheduled: number; consistencyDays: number };
+  /** Already chosen and bounded by the knowledge service. */
+  knowledge?: KnowledgeContextSection;
 };
 
 /** Section names from a request, deduplicated and in the canonical order; the default when none are named. */
@@ -190,6 +195,10 @@ export function buildPersonalContext(input: PersonalContextInput): PersonalConte
         planned: recent.planned, completed: recent.completed, completionPercent: recent.completionPercent,
         rescheduled: recent.rescheduled, activeDays: recent.consistencyDays, actualTimeTracked: false,
       };
+    }
+    if (section === "knowledge" && input.knowledge) {
+      const knowledge = input.knowledge;
+      context.knowledge = { ...knowledge, considered: Math.min(knowledge.considered, 200), items: knowledge.items.slice(0, 5) };
     }
   }
   // A section asked for but not loaded is left out of the list too, so the list never promises data.

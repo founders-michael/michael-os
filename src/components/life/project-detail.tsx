@@ -166,7 +166,7 @@ function Notes({ project }: { project: ProjectDetailDto }) {
   const [notes, setNotes] = useState(project.notes ?? "");
   const changed = notes !== (project.notes ?? "");
   return <section className="m-card m-life-section" aria-labelledby="notes-title">
-    <header><h2 id="notes-title">Notes</h2></header>
+    <header><h2 id="notes-title">Notes</h2><Link className="m-life-note" href={`/knowledge?projectId=${encodeURIComponent(project.id)}`}>Knowledge entries about this project</Link></header>
     <textarea className="m-field" aria-labelledby="notes-title" maxLength={10000} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Links, decisions, anything worth keeping with this project." />
     <div className="m-life-actions"><button className="m-btn m-btn-sm" type="button" disabled={!changed || mutation.pending} onClick={() => mutation.run(() => sendJson(`/api/projects/${project.id}`, "PATCH", { notes: notes.trim() || null }))}>{mutation.pending ? "Saving…" : "Save notes"}</button></div>
     {mutation.error && <p className="m-life-error" role="alert">{mutation.error}</p>}

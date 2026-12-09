@@ -44,3 +44,28 @@
 .m-whatif-alternatives { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .m-whatif-alternatives li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--m-border); border-radius: 12px; }
 .m-whatif-alternatives .m-life-grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* Personal Knowledge Hub (PR 3, Feature C) */
+.m-knowledge-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-knowledge-search { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; color: var(--m-muted); min-width: 0; }
+.m-knowledge-search .m-field { flex: 1 1 auto; min-width: 0; }
+.m-knowledge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-knowledge-chips .m-chip { cursor: pointer; }
+.m-knowledge-count { margin: 0 0 10px; font-size: 13px; }
+.m-knowledge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.m-knowledge-entry { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.m-knowledge-entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.m-knowledge-entry-head h2 { flex: 1 1 200px; margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.m-knowledge-actions { display: flex; gap: 6px; }
+.m-knowledge-excerpt { margin: 0; color: var(--m-muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.m-knowledge-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.m-knowledge-meta .m-chip { cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.m-knowledge-tag { background: none; border: 0; padding: 0 2px; color: var(--m-atext); font: inherit; font-size: 12.5px; cursor: pointer; }
+.m-knowledge-source { font-size: 12.5px; }
+.m-knowledge-more { align-self: center; margin: 14px auto 0; display: flex; }
+.m-knowledge-body { min-height: 160px; resize: vertical; font: inherit; }
+.m-knowledge-check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--m-text) !important; }
+.m-knowledge-links { margin: 0; padding: 12px; border: 1px solid var(--m-border); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.m-knowledge-links legend { padding: 0 6px; font-size: 13px; color: var(--m-muted); }
+.m-knowledge-links summary { cursor: pointer; font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.m-knowledge-links ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }

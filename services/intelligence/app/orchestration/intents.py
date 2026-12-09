@@ -50,6 +50,14 @@ def asks_for_briefing(message: str) -> bool:
 # planning their time, looking back at how it went, or asking for advice. Checked in this order; the first kind
 # that matches chooses the sections read.
 CONTEXT_PATTERNS: dict[str, list[re.Pattern[str]]] = {
+    # "What did I decide about the move?", "Find my notes on sleep", "What were my ideas for the garden?" (PR 3, C).
+    # First: a question about what the user wrote is answered from their Knowledge Hub before any other reading.
+    "notes": [
+        re.compile(r"\b(my|the) (notes?|ideas?|research|decisions?|lessons?( learned)?|reflections?|meeting notes|references?|knowledge( hub)?)\b", _FLAGS),
+        re.compile(r"\bwhat (did|have) i (write|written|note|noted|decide|decided|learn|learned|learnt|jot|save|saved)\b", _FLAGS),
+        re.compile(r"\b(did|have) i (write|written|note|noted|jot|save|saved) (down |anything )?(about|on)\b", _FLAGS),
+        re.compile(r"\b(lessons? learned|meeting notes|knowledge hub)\b", _FLAGS),
+    ],
     # "Plan my week", "Help me organize tomorrow", "Build me a routine", "When should I study?", "Can I fit in a run?"
     "plan": [
         re.compile(r"\b(plan|organi[sz]e|structure|schedule|map out|block out|arrange|lay out)\b.{0,40}\b(day|week|weekend|morning|afternoon|evening|tomorrow|today|time|month)\b", _FLAGS),

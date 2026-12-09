@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeftRight, Building2, CalendarDays, CalendarRange, ChevronDown, ClipboardCheck, Compass, Flame, FlaskConical, FolderKanban, Gauge, Inbox, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Plug, Settings2, SlidersHorizontal, Sparkles, Target, Users } from "lucide-react";
+import { Activity, ArrowLeftRight, BookOpen, Building2, CalendarDays, CalendarRange, ChevronDown, ClipboardCheck, Compass, Flame, FlaskConical, FolderKanban, Gauge, Inbox, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Plug, Settings2, SlidersHorizontal, Sparkles, Target, Users } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import MichaelWaterLoader from "@/components/michael-water-loader";
 import GlobalSearch from "@/components/global-search";
@@ -61,6 +61,7 @@ const navigationIcons: Record<WorkspaceNavigationIcon, typeof LayoutGrid> = {
   life: LayoutDashboard,
   horizons: CalendarRange,
   whatif: FlaskConical,
+  knowledge: BookOpen,
   capacity: Gauge,
   review: ClipboardCheck,
 };

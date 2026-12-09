@@ -46,7 +46,10 @@ const habitInput = z.object({}).strict();
 const calendarInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).strict();
 const planningInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
 const reviewInput = z.object({ reviewDate: dailyReviewDateSchema.optional() }).strict();
-const contextInput = z.object({ sections: z.array(z.enum(PERSONAL_CONTEXT_SECTIONS)).min(1).max(PERSONAL_CONTEXT_SECTIONS.length).optional() }).strict();
+const contextInput = z.object({
+  sections: z.array(z.enum(PERSONAL_CONTEXT_SECTIONS)).min(1).max(PERSONAL_CONTEXT_SECTIONS.length).optional(),
+  about: z.string().trim().max(200).nullish(),
+}).strict();
 // Draft tool inputs are deliberately permissive about completeness: the model
 // passes whatever the user actually said, and the server decides what is still
 // missing. They are strict about shape so an unknown field is a tool error
@@ -220,8 +223,8 @@ const lifestyleTools: ToolDefinition[] = [
     declaration: declarations.get_my_context!, schema: contextInput,
     execute: async (context, raw) => {
       const profile = await verifyLifestyleContext(context.userId);
-      const { sections } = contextInput.parse(raw);
-      return getAssistantPersonalContext(context.userId, profile, sections ?? null, context.now ?? new Date());
+      const { sections, about } = contextInput.parse(raw);
+      return getAssistantPersonalContext(context.userId, profile, sections ?? null, context.now ?? new Date(), { about: about ?? null, allowed: memorySensitivities() });
     },
   },
   {
