@@ -283,3 +283,21 @@ export async function listUnassignedOpenTasks(userId: string, limit = 100) {
     select: { id: true, title: true },
   });
 }
+
+/**
+ * Pending milestones of the user's open projects due on or before `horizon` (late ones included), earliest first,
+ * for the morning briefing. Bounded by `limit`; scoped through the project's owner.
+ */
+export async function upcomingProjectMilestones(userId: string, horizon: string, limit = 10) {
+  const rows = await prisma.goalMilestone.findMany({
+    where: {
+      status: "PENDING",
+      targetDate: { not: null, lte: dateOnly(horizon)! },
+      project: { is: { userId, status: { in: ["PLANNED", "ACTIVE", "ON_HOLD"] } } },
+    },
+    orderBy: [{ targetDate: "asc" }, { position: "asc" }, { id: "asc" }],
+    take: limit,
+    select: { title: true, targetDate: true, project: { select: { id: true, name: true } } },
+  });
+  return rows.map((row) => ({ title: row.title, targetDate: iso(row.targetDate)!, project: row.project! }));
+}

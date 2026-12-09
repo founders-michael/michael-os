@@ -62,6 +62,8 @@ CONTEXT_PREFETCH_ID = "context-prefetch"
 # E6: a request to plan the user's own time runs the deterministic planner first, for the dates the request
 # names (intents.plan_dates), so session times only ever come from it.
 PLAN_PREFETCH_ID = "plan-prefetch"
+# Feature D: "brief me" or "how does my day look?" reads the daily overview, with its morning briefing, first.
+BRIEFING_PREFETCH_ID = "briefing-prefetch"
 # Prefetches run before attempt 1, as attempt 0: what they hand the client (a planner proposal) is delivered
 # with whichever attempt's reply is accepted.
 PREFETCH_ATTEMPT = 0
@@ -184,7 +186,7 @@ def _seed_prefetched(state: dict[str, Any]) -> None:
 def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     """What the engine looks up before the model runs: memories always; the ranking when the question asks for an
     order; the PersonalContext for planning, review, advice and "about me" questions; the planner for a request to
-    plan the user's time (intents.py)."""
+    plan the user's time; the daily overview with its briefing for "how does my day look?" (intents.py)."""
     product = state["product"]
     message = _latest_user_message(state)
     query = utf16_slice(message.strip(), MEMORY_QUERY_MAX).strip()
@@ -208,6 +210,10 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
         queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
     if dates:
         queue.append({"id": PLAN_PREFETCH_ID, "name": PROPOSAL_TOOL, "kind": "plan", "arguments": {"fromDate": dates[0].isoformat(), "toDate": dates[1].isoformat()}})
+    # A request to plan is answered by the planner; otherwise a question about how today looks reads the briefing.
+    briefing_tool = intents.BRIEFING_TOOLS.get(product)
+    if not dates and briefing_tool in state["allowedTools"] and intents.asks_for_briefing(message):
+        queue.append({"id": BRIEFING_PREFETCH_ID, "name": briefing_tool, "kind": "briefing", "arguments": {}})
     return queue
 
 
@@ -280,6 +286,11 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
             # The planner was unreachable or timed out: Michael says so instead of planning on his own.
             state["contextNotes"].append(inst.PLAN_FAILED_NOTE)
             state.setdefault("engineFacts", []).append(inst.PLAN_FAILED_NOTE)
+    elif prefetch["kind"] == "briefing":
+        if outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
+            bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
+            state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
+            state["contextNotes"].append(inst.briefing_context_note(bounded))
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
         bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})

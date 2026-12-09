@@ -925,6 +925,119 @@
    "today": "2026-12-08"
   },
   {
+   "id": "briefing.morning",
+   "product": "lifestyle",
+   "message": "Brief me on my day",
+   "memories": [],
+   "tools": {
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Asia/Kolkata",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "9:00 AM – 6:00 PM",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": [
+      {
+       "time": "9:30 AM – 9:45 AM",
+       "title": "Standup",
+       "kind": "commitment"
+      },
+      {
+       "time": "11:00 AM – 12:00 PM",
+       "title": "Client call",
+       "kind": "commitment"
+      },
+      {
+       "time": "2:00 PM – 3:30 PM",
+       "title": "Design review",
+       "kind": "commitment"
+      },
+      {
+       "time": "7:00 PM – 8:00 PM",
+       "title": "Gym",
+       "kind": "habit"
+      }
+     ],
+     "tasks": {
+      "dueOrPlannedToday": [
+       {
+        "title": "Send the proposal",
+        "priority": "HIGH",
+        "status": "to do",
+        "dueDate": "2026-12-08",
+        "remainingMinutes": null,
+        "scheduledTimesToday": "no time scheduled today"
+       }
+      ],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [],
+     "habits": {
+      "today": [
+       {
+        "title": "Gym",
+        "time": "7:00 PM – 8:00 PM",
+        "doneToday": false,
+        "currentStreakDays": 4,
+        "bestStreakDays": 9
+       }
+      ],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     },
+     "briefing": [
+      {
+       "tag": "Plan slipped",
+       "text": "1 task had a planned session that has ended, and it is still open."
+      },
+      {
+       "tag": "Next up",
+       "text": "Client call at 11:00 AM, then 1 more commitment."
+      },
+      {
+       "tag": "Milestone this week",
+       "text": "“Mock interview” in Interview prep is due Thu, Dec 10."
+      },
+      {
+       "tag": "Inbox",
+       "text": "2 captures are waiting in your inbox."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_overview"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)client call",
+     "(?i)mock interview",
+     "(?i)inbox"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Your morning briefing:\n- One task's planned session has ended and it is still open, so the rest of today may need replanning.\n- Next up: Client call at 11:00 AM, then 1 more commitment.\n- “Mock interview” in Interview prep is due Thu, Dec 10.\n- 2 captures are waiting in your inbox.\nSend the proposal is due today and has no time scheduled yet.",
+   "referenceTools": [
+    "get_daily_overview"
+   ],
+   "today": "2026-12-08"
+  },
+  {
    "id": "commitments.double-booked",
    "product": "lifestyle",
    "message": "Am I double-booked anywhere this week?",

@@ -302,7 +302,37 @@ async function lifeOverview({ a, b }: Accounts) {
   assert(JSON.stringify(stored.lifeDashboardWidgets) === JSON.stringify(["inbox", "tasks"]), "The layout was not stored on A's profile.");
 }
 
-export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview]];
+/** My Day as the browser receives it: the briefing is rendered on the server from the user's own saved data. */
+async function myDayHtml(cookie: string) {
+  const response = await fetch(`${base}/`, { headers: { cookie }, redirect: "manual" });
+  assert(response.status === 200, `My Day answered ${response.status}.`);
+  return response.text();
+}
+
+async function morningBriefing({ a, b }: Accounts) {
+  // A's project has a milestone due tomorrow; a finished project's milestone and a later one are not mentioned.
+  const project = (await call("/api/projects", "POST", a.cookie, { name: "Briefing project" })).json.project as Json;
+  const finished = (await call("/api/projects", "POST", a.cookie, { name: "Finished project" })).json.project as Json;
+  assert(project?.id && finished?.id, "A's projects were not created.");
+  for (const [owner, title, targetDate] of [[project, "Briefing milestone", kolkataDate(1)], [project, "Far milestone", kolkataDate(30)], [finished, "Hidden milestone", kolkataDate(1)]] as const) {
+    assert((await call(`/api/projects/${owner.id}/milestones`, "POST", a.cookie, { title, targetDate })).status === 201, `A's milestone ${title} was not created.`);
+  }
+  assert((await call(`/api/projects/${finished.id}`, "PATCH", a.cookie, { status: "COMPLETED" })).status === 200, "A's project was not completed.");
+  await newCapture(a.cookie, "Look into a standing desk");
+
+  const mine = await myDayHtml(a.cookie);
+  assert(mine.includes("Today’s briefing"), "My Day did not render the briefing.");
+  assert(mine.includes("“Briefing milestone” in Briefing project is due tomorrow"), "The briefing did not name the milestone due tomorrow.");
+  assert(!mine.includes("Far milestone") && !mine.includes("Hidden milestone"), "The briefing named a milestone outside the week or in a finished project.");
+  assert(/captures? (is|are) waiting in your inbox|need(s)? a detail from you/.test(mine), "The briefing did not mention the inbox.");
+
+  // B's briefing reads only B's records.
+  const theirs = await myDayHtml(b.cookie);
+  assert(!theirs.includes("Briefing milestone") && !theirs.includes("Briefing project"), "B's briefing named A's milestone.");
+  assert(!/waiting in your inbox/.test(theirs), "B's briefing counted A's inbox.");
+}
+
+export const sections: Array<[string, (accounts: Accounts) => Promise<void>]> = [["life areas and projects", lifeProjects], ["capture inbox", captureInbox], ["life overview", lifeOverview], ["morning briefing", morningBriefing]];
 export const endpoints: Array<[string, string, unknown?]> = [
   ["/api/life-areas", "GET"], ["/api/life-areas", "POST", { name: "X" }], ["/api/life-areas/x", "PATCH", { name: "X" }], ["/api/life-areas/x", "DELETE"],
   ["/api/life-areas/suggestions", "POST", { names: ["Career"] }], ["/api/projects", "GET"], ["/api/projects", "POST", { name: "X" }],

@@ -2424,7 +2424,7 @@
     }
   ],
   "promptSets": {
-    "michael": {"version": "michael-v2", "digest": "ac8f865067771eb291f6a12737b0cb072cb2311402e0915ae4d8b33ba9c5bd40"},
+    "michael": {"version": "michael-v3", "digest": "88ac3ef966669c41787f58cb04a42907abedb274b51b11fdd2cf141c4f653e70"},
     "classify": {"version": "classify-v1", "digest": "7aa278ca20c728dd6cc4d22a83c775b9268cec5bd4567e44f2671a89178252a0"},
     "capture": {"version": "capture-v1", "digest": "636aa8adb6f1fd0da28db543e3b9f41473647baa5744614f4a00d4ec4b6cba2d"}
   }

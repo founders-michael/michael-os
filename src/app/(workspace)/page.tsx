@@ -6,6 +6,7 @@ import { getGoalDashboardData } from "@/lib/goal-service";
 import { getHabitDashboardData } from "@/lib/habit-service";
 import { localDateAt } from "@/lib/calendar-date";
 import { getAvailability } from "@/lib/calendar-service";
+import { getBriefingSources } from "@/lib/morning-briefing-service";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import ProductSelection from "@/components/product-selection";
 import { isDateOnly } from "@/lib/task-classification";
@@ -48,11 +49,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const actualToday = localDateAt(timeZone);
   const requestedDate = (await searchParams).date;
   const selectedDate = isDateOnly(requestedDate) ? requestedDate : actualToday;
-  const [tasksResult, goalsResult, habitsResult, availabilityResult] = await Promise.all([
+  const [tasksResult, goalsResult, habitsResult, availabilityResult, briefingSources] = await Promise.all([
     getTaskDashboardData(session.user.id, timeZone, selectedDate).catch(() => { console.error("[my-day] Task and calendar summary unavailable."); return null; }),
     getGoalDashboardData(session.user.id, timeZone).catch(() => { console.error("[my-day] Goal summary unavailable."); return null; }),
     getHabitDashboardData(session.user.id, timeZone).catch(() => { console.error("[my-day] Habit summary unavailable."); return null; }),
     getAvailability(session.user.id).catch(() => { console.error("[my-day] Availability summary unavailable."); return null; }),
+    // The morning briefing is about today only; another date's view does not read it.
+    selectedDate === actualToday ? getBriefingSources(session.user.id, actualToday) : Promise.resolve(null),
   ]);
 
   return <Dashboard
@@ -74,6 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     habitSummary={habitsResult?.summary ?? null}
     calendarEvents={tasksResult?.calendarEvents ?? null}
     availabilityConfigured={availabilityResult?.configured ?? null}
+    briefingSources={briefingSources}
     now={new Date().toISOString()}
   />;
 }

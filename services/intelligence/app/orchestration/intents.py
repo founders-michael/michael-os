@@ -30,6 +30,22 @@ PRIORITY_PATTERNS = [
 
 PRIORITY_TOOLS = {"lifestyle": "get_task_priorities", "work": "get_work_task_priorities"}
 
+# PR 2, Feature D. "Brief me", "Morning briefing", "What's on today?", "How does my day look?": answered from
+# get_daily_overview, which carries the morning briefing (the same lines My Day shows) beside the day's items.
+# "How was my day?" is a review, not a briefing, and "Plan my day" goes to the planner.
+BRIEFING_PATTERNS = [
+    re.compile(r"\b(brief me|briefing|daily brief|morning brief\w*|catch me up on (my |the )?day|rundown of (my |the )?day)\b", _FLAGS),
+    re.compile(r"\b(what'?s|what is) (on|happening|planned|coming up)( for)? (today|my day|this morning|my morning)\b", _FLAGS),
+    re.compile(r"\bhow (does|do|will|is) (my day|today|my morning)( look\w*| shap\w+ up)\b|\bwhat (does|will) (my day|today) look like\b|\bwhat'?s my day (like|look like)\b", _FLAGS),
+]
+
+BRIEFING_TOOLS = {"lifestyle": "get_daily_overview"}
+
+
+def asks_for_briefing(message: str) -> bool:
+    return any(pattern.search(message) for pattern in BRIEFING_PATTERNS)
+
+
 # E2. Questions that need what the user has saved about their life (get_my_context, app/context/personal.py):
 # planning their time, looking back at how it went, or asking for advice. Checked in this order; the first kind
 # that matches chooses the sections read.

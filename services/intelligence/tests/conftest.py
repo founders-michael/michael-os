@@ -83,7 +83,8 @@ def scripted(monkeypatch: pytest.MonkeyPatch):
     return install
 
 
-def start_body(message: str = "What is on today?", **overrides: Any) -> dict[str, Any]:
+# A question no intent recognises, so a test sees only the lookups it sets up (intents.py).
+def start_body(message: str = "What tasks do I have?", **overrides: Any) -> dict[str, Any]:
     start = {
         "product": "lifestyle", "timeZone": "Asia/Kolkata", "displayName": "Asha",
         "allowedTools": LIFESTYLE_TOOLS, "messages": [{"role": "user", "content": message}],

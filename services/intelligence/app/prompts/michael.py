@@ -103,6 +103,12 @@ TEXTS = {
         "and tell the user to approve the sessions they want below your reply; nothing is scheduled until they do. "
         "Never add, move or invent a session or a time. If it made no plan, say why, using its reason, and do not suggest times of your own."
     ),
+    # Attached when the message asks how the user's day looks (agent prefetch, intents.asks_for_briefing; PR 2 Feature D).
+    "briefingNote": (
+        "The user asked how their day looks, so get_daily_overview was already run for this message: ${result}. "
+        "Answer as a short morning briefing: start with its briefing lines in their order, then what matters from the schedule, tasks and habits, "
+        "copying titles, times, dates and numbers exactly. Never add an item, a time or a figure it does not contain, and if the day is empty, say so."
+    ),
     # Attached when the question asks what to do first (agent prefetch, intents.py).
     "priorityNote": (
         "The user asked what to do first, so ${tool} was already run for this message: ${result}. "
@@ -114,5 +120,6 @@ TEXTS = {
 # v1: the prompt before Track 1 (the pre-Track 1 eval baselines). v2 (Track 1): WorkOS no longer told to call the
 # LifestyleOS-only draft and day-overview tools it does not have; tool-result guidance read from the declarations;
 # get_my_context reads the PersonalContext, attached for planning, review and advice questions; session times come
-# only from the planner, which runs first for a request to plan the user's time.
-MICHAEL = PromptSet(name="michael", version="michael-v2", sections=SECTIONS, texts=TEXTS, shared_files=("ai/tool-declarations.json",))
+# only from the planner, which runs first for a request to plan the user's time. v3 (PR 2): the daily overview carries
+# the morning briefing, and a question about how the day looks reads it first (briefingNote).
+MICHAEL = PromptSet(name="michael", version="michael-v3", sections=SECTIONS, texts=TEXTS, shared_files=("ai/tool-declarations.json",))

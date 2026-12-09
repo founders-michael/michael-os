@@ -164,6 +164,15 @@ export async function listCaptures(userId: string, query: CaptureListQuery) {
   };
 }
 
+/** Open captures and how many of them need a detail from the user: one grouped, indexed query ([userId, status]). */
+export async function openCaptureCounts(userId: string) {
+  const rows = await prisma.captureItem.groupBy({ by: ["status"], where: { userId, status: { in: OPEN } }, _count: { _all: true } });
+  return {
+    open: rows.reduce((sum, row) => sum + row._count._all, 0),
+    needsInput: rows.find((row) => row.status === "NEEDS_INPUT")?._count._all ?? 0,
+  };
+}
+
 export async function getCapture(userId: string, captureId: string) {
   const row = await prisma.captureItem.findFirst({ where: { id: captureId, userId } });
   if (!row) throw notFound();
