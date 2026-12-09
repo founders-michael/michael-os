@@ -107,6 +107,8 @@ async function scenarios({ a, b }: Accounts) {
   const before = await projects();
   const interpreted = await call("/api/scenarios/interpret", "POST", a.cookie, { text: "What if I practise guitar 3 hours a week for two months?" });
   assert(interpreted.status === 200, `Interpreting a what-if answered ${interpreted.status}.`);
+  // Which path answered: the model (with AI consent and allowed terms) or the engine's rules.
+  console.log(`    interpretation by ${String(interpreted.json.source)}${interpreted.json.fallback ? ` (fallback: ${String(interpreted.json.fallback)})` : ""}`);
   const body = { scenarios: [{ label: "Guitar", commitments: [{ title: "Guitar practice", minutesPerWeek: 120, weeks: 4, startWeek: thisMonday() }] }] };
   const simulated = await call("/api/scenarios/simulate", "POST", a.cookie, body);
   assert(simulated.status === 200, `Simulating answered ${simulated.status}: ${JSON.stringify(simulated.json)}.`);
