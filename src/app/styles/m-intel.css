@@ -84,3 +84,16 @@
 
 /* Accountability check-in (PR 3, Feature E) */
 .m-checkin-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Proactive alerts (PR 3, Feature H): settings → notifications. */
+.m-alert-triggers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-alert-triggers .m-knowledge-check { align-items: flex-start; }
+.m-alert-triggers span { display: flex; flex-direction: column; gap: 2px; }
+.m-alert-now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.m-alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-alert-item { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.m-alert-item p { margin: 0; color: var(--m-muted); }
+.m-alert-why { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; font-size: 13px; }
+.m-alert-why dt { color: var(--m-faint); }
+.m-alert-why dd { margin: 0; color: var(--m-text); }
+.m-alert-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

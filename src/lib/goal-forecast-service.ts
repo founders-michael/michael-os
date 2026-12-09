@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { localDateAt } from "@/lib/calendar-date";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { getAvailability } from "@/lib/calendar-service";
-import { availableMinutesByDate, weekDates, weekStartOf } from "@/lib/allocation-model";
+import { availableMinutesByDate, weekDates, weekStartOf, type AvailabilityWindowInput } from "@/lib/allocation-model";
 import { DomainError } from "@/lib/domain-error";
 import { forecastGoal, type ForecastInput, type GoalForecast } from "@/lib/goal-forecast-model";
 
@@ -30,69 +30,103 @@ const localDate = (timeZone: string, at: Date | null) => (at ? localDateAt(timeZ
 
 export async function getGoalForecasts(userId: string, goalIds: string[], options: { now?: Date; assumptions?: GoalAssumptions } = {}): Promise<Map<string, GoalForecastDto>> {
   const ids = [...new Set(goalIds)].slice(0, MAX_GOALS);
-  const result = new Map<string, GoalForecastDto>();
-  if (ids.length === 0) return result;
-  const now = options.now ?? new Date();
-  const profile = await prisma.userProfile.findUnique({ where: { userId }, select: { timeZone: true } });
-  const timeZone = effectiveTimeZone(profile?.timeZone);
-  const today = localDateAt(timeZone, now);
-  const weekStart = weekStartOf(today);
-
-  const [goals, projects, links, availability] = await Promise.all([
-    prisma.goal.findMany({ where: { userId, id: { in: ids } }, select: { id: true, createdAt: true, targetDate: true, progress: true, status: true } }),
-    prisma.lifeProject.findMany({ where: { userId, goalId: { in: ids }, status: { not: "ARCHIVED" } }, select: { id: true, goalId: true }, take: MAX_PROJECTS }),
-    prisma.entityRelationship.findMany({ where: { userId, kind: "TASK_SUPPORTS_GOAL", goalId: { in: ids } }, select: { taskId: true, goalId: true }, take: MAX_TASKS }),
+  if (ids.length === 0) return new Map();
+  const [profile, availability] = await Promise.all([
+    prisma.userProfile.findUnique({ where: { userId }, select: { timeZone: true } }),
     getAvailability(userId),
+  ]);
+  const owner: ForecastOwner = { userId, timeZone: effectiveTimeZone(profile?.timeZone), goalIds: ids, windows: availability.configured ? availability.windows : null };
+  return (await forecastGoalsForOwners([owner], options)).get(userId) ?? new Map();
+}
+
+/** Whose goals to forecast: the owner's clock and availability are loaded by the caller (the job batches them). */
+export type ForecastOwner = { userId: string; timeZone: string; goalIds: string[]; windows: AvailabilityWindowInput[] | null };
+
+/**
+ * Forecasts for several users' goals in the same fixed number of queries (the proactive-alert job forecasts a
+ * batch of users at once). Each read is scoped to the owners' user ids, and each owner's forecasts are built only
+ * from rows carrying that owner's id, so one user's records never reach another's forecast.
+ */
+export async function forecastGoalsForOwners(owners: ForecastOwner[], options: { now?: Date; assumptions?: GoalAssumptions } = {}): Promise<Map<string, Map<string, GoalForecastDto>>> {
+  const result = new Map<string, Map<string, GoalForecastDto>>();
+  const scoped = owners.map((owner) => ({ ...owner, goalIds: [...new Set(owner.goalIds)].slice(0, MAX_GOALS) })).filter((owner) => owner.goalIds.length > 0);
+  if (scoped.length === 0) return result;
+  const now = options.now ?? new Date();
+  const userIds = scoped.map(({ userId }) => userId);
+  const ids = scoped.flatMap(({ goalIds }) => goalIds);
+  const clocks = new Map(scoped.map((owner) => {
+    const today = localDateAt(owner.timeZone, now);
+    return [owner.userId, { today, weekStart: weekStartOf(today) }];
+  }));
+  const scale = scoped.length;
+
+  const [goals, projects, links] = await Promise.all([
+    prisma.goal.findMany({ where: { userId: { in: userIds }, id: { in: ids } }, select: { id: true, userId: true, createdAt: true, targetDate: true, progress: true, status: true } }),
+    prisma.lifeProject.findMany({ where: { userId: { in: userIds }, goalId: { in: ids }, status: { not: "ARCHIVED" } }, select: { id: true, userId: true, goalId: true }, take: MAX_PROJECTS * scale }),
+    prisma.entityRelationship.findMany({ where: { userId: { in: userIds }, kind: "TASK_SUPPORTS_GOAL", goalId: { in: ids } }, select: { userId: true, taskId: true, goalId: true }, take: MAX_TASKS * scale }),
   ]);
   if (goals.length === 0) return result;
   const projectIds = projects.map(({ id }) => id);
   const linkedTaskIds = [...new Set(links.flatMap(({ taskId }) => (taskId ? [taskId] : [])))];
+  const weekStarts = [...new Set([...clocks.values()].map(({ weekStart }) => weekStart))].map((weekStart) => new Date(`${weekStart}T00:00:00.000Z`));
 
   const [milestones, tasks, allocations] = await Promise.all([
     prisma.goalMilestone.findMany({
-      where: { OR: [{ goalId: { in: goals.map(({ id }) => id) }, goal: { is: { userId } } }, ...(projectIds.length ? [{ projectId: { in: projectIds }, project: { is: { userId } } }] : [])] },
+      where: { OR: [{ goalId: { in: goals.map(({ id }) => id) }, goal: { is: { userId: { in: userIds } } } }, ...(projectIds.length ? [{ projectId: { in: projectIds }, project: { is: { userId: { in: userIds } } } }] : [])] },
       select: { goalId: true, projectId: true, status: true, completedAt: true, createdAt: true, targetDate: true },
-      take: MAX_MILESTONES,
+      take: MAX_MILESTONES * scale,
     }),
     linkedTaskIds.length || projectIds.length ? prisma.task.findMany({
-      where: { userId, OR: [...(linkedTaskIds.length ? [{ id: { in: linkedTaskIds } }] : []), ...(projectIds.length ? [{ projectId: { in: projectIds } }] : [])] },
-      select: { id: true, projectId: true, status: true, completedAt: true, createdAt: true, remainingDurationMinutes: true, estimatedDurationMinutes: true },
-      take: MAX_TASKS,
+      where: { userId: { in: userIds }, OR: [...(linkedTaskIds.length ? [{ id: { in: linkedTaskIds } }] : []), ...(projectIds.length ? [{ projectId: { in: projectIds } }] : [])] },
+      select: { id: true, userId: true, projectId: true, status: true, completedAt: true, createdAt: true, remainingDurationMinutes: true, estimatedDurationMinutes: true },
+      take: MAX_TASKS * scale,
     }) : [],
-    projectIds.length ? prisma.weeklyAllocation.findMany({ where: { userId, weekStart: new Date(`${weekStart}T00:00:00.000Z`), projectId: { in: projectIds } }, select: { projectId: true, minutes: true } }) : [],
+    projectIds.length ? prisma.weeklyAllocation.findMany({ where: { userId: { in: userIds }, weekStart: { in: weekStarts }, projectId: { in: projectIds } }, select: { userId: true, weekStart: true, projectId: true, minutes: true } }) : [],
   ]);
 
-  const projectGoal = new Map(projects.map(({ id, goalId }) => [id, goalId!]));
-  const linkedGoals = new Map<string, Set<string>>();
-  for (const { taskId, goalId } of links) if (taskId && goalId) linkedGoals.set(taskId, (linkedGoals.get(taskId) ?? new Set()).add(goalId));
-  const capacityByDate = availability.configured ? availableMinutesByDate(weekDates(weekStart), availability.windows) : null;
-  const weeklyCapacity = capacityByDate ? [...capacityByDate.values()].reduce((sum, minutes) => sum + minutes, 0) : null;
+  for (const owner of scoped) {
+    const { today, weekStart } = clocks.get(owner.userId)!;
+    const timeZone = owner.timeZone;
+    const requested = new Set(owner.goalIds);
+    const ownGoals = goals.filter((goal) => goal.userId === owner.userId && requested.has(goal.id));
+    if (ownGoals.length === 0) continue;
+    const ownProjects = projects.filter((project) => project.userId === owner.userId);
+    const projectGoal = new Map(ownProjects.map(({ id, goalId }) => [id, goalId!]));
+    const linkedGoals = new Map<string, Set<string>>();
+    for (const { userId, taskId, goalId } of links) if (userId === owner.userId && taskId && goalId) linkedGoals.set(taskId, (linkedGoals.get(taskId) ?? new Set()).add(goalId));
+    const ownTasks = tasks.filter((task) => task.userId === owner.userId);
+    const ownAllocations = allocations.filter((row) => row.userId === owner.userId && row.weekStart.toISOString().slice(0, 10) === weekStart);
+    const capacityByDate = owner.windows ? availableMinutesByDate(weekDates(weekStart), owner.windows) : null;
+    const weeklyCapacity = capacityByDate ? [...capacityByDate.values()].reduce((sum, minutes) => sum + minutes, 0) : null;
+    const forecasts = new Map<string, GoalForecastDto>();
 
-  for (const goal of goals) {
-    const goalTasks = tasks.filter((task) => linkedGoals.get(task.id)?.has(goal.id) || (task.projectId && projectGoal.get(task.projectId) === goal.id));
-    const goalMilestones = milestones.filter((milestone) => milestone.goalId === goal.id || (milestone.projectId && projectGoal.get(milestone.projectId) === goal.id));
-    const goalProjectIds = new Set(projects.filter((project) => project.goalId === goal.id).map(({ id }) => id));
-    const goalAllocations = allocations.filter((row) => goalProjectIds.has(row.projectId));
-    const forecast = forecastGoal({
-      today,
-      goal: { createdOn: localDateAt(timeZone, goal.createdAt), targetDate: goal.targetDate?.toISOString().slice(0, 10) ?? null, progress: goal.progress, status: goal.status },
-      tasks: goalTasks.map((task) => ({
-        done: task.status === "COMPLETED",
-        completedOn: localDate(timeZone, task.completedAt),
-        createdOn: localDateAt(timeZone, task.createdAt),
-        remainingMinutes: task.status === "COMPLETED" ? 0 : task.remainingDurationMinutes ?? task.estimatedDurationMinutes ?? null,
-      })),
-      milestones: goalMilestones.map((milestone) => ({
-        done: milestone.status === "COMPLETED",
-        completedOn: localDate(timeZone, milestone.completedAt),
-        createdOn: localDateAt(timeZone, milestone.createdAt),
-        targetDate: milestone.targetDate?.toISOString().slice(0, 10) ?? null,
-      })),
-      weeklyAllocationMinutes: goalAllocations.length ? goalAllocations.reduce((sum, row) => sum + row.minutes, 0) : null,
-      weeklyCapacityMinutes: weeklyCapacity,
-      assumptions: options.assumptions,
-    });
-    result.set(goal.id, { goalId: goal.id, ...forecast });
+    for (const goal of ownGoals) {
+      const goalTasks = ownTasks.filter((task) => linkedGoals.get(task.id)?.has(goal.id) || (task.projectId && projectGoal.get(task.projectId) === goal.id));
+      const goalMilestones = milestones.filter((milestone) => milestone.goalId === goal.id || (milestone.projectId && projectGoal.get(milestone.projectId) === goal.id));
+      const goalProjectIds = new Set(ownProjects.filter((project) => project.goalId === goal.id).map(({ id }) => id));
+      const goalAllocations = ownAllocations.filter((row) => goalProjectIds.has(row.projectId));
+      const forecast = forecastGoal({
+        today,
+        goal: { createdOn: localDateAt(timeZone, goal.createdAt), targetDate: goal.targetDate?.toISOString().slice(0, 10) ?? null, progress: goal.progress, status: goal.status },
+        tasks: goalTasks.map((task) => ({
+          done: task.status === "COMPLETED",
+          completedOn: localDate(timeZone, task.completedAt),
+          createdOn: localDateAt(timeZone, task.createdAt),
+          remainingMinutes: task.status === "COMPLETED" ? 0 : task.remainingDurationMinutes ?? task.estimatedDurationMinutes ?? null,
+        })),
+        milestones: goalMilestones.map((milestone) => ({
+          done: milestone.status === "COMPLETED",
+          completedOn: localDate(timeZone, milestone.completedAt),
+          createdOn: localDateAt(timeZone, milestone.createdAt),
+          targetDate: milestone.targetDate?.toISOString().slice(0, 10) ?? null,
+        })),
+        weeklyAllocationMinutes: goalAllocations.length ? goalAllocations.reduce((sum, row) => sum + row.minutes, 0) : null,
+        weeklyCapacityMinutes: weeklyCapacity,
+        assumptions: options.assumptions,
+      });
+      forecasts.set(goal.id, { goalId: goal.id, ...forecast });
+    }
+    result.set(owner.userId, forecasts);
   }
   return result;
 }
