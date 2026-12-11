@@ -349,7 +349,8 @@ Reuse before writing. Already present:
 - **Allocation (LC F)** — `allocation-model.ts` (month from remaining effort, target and capacity; week from what is
   left of the month by available days) and `allocation-service.ts` (rows in `MonthlyAllocation` /
   `WeeklyAllocation`, saved only by the user). `weeklyTaskBudgets` is the only path from a week's allocation to the
-  planner (`taskBudgets`); time "used" is sessions ahead plus sessions of completed tasks.
+  planner (`taskBudgets`, built by `plannerTaskBudgets`: one per project per week, each held to its week by a window
+  when the plan spans two); time "used" is sessions ahead plus sessions of completed tasks.
 - **Goal forecasting (LA A)** — `goal-forecast-model.ts` is the one forecast (measured progress and pace, required
   pace, estimated completion, a range only from the user's own fastest and slowest stretches, never a confidence
   percentage); `goal-forecast-service.ts` loads it in a fixed set of queries for one user or a batch
@@ -615,7 +616,8 @@ that cannot be reached is explained, never replaced by Michael's own times. The 
 reply that states a time no source gave (asking for honesty, not another lookup), then withholds it.
 
 Two LC extensions (PR 2): a project's saved weekly allocation reaches the planner as `taskBudgets` (a group of tasks
-may take at most N minutes; unscheduled reason `WEEKLY_ALLOCATION_REACHED`), and "replan / reschedule <my time>" is
+may take at most N minutes, counting only sessions that start inside the budget's optional window, one per allocation
+week; unscheduled reason `WEEKLY_ALLOCATION_REACHED`), and "replan / reschedule <my time>" is
 a planning request, so a slipped day is replanned by the same planner from the next quarter hour.
 
 ### 10.7 Memory — _built (Phase 5)_

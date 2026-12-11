@@ -63,9 +63,13 @@ function assertPlannerProposalMatchesInput(input: PlannerConstraintInput, propos
       activities.map((activity) => activity.sessionIndex).sort((a, b) => a - b).some((value, index) => value !== index + 1)) invalid();
   }
 
-  // A budgeted project never takes more than its remaining weekly allocation.
+  // A budgeted project never takes more than its remaining weekly allocation, in each budget's week.
   for (const budget of input.taskBudgets ?? []) {
-    const minutes = proposal.proposedActivities.filter((activity) => budget.taskIds.includes(activity.taskId)).reduce((sum, activity) => sum + activity.durationMinutes, 0);
+    const from = budget.windowStart ? Date.parse(budget.windowStart) : -Infinity;
+    const to = budget.windowEnd ? Date.parse(budget.windowEnd) : Infinity;
+    const minutes = proposal.proposedActivities
+      .filter((activity) => budget.taskIds.includes(activity.taskId) && Date.parse(activity.startAt) >= from && Date.parse(activity.startAt) < to)
+      .reduce((sum, activity) => sum + activity.durationMinutes, 0);
     if (minutes > budget.maxMinutes) invalid();
   }
 

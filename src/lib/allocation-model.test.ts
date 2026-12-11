@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  availableMinutesByDate, formatMinutes, monthDates, monthsBetween, proposeMonthlyAllocation, proposeWeeklyAllocation,
+  availableMinutesByDate, formatMinutes, monthDates, monthsBetween, plannerTaskBudgets, proposeMonthlyAllocation, proposeWeeklyAllocation,
   remainingWeeklyBudgets, weekStartOf, type AllocationProject,
 } from "@/lib/allocation-model";
 
@@ -118,4 +118,23 @@ test("remaining weekly budgets subtract what is already used and never go below 
     new Map([["a", 90], ["b", 45]]),
   );
   assert.deepEqual([...budgets.entries()], [["a", 90], ["b", 0]]);
+});
+
+test("planner budgets: one per project per week, held to its week when the plan spans two", () => {
+  // Planned on Friday 11 December for seven days: this week (from 7 Dec) and next (from 14 Dec), 120 minutes each.
+  const thisWeek = { weekStart: "2026-12-07", from: "2026-12-07T00:00:00.000Z", to: "2026-12-14T00:00:00.000Z" };
+  const nextWeek = { weekStart: "2026-12-14", from: "2026-12-14T00:00:00.000Z", to: "2026-12-21T00:00:00.000Z" };
+  const allocations = [{ projectId: "book", weekStart: "2026-12-07", minutes: 120 }, { projectId: "book", weekStart: "2026-12-14", minutes: 120 }];
+  const tasks = [{ id: "t1", projectId: "book" }, { id: "t2", projectId: null }];
+  // 90 minutes already used this week (a session on Wednesday); none next week.
+  const sessions = [{ projectId: "book", startAt: new Date("2026-12-09T10:00:00Z"), minutes: 90 }];
+  const budgets = plannerTaskBudgets({ weeks: [thisWeek, nextWeek], allocations, sessions, tasks, maxMinutes: 10_080, maxBudgets: 100 });
+  assert.deepEqual(budgets, [
+    { id: "budget-1", taskIds: ["t1"], maxMinutes: 30, windowStart: thisWeek.from, windowEnd: thisWeek.to },
+    { id: "budget-2", taskIds: ["t1"], maxMinutes: 120, windowStart: nextWeek.from, windowEnd: nextWeek.to },
+  ], "never one 240-minute budget the plan could spend on Friday and Saturday");
+  // Inside one week: no window, as before.
+  assert.deepEqual(plannerTaskBudgets({ weeks: [nextWeek], allocations, sessions: [], tasks, maxMinutes: 10_080, maxBudgets: 100 }), [{ id: "budget-1", taskIds: ["t1"], maxMinutes: 120 }]);
+  // A week without an allocation for the project leaves it unlimited that week.
+  assert.equal(plannerTaskBudgets({ weeks: [thisWeek, nextWeek], allocations: allocations.slice(0, 1), sessions: [], tasks, maxMinutes: 10_080, maxBudgets: 100 }).length, 1);
 });
