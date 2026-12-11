@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { smokeSignUp } from "./smoke-auth";
+import { requestHash } from "../src/lib/idempotency-model";
 
 dotenv.config({ path: ".env.local" });
 const connectionString = process.env.DATABASE_URL;
@@ -141,6 +142,17 @@ async function knowledge({ a, b }: Accounts) {
   const replay = await call("/api/knowledge", "POST", a.cookie, entry, { "Idempotency-Key": key });
   assert(replay.status === 201 && replay.headers.get("idempotent-replayed") === "true" && (replay.json.entry as Json).id === saved.id, "A retried save was not replayed.");
   assert((await call("/api/knowledge", "POST", a.cookie, { ...entry, title: "Different" }, { "Idempotency-Key": key })).status === 422, "A key reused for a different note was accepted.");
+  // A reservation whose outcome was never recorded says so once past the pending window, rather than "still being
+  // saved" until it is pruned; one recorded without its body replays its status alone. Neither runs the write again.
+  const unfinishedNote = { ...entry, title: "Unfinished" };
+  const unfinishedKey = `smoke-${randomUUID()}`;
+  await prisma.idempotencyRecord.create({ data: { userId: a.id, key: unfinishedKey, operation: "POST /api/knowledge", requestHash: requestHash(unfinishedNote), createdAt: new Date(Date.now() - 10 * 60_000) } });
+  const unfinished = await call("/api/knowledge", "POST", a.cookie, unfinishedNote, { "Idempotency-Key": unfinishedKey });
+  assert(unfinished.status === 409 && unfinished.json.code === "IDEMPOTENCY_UNFINISHED", `An unfinished reservation answered ${unfinished.status} ${String(unfinished.json.code)}.`);
+  const bodilessKey = `smoke-${randomUUID()}`;
+  await prisma.idempotencyRecord.create({ data: { userId: a.id, key: bodilessKey, operation: "POST /api/knowledge", requestHash: requestHash(unfinishedNote), responseStatus: 201 } });
+  const bodiless = await call("/api/knowledge", "POST", a.cookie, unfinishedNote, { "Idempotency-Key": bodilessKey });
+  assert(bodiless.status === 201 && bodiless.headers.get("idempotent-replayed") === "true" && Object.keys(bodiless.json).length === 0, "A response stored without its body was not replayed as its status.");
   assert(await prisma.knowledgeEntry.count({ where: { userId: a.id } }) === 1, "The retry saved a second note.");
   const found = await call("/api/knowledge?q=borrow&tag=rust", "GET", a.cookie);
   assert((found.json.entries as Json[]).length === 1, "Search did not find A's note.");

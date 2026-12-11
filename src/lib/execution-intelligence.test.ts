@@ -91,6 +91,8 @@ test("a request still running is refused as in progress, and a stuck one says so
   const running = decideExisting(pending, stored.operation, stored.requestHash, new Date(now + 1000));
   assert.equal(running.action === "refuse" && running.code, "IDEMPOTENCY_IN_PROGRESS");
   const stuck = decideExisting(pending, stored.operation, stored.requestHash, new Date(now + IDEMPOTENCY_PENDING_MS + 1));
+  // Past the pending window the outcome was never recorded: its own code, not "still being saved" until pruning.
+  assert.equal(stuck.action === "refuse" && stuck.code, "IDEMPOTENCY_UNFINISHED");
   assert.match(stuck.action === "refuse" ? stuck.message : "", /Check whether it was saved/);
 });
 
