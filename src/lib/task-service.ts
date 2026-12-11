@@ -197,12 +197,12 @@ function isRetryableCompletionRace(error: unknown) {
 
 /**
  * Completing an occurrence of an active series creates the next one, in the
- * same transaction: same title, notes, priority, estimate and goal links, due
- * on the next scheduled date that is not in the past. Nothing is created when
- * a later occurrence already exists (completing, reopening and completing
- * again), when the series was stopped, or after its end date.
+ * same transaction: same title, notes, priority, estimate, project and goal
+ * links, due on the next scheduled date that is not in the past. Nothing is
+ * created when a later occurrence already exists (completing, reopening and
+ * completing again), when the series was stopped, or after its end date.
  */
-async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string, task: { id: string; title: string; description: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; estimatedDurationMinutes: number | null; dueDate: Date | null; recurrenceId: string | null; remindAt: Date | null }) {
+async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string, task: { id: string; title: string; description: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; estimatedDurationMinutes: number | null; dueDate: Date | null; recurrenceId: string | null; remindAt: Date | null; projectId: string | null }) {
   if (!task.recurrenceId || !task.dueDate) return;
   const series = await tx.taskRecurrence.findFirst({ where: { id: task.recurrenceId, userId, active: true } });
   if (!series) return;
@@ -221,10 +221,15 @@ async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string
     const candidate = new Date(localDateTimeToIso(shiftLocalDate(due, offsetDays), localTimeAt(task.remindAt, timeZone), timeZone));
     remindAt = candidate.getTime() > Date.now() ? candidate : null;
   }
+  // The project carries over while it is still open: its progress, weekly allocation and forecasts keep counting the
+  // series. An archived project takes no new tasks (assertOwnProject's rule), so the occurrence is then left unfiled.
+  const project = task.projectId
+    ? await tx.lifeProject.findFirst({ where: { id: task.projectId, userId, status: { not: "ARCHIVED" } }, select: { id: true } })
+    : null;
   const next = await tx.task.create({ data: {
     userId, title: task.title, description: task.description, priority: task.priority,
     estimatedDurationMinutes: task.estimatedDurationMinutes, remainingDurationMinutes: null,
-    dueDate: dateOnly(due), recurrenceId: series.id, remindAt,
+    dueDate: dateOnly(due), recurrenceId: series.id, remindAt, projectId: project?.id ?? null,
   } });
   await tx.taskStatusHistory.create({ data: { userId, taskId: next.id, previousStatus: null, status: next.status, changedAt: next.createdAt } });
   await tx.personalTaskPlanHistory.create({ data: { userId, taskId: next.id, changeType: "DUE_DATE_SNAPSHOT", taskDueDate: dateOnly(due) } });
