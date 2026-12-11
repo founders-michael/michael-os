@@ -113,6 +113,9 @@ async function scenarios({ a, b }: Accounts) {
   const simulated = await call("/api/scenarios/simulate", "POST", a.cookie, body);
   assert(simulated.status === 200, `Simulating answered ${simulated.status}: ${JSON.stringify(simulated.json)}.`);
   assert(await projects() === before, "Interpreting or simulating wrote a project.");
+  // 40 h a week for 52 weeks is past what a project's estimate holds: refused before it is shown as savable.
+  const tooBig = { scenarios: [{ label: "Too big", commitments: [{ title: "Too big", minutesPerWeek: 2_400, weeks: 52, startWeek: thisMonday() }] }] };
+  assert((await call("/api/scenarios/simulate", "POST", a.cookie, tooBig)).status === 400, "A what-if past a project's estimate limit was simulated.");
   const token = String(((simulated.json.results as Json[])[0].approval as Json).token);
   assert(token.length > 16, "The simulation carried no approval.");
   assert((await call("/api/scenarios/commit", "POST", b.cookie, { token })).status === 409, "B committed A's approval.");

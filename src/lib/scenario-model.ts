@@ -13,6 +13,12 @@
 export const SCENARIO_HORIZON_WEEKS = 12;
 export const MAX_COMMITMENTS = 3;
 export const MAX_SCENARIOS = 3;
+/**
+ * The most time one commitment may total (minutes a week × weeks). Making a scenario the user's plan creates a
+ * project estimated at that total, and a project's estimate is at most 100,000 minutes (LifeProject_estimate_range,
+ * projectCreateSchema), so a scenario past it could be simulated but never saved.
+ */
+export const MAX_COMMITMENT_TOTAL_MINUTES = 100_000;
 const STEP = 15;
 
 export type Commitment = { title: string; minutesPerWeek: number; weeks: number; startWeek: string };
@@ -150,7 +156,7 @@ function alternativesFor(scenario: Scenario, weeks: WeekResult[], baseline: Simu
       label: variantLabel(scenario.label, "spread out"),
       commitments: scenario.commitments.map((item) => {
         const perWeek = Math.max(STEP, floorStep(item.minutesPerWeek * ratio));
-        return { ...item, minutesPerWeek: perWeek, weeks: Math.min(52, Math.ceil(item.minutesPerWeek * item.weeks / perWeek)) };
+        return { ...item, minutesPerWeek: perWeek, weeks: Math.min(52, Math.ceil(item.minutesPerWeek * item.weeks / perWeek), Math.floor(MAX_COMMITMENT_TOTAL_MINUTES / perWeek)) };
       }),
     };
     alternatives.push({ key: "spread", label: "Same total, more weeks", description: `${spread.commitments.map((item) => `${item.title}: ${hours(item.minutesPerWeek)} a week for ${item.weeks} weeks`).join("; ")} — the same total time over a longer stretch.`, scenario: spread, fits: fits(spread) });

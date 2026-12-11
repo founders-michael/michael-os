@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  additionalIn, compareScenarios, overlapMinutes, scenarioSummaryForMichael, simulateScenario, variantLabel, weekBaseline,
+  additionalIn, compareScenarios, MAX_COMMITMENT_TOTAL_MINUTES, overlapMinutes, scenarioSummaryForMichael, simulateScenario, variantLabel, weekBaseline,
   type Scenario, type SimulationBaseline,
 } from "./scenario-model";
 import { scenarioSchema, scenarioSimulateSchema } from "./scenario-validation";
@@ -157,6 +157,23 @@ test("validation: Monday starts, quarter hours, strict shapes and at most three 
   assert.equal(scenarioSchema.safeParse({ ...ok, commitments: [{ ...ok.commitments[0], minutesPerWeek: 50 }] }).success, false);
   assert.equal(scenarioSchema.safeParse({ ...ok, userId: "someone-else" }).success, false);
   assert.equal(scenarioSimulateSchema.safeParse({ scenarios: [ok, ok, ok, ok] }).success, false);
+});
+
+test("validation: a commitment totals no more than a project estimate may hold, so every simulation can be saved", () => {
+  // 40 h a week for 52 weeks = 124,800 minutes: past the 100,000 a project's estimate allows.
+  assert.equal(scenarioSchema.safeParse(scenario(40 * H, 52)).success, false);
+  assert.equal(scenarioSchema.safeParse(scenario(32 * H, 52)).success, true, "99,840 minutes fits");
+  // 99,900 minutes with 2,010 free a week: the same total at 2,010 a week takes 50 weeks, 100,500 minutes, so the
+  // "same total, more weeks" alternative is held to 49 weeks to stay something the user can save.
+  const roomy = baseline();
+  roomy.weeks = roomy.weeks.map((week) => ({ ...week, capacityMinutes: 2_910 }));
+  const result = simulateScenario(scenario(3_330, 30), roomy);
+  const spread = result.alternatives.find(({ key }) => key === "spread");
+  assert.deepEqual(spread?.scenario.commitments.map(({ minutesPerWeek, weeks }) => [minutesPerWeek, weeks]), [[2_010, 49]]);
+  for (const alternative of result.alternatives) {
+    assert.ok(alternative.scenario.commitments.every((item) => item.minutesPerWeek * item.weeks <= MAX_COMMITMENT_TOTAL_MINUTES), `${alternative.key} stays within the limit`);
+    assert.equal(scenarioSchema.safeParse(alternative.scenario).success, true, `${alternative.key} is a valid scenario`);
+  }
 });
 
 test("an approval covers exactly the simulated scenario, for the user it was issued to", () => {

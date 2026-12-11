@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isoWeekday } from "@/lib/recurrence";
-import { MAX_COMMITMENTS, MAX_SCENARIOS } from "@/lib/scenario-model";
+import { MAX_COMMITMENT_TOTAL_MINUTES, MAX_COMMITMENTS, MAX_SCENARIOS } from "@/lib/scenario-model";
 
 /** What-if requests (PR 3, Feature B). Assumptions are the user's to confirm and edit before any simulation. */
 const monday = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-14.").refine((value) => {
@@ -13,7 +13,10 @@ export const commitmentSchema = z.object({
   minutesPerWeek: z.number().int().min(15, "At least 15 minutes a week.").max(4200, "At most 70 hours a week.").refine((value) => value % 15 === 0, "Use whole quarter hours."),
   weeks: z.number().int().min(1).max(52),
   startWeek: monday,
-}).strict();
+}).strict().refine((commitment) => commitment.minutesPerWeek * commitment.weeks <= MAX_COMMITMENT_TOTAL_MINUTES, {
+  message: `One commitment can total at most ${MAX_COMMITMENT_TOTAL_MINUTES.toLocaleString("en-US")} minutes. Use fewer hours a week or fewer weeks.`,
+  path: ["weeks"],
+});
 
 export const scenarioSchema = z.object({
   label: z.string().trim().min(1).max(80),
