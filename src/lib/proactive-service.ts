@@ -8,6 +8,7 @@ import { effectiveTimeZone } from "@/lib/time-zone";
 import { availableMinutesByDate, weekStartOf, type AvailabilityWindowInput } from "@/lib/allocation-model";
 import { calculateHabitStats, isHabitScheduled } from "@/lib/habit-stats";
 import { forecastGoalsForOwners } from "@/lib/goal-forecast-service";
+import { ownersTable, rowsPerOwner } from "@/lib/per-owner-rows";
 import { claim, setNextTimes, STALE_AFTER_MS } from "@/lib/digest-service";
 import {
   DEFAULT_ALERT_SETTINGS, evaluateProactive, inQuietHours, knownTriggers, MILESTONE_LOOKAHEAD_DAYS, nextAlertAt, selectAlerts,
@@ -60,15 +61,16 @@ export async function setAlertSettings(userId: string, input: AlertSettings, now
 // ---------------------------------------------------------------- the records, for a batch of users
 
 /**
- * Every user's ProactiveInput in a fixed number of queries, whatever the number of users: each read carries the
- * batch's user ids (`userId IN …`, the leading column of the index it uses) and is bounded per user, and each
- * user's input is assembled only from rows carrying that user's id.
+ * Every user's ProactiveInput in a fixed number of queries, whatever the number of users. Each read joins the
+ * batch's owners (a VALUES list carrying each user's own dates, so every user's rows are read on their own clock)
+ * on the leading `userId` column of the index it uses, and is capped per user (`rowsPerOwner`): one user with many
+ * rows can never crowd another user's rows out of the batch. Each user's input is assembled only from rows
+ * carrying that user's id.
  */
 export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<Map<string, ProactiveInput>> {
   const result = new Map<string, ProactiveInput>();
   if (owners.length === 0) return result;
   const userIds = owners.map(({ userId }) => userId);
-  const n = owners.length;
   const clocks = new Map(owners.map(({ userId, timeZone }) => {
     const today = localDateAt(timeZone, now);
     const weekStart = weekStartOf(today);
@@ -80,61 +82,80 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
       tomorrowTo: new Date(calendarRange(tomorrow, "day", timeZone).to),
     }];
   }));
-  const all = [...clocks.values()];
-  const minToday = all.reduce((min, c) => (c.today < min ? c.today : min), all[0].today);
-  const maxToday = all.reduce((max, c) => (c.today > max ? c.today : max), all[0].today);
-  const maxWeekEnd = all.reduce((max, c) => (c.weekEnd > max ? c.weekEnd : max), all[0].weekEnd);
-  const maxTomorrowTo = all.reduce((max, c) => (c.tomorrowTo > max ? c.tomorrowTo : max), all[0].tomorrowTo);
-  const day = (date: string) => new Date(`${date}T00:00:00.000Z`);
+  const o = ownersTable([...clocks.entries()].map(([userId, c]) => Prisma.sql`(
+    ${userId}, ${c.today}::date, ${c.weekEnd}::date, ${shiftLocalDate(c.today, MILESTONE_LOOKAHEAD_DAYS)}::date,
+    ${c.tomorrowTo.toISOString()}::timestamptz, ${shiftLocalDate(c.today, -HABIT_HISTORY_DAYS)}::date
+  )`), ["userId", "today", "weekEnd", "milestonesTo", "tomorrowTo", "historyFrom"]);
 
   const [goals, milestones, tasksThisWeek, overdueHigh, events, windows, habits] = await Promise.all([
-    // [userId, status, targetDate]-shaped reads: active goals with a target, nearest first.
-    prisma.goal.findMany({ where: { userId: { in: userIds }, status: "ACTIVE", targetDate: { not: null } }, select: { id: true, userId: true, title: true, targetDate: true }, orderBy: { targetDate: "asc" }, take: PER_USER.goals * n }),
-    // Pending milestones of the users' goals and projects ([goalId, status] / [projectId, status]).
-    prisma.goalMilestone.findMany({
-      where: {
-        status: "PENDING", targetDate: { gte: day(minToday), lte: day(shiftLocalDate(maxToday, MILESTONE_LOOKAHEAD_DAYS)) },
-        OR: [{ goal: { is: { userId: { in: userIds }, status: "ACTIVE" } } }, { project: { is: { userId: { in: userIds }, status: { not: "ARCHIVED" } } } }],
-      },
-      select: { id: true, title: true, targetDate: true, goal: { select: { id: true, userId: true, title: true } }, project: { select: { id: true, userId: true, name: true } } },
-      orderBy: { targetDate: "asc" }, take: PER_USER.milestones * n,
+    // [userId, targetDate]: active goals with a target, nearest first.
+    rowsPerOwner<{ id: string; userId: string; title: string; targetDate: Date }>({
+      select: Prisma.sql`t."id", t."userId", t."title", t."targetDate"`,
+      from: Prisma.sql`"Goal" t JOIN ${o} ON o."userId" = t."userId"`,
+      where: Prisma.sql`t."status" = 'ACTIVE' AND t."targetDate" IS NOT NULL`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."targetDate", t."id"`, limit: PER_USER.goals,
     }),
-    // [userId, status, dueDate]: open tasks due from today to Sunday.
-    prisma.task.findMany({
-      where: { userId: { in: userIds }, status: { in: ["TODO", "IN_PROGRESS"] }, dueDate: { gte: day(minToday), lte: day(maxWeekEnd) } },
-      select: { id: true, userId: true, title: true, dueDate: true, remainingDurationMinutes: true, estimatedDurationMinutes: true },
-      orderBy: { dueDate: "asc" }, take: PER_USER.tasks * n,
+    // Pending milestones of the users' active goals and open projects ([goalId, status] / [projectId, status]); a
+    // milestone has exactly one owner (CHECK), so the two branches never repeat a row.
+    rowsPerOwner<{ id: string; title: string; targetDate: Date; userId: string; ownerKind: "goal" | "project"; ownerId: string; ownerName: string }>({
+      select: Prisma.sql`m.*`,
+      from: Prisma.sql`(
+        SELECT t."id", t."title", t."targetDate", g."userId", 'goal' AS "ownerKind", g."id" AS "ownerId", g."title" AS "ownerName"
+        FROM "Goal" g JOIN ${o} ON o."userId" = g."userId" JOIN "GoalMilestone" t ON t."goalId" = g."id"
+        WHERE g."status" = 'ACTIVE' AND t."status" = 'PENDING' AND t."targetDate" BETWEEN o."today" AND o."milestonesTo"
+        UNION ALL
+        SELECT t."id", t."title", t."targetDate", p."userId", 'project' AS "ownerKind", p."id" AS "ownerId", p."name" AS "ownerName"
+        FROM "LifeProject" p JOIN ${o} ON o."userId" = p."userId" JOIN "GoalMilestone" t ON t."projectId" = p."id"
+        WHERE p."status" <> 'ARCHIVED' AND t."status" = 'PENDING' AND t."targetDate" BETWEEN o."today" AND o."milestonesTo"
+      ) m`,
+      where: Prisma.sql`TRUE`,
+      owner: Prisma.sql`m."userId"`, orderBy: Prisma.sql`m."targetDate", m."id"`, limit: PER_USER.milestones,
     }),
-    prisma.task.findMany({
-      where: { userId: { in: userIds }, status: { in: ["TODO", "IN_PROGRESS"] }, priority: "HIGH", dueDate: { lt: day(maxToday) } },
-      select: { id: true, userId: true, title: true, dueDate: true }, orderBy: { dueDate: "asc" }, take: PER_USER.overdue * n,
+    // [userId, status, dueDate]: open tasks due from the user's today to their Sunday.
+    rowsPerOwner<{ id: string; userId: string; title: string; dueDate: Date; remainingDurationMinutes: number | null; estimatedDurationMinutes: number | null }>({
+      select: Prisma.sql`t."id", t."userId", t."title", t."dueDate", t."remainingDurationMinutes", t."estimatedDurationMinutes"`,
+      from: Prisma.sql`"Task" t JOIN ${o} ON o."userId" = t."userId"`,
+      where: Prisma.sql`t."status" IN ('TODO', 'IN_PROGRESS') AND t."dueDate" BETWEEN o."today" AND o."weekEnd"`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."dueDate", t."id"`, limit: PER_USER.tasks,
     }),
-    // [userId, startAt, endAt]: entries from now to the end of tomorrow.
-    prisma.calendarEvent.findMany({
-      where: { userId: { in: userIds }, cancelledAt: null, startAt: { lt: maxTomorrowTo }, endAt: { gt: now } },
-      select: { id: true, userId: true, taskId: true, eventType: true, title: true, startAt: true, endAt: true },
-      orderBy: { startAt: "asc" }, take: PER_USER.events * n,
+    // Open HIGH-priority tasks due before the user's today, oldest first.
+    rowsPerOwner<{ id: string; userId: string; title: string; dueDate: Date }>({
+      select: Prisma.sql`t."id", t."userId", t."title", t."dueDate"`,
+      from: Prisma.sql`"Task" t JOIN ${o} ON o."userId" = t."userId"`,
+      where: Prisma.sql`t."status" IN ('TODO', 'IN_PROGRESS') AND t."priority" = 'HIGH' AND t."dueDate" < o."today"`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."dueDate", t."id"`, limit: PER_USER.overdue,
+    }),
+    // [userId, startAt, endAt]: entries from now to the end of the user's tomorrow.
+    rowsPerOwner<{ id: string; userId: string; taskId: string | null; eventType: "TASK_SESSION" | "COMMITMENT" | "UNAVAILABLE"; title: string; startAt: Date; endAt: Date }>({
+      select: Prisma.sql`t."id", t."userId", t."taskId", t."eventType"::text AS "eventType", t."title", t."startAt", t."endAt"`,
+      from: Prisma.sql`"CalendarEvent" t JOIN ${o} ON o."userId" = t."userId"`,
+      where: Prisma.sql`t."cancelledAt" IS NULL AND t."startAt" < o."tomorrowTo" AND t."endAt" > ${now.toISOString()}::timestamptz`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."startAt", t."id"`, limit: PER_USER.events,
     }),
     prisma.availabilityWindow.findMany({ where: { userId: { in: userIds }, active: true }, select: { userId: true, weekday: true, startTime: true, endTime: true, active: true } }),
-    // [userId, status]; check-ins of the last 60 days, enough for a streak of three.
-    prisma.habit.findMany({
-      where: { userId: { in: userIds }, status: "ACTIVE" },
-      select: { id: true, userId: true, title: true, frequency: true, weekdays: true, createdAt: true, checkIns: { where: { localDate: { gte: day(shiftLocalDate(minToday, -HABIT_HISTORY_DAYS)) } }, select: { localDate: true } } },
-      take: PER_USER.habits * n,
+    // [userId, status]; each habit's check-ins of the user's last 60 days ([habitId, localDate]), enough for a streak of three.
+    rowsPerOwner<{ id: string; userId: string; title: string; frequency: "DAILY" | "SELECTED_DAYS"; weekdays: number[]; createdAt: Date; checkInDates: Date[] }>({
+      select: Prisma.sql`t."id", t."userId", t."title", t."frequency"::text AS "frequency", t."weekdays", t."createdAt",
+        ARRAY(SELECT c."localDate" FROM "HabitCheckIn" c WHERE c."habitId" = t."id" AND c."localDate" >= o."historyFrom" ORDER BY c."localDate") AS "checkInDates"`,
+      from: Prisma.sql`"Habit" t JOIN ${o} ON o."userId" = t."userId"`,
+      where: Prisma.sql`t."status" = 'ACTIVE'`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."createdAt", t."id"`, limit: PER_USER.habits,
     }),
   ]);
+  const day = (date: string) => new Date(`${date}T00:00:00.000Z`);
 
   const windowsBy = groupBy(windows, (row) => row.userId);
   const goalsBy = groupBy(goals, (row) => row.userId);
   const forecasts = await forecastGoalsForOwners(owners.map(({ userId, timeZone }) => {
     const own = windowsBy.get(userId) ?? [];
-    return { userId, timeZone, goalIds: (goalsBy.get(userId) ?? []).slice(0, PER_USER.goals).map(({ id }) => id), windows: own.length ? own : null };
+    return { userId, timeZone, goalIds: (goalsBy.get(userId) ?? []).map(({ id }) => id), windows: own.length ? own : null };
   }), { now });
 
   const tasksBy = groupBy(tasksThisWeek, (row) => row.userId);
   const overdueBy = groupBy(overdueHigh, (row) => row.userId);
   const eventsBy = groupBy(events, (row) => row.userId);
   const habitsBy = groupBy(habits, (row) => row.userId);
+  const milestonesBy = groupBy(milestones, (row) => row.userId);
   const dateOf = (value: Date) => value.toISOString().slice(0, 10);
 
   for (const { userId } of owners) {
@@ -151,12 +172,10 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
         if (!forecast || !goal.targetDate) return [];
         return [{ id: goal.id, title: goal.title, targetDate: dateOf(goal.targetDate), forecast: { status: forecast.status, requiredPace: forecast.requiredPace, observedPace: forecast.observedPace, estimatedCompletion: forecast.estimatedCompletion, unit: forecast.progress.unit } }];
       }),
-      milestones: milestones.flatMap((milestone): ProactiveInput["milestones"] => {
-        if (!milestone.targetDate) return [];
-        if (milestone.project?.userId === userId) return [{ id: milestone.id, title: milestone.title, targetDate: dateOf(milestone.targetDate), owner: { kind: "project" as const, id: milestone.project.id, name: milestone.project.name } }];
-        if (milestone.goal?.userId === userId) return [{ id: milestone.id, title: milestone.title, targetDate: dateOf(milestone.targetDate), owner: { kind: "goal" as const, id: milestone.goal.id, name: milestone.goal.title } }];
-        return [];
-      }),
+      milestones: (milestonesBy.get(userId) ?? []).map((milestone) => ({
+        id: milestone.id, title: milestone.title, targetDate: dateOf(milestone.targetDate),
+        owner: { kind: milestone.ownerKind, id: milestone.ownerId, name: milestone.ownerName },
+      })),
       tasksThisWeek: (tasksBy.get(userId) ?? []).flatMap((task) => {
         const due = task.dueDate ? dateOf(task.dueDate) : null;
         if (!due || due < c.today || due > c.weekEnd) return [];
@@ -170,7 +189,7 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
       })),
       availableMinutes: minutes ? { tomorrow: minutes.get(c.tomorrow) ?? 0, restOfWeek: restOfWeek.reduce((sum, date) => sum + (minutes.get(date) ?? 0), 0) } : null,
       habits: (habitsBy.get(userId) ?? []).map((habit) => {
-        const checkInDates = habit.checkIns.map(({ localDate }) => dateOf(localDate));
+        const checkInDates = habit.checkInDates.map(dateOf);
         const stats = calculateHabitStats({ frequency: habit.frequency, weekdays: habit.weekdays, createdLocalDate: localDateAt(c.timeZone, habit.createdAt), today: c.today, checkInDates });
         return { id: habit.id, title: habit.title, scheduledToday: isHabitScheduled(habit.frequency, habit.weekdays, c.today), doneToday: checkInDates.includes(c.today), currentStreak: stats.currentStreak };
       }),

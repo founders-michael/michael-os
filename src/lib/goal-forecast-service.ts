@@ -1,6 +1,8 @@
 import "server-only";
 
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { rowsPerOwner } from "@/lib/per-owner-rows";
 import { localDateAt } from "@/lib/calendar-date";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { getAvailability } from "@/lib/calendar-service";
@@ -58,31 +60,57 @@ export async function forecastGoalsForOwners(owners: ForecastOwner[], options: {
     const today = localDateAt(owner.timeZone, now);
     return [owner.userId, { today, weekStart: weekStartOf(today) }];
   }));
-  const scale = scoped.length;
+  const weekStarts = [...new Set([...clocks.values()].map(({ weekStart }) => weekStart))].map((weekStart) => new Date(`${weekStart}T00:00:00.000Z`));
+  const inUsers = Prisma.join(userIds);
+  const inGoals = Prisma.join(ids);
+  // The owners' open projects of these goals ([userId, goalId]), as a subquery so no id list grows with the batch.
+  const ownProjects = Prisma.sql`SELECT p."id" FROM "LifeProject" p WHERE p."userId" IN (${inUsers}) AND p."goalId" IN (${inGoals}) AND p."status" <> 'ARCHIVED'`;
 
-  const [goals, projects, links] = await Promise.all([
+  // Every capped read is capped per owner (rowsPerOwner): in a batch, one user with many records never pushes
+  // another user's tasks or milestones out of their forecast.
+  const [goals, projects, links, milestones, tasks, allocations] = await Promise.all([
     prisma.goal.findMany({ where: { userId: { in: userIds }, id: { in: ids } }, select: { id: true, userId: true, createdAt: true, targetDate: true, progress: true, status: true } }),
-    prisma.lifeProject.findMany({ where: { userId: { in: userIds }, goalId: { in: ids }, status: { not: "ARCHIVED" } }, select: { id: true, userId: true, goalId: true }, take: MAX_PROJECTS * scale }),
-    prisma.entityRelationship.findMany({ where: { userId: { in: userIds }, kind: "TASK_SUPPORTS_GOAL", goalId: { in: ids } }, select: { userId: true, taskId: true, goalId: true }, take: MAX_TASKS * scale }),
+    rowsPerOwner<{ id: string; userId: string; goalId: string }>({
+      select: Prisma.sql`t."id", t."userId", t."goalId"`, from: Prisma.sql`"LifeProject" t`,
+      where: Prisma.sql`t."userId" IN (${inUsers}) AND t."goalId" IN (${inGoals}) AND t."status" <> 'ARCHIVED'`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."id"`, limit: MAX_PROJECTS,
+    }),
+    rowsPerOwner<{ userId: string; taskId: string | null; goalId: string | null }>({
+      select: Prisma.sql`t."userId", t."taskId", t."goalId"`, from: Prisma.sql`"EntityRelationship" t`,
+      where: Prisma.sql`t."userId" IN (${inUsers}) AND t."kind" = 'TASK_SUPPORTS_GOAL' AND t."goalId" IN (${inGoals})`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."id"`, limit: MAX_TASKS,
+    }),
+    // The goals' own milestones ([goalId, status]) and their projects' ([projectId, status]); one owner each (CHECK).
+    rowsPerOwner<{ goalId: string | null; projectId: string | null; status: string; completedAt: Date | null; createdAt: Date; targetDate: Date | null; userId: string }>({
+      select: Prisma.sql`m."goalId", m."projectId", m."status", m."completedAt", m."createdAt", m."targetDate", m."userId"`,
+      from: Prisma.sql`(
+        SELECT t."id", t."goalId", t."projectId", t."status"::text AS "status", t."completedAt", t."createdAt", t."targetDate", g."userId"
+        FROM "GoalMilestone" t JOIN "Goal" g ON g."id" = t."goalId"
+        WHERE g."userId" IN (${inUsers}) AND g."id" IN (${inGoals})
+        UNION ALL
+        SELECT t."id", t."goalId", t."projectId", t."status"::text AS "status", t."completedAt", t."createdAt", t."targetDate", p."userId"
+        FROM "GoalMilestone" t JOIN "LifeProject" p ON p."id" = t."projectId"
+        WHERE p."userId" IN (${inUsers}) AND p."goalId" IN (${inGoals}) AND p."status" <> 'ARCHIVED'
+      ) m`,
+      where: Prisma.sql`TRUE`,
+      owner: Prisma.sql`m."userId"`, orderBy: Prisma.sql`m."createdAt" DESC, m."id"`, limit: MAX_MILESTONES,
+    }),
+    // Tasks linked to the goals (TASK_SUPPORTS_GOAL, [userId, goalId]) or in their projects ([userId, projectId]).
+    rowsPerOwner<{ id: string; userId: string; projectId: string | null; status: string; completedAt: Date | null; createdAt: Date; remainingDurationMinutes: number | null; estimatedDurationMinutes: number | null }>({
+      select: Prisma.sql`t."id", t."userId", t."projectId", t."status"::text AS "status", t."completedAt", t."createdAt", t."remainingDurationMinutes", t."estimatedDurationMinutes"`,
+      from: Prisma.sql`"Task" t`,
+      where: Prisma.sql`t."userId" IN (${inUsers}) AND (
+        t."id" IN (SELECT r."taskId" FROM "EntityRelationship" r WHERE r."userId" IN (${inUsers}) AND r."kind" = 'TASK_SUPPORTS_GOAL' AND r."goalId" IN (${inGoals}))
+        OR t."projectId" IN (${ownProjects})
+      )`,
+      owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."createdAt" DESC, t."id"`, limit: MAX_TASKS,
+    }),
+    prisma.weeklyAllocation.findMany({
+      where: { userId: { in: userIds }, weekStart: { in: weekStarts }, project: { is: { goalId: { in: ids }, status: { not: "ARCHIVED" } } } },
+      select: { userId: true, weekStart: true, projectId: true, minutes: true },
+    }),
   ]);
   if (goals.length === 0) return result;
-  const projectIds = projects.map(({ id }) => id);
-  const linkedTaskIds = [...new Set(links.flatMap(({ taskId }) => (taskId ? [taskId] : [])))];
-  const weekStarts = [...new Set([...clocks.values()].map(({ weekStart }) => weekStart))].map((weekStart) => new Date(`${weekStart}T00:00:00.000Z`));
-
-  const [milestones, tasks, allocations] = await Promise.all([
-    prisma.goalMilestone.findMany({
-      where: { OR: [{ goalId: { in: goals.map(({ id }) => id) }, goal: { is: { userId: { in: userIds } } } }, ...(projectIds.length ? [{ projectId: { in: projectIds }, project: { is: { userId: { in: userIds } } } }] : [])] },
-      select: { goalId: true, projectId: true, status: true, completedAt: true, createdAt: true, targetDate: true },
-      take: MAX_MILESTONES * scale,
-    }),
-    linkedTaskIds.length || projectIds.length ? prisma.task.findMany({
-      where: { userId: { in: userIds }, OR: [...(linkedTaskIds.length ? [{ id: { in: linkedTaskIds } }] : []), ...(projectIds.length ? [{ projectId: { in: projectIds } }] : [])] },
-      select: { id: true, userId: true, projectId: true, status: true, completedAt: true, createdAt: true, remainingDurationMinutes: true, estimatedDurationMinutes: true },
-      take: MAX_TASKS * scale,
-    }) : [],
-    projectIds.length ? prisma.weeklyAllocation.findMany({ where: { userId: { in: userIds }, weekStart: { in: weekStarts }, projectId: { in: projectIds } }, select: { userId: true, weekStart: true, projectId: true, minutes: true } }) : [],
-  ]);
 
   for (const owner of scoped) {
     const { today, weekStart } = clocks.get(owner.userId)!;
@@ -90,8 +118,8 @@ export async function forecastGoalsForOwners(owners: ForecastOwner[], options: {
     const requested = new Set(owner.goalIds);
     const ownGoals = goals.filter((goal) => goal.userId === owner.userId && requested.has(goal.id));
     if (ownGoals.length === 0) continue;
-    const ownProjects = projects.filter((project) => project.userId === owner.userId);
-    const projectGoal = new Map(ownProjects.map(({ id, goalId }) => [id, goalId!]));
+    const ownerProjects = projects.filter((project) => project.userId === owner.userId);
+    const projectGoal = new Map(ownerProjects.map(({ id, goalId }) => [id, goalId]));
     const linkedGoals = new Map<string, Set<string>>();
     for (const { userId, taskId, goalId } of links) if (userId === owner.userId && taskId && goalId) linkedGoals.set(taskId, (linkedGoals.get(taskId) ?? new Set()).add(goalId));
     const ownTasks = tasks.filter((task) => task.userId === owner.userId);
@@ -102,8 +130,8 @@ export async function forecastGoalsForOwners(owners: ForecastOwner[], options: {
 
     for (const goal of ownGoals) {
       const goalTasks = ownTasks.filter((task) => linkedGoals.get(task.id)?.has(goal.id) || (task.projectId && projectGoal.get(task.projectId) === goal.id));
-      const goalMilestones = milestones.filter((milestone) => milestone.goalId === goal.id || (milestone.projectId && projectGoal.get(milestone.projectId) === goal.id));
-      const goalProjectIds = new Set(ownProjects.filter((project) => project.goalId === goal.id).map(({ id }) => id));
+      const goalMilestones = milestones.filter((milestone) => milestone.userId === owner.userId && (milestone.goalId === goal.id || (milestone.projectId && projectGoal.get(milestone.projectId) === goal.id)));
+      const goalProjectIds = new Set(ownerProjects.filter((project) => project.goalId === goal.id).map(({ id }) => id));
       const goalAllocations = ownAllocations.filter((row) => goalProjectIds.has(row.projectId));
       const forecast = forecastGoal({
         today,

@@ -319,6 +319,20 @@ async function alerts({ a, b }: Accounts) {
   assert(bAlerts.length === 1 && bAlerts[0].body?.includes("B's overdue bill") && !bAlerts.some((row) => row.body?.includes("passport")), "B's own alert was not delivered, or carried A's records.");
   const off = await call("/api/alerts/settings", "PUT", b.cookie, { enabled: false, time: "18:00", muted: [], inApp: true });
   assert(off.json.next === null && (await prisma.digestSchedule.findUniqueOrThrow({ where: { userId: b.id } })).nextAlertsAt === null, "Turning alerts off left one scheduled.");
+
+  // One busy user never crowds another out of the batch: A has 500 entries tomorrow, all before B's one session.
+  // With a cap shared by the batch, B's session fell off the end and B was told tomorrow was unplanned.
+  const tomorrowAt = (clock: string) => new Date(`${localDate(1)}T${clock}:00+05:30`);
+  await prisma.calendarEvent.createMany({ data: Array.from({ length: 500 }, (_, index) => ({
+    userId: a.id, title: `Busy ${index}`, eventType: "COMMITMENT" as const, schedulingMode: "FIXED" as const, startAt: tomorrowAt("00:30"), endAt: tomorrowAt("00:45"), timeZone: ZONE,
+  })) });
+  const bTomorrow = (await call("/api/tasks", "POST", b.cookie, { title: "B's planned task", dueDate: localDate(1) })).json.task as Json;
+  await prisma.calendarEvent.create({ data: { userId: b.id, taskId: String(bTomorrow.id), title: "B's planned task", eventType: "TASK_SESSION", schedulingMode: "FLEXIBLE", startAt: tomorrowAt("22:00"), endAt: tomorrowAt("22:30"), timeZone: ZONE } });
+  assert((await call("/api/alerts/settings", "PUT", b.cookie, { enabled: true, time: "18:00", muted: all.filter((trigger) => trigger !== "NO_PLAN_TOMORROW"), inApp: true })).status === 200, "B's settings failed.");
+  const due = new Date(Date.now() - 60_000);
+  await prisma.digestSchedule.updateMany({ where: { userId: { in: [a.id, b.id] } }, data: { nextAlertsAt: due } });
+  await runJob();
+  assert(await prisma.notification.count({ where: { userId: b.id, kind: "PROACTIVE_ALERT" } }) === 1, "Another user's calendar crowded B's planned session out of the batch.");
 }
 
 async function accountDeletion() {
