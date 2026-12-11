@@ -239,6 +239,15 @@ async function captureInbox({ a, b }: Accounts) {
   assert((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "keep" })).status === 409, "A kept note was kept twice.");
   assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "dismiss" })).json.capture as Json).status === "DISMISSED", "Dismissing failed.");
   assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" })).json.capture as Json).status === "NEW", "Restoring an uninterpreted capture did not return it as NEW.");
+  // A restore is bound by the inbox limit like a new capture: a full inbox refuses it, and the capture stays dismissed.
+  assert((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "dismiss" })).status === 200, "Dismissing again failed.");
+  const open = await prisma.captureItem.count({ where: { userId: a.id, status: { in: ["NEW", "INTERPRETED", "NEEDS_INPUT", "FAILED"] } } });
+  await prisma.captureItem.createMany({ data: Array.from({ length: Math.max(0, 500 - open) }, (_, index) => ({ userId: a.id, text: `Inbox filler ${index}` })) });
+  const full = await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" });
+  assert(full.status === 409 && full.json.code === "INBOX_FULL", `Restoring into a full inbox answered ${full.status}.`);
+  assert((await prisma.captureItem.findUniqueOrThrow({ where: { id: String(idea.id) } })).status === "DISMISSED", "A refused restore moved the capture.");
+  await prisma.captureItem.deleteMany({ where: { userId: a.id, text: { startsWith: "Inbox filler " } } });
+  assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" })).json.capture as Json).status === "NEW", "Restoring with room did not work.");
   assert((await call(`/api/captures/${reminder.id}/status`, "POST", a.cookie, { action: "dismiss" })).status === 409, "A converted capture was dismissed.");
   assert((await call(`/api/captures/${idea.id}`, "DELETE", a.cookie)).status === 204, "Deleting a capture failed.");
   assert((await prisma.captureItem.count({ where: { id: String(idea.id) } })) === 0, "The deleted capture is still stored.");
