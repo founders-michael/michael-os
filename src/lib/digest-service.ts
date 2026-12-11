@@ -233,7 +233,12 @@ export async function ensureDigestSchedule(userId: string) {
   await prisma.digestSchedule.upsert({ where: { userId }, create: { userId }, update: {} });
 }
 
-/** The user's clock changed: forget the stored send times so the next job run recomputes them. */
+/**
+ * The user's clock or routine changed: forget every stored send time so the next job run recomputes it on the new
+ * clock (each job's heal pass picks up a null time — habit nudges, goal check-ins, accountability check-ins and
+ * proactive alerts, whose time also moves out of the sleep hours). A time left behind would fire at the old zone's
+ * hour: an 8:00 London check-in would arrive at 03:00 in New York.
+ */
 export async function resetDigestTimes(userId: string) {
-  await prisma.digestSchedule.updateMany({ where: { userId }, data: { nextHabitsAt: null, nextGoalsAt: null } });
+  await prisma.digestSchedule.updateMany({ where: { userId }, data: { nextHabitsAt: null, nextGoalsAt: null, nextCheckInAt: null, nextAlertsAt: null } });
 }

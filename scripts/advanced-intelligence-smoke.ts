@@ -266,6 +266,17 @@ async function checkIns({ a, b }: Accounts) {
   assert(await prisma.notification.count({ where: { userId: a.id, kind: "CHECK_IN" } }) === 1, "A rerun delivered the check-in twice.");
   assert(await prisma.notification.count({ where: { userId: b.id, kind: "CHECK_IN" } }) === 0, "B got a check-in with the bell switched off.");
   assert((await prisma.digestSchedule.findUniqueOrThrow({ where: { userId: a.id } })).nextCheckInAt! > new Date(), "The job did not schedule A's next check-in.");
+  // A new clock: every stored send time is forgotten and recomputed on it, so the check-in still comes at 20:30 local.
+  const NEW_ZONE = "America/New_York";
+  const routine = { timeZone: NEW_ZONE, locationLabel: null, wakeUpTime: "06:30", bedtime: "22:30", workStartTime: "09:30", workEndTime: "18:00", workDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"], priorities: ["Health"], focusSessionMinutes: 50, breakDurationMinutes: 10, planningStyle: "BALANCED" };
+  assert((await call("/api/profile/routine", "PATCH", a.cookie, routine)).status === 200, "Moving A to a new time zone failed.");
+  const moved = await prisma.digestSchedule.findUniqueOrThrow({ where: { userId: a.id } });
+  assert(moved.nextCheckInAt === null && moved.nextAlertsAt === null, "A time-zone change kept send times computed on the old clock.");
+  await runJob();
+  const recomputed = (await prisma.digestSchedule.findUniqueOrThrow({ where: { userId: a.id } })).nextCheckInAt;
+  const clockIn = (at: Date, zone: string) => new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at);
+  assert(recomputed && clockIn(recomputed, NEW_ZONE) === "20:30", `A's next check-in is ${recomputed ? clockIn(recomputed, NEW_ZONE) : "unset"} in the new zone, not 20:30.`);
+  await call("/api/profile/routine", "PATCH", a.cookie, { ...routine, timeZone: ZONE });
   assert((await call("/api/check-ins/settings", "PUT", a.cookie, { ...daily, mode: "OFF" })).json.next === null && (await prisma.digestSchedule.findUniqueOrThrow({ where: { userId: a.id } })).nextCheckInAt === null, "Turning check-ins off left one scheduled.");
 }
 
