@@ -699,6 +699,6 @@ an unverified database · claiming an untested phase is done.
 
 | Rule | Violation |
 | --- | --- |
-| 4 | Default isolation instead of Serializable: `task-service.ts:136`, `:218`, `:308`; `goal-service.ts:103`, `:142`, `:154`; `habit-service.ts:109`; `calendar-service.ts:163`, `:219`; `daily-review-service.ts:195` |
+| 4 | Default isolation instead of Serializable: `task-service.ts:254` (update), `:346` (skip); `goal-service.ts:131` (update); `habit-service.ts:119` (update); `calendar-service.ts:173`, `:229`; `daily-review-service.ts:197` |
 | 5 | GET returns private data without the envelope: `api/organizations/[organizationId]/route.ts`, `.../members/route.ts:11`, `.../policy/route.ts`, `.../invitations/route.ts` |
 | 8 | `task-service.ts:332` `deleteTask` hard-deletes, cascading away `TaskStatusHistory`, `PersonalTaskPlanHistory` and calendar events; `WorkTask` uses `archivedAt` instead |

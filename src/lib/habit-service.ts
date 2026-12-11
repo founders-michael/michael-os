@@ -3,6 +3,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { HabitFrequency, HabitStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import { localDateAt } from "@/lib/task-service";
 import { calculateHabitStats, isHabitScheduled, shiftLocalDate } from "@/lib/habit-stats";
 import { HABIT_LIST_LIMIT_MAX, type CheckInCreateInput, type HabitCreateInput, type HabitListOptions, type HabitUpdateInput } from "@/lib/habit-validation";
@@ -109,7 +110,7 @@ export async function afterHabitCreated(userId: string, habitId: string) {
 }
 
 export async function createHabit(userId: string, input: HabitCreateInput) {
-  const habit = await prisma.$transaction((tx) => createHabitWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
+  const habit = await serializableTransaction((tx) => createHabitWithin(tx, userId, input));
   await invalidateHabitCache(userId, habit.id);
   return habit;
 }
