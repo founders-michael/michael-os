@@ -38,6 +38,12 @@ describe("proactive alerts — triggers", () => {
     assert.deepEqual(triggers(input({ tasksThisWeek: due, plannedTaskIds: ["t1"] })), []);
   });
 
+  it("checks tomorrow's plan on a Sunday too, without counting Monday's tasks in this week", () => {
+    const sunday = input({ today: "2026-12-13", weekStart: "2026-12-07", weekEnd: "2026-12-13", availableMinutes: { tomorrow: 480, restOfWeek: 60 } });
+    const monday = [{ id: "t1", title: "Send invoice", dueDate: "2026-12-14", remainingMinutes: 120 }];
+    assert.deepEqual(triggers({ ...sunday, tasksThisWeek: monday }), ["NO_PLAN_TOMORROW"], "Monday's two hours are not this week's overload");
+  });
+
   it("flags tomorrow when its estimates exceed tomorrow's availability, even if planned", () => {
     const due = [{ id: "t1", title: "A", dueDate: "2026-12-10", remainingMinutes: 300 }, { id: "t2", title: "B", dueDate: "2026-12-10", remainingMinutes: 120 }];
     const [alert] = evaluateProactive(input({ tasksThisWeek: due, plannedTaskIds: ["t1", "t2"], availableMinutes: { tomorrow: 240, restOfWeek: 2_000 } }));

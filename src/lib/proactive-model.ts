@@ -99,7 +99,7 @@ export type ProactiveInput = {
   }>;
   /** Pending milestones whose target date is today or in the next MILESTONE_LOOKAHEAD_DAYS days. */
   milestones: Array<{ id: string; title: string; targetDate: string; owner: { kind: "goal" | "project"; id: string; name: string } }>;
-  /** Open tasks due from today to Sunday. */
+  /** Open tasks due from today to Sunday, and tomorrow's too on a Sunday (tomorrow is then next week's Monday). */
   tasksThisWeek: Array<{ id: string; title: string; dueDate: string; remainingMinutes: number | null }>;
   /** Open HIGH-priority tasks due before today, oldest first. */
   overdueHigh: Array<{ id: string; title: string; dueDate: string }>;
@@ -230,12 +230,14 @@ function overdue(input: ProactiveInput): ProactiveAlert | null {
 }
 
 function week(input: ProactiveInput): ProactiveAlert | null {
-  if (!input.availableMinutes || input.tasksThisWeek.length === 0) return null;
-  const estimated = input.tasksThisWeek.filter((task) => task.remainingMinutes !== null);
+  // On a Sunday the input also carries Monday's tasks (for tomorrow's plan); they belong to next week.
+  const tasks = input.tasksThisWeek.filter((task) => task.dueDate <= input.weekEnd);
+  if (!input.availableMinutes || tasks.length === 0) return null;
+  const estimated = tasks.filter((task) => task.remainingMinutes !== null);
   const needed = estimated.reduce((sum, task) => sum + (task.remainingMinutes ?? 0), 0);
   const available = input.availableMinutes.restOfWeek;
   if (needed <= available) return null;
-  const unestimated = input.tasksThisWeek.length - estimated.length;
+  const unestimated = tasks.length - estimated.length;
   return {
     trigger: "WEEK_OVERLOADED",
     key: alertDedupeKey("WEEK_OVERLOADED", "week", input.weekStart),

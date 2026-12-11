@@ -75,17 +75,19 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
     const today = localDateAt(timeZone, now);
     const weekStart = weekStartOf(today);
     const tomorrow = shiftLocalDate(today, 1);
+    const weekEnd = shiftLocalDate(weekStart, 6);
     return [userId, {
-      timeZone, today, tomorrow, weekStart, weekEnd: shiftLocalDate(weekStart, 6),
+      // Tasks are read to Sunday, or to tomorrow when today is Sunday, so tomorrow's plan is checked every day.
+      timeZone, today, tomorrow, weekStart, weekEnd, tasksTo: tomorrow > weekEnd ? tomorrow : weekEnd,
       clock: dateTimeInZone(now.toISOString(), timeZone).slice(-5),
       tomorrowFrom: new Date(calendarRange(tomorrow, "day", timeZone).from),
       tomorrowTo: new Date(calendarRange(tomorrow, "day", timeZone).to),
     }];
   }));
   const o = ownersTable([...clocks.entries()].map(([userId, c]) => Prisma.sql`(
-    ${userId}, ${c.today}::date, ${c.weekEnd}::date, ${shiftLocalDate(c.today, MILESTONE_LOOKAHEAD_DAYS)}::date,
+    ${userId}, ${c.today}::date, ${c.tasksTo}::date, ${shiftLocalDate(c.today, MILESTONE_LOOKAHEAD_DAYS)}::date,
     ${c.tomorrowTo.toISOString()}::timestamptz, ${shiftLocalDate(c.today, -HABIT_HISTORY_DAYS)}::date
-  )`), ["userId", "today", "weekEnd", "milestonesTo", "tomorrowTo", "historyFrom"]);
+  )`), ["userId", "today", "tasksTo", "milestonesTo", "tomorrowTo", "historyFrom"]);
 
   const [goals, milestones, tasksThisWeek, overdueHigh, events, windows, habits] = await Promise.all([
     // [userId, targetDate]: active goals with a target, nearest first.
@@ -111,11 +113,11 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
       where: Prisma.sql`TRUE`,
       owner: Prisma.sql`m."userId"`, orderBy: Prisma.sql`m."targetDate", m."id"`, limit: PER_USER.milestones,
     }),
-    // [userId, status, dueDate]: open tasks due from the user's today to their Sunday.
+    // [userId, status, dueDate]: open tasks due from the user's today to their Sunday (or tomorrow, on a Sunday).
     rowsPerOwner<{ id: string; userId: string; title: string; dueDate: Date; remainingDurationMinutes: number | null; estimatedDurationMinutes: number | null }>({
       select: Prisma.sql`t."id", t."userId", t."title", t."dueDate", t."remainingDurationMinutes", t."estimatedDurationMinutes"`,
       from: Prisma.sql`"Task" t JOIN ${o} ON o."userId" = t."userId"`,
-      where: Prisma.sql`t."status" IN ('TODO', 'IN_PROGRESS') AND t."dueDate" BETWEEN o."today" AND o."weekEnd"`,
+      where: Prisma.sql`t."status" IN ('TODO', 'IN_PROGRESS') AND t."dueDate" BETWEEN o."today" AND o."tasksTo"`,
       owner: Prisma.sql`t."userId"`, orderBy: Prisma.sql`t."dueDate", t."id"`, limit: PER_USER.tasks,
     }),
     // Open HIGH-priority tasks due before the user's today, oldest first.
@@ -178,7 +180,7 @@ export async function loadProactiveInputs(owners: Owner[], now: Date): Promise<M
       })),
       tasksThisWeek: (tasksBy.get(userId) ?? []).flatMap((task) => {
         const due = task.dueDate ? dateOf(task.dueDate) : null;
-        if (!due || due < c.today || due > c.weekEnd) return [];
+        if (!due || due < c.today || due > c.tasksTo) return [];
         return [{ id: task.id, title: task.title, dueDate: due, remainingMinutes: task.remainingDurationMinutes ?? task.estimatedDurationMinutes ?? null }];
       }),
       overdueHigh: (overdueBy.get(userId) ?? []).flatMap((task) => (task.dueDate && dateOf(task.dueDate) < c.today ? [{ id: task.id, title: task.title, dueDate: dateOf(task.dueDate) }] : [])),
