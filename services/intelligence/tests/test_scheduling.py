@@ -38,6 +38,33 @@ def test_the_user_may_be_quoted():
     assert check_time_containment("You said you finish work at 6:30 PM.", ["I finish work at 6:30 PM", "2026-12-08"]).contained
 
 
+@pytest.mark.parametrize(("source", "reply"), [
+    ("Remind me about the dentist at 9 tomorrow", "Your dentist reminder would be at 9:00 AM."),
+    ("I usually go to bed around 11", "You go to bed around 11:00 PM."),
+    ("Keep my mornings free from 9 to 11", "Your mornings stay free from 9:00 to 11:00."),
+    ("Block between 2 and 4 for calls", "Calls from 2:00 PM to 4:00 PM."),
+    ("Lunch is at 1 o'clock", "Lunch at 1:00 PM."),
+    ({"tasks": [{"title": "Gym at 7"}]}, "Your gym task says 7:00."),
+])
+def test_a_bare_hour_given_as_a_time_is_a_source(source, reply):
+    # "at 9" is how people say a time; repeating it with minutes is not inventing one.
+    assert check_time_containment(reply, [source]).contained, reply
+
+
+def test_a_bare_number_is_not_a_stated_hour():
+    for source in ["I have 3 tasks left", "Steps went up by 5% this week", "Round it to 9.5 hours"]:
+        assert not check_time_containment("Start at 9:00 AM.", [source]).contained, source
+    # And a stated hour allows that hour only.
+    assert check_time_containment("Start at 10:00 AM.", ["Remind me at 9"]).invented == ["10:00 AM"]
+
+
+def test_a_duration_written_like_a_time_is_not_a_clock_time():
+    for reply in ["Budget 1:30 hours for the essay.", "Each session is 0:45 min.", "That takes 2:00 h in total."]:
+        assert check_time_containment(reply, []).contained, reply
+    # A real time beside it is still checked.
+    assert check_time_containment("Budget 1:30 hours, starting at 4:00 PM.", []).invented == ["4:00 PM"]
+
+
 # --- which requests plan the user's time, and for which dates --------------------------------------
 
 @pytest.mark.parametrize(("message", "dates"), [

@@ -15,7 +15,7 @@ import { localDateAt, localDayStartIso, shiftLocalDate } from "@/lib/calendar-da
 import { DomainError } from "@/lib/domain-error";
 import {
   ALLOCATION_MONTHS_AHEAD, availableMinutesByDate, monthDates, monthStartOf, monthsBetween, proposeMonthlyAllocation,
-  proposeWeeklyAllocation, remainingWeeklyBudgets, weekDates, weekStartOf,
+  plannerTaskBudgets, proposeWeeklyAllocation, weekDates, weekStartOf,
 } from "@/lib/allocation-model";
 import type { AllocationInput } from "@/lib/allocation-validation";
 import { userClock } from "@/lib/life-api";
@@ -30,6 +30,8 @@ const WEEKS_AHEAD = 8;
 const SESSION_LIMIT = 2000;
 /** The planner takes at most a week of minutes per budget. */
 const PLANNER_BUDGET_MAX = 10_080;
+/** The planner accepts at most this many budgets in one request (taskBudgets max_length). */
+const PLANNER_BUDGET_COUNT_MAX = 100;
 
 const dateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
 const iso = (value: Date) => value.toISOString().slice(0, 10);
@@ -181,23 +183,26 @@ export async function saveWeekPlan(userId: string, weekStart: string, allocation
 
 /**
  * The planner's task budgets for a plan from `fromDate` to `toDate` (§10.6, an additive request field): for each project
- * with a saved weekly allocation in the weeks the plan touches, its tasks may take at most what is left of it. Projects
- * without one, and tasks in no project, are not limited. Ids are the request's own: `budget-1`, `budget-2`, ...
+ * with a saved weekly allocation in a week the plan touches, its tasks may take at most what is left of that week's,
+ * held to that week when the plan spans two (plannerTaskBudgets). Projects without one, and tasks in no project, are
+ * not limited. Ids are the request's own: `budget-1`, `budget-2`, ...
  */
 export async function weeklyTaskBudgets(userId: string, fromDate: string, toDate: string, timeZone: string, tasks: Array<{ id: string; projectId: string | null }>, now: Date) {
-  const weeks: string[] = [];
+  const weekStarts: string[] = [];
   for (let date = fromDate; date <= toDate; date = shiftLocalDate(date, 1)) {
     const week = weekStartOf(date);
-    if (!weeks.includes(week)) weeks.push(week);
+    if (!weekStarts.includes(week)) weekStarts.push(week);
   }
-  const rows = await prisma.weeklyAllocation.findMany({ where: { userId, weekStart: { in: weeks.map(dateOnly) } }, select: { projectId: true, minutes: true }, take: 200 });
+  const rows = await prisma.weeklyAllocation.findMany({ where: { userId, weekStart: { in: weekStarts.map(dateOnly) } }, select: { projectId: true, weekStart: true, minutes: true }, take: 200 });
   if (!rows.length) return [];
+  const weeks = weekStarts.map((weekStart) => ({ weekStart, from: localDayStartIso(weekStart, timeZone), to: localDayStartIso(shiftLocalDate(weekStart, 7), timeZone) }));
   const projectIds = [...new Set(rows.map((row) => row.projectId))];
-  const used = sumByProject(await usedSessions(userId, projectIds, localDayStartIso(weeks[0], timeZone), localDayStartIso(shiftLocalDate(weeks.at(-1)!, 7), timeZone), now));
-  return [...remainingWeeklyBudgets(rows, used).entries()]
-    .map(([projectId, minutes]) => ({ taskIds: tasks.filter((task) => task.projectId === projectId).map((task) => task.id), maxMinutes: Math.min(minutes, PLANNER_BUDGET_MAX) }))
-    .filter((budget) => budget.taskIds.length > 0)
-    .map((budget, index) => ({ id: `budget-${index + 1}`, ...budget }));
+  const sessions = await usedSessions(userId, projectIds, weeks[0]!.from, weeks.at(-1)!.to, now);
+  return plannerTaskBudgets({
+    weeks, sessions, tasks,
+    allocations: rows.map((row) => ({ projectId: row.projectId, weekStart: row.weekStart.toISOString().slice(0, 10), minutes: row.minutes })),
+    maxMinutes: PLANNER_BUDGET_MAX, maxBudgets: PLANNER_BUDGET_COUNT_MAX,
+  });
 }
 
 export type MonthPlanDto = Awaited<ReturnType<typeof getMonthPlan>>;

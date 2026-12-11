@@ -37,6 +37,8 @@ import { effectiveTimeZone } from "@/lib/time-zone";
 import { PERSONAL_CONTEXT_SECTIONS } from "@/lib/personal-context-model";
 import { getAssistantPersonalContext } from "@/lib/personal-context-service";
 import toolDeclarationFile from "../../../shared/ai/tool-declarations.json";
+import { getGoalForecasts } from "@/lib/goal-forecast-service";
+import { forecastForModel } from "@/lib/goal-forecast-model";
 
 const taskInput = z.object({ view: z.enum(["pending", "overdue", "completed", "all"]).optional() }).strict();
 const goalInput = z.object({ status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional() }).strict();
@@ -44,7 +46,10 @@ const habitInput = z.object({}).strict();
 const calendarInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).strict();
 const planningInput = z.object({ fromDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), toDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
 const reviewInput = z.object({ reviewDate: dailyReviewDateSchema.optional() }).strict();
-const contextInput = z.object({ sections: z.array(z.enum(PERSONAL_CONTEXT_SECTIONS)).min(1).max(PERSONAL_CONTEXT_SECTIONS.length).optional() }).strict();
+const contextInput = z.object({
+  sections: z.array(z.enum(PERSONAL_CONTEXT_SECTIONS)).min(1).max(PERSONAL_CONTEXT_SECTIONS.length).optional(),
+  about: z.string().trim().max(200).nullish(),
+}).strict();
 // Draft tool inputs are deliberately permissive about completeness: the model
 // passes whatever the user actually said, and the server decides what is still
 // missing. They are strict about shape so an unknown field is a tool error
@@ -55,6 +60,9 @@ const draftTaskInput = z.object({
   priority: z.string().trim().max(40).optional(),
   dueDate: z.string().trim().max(40).optional(),
   estimatedDurationMinutes: z.union([z.number(), z.string().trim().max(20)]).optional(),
+  repeat: z.string().trim().max(40).optional(),
+  reminderDate: z.string().trim().max(40).optional(),
+  reminderTime: z.string().trim().max(20).optional(),
 }).strict();
 const draftGoalInput = z.object({
   title: z.string().trim().max(400).optional(),
@@ -191,7 +199,11 @@ const lifestyleTools: ToolDefinition[] = [
       await verifyLifestyleContext(context.userId);
       const args = goalInput.parse(raw);
       const data = await listGoals(context.userId, { status: args.status, sort: "targetDate", limit: 12 });
-      return { goals: data.goals.slice(0, 12).map(({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount }) => ({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount })) };
+      const goals = data.goals.slice(0, 12);
+      // PR 3, Feature A: each active goal's deterministic forecast, so Michael explains figures it was given and
+      // never estimates a pace or a date himself (figure containment holds him to these).
+      const forecasts = await getGoalForecasts(context.userId, goals.filter((goal) => goal.status === "ACTIVE").map(({ id }) => id));
+      return { goals: goals.map(({ id, title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount }) => ({ title, description, category, status, progress, targetDate, milestoneCount, completedMilestoneCount, forecast: forecastForModel(forecasts.get(id)) })) };
     },
   },
   {
@@ -211,8 +223,8 @@ const lifestyleTools: ToolDefinition[] = [
     declaration: declarations.get_my_context!, schema: contextInput,
     execute: async (context, raw) => {
       const profile = await verifyLifestyleContext(context.userId);
-      const { sections } = contextInput.parse(raw);
-      return getAssistantPersonalContext(context.userId, profile, sections ?? null, context.now ?? new Date());
+      const { sections, about } = contextInput.parse(raw);
+      return getAssistantPersonalContext(context.userId, profile, sections ?? null, context.now ?? new Date(), { about: about ?? null, allowed: memorySensitivities() });
     },
   },
   {

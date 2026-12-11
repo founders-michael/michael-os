@@ -21,7 +21,7 @@ export async function saveProfileProgress(userId: string, input: ProfileProgress
   });
   if (profileData.timeZone !== undefined) {
     await invalidateCacheTags(lifestyleInvalidationTags.availabilityMutation(userId));
-    // Habit nudges and goal check-ins are on the user's clock: the next job run recomputes their times.
+    // Digests, check-ins and alerts are on the user's clock: the next job run recomputes their times.
     await resetDigestTimes(userId);
   }
   return profile;
@@ -37,7 +37,7 @@ export async function saveProfileRoutine(userId: string, input: ProfileRoutineIn
   const { count } = await prisma.userProfile.updateMany({ where: { userId }, data: input });
   if (count === 0) return null;
   await invalidateCacheTags(lifestyleInvalidationTags.availabilityMutation(userId));
-  // The routine carries the time zone: digest times are recomputed on the (possibly new) clock.
+  // The routine carries the time zone and sleep hours: every send time is recomputed on the (possibly new) clock.
   await resetDigestTimes(userId);
   return getProfileForUser(userId);
 }

@@ -7,7 +7,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.config import get_settings
-from app.models.requests import FlexibleTask, PlannerConstraintInput
+from app.models.requests import FlexibleTask, PlannerConstraintInput, TaskBudget
 from app.models.responses import FeasibilityResponse, HealthResponse, PlannerProposal, ReadinessResponse
 from app.security.authentication import require_planner_token
 from app.services.feasibility import check_feasibility
@@ -64,7 +64,8 @@ def _explanations(request: PlannerConstraintInput, segments: tuple[ScheduledSegm
     if request.habit_blocks:
         explanations.append({"taskId": None, "code": "HABITS_KEPT_FREE", "message": "The times you set for your habits are kept free."})
     if request.task_budgets:
-        explanations.append({"taskId": None, "code": "WEEKLY_ALLOCATION_KEPT", "message": "Project work stays within the time you allocated to each project this week."})
+        span = "each week" if any(budget.window_start is not None for budget in request.task_budgets) else "this week"
+        explanations.append({"taskId": None, "code": "WEEKLY_ALLOCATION_KEPT", "message": f"Project work stays within the time you allocated to each project {span}."})
     return explanations
 
 
@@ -99,8 +100,17 @@ def generate(request: PlannerConstraintInput) -> PlannerProposal:
             "sessionCount": segment.session_count,
         })
 
-    budget_of = {task_id: budget for budget in request.task_budgets for task_id in budget.task_ids}
-    budget_used = {budget.id: sum(task_by_id[task_id].duration_minutes for task_id in budget.task_ids if task_id in scheduled_ids) for budget in request.task_budgets}
+    budgets_of: dict[str, list[TaskBudget]] = {}
+    for budget in request.task_budgets:
+        for task_id in budget.task_ids:
+            budgets_of.setdefault(task_id, []).append(budget)
+
+    def counts_toward(budget: TaskBudget, segment: ScheduledSegment) -> bool:
+        if segment.task_id not in budget.task_ids:
+            return False
+        return budget.window_start is None or budget.window_end is None or to_minute(budget.window_start) <= segment.start_minute < to_minute(budget.window_end)
+
+    budget_used = {budget.id: sum(segment.duration_minutes for segment in result.segments if counts_toward(budget, segment)) for budget in request.task_budgets}
     unscheduled = []
     for task in request.flexible_tasks:
         if task.id in scheduled_ids:
@@ -121,7 +131,7 @@ def generate(request: PlannerConstraintInput) -> PlannerProposal:
             code, reason = "INSUFFICIENT_CONTINUOUS_TIME", "No continuous available interval is long enough for this task."
         elif result.status == "TIMEOUT":
             code, reason = "SOLVER_TIMEOUT", "The solver reached its time limit before placing this task."
-        elif task.id in budget_of and budget_used[budget_of[task.id].id] + task.duration_minutes > budget_of[task.id].max_minutes:
+        elif task.id in budgets_of and all(budget_used[budget.id] + task.duration_minutes > budget.max_minutes for budget in budgets_of[task.id]):
             code, reason = "WEEKLY_ALLOCATION_REACHED", "Its project's time allocated for this week is already used by this plan or your calendar."
         elif any({"LOW": 1, "MEDIUM": 2, "HIGH": 3}[item.priority] > {"LOW": 1, "MEDIUM": 2, "HIGH": 3}[task.priority] for item in request.flexible_tasks if item.id in scheduled_ids):
             code, reason = "HIGHER_PRIORITY_TASKS_SCHEDULED", "Available time was assigned to higher-priority tasks."

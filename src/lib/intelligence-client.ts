@@ -14,6 +14,7 @@ import type { AIAgentContext } from "@/lib/ai/types";
 import {
   driveIntelligenceTurn, IntelligenceConfigurationError, intelligenceStepSchema, newCorrelationId, type IntelligenceStep, type TurnTrace,
 } from "@/lib/intelligence-protocol";
+import { recordToolAudit } from "@/lib/tool-audit-service";
 
 /**
  * Runs one chat turn on Michael's Python engine (services/intelligence).
@@ -88,12 +89,18 @@ export async function runIntelligenceTurn(input: {
 }): Promise<AgentResult> {
   const config = serviceConfiguration();
   const correlationId = newCorrelationId();
-  return driveIntelligenceTurn({
-    ...input,
-    correlationId,
-    onTrace: logTurnTrace,
-    postStep: (body, timeoutMs) => postStep(config, correlationId, body, timeoutMs),
-  });
+  let trace: TurnTrace | null = null;
+  try {
+    return await driveIntelligenceTurn({
+      ...input,
+      correlationId,
+      onTrace: (turn) => { trace = turn; logTurnTrace(turn); },
+      postStep: (body, timeoutMs) => postStep(config, correlationId, body, timeoutMs),
+    });
+  } finally {
+    // E7: one audit row per tool run, written before the reply leaves (tool-audit-service.ts).
+    if (trace) await recordToolAudit(input.context, trace);
+  }
 }
 
 /**
@@ -203,27 +210,63 @@ export async function selectMemories(input: { product: "lifestyle" | "work"; que
   return parsed.data;
 }
 
+const confidence = z.enum(["medium", "high"]);
 const proposalResponseSchema = z.object({
   schemaVersion: z.literal(1),
   modelVersion: z.string().min(1).max(40),
-  proposals: z.array(z.object({
-    key: z.string().regex(/^avoid_day_part:(morning|evening)$/),
-    kind: z.literal("AVOID_DAY_PART"),
-    dayPart: z.enum(["morning", "evening"]),
-    change: z.object({ field: z.enum(["startTime", "endTime"]), value: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/) }).strict(),
-    evidence: z.object({
-      proposedInPart: z.number().int().min(0), deselectedInPart: z.number().int().min(0),
-      proposedOutside: z.number().int().min(0), deselectedOutside: z.number().int().min(0),
+  proposals: z.array(z.discriminatedUnion("kind", [
+    z.object({
+      key: z.string().regex(/^avoid_day_part:(morning|evening)$/),
+      kind: z.literal("AVOID_DAY_PART"),
+      dayPart: z.enum(["morning", "evening"]),
+      change: z.object({ field: z.enum(["startTime", "endTime"]), value: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/) }).strict(),
+      evidence: z.object({
+        proposedInPart: z.number().int().min(0), deselectedInPart: z.number().int().min(0),
+        proposedOutside: z.number().int().min(0), deselectedOutside: z.number().int().min(0),
+      }).strict(),
+      confidence,
     }).strict(),
-  }).strict()).max(4),
+    z.object({
+      key: z.literal("focus_length"),
+      kind: z.literal("FOCUS_LENGTH"),
+      change: z.object({ field: z.literal("focusSessionMinutes"), value: z.number().int().min(15).max(180) }).strict(),
+      evidence: z.object({
+        sessions: z.number().int().min(0), nearMedian: z.number().int().min(0), medianMinutes: z.number().min(0),
+        currentMinutes: z.number().int().min(0), latestDaysAgo: z.number().int().min(0),
+      }).strict(),
+      confidence,
+    }).strict(),
+    z.object({
+      key: z.string().regex(/^habit_weekday:h\d{1,3}:[1-7]$/),
+      kind: z.literal("HABIT_WEEKDAY"),
+      habitRef: z.string().regex(/^h\d{1,3}$/),
+      weekday: z.number().int().min(1).max(7),
+      change: z.object({ field: z.literal("weekdays"), value: z.array(z.number().int().min(1).max(7)).min(1).max(6) }).strict(),
+      evidence: z.object({
+        scheduledOnDay: z.number().int().min(0), doneOnDay: z.number().int().min(0),
+        scheduledOtherDays: z.number().int().min(0), doneOtherDays: z.number().int().min(0),
+      }).strict(),
+      confidence,
+    }).strict(),
+  ])).max(60),
 }).strict();
 export type PreferenceProposal = z.infer<typeof proposalResponseSchema>["proposals"][number];
 
+export type ProposalEvidenceInput = {
+  sessionsByHour: Array<{ hour: number; kept: number; deselected: number }>;
+  suppressed: string[];
+  /** PR 3 (E8): how many days ago the newest plan outcome was recorded; null when none. */
+  sessionsLatestDaysAgo?: number | null;
+  focus?: { currentMinutes: number; sessions: Array<{ plannedMinutes: number; focusedMinutes: number; daysAgo: number }> } | null;
+  habits?: Array<{ ref: string; weekdays: number[]; byWeekday: Array<{ weekday: number; scheduled: number; done: number }>; latestDaysAgo: number | null }>;
+};
+
 /**
- * Michael's preference proposals from one user's planning outcomes (no model).
- * Counts per local start hour only: no ids, no titles, no times beyond the hour.
+ * Michael's preference proposals from one user's evidence (no model): plan outcomes per local start hour,
+ * completed focus-session lengths, and habit check-ins per weekday under request-local refs. No ids, no titles,
+ * no dates beyond "days ago".
  */
-export async function proposePreferences(input: { sessionsByHour: Array<{ hour: number; kept: number; deselected: number }>; suppressed: string[] }) {
+export async function proposePreferences(input: ProposalEvidenceInput) {
   const json = await postTaskIntelligence("/v1/feedback/proposals", { schemaVersion: 1, ...input }, 10_000);
   const parsed = proposalResponseSchema.safeParse(json);
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
@@ -271,3 +314,37 @@ export async function interpretCaptureText(input: {
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
 }
+
+const scenarioResponseSchema = z.discriminatedUnion("action", [
+  z.object({
+    schemaVersion: z.literal(1),
+    action: z.literal("interpretation"),
+    commitments: z.array(z.object({
+      title: z.string().min(1).max(80),
+      minutesPerWeek: z.number().int().min(15).max(4200).nullable(),
+      weeks: z.number().int().min(1).max(52),
+      weeksStated: z.boolean(),
+    }).strict()).min(1).max(3),
+    questions: z.array(z.string().max(200)).max(4),
+    source: z.enum(["model", "rules"]),
+    fallbackReason: z.enum(["MODEL_UNAVAILABLE", "MODEL_INVALID"]).nullable(),
+    promptVersion: z.string().min(1).max(40),
+  }).strict(),
+  z.object({ action: z.literal("error"), kind: z.enum(["provider", "agent", "configuration"]), code: z.string().min(1).max(80) }).strict(),
+]);
+export type ScenarioInterpretation = Extract<z.infer<typeof scenarioResponseSchema>, { action: "interpretation" }>;
+
+/**
+ * A what-if question as structured assumptions (PR 3, Feature B): the model when `useModel`, else the engine's
+ * deterministic rules. Only the person's words travel: no id, no record. The simulation is never the engine's.
+ */
+export async function interpretScenarioText(input: { text: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean }): Promise<ScenarioInterpretation | { action: "error"; code: string }> {
+  const json = await postTaskIntelligence("/v1/scenario/interpret", {
+    schemaVersion: 1, text: input.text.slice(0, 500), useModel: input.useModel,
+    expectedProvider: input.expectedProvider, dataUseAcknowledged: input.dataUseAcknowledged,
+  }, input.useModel ? 30_000 : 10_000);
+  const parsed = scenarioResponseSchema.safeParse(json);
+  if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
+  return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
+}
+

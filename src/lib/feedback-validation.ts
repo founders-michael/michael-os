@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CLIENT_OUTCOME_KINDS, LIFESTYLE_DRAFT_SUBJECTS, WORK_DRAFT_SUBJECTS } from "@/lib/preference-proposals";
+import { CLIENT_OUTCOME_KINDS, LIFESTYLE_DRAFT_SUBJECTS, PROPOSAL_KEY_PATTERN, WORK_DRAFT_SUBJECTS } from "@/lib/preference-proposals";
 
 /**
  * What a client may report: only a draft's fate, which only the chat sees.
@@ -11,6 +11,6 @@ export const lifestyleOutcomeSchema = z.object({ kind, subject: z.enum(LIFESTYLE
 export const workOutcomeSchema = z.object({ kind, subject: z.enum(WORK_DRAFT_SUBJECTS as [string, ...string[]]) }).strict();
 
 export const proposalDecisionSchema = z.object({
-  key: z.enum(["avoid_day_part:morning", "avoid_day_part:evening"]),
+  key: z.string().max(80).regex(PROPOSAL_KEY_PATTERN),
   decision: z.enum(["accept", "dismiss"]),
 }).strict();

@@ -49,8 +49,50 @@ def test_a_budget_large_enough_changes_nothing(payload):
     assert _solve(payload).segments == before.segments
 
 
+MORNING = {"windowStart": "2026-06-01T09:00:00Z", "windowEnd": "2026-06-01T13:00:00Z"}
+AFTERNOON = {"windowStart": "2026-06-01T13:00:00Z", "windowEnd": "2026-06-01T17:00:00Z"}
+
+
+def test_windowed_budgets_cap_each_window_on_its_own(payload):
+    # One budget per window (a plan across two allocation weeks): an hour in each, never two hours in one.
+    payload["flexibleTasks"] = [_task("a", 60, "HIGH"), _task("b", 60, "HIGH"), _task("c", 60, "HIGH")]
+    payload["taskBudgets"] = [
+        {"id": "week-1", "taskIds": ["a", "b", "c"], "maxMinutes": 60, **MORNING},
+        {"id": "week-2", "taskIds": ["a", "b", "c"], "maxMinutes": 60, **AFTERNOON},
+    ]
+    result = _solve(payload)
+    starts = sorted(segment.start_minute % 1440 for segment in result.segments)
+    assert len(result.scheduled_task_ids) == 2
+    assert sum(1 for start in starts if 9 * 60 <= start < 13 * 60) == 1 and sum(1 for start in starts if 13 * 60 <= start < 17 * 60) == 1
+
+
+def test_a_window_counts_only_sessions_starting_inside_it(payload):
+    # A zero budget for the morning still lets both tasks into the afternoon.
+    payload["flexibleTasks"] = [_task("a", 60), _task("b", 60)]
+    payload["taskBudgets"] = [{"id": "week-1", "taskIds": ["a", "b"], "maxMinutes": 0, **MORNING}]
+    result = _solve(payload)
+    assert result.scheduled_task_ids == {"a", "b"}
+    assert all(segment.start_minute % 1440 >= 13 * 60 for segment in result.segments)
+
+
+def test_a_full_window_is_named_as_the_reason(client, payload):
+    payload["flexibleTasks"] = [_task("a", 60, "HIGH"), _task("b", 60, "HIGH"), _task("c", 60, "LOW")]
+    payload["taskBudgets"] = [
+        {"id": "week-1", "taskIds": ["a", "b", "c"], "maxMinutes": 60, **MORNING},
+        {"id": "week-2", "taskIds": ["a", "b", "c"], "maxMinutes": 60, **AFTERNOON},
+    ]
+    body = client.post("/v1/plans/generate", json=payload, headers=AUTH).json()
+    assert [item["reasonCode"] for item in body["unscheduledTasks"]] == ["WEEKLY_ALLOCATION_REACHED"]
+    assert any(item["code"] == "WEEKLY_ALLOCATION_KEPT" and "each week" in item["message"] for item in body["explanations"])
+
+
 @pytest.mark.parametrize("budgets", [
     [{"id": "x", "taskIds": ["missing"], "maxMinutes": 60}],
+    [{"id": "x", "taskIds": ["a"], "maxMinutes": 60, **MORNING}, {"id": "y", "taskIds": ["a"], "maxMinutes": 60, "windowStart": "2026-06-01T12:00:00Z", "windowEnd": "2026-06-01T14:00:00Z"}],
+    [{"id": "x", "taskIds": ["a"], "maxMinutes": 60}, {"id": "y", "taskIds": ["a"], "maxMinutes": 60, **MORNING}],
+    [{"id": "x", "taskIds": ["a"], "maxMinutes": 60, "windowStart": "2026-06-01T09:00:00Z"}],
+    [{"id": "x", "taskIds": ["a"], "maxMinutes": 60, "windowStart": "2026-06-01T13:00:00Z", "windowEnd": "2026-06-01T09:00:00Z"}],
+    [{"id": "x", "taskIds": ["a"], "maxMinutes": 60, "windowStart": "2026-06-01T09:00:30Z", "windowEnd": "2026-06-01T13:00:00Z"}],
     [{"id": "x", "taskIds": ["a"], "maxMinutes": 60}, {"id": "y", "taskIds": ["a"], "maxMinutes": 60}],
     [{"id": "x", "taskIds": ["a"], "maxMinutes": 60}, {"id": "x", "taskIds": ["b"], "maxMinutes": 60}],
     [{"id": "x", "taskIds": [], "maxMinutes": 60}],

@@ -98,7 +98,10 @@ def test_tampered_or_foreign_state_is_refused(client, scripted):
     assert first["action"] == "execute"
     outcome = {"callId": first["call"]["id"], "status": "completed", "modelResult": {"tasks": []}}
     payload, signature = first["state"].split(".")
-    tampered = f"{payload[:-2]}AA.{signature}"
+    # A middle character carries six whole bits, so changing it always changes the decoded state (replacing the
+    # last characters could be a no-op when they already decode to the same bytes, which made this test flaky).
+    middle = len(payload) // 2
+    tampered = f"{payload[:middle]}{'B' if payload[middle] != 'B' else 'C'}{payload[middle + 1:]}.{signature}"
     for state in [tampered, first["state"] + "x", "garbage"]:
         response = client.post("/v1/agent/step", headers=AUTH, json={"schemaVersion": 1, "correlationId": "corr-12345678", "resume": {"state": state, "outcome": outcome}})
         assert response.status_code == 400

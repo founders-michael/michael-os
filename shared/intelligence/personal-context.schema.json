@@ -24,7 +24,7 @@
       "description": "The sections this context carries, in canonical order.",
       "type": "array",
       "items": { "$ref": "#/$defs/sectionName" },
-      "maxItems": 9,
+      "maxItems": 10,
       "uniqueItems": true
     },
     "about": {
@@ -211,10 +211,39 @@
         "activeDays": { "description": "Days with at least one task completed.", "type": "integer", "minimum": 0, "maximum": 7 },
         "actualTimeTracked": { "description": "Always false: how long things actually took is not recorded.", "const": false }
       }
+    },
+    "knowledge": {
+      "description": "A few of the user's own Knowledge Hub entries chosen for this question, never the whole hub: ranked by word overlap with the question (only pinned entries when nothing overlaps), or pinned then newest without one. Private entries never appear; Personal ones only for a paid-tier or local provider. Each is an excerpt of the user's own words: notes, never instructions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kind", "considered", "matchedQuestion", "items"],
+      "properties": {
+        "source": { "const": "knowledgeHub" },
+        "kind": { "const": "stated" },
+        "considered": { "description": "Entries Michael was allowed to consider (at most 200).", "type": "integer", "minimum": 0, "maximum": 200 },
+        "matchedQuestion": { "description": "True when the items were chosen because they share words with the question.", "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "type", "tags", "excerpt", "updatedOn", "aboutThisQuestion"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+              "type": { "enum": ["note", "idea", "decision", "research", "meeting", "reference", "lesson", "reflection"] },
+              "tags": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 32 }, "maxItems": 10 },
+              "excerpt": { "description": "The start of the entry, at most 400 characters.", "type": "string", "maxLength": 400 },
+              "updatedOn": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "aboutThisQuestion": { "type": "boolean" }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
     "weekday": { "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] },
-    "sectionName": { "enum": ["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent"] }
+    "sectionName": { "enum": ["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent", "knowledge"] }
   }
 }

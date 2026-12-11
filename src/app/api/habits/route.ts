@@ -2,6 +2,7 @@ import { authenticatedHabitUser, readHabitJson } from "@/lib/habit-api";
 import { createHabit, getHabit, listHabits } from "@/lib/habit-service";
 import { habitCreateSchema, habitListQuerySchema } from "@/lib/habit-validation";
 import { privateJson } from "@/lib/private-api-response";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const instant = false;
 
@@ -21,9 +22,11 @@ export async function POST(request: Request) {
   if (!json.ok) return Response.json({ error: "Send habit data as valid JSON." }, { status: 400 });
   const parsed = habitCreateSchema.safeParse(json.body);
   if (!parsed.success) return Response.json({ error: "Check the habit details and try again.", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
-  try {
-    const created = await createHabit(user.id, parsed.data);
-    const habit = await getHabit(user.id, created.id, user.timeZone);
-    return Response.json({ habit }, { status: 201 });
-  } catch { console.error("[habits] Could not create a habit."); return Response.json({ error: "We couldn't create that habit. Please try again." }, { status: 500 }); }
+  return withIdempotency(request, user.id, "POST /api/habits", json.body, async () => {
+    try {
+      const created = await createHabit(user.id, parsed.data);
+      const habit = await getHabit(user.id, created.id, user.timeZone);
+      return Response.json({ habit }, { status: 201 });
+    } catch { console.error("[habits] Could not create a habit."); return Response.json({ error: "We couldn't create that habit. Please try again." }, { status: 500 }); }
+  });
 }
