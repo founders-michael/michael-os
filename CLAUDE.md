@@ -384,9 +384,13 @@ Reuse before writing. Already present:
 
 ## 8. Domain invariants that must not regress
 
-- **Planned ≠ actual.** Never derive actual duration from a scheduled interval or a completion timestamp. No
-  actual-execution columns exist; report unavailability explicitly, as `daily-review-service.ts` does with
-  `actualTrackedMinutes: null` / `actualTaskDurationAvailable: false`.
+- **Planned ≠ actual.** Never derive actual duration from a scheduled interval or a completion timestamp. The one
+  measured execution column is `FocusSession.focusedSeconds` (LA D): time a focus session actually ran, pauses
+  excluded, counted only from sessions the user ended (COMPLETED, or ABANDONED for check-in and learning totals;
+  FOCUS_LENGTH proposals read COMPLETED only). A stale session becomes INTERRUPTED and never counts. It measures
+  focus, not a task's duration: a session may cover part of a task, several, or none. So never sum focus time into
+  a task's actual time. Task-level actual duration stays unavailable, and is reported explicitly as
+  `daily-review-service.ts` does (`actualTrackedMinutes: null` / `actualTaskDurationAvailable: false`).
 - **History is append-only.** Write `TaskStatusHistory` and `PersonalTaskPlanHistory` inside the mutation's
   transaction; never update or delete a history row to reflect a new current state.
 - **Timezones.** Resolve with `effectiveTimeZone(profile.timeZone)`; compute local dates via
