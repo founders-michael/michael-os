@@ -1,4 +1,4 @@
-export type WorkspaceNavigationIcon = "today" | "tasks" | "goals" | "habits" | "calendar" | "plugins" | "insights" | "settings" | "organizations" | "members" | "invitations" | "assistant" | "teams" | "projects" | "capacity" | "review" | "plan";
+export type WorkspaceNavigationIcon = "today" | "tasks" | "goals" | "habits" | "calendar" | "plugins" | "insights" | "settings" | "organizations" | "members" | "invitations" | "assistant" | "teams" | "projects" | "capacity" | "review" | "plan" | "inbox" | "life" | "horizons";
 
 /** The sidebar heading an item sits under. WorkOS items carry none: its navigation stays one quiet list. */
 export type WorkspaceNavigationGroup = "Ask" | "Your life" | "Reflect" | "Connect";
@@ -24,10 +24,14 @@ const lifestyleNavigation: WorkspaceNavigationItem[] = [
   { name: "Michael AI", href: "/assistant", icon: "assistant", group: "Ask" },
   { name: "Plan with Michael", href: "/calendar#planner-heading", icon: "plan", group: "Ask" },
   { name: "My Day", href: "/", icon: "today", group: "Your life" },
+  { name: "Life overview", href: "/life", icon: "life", group: "Your life" },
+  { name: "Inbox", href: "/inbox", icon: "inbox", group: "Your life" },
   { name: "Tasks", href: "/tasks", icon: "tasks", group: "Your life" },
   { name: "Goals", href: "/goals", icon: "goals", group: "Your life" },
+  { name: "Projects", href: "/projects", icon: "projects", group: "Your life" },
   { name: "Habits", href: "/habits", icon: "habits", group: "Your life" },
   { name: "Calendar", href: "/calendar", icon: "calendar", group: "Your life" },
+  { name: "Plan ahead", href: "/plan", icon: "horizons", group: "Your life" },
   { name: "Daily Review", href: "/review", icon: "review", group: "Reflect" },
   { name: "Insights & Personal Context", href: "/insights", icon: "insights", group: "Reflect" },
   { name: "Integrations", href: "/plugins", icon: "plugins", group: "Connect" },

@@ -249,6 +249,7 @@ export type CalendarEventWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   task?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
 }
 
@@ -268,6 +269,7 @@ export type CalendarEventOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   task?: Prisma.TaskOrderByWithRelationInput
+  capture?: Prisma.CaptureItemOrderByWithRelationInput
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
 }
 
@@ -291,6 +293,7 @@ export type CalendarEventWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"CalendarEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   task?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
 }, "id" | "id_userId">
 
@@ -346,6 +349,7 @@ export type CalendarEventCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCalendarEventsInput
   task?: Prisma.TaskCreateNestedOneWithoutCalendarEventsInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -363,6 +367,7 @@ export type CalendarEventUncheckedCreateInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -380,6 +385,7 @@ export type CalendarEventUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCalendarEventsNestedInput
   task?: Prisma.TaskUpdateOneWithoutCalendarEventsNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -397,6 +403,7 @@ export type CalendarEventUncheckedUpdateInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -614,6 +621,22 @@ export type CalendarEventUpdateOneWithoutClassificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CalendarEventUpdateToOneWithWhereWithoutClassificationsInput, Prisma.CalendarEventUpdateWithoutClassificationsInput>, Prisma.CalendarEventUncheckedUpdateWithoutClassificationsInput>
 }
 
+export type CalendarEventCreateNestedOneWithoutCaptureInput = {
+  create?: Prisma.XOR<Prisma.CalendarEventCreateWithoutCaptureInput, Prisma.CalendarEventUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.CalendarEventCreateOrConnectWithoutCaptureInput
+  connect?: Prisma.CalendarEventWhereUniqueInput
+}
+
+export type CalendarEventUpdateOneWithoutCaptureNestedInput = {
+  create?: Prisma.XOR<Prisma.CalendarEventCreateWithoutCaptureInput, Prisma.CalendarEventUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.CalendarEventCreateOrConnectWithoutCaptureInput
+  upsert?: Prisma.CalendarEventUpsertWithoutCaptureInput
+  disconnect?: Prisma.CalendarEventWhereInput | boolean
+  delete?: Prisma.CalendarEventWhereInput | boolean
+  connect?: Prisma.CalendarEventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CalendarEventUpdateToOneWithWhereWithoutCaptureInput, Prisma.CalendarEventUpdateWithoutCaptureInput>, Prisma.CalendarEventUncheckedUpdateWithoutCaptureInput>
+}
+
 export type EnumCalendarEventTypeFieldUpdateOperationsInput = {
   set?: $Enums.CalendarEventType
 }
@@ -635,6 +658,7 @@ export type CalendarEventCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   task?: Prisma.TaskCreateNestedOneWithoutCalendarEventsInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -651,6 +675,7 @@ export type CalendarEventUncheckedCreateWithoutUserInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -712,6 +737,7 @@ export type CalendarEventCreateWithoutTaskInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCalendarEventsInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -728,6 +754,7 @@ export type CalendarEventUncheckedCreateWithoutTaskInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutEventInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCalendarEventInput
 }
 
@@ -771,6 +798,7 @@ export type CalendarEventCreateWithoutClassificationsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCalendarEventsInput
   task?: Prisma.TaskCreateNestedOneWithoutCalendarEventsInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutEventInput
 }
 
 export type CalendarEventUncheckedCreateWithoutClassificationsInput = {
@@ -787,6 +815,7 @@ export type CalendarEventUncheckedCreateWithoutClassificationsInput = {
   cancelledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutEventInput
 }
 
 export type CalendarEventCreateOrConnectWithoutClassificationsInput = {
@@ -819,6 +848,7 @@ export type CalendarEventUpdateWithoutClassificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCalendarEventsNestedInput
   task?: Prisma.TaskUpdateOneWithoutCalendarEventsNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutEventNestedInput
 }
 
 export type CalendarEventUncheckedUpdateWithoutClassificationsInput = {
@@ -835,6 +865,91 @@ export type CalendarEventUncheckedUpdateWithoutClassificationsInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutEventNestedInput
+}
+
+export type CalendarEventCreateWithoutCaptureInput = {
+  id?: string
+  eventType: $Enums.CalendarEventType
+  schedulingMode: $Enums.SchedulingMode
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  timeZone: string
+  cancelledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCalendarEventsInput
+  task?: Prisma.TaskCreateNestedOneWithoutCalendarEventsInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutCalendarEventInput
+}
+
+export type CalendarEventUncheckedCreateWithoutCaptureInput = {
+  id?: string
+  userId: string
+  taskId?: string | null
+  eventType: $Enums.CalendarEventType
+  schedulingMode: $Enums.SchedulingMode
+  title: string
+  description?: string | null
+  startAt: Date | string
+  endAt: Date | string
+  timeZone: string
+  cancelledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCalendarEventInput
+}
+
+export type CalendarEventCreateOrConnectWithoutCaptureInput = {
+  where: Prisma.CalendarEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.CalendarEventCreateWithoutCaptureInput, Prisma.CalendarEventUncheckedCreateWithoutCaptureInput>
+}
+
+export type CalendarEventUpsertWithoutCaptureInput = {
+  update: Prisma.XOR<Prisma.CalendarEventUpdateWithoutCaptureInput, Prisma.CalendarEventUncheckedUpdateWithoutCaptureInput>
+  create: Prisma.XOR<Prisma.CalendarEventCreateWithoutCaptureInput, Prisma.CalendarEventUncheckedCreateWithoutCaptureInput>
+  where?: Prisma.CalendarEventWhereInput
+}
+
+export type CalendarEventUpdateToOneWithWhereWithoutCaptureInput = {
+  where?: Prisma.CalendarEventWhereInput
+  data: Prisma.XOR<Prisma.CalendarEventUpdateWithoutCaptureInput, Prisma.CalendarEventUncheckedUpdateWithoutCaptureInput>
+}
+
+export type CalendarEventUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventType?: Prisma.EnumCalendarEventTypeFieldUpdateOperationsInput | $Enums.CalendarEventType
+  schedulingMode?: Prisma.EnumSchedulingModeFieldUpdateOperationsInput | $Enums.SchedulingMode
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCalendarEventsNestedInput
+  task?: Prisma.TaskUpdateOneWithoutCalendarEventsNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutCalendarEventNestedInput
+}
+
+export type CalendarEventUncheckedUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  eventType?: Prisma.EnumCalendarEventTypeFieldUpdateOperationsInput | $Enums.CalendarEventType
+  schedulingMode?: Prisma.EnumSchedulingModeFieldUpdateOperationsInput | $Enums.SchedulingMode
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timeZone?: Prisma.StringFieldUpdateOperationsInput | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCalendarEventNestedInput
 }
 
 export type CalendarEventCreateManyUserInput = {
@@ -865,6 +980,7 @@ export type CalendarEventUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   task?: Prisma.TaskUpdateOneWithoutCalendarEventsNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -881,6 +997,7 @@ export type CalendarEventUncheckedUpdateWithoutUserInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -927,6 +1044,7 @@ export type CalendarEventUpdateWithoutTaskInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCalendarEventsNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -943,6 +1061,7 @@ export type CalendarEventUncheckedUpdateWithoutTaskInput = {
   cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutEventNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCalendarEventNestedInput
 }
 
@@ -1008,6 +1127,7 @@ export type CalendarEventSelect<ExtArgs extends runtime.Types.Extensions.Interna
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   task?: boolean | Prisma.CalendarEvent$taskArgs<ExtArgs>
+  capture?: boolean | Prisma.CalendarEvent$captureArgs<ExtArgs>
   classifications?: boolean | Prisma.CalendarEvent$classificationsArgs<ExtArgs>
   _count?: boolean | Prisma.CalendarEventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["calendarEvent"]>
@@ -1068,6 +1188,7 @@ export type CalendarEventOmit<ExtArgs extends runtime.Types.Extensions.InternalA
 export type CalendarEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   task?: boolean | Prisma.CalendarEvent$taskArgs<ExtArgs>
+  capture?: boolean | Prisma.CalendarEvent$captureArgs<ExtArgs>
   classifications?: boolean | Prisma.CalendarEvent$classificationsArgs<ExtArgs>
   _count?: boolean | Prisma.CalendarEventCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1088,6 +1209,7 @@ export type $CalendarEventPayload<ExtArgs extends runtime.Types.Extensions.Inter
      * Removing a task removes only its task sessions; unrelated commitments remain.
      */
     task: Prisma.$TaskPayload<ExtArgs> | null
+    capture: Prisma.$CaptureItemPayload<ExtArgs> | null
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1503,6 +1625,7 @@ export interface Prisma__CalendarEventClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   task<T extends Prisma.CalendarEvent$taskArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CalendarEvent$taskArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  capture<T extends Prisma.CalendarEvent$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CalendarEvent$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   classifications<T extends Prisma.CalendarEvent$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CalendarEvent$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1963,6 +2086,25 @@ export type CalendarEvent$taskArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   include?: Prisma.TaskInclude<ExtArgs> | null
   where?: Prisma.TaskWhereInput
+}
+
+/**
+ * CalendarEvent.capture
+ */
+export type CalendarEvent$captureArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CaptureItem
+   */
+  select?: Prisma.CaptureItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CaptureItem
+   */
+  omit?: Prisma.CaptureItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CaptureItemInclude<ExtArgs> | null
+  where?: Prisma.CaptureItemWhereInput
 }
 
 /**

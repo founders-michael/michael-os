@@ -99,8 +99,17 @@ export async function getHabit(userId: string, habitId: string, timeZone: string
   });
 }
 
+/** Creates a habit inside the caller's transaction (capture conversion); createHabit wraps it. */
+export async function createHabitWithin(tx: Prisma.TransactionClient, userId: string, input: HabitCreateInput) {
+  return tx.habit.create({ data: { userId, title: input.title, description: input.description ?? null, frequency: input.frequency, weekdays: input.weekdays, startTime: input.startTime ?? null, endTime: input.startTime ? input.endTime ?? null : null } });
+}
+
+export async function afterHabitCreated(userId: string, habitId: string) {
+  await invalidateHabitCache(userId, habitId);
+}
+
 export async function createHabit(userId: string, input: HabitCreateInput) {
-  const habit = await prisma.habit.create({ data: { userId, title: input.title, description: input.description ?? null, frequency: input.frequency, weekdays: input.weekdays, startTime: input.startTime ?? null, endTime: input.startTime ? input.endTime ?? null : null } });
+  const habit = await prisma.$transaction((tx) => createHabitWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
   await invalidateHabitCache(userId, habit.id);
   return habit;
 }

@@ -262,6 +262,7 @@ export type HabitWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Habit"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   checkIns?: Prisma.HabitCheckInListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
 }
 
@@ -279,6 +280,7 @@ export type HabitOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   checkIns?: Prisma.HabitCheckInOrderByRelationAggregateInput
+  capture?: Prisma.CaptureItemOrderByWithRelationInput
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
 }
 
@@ -300,6 +302,7 @@ export type HabitWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Habit"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   checkIns?: Prisma.HabitCheckInListRelationFilter
+  capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
   classifications?: Prisma.EntityClassificationListRelationFilter
 }, "id" | "id_userId">
 
@@ -352,6 +355,7 @@ export type HabitCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitsInput
   checkIns?: Prisma.HabitCheckInCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutHabitInput
 }
 
@@ -368,6 +372,7 @@ export type HabitUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   checkIns?: Prisma.HabitCheckInUncheckedCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutHabitInput
 }
 
@@ -384,6 +389,7 @@ export type HabitUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitsNestedInput
   checkIns?: Prisma.HabitCheckInUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutHabitNestedInput
 }
 
@@ -400,6 +406,7 @@ export type HabitUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checkIns?: Prisma.HabitCheckInUncheckedUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutHabitNestedInput
 }
 
@@ -575,6 +582,22 @@ export type HabitUpdateOneWithoutClassificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HabitUpdateToOneWithWhereWithoutClassificationsInput, Prisma.HabitUpdateWithoutClassificationsInput>, Prisma.HabitUncheckedUpdateWithoutClassificationsInput>
 }
 
+export type HabitCreateNestedOneWithoutCaptureInput = {
+  create?: Prisma.XOR<Prisma.HabitCreateWithoutCaptureInput, Prisma.HabitUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.HabitCreateOrConnectWithoutCaptureInput
+  connect?: Prisma.HabitWhereUniqueInput
+}
+
+export type HabitUpdateOneWithoutCaptureNestedInput = {
+  create?: Prisma.XOR<Prisma.HabitCreateWithoutCaptureInput, Prisma.HabitUncheckedCreateWithoutCaptureInput>
+  connectOrCreate?: Prisma.HabitCreateOrConnectWithoutCaptureInput
+  upsert?: Prisma.HabitUpsertWithoutCaptureInput
+  disconnect?: Prisma.HabitWhereInput | boolean
+  delete?: Prisma.HabitWhereInput | boolean
+  connect?: Prisma.HabitWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.HabitUpdateToOneWithWhereWithoutCaptureInput, Prisma.HabitUpdateWithoutCaptureInput>, Prisma.HabitUncheckedUpdateWithoutCaptureInput>
+}
+
 export type HabitCreateweekdaysInput = {
   set: number[]
 }
@@ -618,6 +641,7 @@ export type HabitCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   checkIns?: Prisma.HabitCheckInCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutHabitInput
 }
 
@@ -633,6 +657,7 @@ export type HabitUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   checkIns?: Prisma.HabitCheckInUncheckedCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutHabitInput
 }
 
@@ -692,6 +717,7 @@ export type HabitCreateWithoutClassificationsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitsInput
   checkIns?: Prisma.HabitCheckInCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutHabitInput
 }
 
 export type HabitUncheckedCreateWithoutClassificationsInput = {
@@ -707,6 +733,7 @@ export type HabitUncheckedCreateWithoutClassificationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   checkIns?: Prisma.HabitCheckInUncheckedCreateNestedManyWithoutHabitInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutHabitInput
 }
 
 export type HabitCreateOrConnectWithoutClassificationsInput = {
@@ -738,6 +765,7 @@ export type HabitUpdateWithoutClassificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitsNestedInput
   checkIns?: Prisma.HabitCheckInUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutHabitNestedInput
 }
 
 export type HabitUncheckedUpdateWithoutClassificationsInput = {
@@ -753,6 +781,87 @@ export type HabitUncheckedUpdateWithoutClassificationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checkIns?: Prisma.HabitCheckInUncheckedUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutHabitNestedInput
+}
+
+export type HabitCreateWithoutCaptureInput = {
+  id?: string
+  title: string
+  description?: string | null
+  frequency?: $Enums.HabitFrequency
+  weekdays?: Prisma.HabitCreateweekdaysInput | number[]
+  startTime?: string | null
+  endTime?: string | null
+  status?: $Enums.HabitStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutHabitsInput
+  checkIns?: Prisma.HabitCheckInCreateNestedManyWithoutHabitInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutHabitInput
+}
+
+export type HabitUncheckedCreateWithoutCaptureInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  frequency?: $Enums.HabitFrequency
+  weekdays?: Prisma.HabitCreateweekdaysInput | number[]
+  startTime?: string | null
+  endTime?: string | null
+  status?: $Enums.HabitStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  checkIns?: Prisma.HabitCheckInUncheckedCreateNestedManyWithoutHabitInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutHabitInput
+}
+
+export type HabitCreateOrConnectWithoutCaptureInput = {
+  where: Prisma.HabitWhereUniqueInput
+  create: Prisma.XOR<Prisma.HabitCreateWithoutCaptureInput, Prisma.HabitUncheckedCreateWithoutCaptureInput>
+}
+
+export type HabitUpsertWithoutCaptureInput = {
+  update: Prisma.XOR<Prisma.HabitUpdateWithoutCaptureInput, Prisma.HabitUncheckedUpdateWithoutCaptureInput>
+  create: Prisma.XOR<Prisma.HabitCreateWithoutCaptureInput, Prisma.HabitUncheckedCreateWithoutCaptureInput>
+  where?: Prisma.HabitWhereInput
+}
+
+export type HabitUpdateToOneWithWhereWithoutCaptureInput = {
+  where?: Prisma.HabitWhereInput
+  data: Prisma.XOR<Prisma.HabitUpdateWithoutCaptureInput, Prisma.HabitUncheckedUpdateWithoutCaptureInput>
+}
+
+export type HabitUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frequency?: Prisma.EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+  weekdays?: Prisma.HabitUpdateweekdaysInput | number[]
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumHabitStatusFieldUpdateOperationsInput | $Enums.HabitStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutHabitsNestedInput
+  checkIns?: Prisma.HabitCheckInUpdateManyWithoutHabitNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutHabitNestedInput
+}
+
+export type HabitUncheckedUpdateWithoutCaptureInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frequency?: Prisma.EnumHabitFrequencyFieldUpdateOperationsInput | $Enums.HabitFrequency
+  weekdays?: Prisma.HabitUpdateweekdaysInput | number[]
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumHabitStatusFieldUpdateOperationsInput | $Enums.HabitStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  checkIns?: Prisma.HabitCheckInUncheckedUpdateManyWithoutHabitNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutHabitNestedInput
 }
 
 export type HabitCreateWithoutCheckInsInput = {
@@ -767,6 +876,7 @@ export type HabitCreateWithoutCheckInsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitsInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutHabitInput
 }
 
@@ -782,6 +892,7 @@ export type HabitUncheckedCreateWithoutCheckInsInput = {
   status?: $Enums.HabitStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutHabitInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutHabitInput
 }
 
@@ -813,6 +924,7 @@ export type HabitUpdateWithoutCheckInsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitsNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutHabitNestedInput
 }
 
@@ -828,6 +940,7 @@ export type HabitUncheckedUpdateWithoutCheckInsInput = {
   status?: Prisma.EnumHabitStatusFieldUpdateOperationsInput | $Enums.HabitStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutHabitNestedInput
 }
 
@@ -856,6 +969,7 @@ export type HabitUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checkIns?: Prisma.HabitCheckInUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutHabitNestedInput
 }
 
@@ -871,6 +985,7 @@ export type HabitUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checkIns?: Prisma.HabitCheckInUncheckedUpdateManyWithoutHabitNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutHabitNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutHabitNestedInput
 }
 
@@ -941,6 +1056,7 @@ export type HabitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   checkIns?: boolean | Prisma.Habit$checkInsArgs<ExtArgs>
+  capture?: boolean | Prisma.Habit$captureArgs<ExtArgs>
   classifications?: boolean | Prisma.Habit$classificationsArgs<ExtArgs>
   _count?: boolean | Prisma.HabitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["habit"]>
@@ -993,6 +1109,7 @@ export type HabitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type HabitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   checkIns?: boolean | Prisma.Habit$checkInsArgs<ExtArgs>
+  capture?: boolean | Prisma.Habit$captureArgs<ExtArgs>
   classifications?: boolean | Prisma.Habit$classificationsArgs<ExtArgs>
   _count?: boolean | Prisma.HabitCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1008,6 +1125,7 @@ export type $HabitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     checkIns: Prisma.$HabitCheckInPayload<ExtArgs>[]
+    capture: Prisma.$CaptureItemPayload<ExtArgs> | null
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1427,6 +1545,7 @@ export interface Prisma__HabitClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   checkIns<T extends Prisma.Habit$checkInsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Habit$checkInsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HabitCheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  capture<T extends Prisma.Habit$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Habit$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   classifications<T extends Prisma.Habit$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Habit$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1890,6 +2009,25 @@ export type Habit$checkInsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.HabitCheckInScalarFieldEnum | Prisma.HabitCheckInScalarFieldEnum[]
+}
+
+/**
+ * Habit.capture
+ */
+export type Habit$captureArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CaptureItem
+   */
+  select?: Prisma.CaptureItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CaptureItem
+   */
+  omit?: Prisma.CaptureItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CaptureItemInclude<ExtArgs> | null
+  where?: Prisma.CaptureItemWhereInput
 }
 
 /**

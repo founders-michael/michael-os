@@ -22,6 +22,8 @@ export type TaskDto = {
   updatedAt: string;
   /** Null for a one-off task. */
   recurrence: TaskRecurrenceDto | null;
+  /** The Life Project the task belongs to; null when it belongs to none (additive for the apps). */
+  projectId: string | null;
   /** "Remind me" instant (ISO), shown on the owner's clock; null for no reminder. */
   remindAt: string | null;
   /** True once the reminder has gone out. */
@@ -42,9 +44,9 @@ export function taskDto(task: {
   id: string; title: string; description: string | null; status: "TODO" | "IN_PROGRESS" | "COMPLETED";
   priority: "LOW" | "MEDIUM" | "HIGH"; estimatedDurationMinutes: number | null; remainingDurationMinutes: number | null; dueDate: Date | null;
   completedAt: Date | null; createdAt: Date; updatedAt: Date; recurrenceId?: string | null; recurrence?: RecurrenceRow | null;
-  remindAt?: Date | null; reminderSentAt?: Date | null;
+  remindAt?: Date | null; reminderSentAt?: Date | null; projectId?: string | null;
 }): TaskDto {
-  const { recurrence, recurrenceId: _recurrenceId, remindAt, reminderSentAt, ...rest } = task;
+  const { recurrence, recurrenceId: _recurrenceId, remindAt, reminderSentAt, projectId, ...rest } = task;
   void _recurrenceId;
   const rule = recurrence ? ruleOf(recurrence) : null;
   return {
@@ -56,6 +58,7 @@ export function taskDto(task: {
     updatedAt: task.updatedAt.toISOString(),
     remindAt: remindAt?.toISOString() ?? null,
     reminderSent: Boolean(reminderSentAt),
+    projectId: projectId ?? null,
   };
 }
 

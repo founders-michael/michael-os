@@ -6,6 +6,7 @@ import dataclasses
 import pytest
 
 from app.orchestration import instruction as inst
+from app.prompts.capture import CAPTURE
 from app.prompts.classify import CLASSIFY
 from app.prompts.michael import MICHAEL
 from app.prompts.registry import PromptSet, Section, trace_fields
@@ -14,6 +15,7 @@ from app.prompts.registry import PromptSet, Section, trace_fields
 def test_every_placeholder_is_one_the_engine_fills():
     assert MICHAEL.placeholders() == {"today", "zone", "name", "priority_tool", "owner", "memories", "tool", "result", "context", "from_date", "to_date"}
     assert CLASSIFY.placeholders() == {"key", "name", "description", "title", "categories", "record"}
+    assert CAPTURE.placeholders() == {"today", "weekday", "goals", "projects", "text"}
 
 
 def test_each_product_gets_one_boundary_and_only_its_own_sections():

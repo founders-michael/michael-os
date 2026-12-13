@@ -13,6 +13,8 @@ export type PlannerConstraintInput = {
   unavailableIntervals: Array<{ id: string; startAt: string; endAt: string; timeZone: string }>;
   /** Timed habits: kept free like a commitment, never reported as calendar conflicts. */
   habitBlocks?: Array<{ id: string; startAt: string; endAt: string; timeZone: string }>;
+  /** Feature F: each group of tasks (a project) may take at most `maxMinutes` in this plan (its remaining weekly allocation). */
+  taskBudgets?: Array<{ id: string; taskIds: string[]; maxMinutes: number }>;
   constraints: { preserveFixedEvents: true; noOverlaps: true; dueDatesAreDeadlinesOnly: true };
   preferences?: { granularityMinutes: 15; minimumBreakMinutes?: number; preferredSessionMinutes?: number; allowTaskSplitting?: boolean; minimumSplitSessionMinutes?: number };
 };

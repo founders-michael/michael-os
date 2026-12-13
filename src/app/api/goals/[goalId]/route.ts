@@ -1,5 +1,5 @@
 import { authenticatedGoalUserId, readJson } from "@/lib/goal-api";
-import { deleteGoal, getGoal, updateGoal } from "@/lib/goal-service";
+import { deleteGoal, getGoal, GoalLifeAreaError, updateGoal } from "@/lib/goal-service";
 import { goalUpdateSchema } from "@/lib/goal-validation";
 import { privateJson } from "@/lib/private-api-response";
 
@@ -29,6 +29,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return goal ? Response.json({ goal }) : Response.json({ error: "Goal not found." }, { status: 404 });
   } catch (error) {
     if (error instanceof Error && error.message === "GOAL_REOPEN_REQUIRED") return Response.json({ error: "Reopen this goal before adjusting its progress." }, { status: 409 });
+    if (error instanceof GoalLifeAreaError) return Response.json({ error: "Choose one of your own life areas.", code: "LIFE_AREA_NOT_FOUND" }, { status: 400 });
     console.error("[goals] Could not update a goal.");
     return Response.json({ error: "We couldn't update that goal. Please try again." }, { status: 500 });
   }

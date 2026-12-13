@@ -229,3 +229,45 @@ export async function proposePreferences(input: { sessionsByHour: Array<{ hour: 
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   return parsed.data;
 }
+
+const captureKind = z.enum(["TASK", "GOAL", "HABIT", "REMINDER", "CALENDAR_EVENT", "NOTE", "PROJECT"]);
+const captureResponseSchema = z.discriminatedUnion("action", [
+  z.object({
+    schemaVersion: z.literal(1),
+    action: z.literal("interpretation"),
+    kind: captureKind,
+    values: z.record(z.string().max(40), z.union([z.string().max(5000), z.number(), z.array(z.number().int()).max(7)])),
+    questions: z.array(z.string().max(200)).max(4),
+    link: z.union([z.object({ goalRef: z.string().regex(/^g\d{1,3}$/) }).strict(), z.object({ projectRef: z.string().regex(/^p\d{1,3}$/) }).strict(), z.null()]),
+    source: z.enum(["model", "rules"]),
+    fallbackReason: z.enum(["MODEL_UNAVAILABLE", "MODEL_INVALID"]).nullable(),
+    promptVersion: z.string().min(1).max(40),
+  }).strict(),
+  z.object({ action: z.literal("error"), kind: z.enum(["provider", "agent", "configuration"]), code: z.string().min(1).max(80) }).strict(),
+]);
+export type CaptureInterpretation = Extract<z.infer<typeof captureResponseSchema>, { action: "interpretation" }>;
+
+/**
+ * One capture, interpreted by Michael's engine: the model when `useModel` (AI on, consent, provider terms), else
+ * the deterministic rules. Goals and projects travel by request-local refs (g1, p1) and titles, never ids. An
+ * "error" action (the provider changed, or the unpaid-tier terms were not acknowledged) is returned to the caller,
+ * which answers with the rules instead.
+ */
+export async function interpretCaptureText(input: {
+  text: string; today: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean;
+  goals: Array<{ ref: string; title: string }>; projects: Array<{ ref: string; title: string }>;
+}): Promise<CaptureInterpretation | { action: "error"; code: string }> {
+  const json = await postTaskIntelligence("/v1/capture/interpret", {
+    schemaVersion: 1,
+    text: input.text.slice(0, 1000),
+    today: input.today,
+    useModel: input.useModel,
+    expectedProvider: input.expectedProvider,
+    dataUseAcknowledged: input.dataUseAcknowledged,
+    goals: input.goals.slice(0, 20).map(({ ref, title }) => ({ ref, title: title.slice(0, 160) })),
+    projects: input.projects.slice(0, 20).map(({ ref, title }) => ({ ref, title: title.slice(0, 160) })),
+  }, input.useModel ? 30_000 : 10_000);
+  const parsed = captureResponseSchema.safeParse(json);
+  if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
+  return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
+}

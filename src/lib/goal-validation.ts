@@ -1,12 +1,14 @@
 import { z } from "zod";
 
-const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date in YYYY-MM-DD format.").refine((value) => {
+export const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a date in YYYY-MM-DD format.").refine((value) => {
   const parsed = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Enter a real calendar date.");
 
 const title = z.string().trim().min(1, "A title is required.").max(160);
 const description = z.string().trim().max(5000).nullable();
+/** A record id from the client: only ever looked up under the caller's own userId. */
+export const recordId = z.string().trim().min(1).max(128);
 
 export const goalCreateSchema = z.object({
   title,
@@ -14,6 +16,8 @@ export const goalCreateSchema = z.object({
   category: z.string().trim().max(80).nullable().optional(),
   targetDate: calendarDate.nullable().optional(),
   progress: z.number().int().min(0).max(100).default(0),
+  /** One of the user's own life areas (checked against their userId), or none. */
+  lifeAreaId: recordId.nullable().optional(),
 }).strict();
 
 export const goalUpdateSchema = z.object({
@@ -23,6 +27,7 @@ export const goalUpdateSchema = z.object({
   targetDate: calendarDate.nullable().optional(),
   progress: z.number().int().min(0).max(100).optional(),
   status: z.enum(["ACTIVE", "COMPLETED", "ARCHIVED"]).optional(),
+  lifeAreaId: recordId.nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "Change at least one goal field.");
 
 /**
@@ -39,9 +44,11 @@ export const goalListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(GOAL_LIST_LIMIT_MAX).default(GOAL_LIST_LIMIT_MAX),
 }).strict();
 
+/** One milestone shape for goals and Life Projects (milestone-service.ts). */
 export const milestoneCreateSchema = z.object({
   title,
   description: description.optional(),
+  targetDate: calendarDate.nullable().optional(),
 }).strict();
 
 export const milestoneUpdateSchema = z.object({
@@ -49,6 +56,7 @@ export const milestoneUpdateSchema = z.object({
   description: description.optional(),
   status: z.enum(["PENDING", "COMPLETED"]).optional(),
   position: z.number().int().min(0).max(10000).optional(),
+  targetDate: calendarDate.nullable().optional(),
 }).strict().refine((value) => Object.keys(value).length > 0, "Change at least one milestone field.");
 
 export type GoalCreateInput = z.infer<typeof goalCreateSchema>;

@@ -103,19 +103,29 @@ export async function getCalendarEvent(userId: string, eventId: string) {
   });
 }
 
+/**
+ * Creates an event inside the caller's Serializable transaction, with the same task-ownership and overlap checks
+ * (CalendarConflictError), so a caller (capture conversion) creates it atomically with its own writes.
+ */
+export async function createCalendarEventWithin(tx: Prisma.TransactionClient, userId: string, input: CalendarEventCreateInput) {
+  await assertTaskOwner(tx, userId, input.taskId);
+  const startAt = asDate(input.startAt); const endAt = asDate(input.endAt);
+  const existing = await tx.calendarEvent.findMany({ where: { userId, cancelledAt: null, AND: [visibleTaskSessionCondition, { startAt: { lt: endAt }, endAt: { gt: startAt } }] }, orderBy: { startAt: "asc" } });
+  const conflicts = detectIntervalConflicts(existing, { startAt, endAt });
+  if (conflicts.length) throw new CalendarConflictError(conflicts);
+  const created = await tx.calendarEvent.create({ data: {
+    userId, taskId: input.taskId ?? null, eventType: input.eventType, schedulingMode: input.schedulingMode,
+    title: input.title, description: input.description ?? null, startAt, endAt, timeZone: input.timeZone,
+  }, include: { task: { select: { title: true } } } });
+  return eventDto(created);
+}
+
+export async function afterCalendarEventCreated(userId: string) {
+  await invalidateCalendarCache(userId);
+}
+
 export async function createCalendarEvent(userId: string, input: CalendarEventCreateInput) {
-  const event = await withSerializableCalendarTransaction(async (tx) => {
-    await assertTaskOwner(tx, userId, input.taskId);
-    const startAt = asDate(input.startAt); const endAt = asDate(input.endAt);
-    const existing = await tx.calendarEvent.findMany({ where: { userId, cancelledAt: null, AND: [visibleTaskSessionCondition, { startAt: { lt: endAt }, endAt: { gt: startAt } }] }, orderBy: { startAt: "asc" } });
-    const conflicts = detectIntervalConflicts(existing, { startAt, endAt });
-    if (conflicts.length) throw new CalendarConflictError(conflicts);
-    const created = await tx.calendarEvent.create({ data: {
-      userId, taskId: input.taskId ?? null, eventType: input.eventType, schedulingMode: input.schedulingMode,
-      title: input.title, description: input.description ?? null, startAt, endAt, timeZone: input.timeZone,
-    }, include: { task: { select: { title: true } } } });
-    return eventDto(created);
-  });
+  const event = await withSerializableCalendarTransaction((tx) => createCalendarEventWithin(tx, userId, input));
   await invalidateCalendarCache(userId);
   return event;
 }

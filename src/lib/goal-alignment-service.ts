@@ -100,6 +100,16 @@ export async function setTaskGoalLinks(userId: string, taskId: string, goalIds: 
 }
 
 /**
+ * Links a task created in the caller's transaction to one of the user's active goals (capture conversion): the
+ * same rule as setTaskGoalLinks for a new link. The caller invalidates the task tags after commit.
+ */
+export async function linkNewTaskToGoalWithin(tx: Prisma.TransactionClient, userId: string, taskId: string, goalId: string) {
+  const goal = await tx.goal.findFirst({ where: { id: goalId, userId, status: "ACTIVE" }, select: { id: true } });
+  if (!goal) throw new GoalAlignmentError(400, "GOAL_NOT_AVAILABLE", "Choose active goals of your own.");
+  await tx.entityRelationship.create({ data: { userId, kind: KIND, taskId, goalId: goal.id, source: "USER_INPUT" } });
+}
+
+/**
  * Target dates of the active goals each task supports, for an explicit set of
  * task ids (served by the [userId, kind, taskId, …] unique index). One query.
  */

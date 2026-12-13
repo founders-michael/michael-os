@@ -440,6 +440,12 @@ export const ModelName = {
   OutcomeEvent: 'OutcomeEvent',
   Goal: 'Goal',
   GoalMilestone: 'GoalMilestone',
+  LifeArea: 'LifeArea',
+  LifeProject: 'LifeProject',
+  LifeProjectEvent: 'LifeProjectEvent',
+  MonthlyAllocation: 'MonthlyAllocation',
+  WeeklyAllocation: 'WeeklyAllocation',
+  CaptureItem: 'CaptureItem',
   CalendarEvent: 'CalendarEvent',
   AvailabilityWindow: 'AvailabilityWindow',
   Habit: 'Habit',
@@ -462,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3648,6 +3654,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LifeArea: {
+      payload: Prisma.$LifeAreaPayload<ExtArgs>
+      fields: Prisma.LifeAreaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LifeAreaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LifeAreaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        findFirst: {
+          args: Prisma.LifeAreaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LifeAreaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        findMany: {
+          args: Prisma.LifeAreaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        create: {
+          args: Prisma.LifeAreaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        createMany: {
+          args: Prisma.LifeAreaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LifeAreaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        delete: {
+          args: Prisma.LifeAreaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        update: {
+          args: Prisma.LifeAreaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        deleteMany: {
+          args: Prisma.LifeAreaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LifeAreaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LifeAreaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        upsert: {
+          args: Prisma.LifeAreaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        aggregate: {
+          args: Prisma.LifeAreaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLifeArea>
+        }
+        groupBy: {
+          args: Prisma.LifeAreaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeAreaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LifeAreaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeAreaCountAggregateOutputType> | number
+        }
+      }
+    }
+    LifeProject: {
+      payload: Prisma.$LifeProjectPayload<ExtArgs>
+      fields: Prisma.LifeProjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LifeProjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LifeProjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        findFirst: {
+          args: Prisma.LifeProjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LifeProjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        findMany: {
+          args: Prisma.LifeProjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>[]
+        }
+        create: {
+          args: Prisma.LifeProjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        createMany: {
+          args: Prisma.LifeProjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LifeProjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>[]
+        }
+        delete: {
+          args: Prisma.LifeProjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        update: {
+          args: Prisma.LifeProjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.LifeProjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LifeProjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LifeProjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.LifeProjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectPayload>
+        }
+        aggregate: {
+          args: Prisma.LifeProjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLifeProject>
+        }
+        groupBy: {
+          args: Prisma.LifeProjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeProjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LifeProjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeProjectCountAggregateOutputType> | number
+        }
+      }
+    }
+    LifeProjectEvent: {
+      payload: Prisma.$LifeProjectEventPayload<ExtArgs>
+      fields: Prisma.LifeProjectEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LifeProjectEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LifeProjectEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        findFirst: {
+          args: Prisma.LifeProjectEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LifeProjectEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        findMany: {
+          args: Prisma.LifeProjectEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>[]
+        }
+        create: {
+          args: Prisma.LifeProjectEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        createMany: {
+          args: Prisma.LifeProjectEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LifeProjectEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>[]
+        }
+        delete: {
+          args: Prisma.LifeProjectEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        update: {
+          args: Prisma.LifeProjectEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.LifeProjectEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LifeProjectEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LifeProjectEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.LifeProjectEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeProjectEventPayload>
+        }
+        aggregate: {
+          args: Prisma.LifeProjectEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLifeProjectEvent>
+        }
+        groupBy: {
+          args: Prisma.LifeProjectEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeProjectEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LifeProjectEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeProjectEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    MonthlyAllocation: {
+      payload: Prisma.$MonthlyAllocationPayload<ExtArgs>
+      fields: Prisma.MonthlyAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MonthlyAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MonthlyAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.MonthlyAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MonthlyAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.MonthlyAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.MonthlyAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.MonthlyAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MonthlyAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.MonthlyAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        update: {
+          args: Prisma.MonthlyAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.MonthlyAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MonthlyAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MonthlyAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.MonthlyAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.MonthlyAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMonthlyAllocation>
+        }
+        groupBy: {
+          args: Prisma.MonthlyAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MonthlyAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
+    WeeklyAllocation: {
+      payload: Prisma.$WeeklyAllocationPayload<ExtArgs>
+      fields: Prisma.WeeklyAllocationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WeeklyAllocationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WeeklyAllocationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        findFirst: {
+          args: Prisma.WeeklyAllocationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WeeklyAllocationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        findMany: {
+          args: Prisma.WeeklyAllocationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        create: {
+          args: Prisma.WeeklyAllocationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        createMany: {
+          args: Prisma.WeeklyAllocationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WeeklyAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        delete: {
+          args: Prisma.WeeklyAllocationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        update: {
+          args: Prisma.WeeklyAllocationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        deleteMany: {
+          args: Prisma.WeeklyAllocationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WeeklyAllocationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WeeklyAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>[]
+        }
+        upsert: {
+          args: Prisma.WeeklyAllocationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyAllocationPayload>
+        }
+        aggregate: {
+          args: Prisma.WeeklyAllocationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklyAllocation>
+        }
+        groupBy: {
+          args: Prisma.WeeklyAllocationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyAllocationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WeeklyAllocationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyAllocationCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaptureItem: {
+      payload: Prisma.$CaptureItemPayload<ExtArgs>
+      fields: Prisma.CaptureItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        findMany: {
+          args: Prisma.CaptureItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        create: {
+          args: Prisma.CaptureItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        createMany: {
+          args: Prisma.CaptureItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        update: {
+          args: Prisma.CaptureItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureItemPayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureItem>
+        }
+        groupBy: {
+          args: Prisma.CaptureItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureItemCountAggregateOutputType> | number
+        }
+      }
+    }
     CalendarEvent: {
       payload: Prisma.$CalendarEventPayload<ExtArgs>
       fields: Prisma.CalendarEventFieldRefs
@@ -4539,6 +4989,7 @@ export const UserProfileScalarFieldEnum = {
   planningStyle: 'planningStyle',
   onboardingStep: 'onboardingStep',
   onboardingCompleted: 'onboardingCompleted',
+  lifeDashboardWidgets: 'lifeDashboardWidgets',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4582,6 +5033,7 @@ export const TaskScalarFieldEnum = {
   recurrenceId: 'recurrenceId',
   remindAt: 'remindAt',
   reminderSentAt: 'reminderSentAt',
+  projectId: 'projectId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4852,6 +5304,7 @@ export const GoalScalarFieldEnum = {
   progress: 'progress',
   targetDate: 'targetDate',
   completedAt: 'completedAt',
+  lifeAreaId: 'lifeAreaId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4862,16 +5315,115 @@ export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof Goal
 export const GoalMilestoneScalarFieldEnum = {
   id: 'id',
   goalId: 'goalId',
+  projectId: 'projectId',
   title: 'title',
   description: 'description',
   status: 'status',
   position: 'position',
+  targetDate: 'targetDate',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type GoalMilestoneScalarFieldEnum = (typeof GoalMilestoneScalarFieldEnum)[keyof typeof GoalMilestoneScalarFieldEnum]
+
+
+export const LifeAreaScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  position: 'position',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeAreaScalarFieldEnum = (typeof LifeAreaScalarFieldEnum)[keyof typeof LifeAreaScalarFieldEnum]
+
+
+export const LifeProjectScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  notes: 'notes',
+  status: 'status',
+  priority: 'priority',
+  startDate: 'startDate',
+  targetDate: 'targetDate',
+  estimatedMinutes: 'estimatedMinutes',
+  goalId: 'goalId',
+  lifeAreaId: 'lifeAreaId',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeProjectScalarFieldEnum = (typeof LifeProjectScalarFieldEnum)[keyof typeof LifeProjectScalarFieldEnum]
+
+
+export const LifeProjectEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectId: 'projectId',
+  kind: 'kind',
+  fromValue: 'fromValue',
+  toValue: 'toValue',
+  recordedAt: 'recordedAt'
+} as const
+
+export type LifeProjectEventScalarFieldEnum = (typeof LifeProjectEventScalarFieldEnum)[keyof typeof LifeProjectEventScalarFieldEnum]
+
+
+export const MonthlyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  month: 'month',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonthlyAllocationScalarFieldEnum = (typeof MonthlyAllocationScalarFieldEnum)[keyof typeof MonthlyAllocationScalarFieldEnum]
+
+
+export const WeeklyAllocationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStart: 'weekStart',
+  projectId: 'projectId',
+  minutes: 'minutes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyAllocationScalarFieldEnum = (typeof WeeklyAllocationScalarFieldEnum)[keyof typeof WeeklyAllocationScalarFieldEnum]
+
+
+export const CaptureItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  text: 'text',
+  status: 'status',
+  suggestedKind: 'suggestedKind',
+  suggestion: 'suggestion',
+  interpretedBy: 'interpretedBy',
+  failureCode: 'failureCode',
+  attempts: 'attempts',
+  convertedKind: 'convertedKind',
+  convertedTaskId: 'convertedTaskId',
+  convertedGoalId: 'convertedGoalId',
+  convertedHabitId: 'convertedHabitId',
+  convertedEventId: 'convertedEventId',
+  convertedProjectId: 'convertedProjectId',
+  convertedAt: 'convertedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureItemScalarFieldEnum = (typeof CaptureItemScalarFieldEnum)[keyof typeof CaptureItemScalarFieldEnum]
 
 
 export const CalendarEventScalarFieldEnum = {
@@ -4994,6 +5546,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -5609,6 +6169,62 @@ export type ListEnumGoalMilestoneStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'LifeProjectStatus'
+ */
+export type EnumLifeProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LifeProjectStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LifeProjectStatus[]'
+ */
+export type ListEnumLifeProjectStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LifeProjectStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LifeProjectEventKind'
+ */
+export type EnumLifeProjectEventKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LifeProjectEventKind'>
+    
+
+
+/**
+ * Reference to a field of type 'LifeProjectEventKind[]'
+ */
+export type ListEnumLifeProjectEventKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LifeProjectEventKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureStatus'
+ */
+export type EnumCaptureStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureStatus[]'
+ */
+export type ListEnumCaptureStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureKind'
+ */
+export type EnumCaptureKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureKind'>
+    
+
+
+/**
+ * Reference to a field of type 'CaptureKind[]'
+ */
+export type ListEnumCaptureKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CaptureKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'CalendarEventType'
  */
 export type EnumCalendarEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarEventType'>
@@ -5871,6 +6487,12 @@ export type GlobalOmitConfig = {
   outcomeEvent?: Prisma.OutcomeEventOmit
   goal?: Prisma.GoalOmit
   goalMilestone?: Prisma.GoalMilestoneOmit
+  lifeArea?: Prisma.LifeAreaOmit
+  lifeProject?: Prisma.LifeProjectOmit
+  lifeProjectEvent?: Prisma.LifeProjectEventOmit
+  monthlyAllocation?: Prisma.MonthlyAllocationOmit
+  weeklyAllocation?: Prisma.WeeklyAllocationOmit
+  captureItem?: Prisma.CaptureItemOmit
   calendarEvent?: Prisma.CalendarEventOmit
   availabilityWindow?: Prisma.AvailabilityWindowOmit
   habit?: Prisma.HabitOmit

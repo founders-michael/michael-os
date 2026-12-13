@@ -19,7 +19,8 @@ before writing Next.js code — this version differs from training data.
 | W6 | Adaptive Planning, Scheduling and Timelines | shipped |
 | W7 | Execution Intelligence | shipped — W7.1 milestones and metrics, W7.2 dependency analysis, W7.3 delivery risk, W7.4 AI recommendations |
 | W8 | Reporting and Analytics | **not started** |
-| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Track 1 foundation done (E0 stabilisation, E1 prompt registry and trace, E2 PersonalContext, E4 prioritization-v2, E6 planner-only schedules); Phase 7 and Track 2 (monthly allocation) **not started** |
+| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Track 1 foundation done (E0 stabilisation, E1 prompt registry and trace, E2 PersonalContext, E4 prioritization-v2, E6 planner-only schedules); Track 2 deterministic month → week → day allocation built in LC (F); Phase 7 **not started** |
+| LC | LifestyleOS core experience (PR 2) | built — A capture inbox, B life areas and projects, C life overview, D morning briefing, E adaptive replanning, F multi-horizon planning |
 
 W7 ships in four phases: W7.1 project milestones and execution metrics, W7.2 dependency analysis, W7.3 delivery
 risk scoring and deadline forecasting, W7.4 Michael AI recommendations over all three.
@@ -147,7 +148,8 @@ another tenant.
 Mutations that read-then-write use a **serializable** transaction. Two accepted forms, both already present:
 
 - Repeated in one service: a retrying wrapper like `withSerializableCalendarTransaction`
-  (`calendar-service.ts:42`) — Serializable plus up to 3 retries on P2034 / `TransactionWriteConflict`.
+  (`calendar-service.ts:42`) — Serializable plus up to 3 retries on P2034 / `TransactionWriteConflict`. New services
+  use the shared one, `serializableTransaction` (`src/lib/serializable-transaction.ts`), rather than a copy.
 - One-off: `prisma.$transaction(fn, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 10_000 })`,
   as throughout `work-task-service.ts` and `capacity-service.ts`.
 
@@ -321,7 +323,31 @@ Reuse before writing. Already present:
   `tokens.css`. The theme class lives on `<html>`, set before paint by `THEME_BOOT_SCRIPT` (`src/lib/theme.ts`).
   Michael's lines and notices on each screen are computed by tested rules from saved data (`michaelNotices`,
   `goalCoachRead`), never by a model call on page load; their actions only prefill the assistant.
-  `MichaelCapture` is the one natural-language entry: it prefills a draft request, never saves.
+  `MichaelCapture` is the assistant's natural-language entry: it prefills a draft request, never saves. The Inbox
+  (below) is the other: it saves the user's raw words first, and only their Convert creates a record.
+- **Life areas and projects (LC B)** — `life-area-service.ts` and `life-project-service.ts` (+ `life-project-model.ts`
+  for progress, flags and history). A project's tasks are `Task.projectId` and its milestones `GoalMilestone.projectId`:
+  no second task or milestone system. Composite FKs with `userId` refuse cross-user links. `LifeProjectEvent` holds
+  enum values and dates only, never titles.
+- **Capture inbox (LC A)** — `capture-service.ts` is the only reader and writer of `CaptureItem`; `capture-model.ts`
+  the kinds, preview fields and create input. Interpretation is the engine's (`/v1/capture/interpret`, prompt
+  `capture-v1`) when AI consent and terms allow, else its deterministic rules; the suggestion is stored as an
+  inference with its source. Conversion runs the record's own create-within function in one Serializable
+  transaction and is idempotent (a capture converts exactly once).
+- **Life overview (LC C)** — `getLifeOverview` (`life-overview-service.ts`) reads areas, tasks, goals, projects,
+  habits and inbox through their owners; `lifeNotices` and the widget layout live in `life-overview-model.ts`. The
+  aggregate is uncached: its parts are cached by their owners or are one indexed query.
+- **Morning briefing (LC D)** — `morning-briefing-model.ts` is the one definition of the briefing (next commitment,
+  slipped sessions, unplanned due-today tasks, milestones this week, goal dates, inbox). My Day renders it and
+  `get_daily_overview` carries the same lines as `briefing`; the engine prefetches the overview for "brief me" /
+  "how does my day look?" (`intents.asks_for_briefing`). Never a model on page load.
+- **Replanning (LC E)** — `missedSessions` (`replanning-model.ts`) is the one definition of a slipped session (ended,
+  task open, nothing ahead). `proposeReplan` (`replanning-service.ts`) reuses `createPlanProposal` for the rest of
+  today and writes nothing; approval goes through `/api/calendar/plan/apply`. A missed session is never edited.
+- **Allocation (LC F)** — `allocation-model.ts` (month from remaining effort, target and capacity; week from what is
+  left of the month by available days) and `allocation-service.ts` (rows in `MonthlyAllocation` /
+  `WeeklyAllocation`, saved only by the user). `weeklyTaskBudgets` is the only path from a week's allocation to the
+  planner (`taskBudgets`); time "used" is sessions ahead plus sessions of completed tasks.
 - **Primitives** — `summarizeDailyTasks` and `statusAtDate` (`src/lib/my-day-model.ts`) are the only correct way
   to count distinct tasks and to reconstruct a past-date status. Never recompute either.
 
@@ -426,7 +452,7 @@ Three cases where the default is wrong, and the UI must wait for the server:
 
 Long form, current-state audit and open decisions: `docs/architecture/michael-intelligence.md`. Read it before
 any AI, taxonomy, memory or task-intelligence change. **Status: Phases 0–6 and the Track 1 foundation are built;
-Phase 7 and Track 2 (monthly allocation) are not started.** What remains is listed at the top of the long form. Nothing below marked
+Track 2's deterministic allocation (month → week → day, LC F) is built; Phase 7 is not started.** What remains is listed at the top of the long form. Nothing below marked
 _planned_ is built; do not describe it as built, and do not code against paths that do not exist yet.
 
 ### 10.1 Product intent
@@ -556,6 +582,10 @@ feasibility question ("can I finish X before Friday?") runs `prepare_schedule_pr
 attempt's reply is accepted. A month request is told the planner's 7-day limit and offered a week; a planner
 that cannot be reached is explained, never replaced by Michael's own times. The time-containment guard retries a
 reply that states a time no source gave (asking for honesty, not another lookup), then withholds it.
+
+Two LC extensions (PR 2): a project's saved weekly allocation reaches the planner as `taskBudgets` (a group of tasks
+may take at most N minutes; unscheduled reason `WEEKLY_ALLOCATION_REACHED`), and "replan / reschedule <my time>" is
+a planning request, so a slipped day is replanned by the same planner from the next quarter hour.
 
 ### 10.7 Memory — _built (Phase 5)_
 

@@ -90,6 +90,7 @@ export type UserProfileCountAggregateOutputType = {
   planningStyle: number
   onboardingStep: number
   onboardingCompleted: number
+  lifeDashboardWidgets: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -160,6 +161,7 @@ export type UserProfileCountAggregateInputType = {
   planningStyle?: true
   onboardingStep?: true
   onboardingCompleted?: true
+  lifeDashboardWidgets?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -267,6 +269,7 @@ export type UserProfileGroupByOutputType = {
   planningStyle: $Enums.PlanningStyle
   onboardingStep: number
   onboardingCompleted: boolean
+  lifeDashboardWidgets: string[]
   createdAt: Date
   updatedAt: Date
   _count: UserProfileCountAggregateOutputType | null
@@ -310,6 +313,7 @@ export type UserProfileWhereInput = {
   planningStyle?: Prisma.EnumPlanningStyleFilter<"UserProfile"> | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFilter<"UserProfile"> | number
   onboardingCompleted?: Prisma.BoolFilter<"UserProfile"> | boolean
+  lifeDashboardWidgets?: Prisma.StringNullableListFilter<"UserProfile">
   createdAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -331,6 +335,7 @@ export type UserProfileOrderByWithRelationInput = {
   planningStyle?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
   onboardingCompleted?: Prisma.SortOrder
+  lifeDashboardWidgets?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -355,6 +360,7 @@ export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
   planningStyle?: Prisma.EnumPlanningStyleFilter<"UserProfile"> | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFilter<"UserProfile"> | number
   onboardingCompleted?: Prisma.BoolFilter<"UserProfile"> | boolean
+  lifeDashboardWidgets?: Prisma.StringNullableListFilter<"UserProfile">
   createdAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -376,6 +382,7 @@ export type UserProfileOrderByWithAggregationInput = {
   planningStyle?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
   onboardingCompleted?: Prisma.SortOrder
+  lifeDashboardWidgets?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserProfileCountOrderByAggregateInput
@@ -404,6 +411,7 @@ export type UserProfileScalarWhereWithAggregatesInput = {
   planningStyle?: Prisma.EnumPlanningStyleWithAggregatesFilter<"UserProfile"> | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntWithAggregatesFilter<"UserProfile"> | number
   onboardingCompleted?: Prisma.BoolWithAggregatesFilter<"UserProfile"> | boolean
+  lifeDashboardWidgets?: Prisma.StringNullableListFilter<"UserProfile">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserProfile"> | Date | string
 }
@@ -423,6 +431,7 @@ export type UserProfileCreateInput = {
   planningStyle?: $Enums.PlanningStyle
   onboardingStep?: number
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: Prisma.UserProfileCreatelifeDashboardWidgetsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProfileInput
@@ -444,6 +453,7 @@ export type UserProfileUncheckedCreateInput = {
   planningStyle?: $Enums.PlanningStyle
   onboardingStep?: number
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: Prisma.UserProfileCreatelifeDashboardWidgetsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -463,6 +473,7 @@ export type UserProfileUpdateInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProfileNestedInput
@@ -484,6 +495,7 @@ export type UserProfileUncheckedUpdateInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -504,6 +516,7 @@ export type UserProfileCreateManyInput = {
   planningStyle?: $Enums.PlanningStyle
   onboardingStep?: number
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: Prisma.UserProfileCreatelifeDashboardWidgetsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -523,6 +536,7 @@ export type UserProfileUpdateManyMutationInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -543,6 +557,7 @@ export type UserProfileUncheckedUpdateManyInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -576,6 +591,7 @@ export type UserProfileCountOrderByAggregateInput = {
   planningStyle?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
   onboardingCompleted?: Prisma.SortOrder
+  lifeDashboardWidgets?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -668,6 +684,10 @@ export type UserProfileCreateprioritiesInput = {
   set: string[]
 }
 
+export type UserProfileCreatelifeDashboardWidgetsInput = {
+  set: string[]
+}
+
 export type UserProfileUpdateworkDaysInput = {
   set?: string[]
   push?: string | string[]
@@ -680,6 +700,11 @@ export type UserProfileUpdateprioritiesInput = {
 
 export type EnumPlanningStyleFieldUpdateOperationsInput = {
   set?: $Enums.PlanningStyle
+}
+
+export type UserProfileUpdatelifeDashboardWidgetsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type UserProfileCreateWithoutUserInput = {
@@ -697,6 +722,7 @@ export type UserProfileCreateWithoutUserInput = {
   planningStyle?: $Enums.PlanningStyle
   onboardingStep?: number
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: Prisma.UserProfileCreatelifeDashboardWidgetsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -716,6 +742,7 @@ export type UserProfileUncheckedCreateWithoutUserInput = {
   planningStyle?: $Enums.PlanningStyle
   onboardingStep?: number
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: Prisma.UserProfileCreatelifeDashboardWidgetsInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -751,6 +778,7 @@ export type UserProfileUpdateWithoutUserInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -770,6 +798,7 @@ export type UserProfileUncheckedUpdateWithoutUserInput = {
   planningStyle?: Prisma.EnumPlanningStyleFieldUpdateOperationsInput | $Enums.PlanningStyle
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
   onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lifeDashboardWidgets?: Prisma.UserProfileUpdatelifeDashboardWidgetsInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -792,6 +821,7 @@ export type UserProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   planningStyle?: boolean
   onboardingStep?: boolean
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -813,6 +843,7 @@ export type UserProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   planningStyle?: boolean
   onboardingStep?: boolean
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -834,6 +865,7 @@ export type UserProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   planningStyle?: boolean
   onboardingStep?: boolean
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -855,11 +887,12 @@ export type UserProfileSelectScalar = {
   planningStyle?: boolean
   onboardingStep?: boolean
   onboardingCompleted?: boolean
+  lifeDashboardWidgets?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "preferredName" | "timeZone" | "locationLabel" | "wakeUpTime" | "bedtime" | "workStartTime" | "workEndTime" | "workDays" | "priorities" | "focusSessionMinutes" | "breakDurationMinutes" | "planningStyle" | "onboardingStep" | "onboardingCompleted" | "createdAt" | "updatedAt", ExtArgs["result"]["userProfile"]>
+export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "preferredName" | "timeZone" | "locationLabel" | "wakeUpTime" | "bedtime" | "workStartTime" | "workEndTime" | "workDays" | "priorities" | "focusSessionMinutes" | "breakDurationMinutes" | "planningStyle" | "onboardingStep" | "onboardingCompleted" | "lifeDashboardWidgets" | "createdAt" | "updatedAt", ExtArgs["result"]["userProfile"]>
 export type UserProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -904,6 +937,10 @@ export type $UserProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     planningStyle: $Enums.PlanningStyle
     onboardingStep: number
     onboardingCompleted: boolean
+    /**
+     * The Life overview's widgets, in order (life-overview-model.ts keys); empty shows every widget.
+     */
+    lifeDashboardWidgets: string[]
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["userProfile"]>
@@ -1345,6 +1382,7 @@ export interface UserProfileFieldRefs {
   readonly planningStyle: Prisma.FieldRef<"UserProfile", 'PlanningStyle'>
   readonly onboardingStep: Prisma.FieldRef<"UserProfile", 'Int'>
   readonly onboardingCompleted: Prisma.FieldRef<"UserProfile", 'Boolean'>
+  readonly lifeDashboardWidgets: Prisma.FieldRef<"UserProfile", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
 }

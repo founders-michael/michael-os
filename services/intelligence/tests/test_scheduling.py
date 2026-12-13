@@ -51,6 +51,10 @@ def test_the_user_may_be_quoted():
     ("Time-block my afternoon", ("2026-12-08", "2026-12-08")),
     ("Schedule my tasks", ("2026-12-08", "2026-12-14")),
     ("Build my routine for tomorrow.", ("2026-12-09", "2026-12-09")),
+    # Feature E: a day that slipped is replanned from now, by the same planner.
+    ("Replan the rest of my day", ("2026-12-08", "2026-12-08")),
+    ("Can you re-plan my afternoon?", ("2026-12-08", "2026-12-08")),
+    ("Reschedule my tasks for tomorrow", ("2026-12-09", "2026-12-09")),
     # Feasibility is the solver's answer: "before Friday" ends Thursday, "by Thursday" includes it.
     ("Can I finish the tax return before Friday?", ("2026-12-08", "2026-12-10")),
     ("Can I get the deck done by Thursday?", ("2026-12-08", "2026-12-10")),
@@ -66,6 +70,7 @@ def test_a_planning_request_names_its_dates_within_the_planners_week(message, da
 @pytest.mark.parametrize("message", [
     "Schedule a call with the bank for tomorrow", "Plan a trip to Goa", "Plan my month", "What should I do today?",
     "What's on my calendar this week?", "Add a task to plan the offsite", "Build me a morning routine.",
+    "Reschedule my dentist appointment", "Replan the launch",
 ])
 def test_other_requests_do_not_run_the_planner(message):
     assert plan_dates(message, TUESDAY) is None

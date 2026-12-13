@@ -1,17 +1,20 @@
 from __future__ import annotations
 
 import logging
+from datetime import date
 from typing import Any, Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.models import ClassifyRequest, MemorySelectRequest, PrioritizeRequest, ProposalsRequest, StepRequest
+from app.api.models import CaptureInterpretRequest, ClassifyRequest, MemorySelectRequest, PrioritizeRequest, ProposalsRequest, StepRequest
 from app.config import ConfigurationError, limits, provider_settings, service_token
 from app.orchestration import agent
 from app.providers.base import Provider, ProviderError
 from app.providers.factory import create_provider
 from app.security.authentication import MIN_TOKEN_LENGTH, require_service_token
 from app.security.state_seal import StateError, seal, unseal
+from app.capture.interpret import interpret_capture
+from app.prompts.capture import CAPTURE
 from app.feedback.proposals import propose
 from app.memory.selection import select as select_memories
 from app.tasks.classification import suggest_category
@@ -154,3 +157,36 @@ async def classify_task(request: ClassifyRequest) -> dict[str, Any]:
         "confidence": suggestion.confidence,
         "sourceRef": suggestion.source_ref,
     }
+
+
+@router.post("/v1/capture/interpret", dependencies=[Depends(require_service_token)])
+async def interpret_capture_route(request: CaptureInterpretRequest) -> dict[str, Any]:
+    """One capture, interpreted: by the model when the person allows it, else by the deterministic rules."""
+    try:
+        today = date.fromisoformat(request.today)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail={"error": "INVALID_DATE", "message": "today must be a real date."}) from error
+    provider = None
+    settings = None
+    if request.useModel:
+        try:
+            settings = provider_settings()
+            provider = provider_factory(settings)
+        except (ConfigurationError, ProviderError):
+            provider = None
+        if settings is not None and provider is not None:
+            # Same refusals as a chat turn: only the provider the person was told about, with their acknowledgement.
+            if request.expectedProvider != settings.provider:
+                return _error("configuration", "AI_PROVIDER_MISMATCH")
+            if settings.data_tier == "unpaid" and not request.dataUseAcknowledged:
+                return _error("configuration", "DATA_USE_ACKNOWLEDGEMENT_REQUIRED")
+    goals = [candidate.model_dump() for candidate in request.goals]
+    projects = [candidate.model_dump() for candidate in request.projects]
+    result = await interpret_capture(
+        text=request.text, today=today, goals=goals, projects=projects,
+        provider=provider, model=settings.model if settings and provider else None,
+        timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
+    )
+    if request.useModel and provider is None:
+        result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
+    return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": CAPTURE.version}

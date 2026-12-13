@@ -26,6 +26,8 @@ import { hasProductPermission } from "@/lib/product-authorization";
 import { buildDraft, type DraftKind } from "@/lib/ai/draft-model";
 import { calendarEventsForModel, localMoment, membersForModel, planNotMadeForModel, proposalForModel, sessionsForModel } from "@/lib/ai/tool-results";
 import { buildDailyOverview } from "@/lib/ai/daily-overview-model";
+import { briefingForModel, dueTodayPlanning, morningBriefing } from "@/lib/morning-briefing-model";
+import { getBriefingSources } from "@/lib/morning-briefing-service";
 import { getPersonalTaskPriorities, getWorkTaskPriorities } from "@/lib/task-intelligence-service";
 import { priorityBreakdown, priorityWhy, type RankedPriority } from "@/lib/task-priority-format";
 import { getAIConfiguration } from "@/lib/ai/config";
@@ -247,7 +249,7 @@ const lifestyleTools: ToolDefinition[] = [
       habitInput.parse(raw);
       const today = localDateAt(profile.timeZone, context.now ?? new Date());
       const dayRange = calendarRange(today, "day", profile.timeZone);
-      const [taskData, goalData, habitData, calendar, goals, habits] = await Promise.all([
+      const [taskData, goalData, habitData, calendar, goals, habits, briefingSources] = await Promise.all([
         getTaskDashboardData(context.userId, profile.timeZone, today),
         getGoalDashboardData(context.userId, profile.timeZone),
         getHabitDashboardData(context.userId, profile.timeZone),
@@ -255,8 +257,18 @@ const lifestyleTools: ToolDefinition[] = [
         // Bounded reads: the overview lists at most 10 goals, and today's habits come from the active ones.
         listGoals(context.userId, { status: "ACTIVE", sort: "targetDate", limit: 10 }),
         listHabits(context.userId, profile.timeZone, { status: "ACTIVE", limit: 50 }),
+        getBriefingSources(context.userId, today),
       ]);
-      return buildDailyOverview({
+      // The same briefing My Day shows (morning-briefing-model.ts), as words with times already on the user's clock.
+      const briefing = morningBriefing({
+        now: (context.now ?? new Date()).toISOString(), today, timeZone: profile.timeZone,
+        events: calendar.events,
+        dueToday: dueTodayPlanning(Object.values(taskData.sections).flat(), calendar.events, today),
+        milestones: briefingSources.milestones,
+        goals: goals.goals,
+        inbox: briefingSources.inbox,
+      });
+      return { ...buildDailyOverview({
         localDate: today,
         timeZone: profile.timeZone,
         profile,
@@ -271,7 +283,7 @@ const lifestyleTools: ToolDefinition[] = [
         events: calendar.events,
         goals: goals.goals,
         habits: habits.habits,
-      });
+      }), briefing: briefingForModel(briefing) };
     },
   },
   {
