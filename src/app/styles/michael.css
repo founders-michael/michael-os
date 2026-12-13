@@ -443,3 +443,24 @@
   .michael-home-prompt,
   .michael-home-prompt > svg:last-child { transition: none; }
 }
+
+/* Michael's mascot (MichaelMascot): nine sprite frames side by side, stepped
+ * at the source animation's own 180 ms a frame. Each theme loads only its
+ * own sheet; the light one is a deeper green so it reads on white. */
+.m-mascot {
+  --m-mascot-size: 96px;
+  display: block;
+  flex: none;
+  width: var(--m-mascot-size);
+  height: var(--m-mascot-size);
+  background: url("/michael-bot-light.png") 0 0 / calc(var(--m-mascot-size) * 9) 100% no-repeat;
+}
+.m-dark .m-mascot {
+  background-image: url("/michael-bot-dark.png");
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--m-accent) 28%, transparent));
+}
+.m-mascot[data-playing="true"] { animation: m-mascot-play 1620ms steps(9) infinite; }
+@keyframes m-mascot-play { to { background-position-x: calc(var(--m-mascot-size) * -9); } }
+@media (prefers-reduced-motion: reduce) {
+  .m-mascot[data-playing="true"] { animation: none; }
+}

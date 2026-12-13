@@ -15,6 +15,7 @@ import {
 import { drainStreamFrames, parseStreamEvent, type AIStreamEvent } from "@/lib/ai/agent-events";
 import { advanceTurnProgress, PRESENCE_LABELS, presenceStateFor, TURN_ACCEPTED, TURN_SENDING, type TurnProgress } from "@/lib/ai/assistant-presence";
 import MichaelPresence from "@/components/michael/michael-presence";
+import MichaelMascot from "@/components/michael/michael-mascot";
 import MichaelThinking from "@/components/michael/michael-thinking";
 import MichaelExplanation from "@/components/michael/michael-explanation";
 import MichaelMessageText from "@/components/michael/michael-message-text";
@@ -606,7 +607,7 @@ export default function AssistantChat({ product, organizationId, organizationNam
       {enabled && consent && !consented ? <div className="m-assist-transcript"><AiConsentPrompt consent={consent} onAgreed={() => { setConsented(true); setError(""); }} /></div> : !enabled ? <div className="m-assist-unavailable" role="status"><AlertCircle size={19} aria-hidden="true" /><div><strong>Assistant unavailable</strong><p>AI is not configured on this server yet. Set an AI provider in the environment to enable Michael.</p></div></div> : <>
         <div className="m-assist-transcript" ref={listRef} aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
           {starting ? <div className="m-assist-hero">
-            <span className="m-orbw m-assist-hero-orb" aria-hidden="true"><span className="m-ring" /><span className="m-ring m-r2" /><MichaelPresence state={presenceState} size="lg" /></span>
+            <MichaelMascot state={presenceState} className="m-assist-hero-mascot" />
             <h2 className="m-assist-hero-title">What would you like help with?</h2>
             <p className="m-muted">{product === "lifestyle" ? "Michael reads your saved data only when it helps answer your question, and drafts changes for you to approve." : "Michael can summarize organization details available to your role."}</p>
           </div> : <div className="m-assist-messages" key={transcriptEpoch}><AnimatedList>{messages.map((message, index) => message.role === "user"
