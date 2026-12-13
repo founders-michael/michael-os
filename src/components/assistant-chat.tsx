@@ -1,7 +1,11 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowRight, ArrowUp, Brain, Check, Eye, LoaderCircle, Lock, MessageSquare, MessageSquarePlus, Sparkles, Trash2 } from "lucide-react";
+import {
+  AlertCircle, ArrowUp, Brain, Building2, CalendarClock, Check, CircleHelp, ClipboardCheck, CornerDownLeft, Eye, Gauge, Link2,
+  ListOrdered, ListTodo, LoaderCircle, Lock, MessageSquare, MessageSquarePlus, ShieldCheck, Shuffle, Sparkles, Trash2,
+  TrendingUp, Users, X, type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import type { PlannerReviewProposal } from "@/lib/calendar-planner-contract";
 import {
@@ -11,6 +15,7 @@ import {
 import { drainStreamFrames, parseStreamEvent, type AIStreamEvent } from "@/lib/ai/agent-events";
 import { advanceTurnProgress, PRESENCE_LABELS, presenceStateFor, TURN_ACCEPTED, TURN_SENDING, type TurnProgress } from "@/lib/ai/assistant-presence";
 import MichaelPresence from "@/components/michael/michael-presence";
+import MichaelMascot from "@/components/michael/michael-mascot";
 import MichaelThinking from "@/components/michael/michael-thinking";
 import MichaelExplanation from "@/components/michael/michael-explanation";
 import MichaelMessageText from "@/components/michael/michael-message-text";
@@ -25,9 +30,41 @@ import { IDEMPOTENCY_HEADER } from "@/lib/idempotency-header";
 type Product = "lifestyle" | "work";
 type ChatMessage = { role: "user" | "assistant"; content: string; usedSavedData?: boolean; toolActivity?: { name: string; status: "completed" | "unavailable" | "failed" }[]; planningProposal?: PlannerReviewProposal; drafts?: RecordDraft[]; reveal?: boolean };
 
-const suggestions: Record<Product, string[]> = {
-  lifestyle: ["What should I focus on today?", "Help me prioritize overdue tasks.", "Summarize my weekly progress.", "Help me reorganize my day."],
-  work: ["Summarize this organization.", "Who is in the organization directory?", "What can you help me with in WorkOS?"],
+type StarterPrompt = { prompt: string; icon: LucideIcon };
+type Capability = { title: string; action: string; description: string; prompt: string; icon: LucideIcon };
+
+/**
+ * Where an empty conversation can start. A chip sends its text exactly as
+ * shown; a card sends its prompt. Every card names work Michael does with a
+ * real tool — the planner (`prepare_schedule_proposal`), the ranking
+ * (`get_task_priorities`, `get_work_task_priorities`), the daily review,
+ * delivery risk and dependency analysis — never a capability it lacks.
+ */
+const starters: Record<Product, { prompts: StarterPrompt[]; capabilities: Capability[] }> = {
+  lifestyle: {
+    prompts: [
+      { prompt: "Help me prioritize overdue tasks", icon: ListTodo },
+      { prompt: "Help me reorganize my day", icon: Shuffle },
+      { prompt: "Summarize my weekly progress", icon: TrendingUp },
+    ],
+    capabilities: [
+      { title: "Plan my day", action: "Draft schedule", description: "Sessions from the planner that fit your free time. Nothing is saved until you approve.", prompt: "Plan my day around my open tasks.", icon: CalendarClock },
+      { title: "What to do first", action: "Rank tasks", description: "Your open tasks in order, each with the reason it ranks where it does.", prompt: "What should I focus on today?", icon: ListOrdered },
+      { title: "Review my day", action: "Daily review", description: "What you planned, what you finished and what is still open.", prompt: "Review my day: what did I plan, and what did I finish?", icon: ClipboardCheck },
+    ],
+  },
+  work: {
+    prompts: [
+      { prompt: "Summarize this organization", icon: Building2 },
+      { prompt: "Who is in the organization directory?", icon: Users },
+      { prompt: "What can you help me with in WorkOS?", icon: CircleHelp },
+    ],
+    capabilities: [
+      { title: "What to work on first", action: "Rank work", description: "Open work tasks you can see, in order, each with its reason.", prompt: "What should we work on first?", icon: ListOrdered },
+      { title: "Delivery risk", action: "Check risk", description: "Which projects may miss their dates, and what is driving it.", prompt: "Which of our projects are at risk of missing their dates?", icon: Gauge },
+      { title: "Blocked work", action: "Find blockers", description: "Tasks waiting on other tasks, and the chains holding them up.", prompt: "Which work tasks are blocked, and by what?", icon: Link2 },
+    ],
+  },
 };
 
 const WEEKDAY_LABELS = [
@@ -253,6 +290,10 @@ export default function AssistantChat({ product, organizationId, organizationNam
   // Drafts and schedule proposals shown but not yet saved or approved.
   const [pendingApprovals, setPendingApprovals] = useState<ReadonlySet<string>>(() => new Set());
   const [composerFocused, setComposerFocused] = useState(false);
+  // "What Michael can see" slides over the conversation instead of taking a column.
+  const [contextOpen, setContextOpen] = useState(false);
+  const contextToggleRef = useRef<HTMLButtonElement>(null);
+  const contextCloseRef = useRef<HTMLButtonElement>(null);
   // Bumped when the whole transcript is replaced, so a switched-to
   // conversation appears at once instead of animating in message by message.
   const [transcriptEpoch, setTranscriptEpoch] = useState(0);
@@ -310,6 +351,14 @@ export default function AssistantChat({ product, organizationId, organizationNam
   }, [product, organizationId]);
 
   useEffect(() => { void Promise.resolve().then(loadConversations); }, [loadConversations]);
+
+  // Opening the panel moves focus into it; closeContext hands it back to the toggle.
+  useEffect(() => { if (contextOpen) contextCloseRef.current?.focus(); }, [contextOpen]);
+
+  function closeContext() {
+    setContextOpen(false);
+    contextToggleRef.current?.focus();
+  }
 
   /** Creates a conversation so the next exchange is persisted. */
   async function ensureConversation(): Promise<string | null> {
@@ -488,57 +537,78 @@ export default function AssistantChat({ product, organizationId, organizationNam
   }
 
   const sendBlocked = busy || (requiresUnpaidTierAcknowledgement && !acknowledged);
-  const hasContext = product === "lifestyle" && Boolean(sources?.length || memory?.length);
+  const hasSources = product === "lifestyle" && Boolean(sources?.length);
+  const routine = product === "lifestyle" && memory?.length ? memory : null;
+  const starting = messages.length === 0;
+  const { prompts, capabilities } = starters[product];
+  const stateTone = presenceState === "error" ? "danger" : presenceState === "awaiting_approval" ? "warn" : "ready";
 
   return <main className="m-page m-assistant">
-    <div className={`m-assist-layout${hasContext ? " m-assist-has-context" : ""}`}>
+    <div className="m-assist-layout">
     <aside className="m-card m-assist-history" aria-label="Conversations">
       <button type="button" className="m-btn m-assist-new" onClick={startNewChat} disabled={busy || switching}>
         <MessageSquarePlus size={16} aria-hidden="true" />New chat
       </button>
       <h2 className="m-navlabel">Recent</h2>
-      {historyError && <p className="m-assist-empty-history" role="alert"><AlertCircle size={13} aria-hidden="true" /> {historyError}</p>}
-      {historyLoading
-        ? <div className="m-assist-history-loading" role="status" aria-live="polite">
-            <span className="m-assist-history-loading-label"><LoaderCircle size={14} className="my-day-spin" aria-hidden="true" />Loading conversations…</span>
-            {[0, 1, 2, 3].map((row) => <span key={row} className="m-assist-history-skeleton" aria-hidden="true" />)}
-          </div>
-        : conversations.length === 0
-        ? <p className="m-assist-empty-history">{historyError ? "History unavailable." : "No saved conversations yet."}</p>
-        : <ul className="m-assist-conversations">{conversations.map((conversation) => <li
-            className={`m-assist-conversation${conversation.id === conversationId ? " m-assist-conversation-on" : ""}`}
-            key={conversation.id}
-          >
-            <button type="button" className="m-assist-conversation-open" title={conversation.title} aria-current={conversation.id === conversationId ? "true" : undefined} disabled={busy || switching} onClick={() => void openConversation(conversation.id)}>
-              {openingId === conversation.id ? <LoaderCircle size={15} className="my-day-spin" aria-label="Opening" /> : <MessageSquare size={15} aria-hidden="true" />}<span>{conversation.title}</span>
-            </button>
-            <button
-              type="button"
-              className="m-btn m-btn-g m-ibtn m-assist-conversation-remove"
-              aria-label={`Delete ${conversation.title}`}
-              disabled={busy || switching}
-              onClick={() => askToRemove(conversation)}
-            ><Trash2 size={14} aria-hidden="true" /></button>
-          </li>)}</ul>}
+      <div className="m-assist-history-list">
+        {historyError && <p className="m-assist-empty-history" role="alert"><AlertCircle size={13} aria-hidden="true" /> {historyError}</p>}
+        {historyLoading
+          ? <div className="m-assist-history-loading" role="status" aria-live="polite">
+              <span className="m-assist-history-loading-label"><LoaderCircle size={14} className="my-day-spin" aria-hidden="true" />Loading conversations…</span>
+              {[0, 1, 2, 3].map((row) => <span key={row} className="m-assist-history-skeleton" aria-hidden="true" />)}
+            </div>
+          : conversations.length === 0
+          ? <p className="m-assist-empty-history">{historyError ? "History unavailable." : "No saved conversations yet."}</p>
+          : <ul className="m-assist-conversations">{conversations.map((conversation) => <li
+              className={`m-assist-conversation${conversation.id === conversationId ? " m-assist-conversation-on" : ""}`}
+              key={conversation.id}
+            >
+              <button type="button" className="m-assist-conversation-open" title={conversation.title} aria-current={conversation.id === conversationId ? "true" : undefined} disabled={busy || switching} onClick={() => void openConversation(conversation.id)}>
+                {openingId === conversation.id ? <LoaderCircle size={15} className="my-day-spin" aria-label="Opening" /> : <MessageSquare size={15} aria-hidden="true" />}<span>{conversation.title}</span>
+              </button>
+              <button
+                type="button"
+                className="m-btn m-btn-g m-ibtn m-assist-conversation-remove"
+                aria-label={`Delete ${conversation.title}`}
+                disabled={busy || switching}
+                onClick={() => askToRemove(conversation)}
+              ><Trash2 size={14} aria-hidden="true" /></button>
+            </li>)}</ul>}
+      </div>
+      {(routine || providerName) && <div className="m-assist-history-foot">
+        {routine && <section className="m-assist-routine" aria-labelledby="assistant-memory-title">
+          <span className="m-assist-routine-icon" aria-hidden="true"><Brain size={16} /></span>
+          <h2 id="assistant-memory-title">Your routine</h2>
+          <ul className="m-assist-memory">{routine.map((item) => <li key={item} className="m-chip">{item}</li>)}</ul>
+          <Link href="/settings" className="m-btn m-btn-sm m-assist-routine-edit">Edit routine</Link>
+        </section>}
+        {providerName && <p className="m-assist-provider m-muted"><Lock size={13} aria-hidden="true" /> Messages and the context Michael reads are processed by {providerName}.</p>}
+      </div>}
     </aside>
 
     <section className="m-card m-assist-chat" aria-labelledby="assistant-title">
-      <header className="m-assist-header">
-        <span className="m-orbw m-assist-orb" aria-hidden="true">
-          {presenceState === "idle" && <><span className="m-ring" /><span className="m-ring m-r2" /></>}
-          <MichaelPresence state={presenceState} size="md" />
-        </span>
-        <div className="m-assist-header-copy">
-          <div className="m-assist-title-row"><h1 id="assistant-title" className="m-display">Ask <span className="m-glow">Michael</span></h1><span className={`m-chip ${presenceState === "error" ? "m-chip-hi" : presenceState === "awaiting_approval" ? "m-chip-warn" : "m-chip-ai"}`} aria-hidden="true">{presenceState === "idle" && <span className="m-live" />}{PRESENCE_LABELS[presenceState]}</span></div>
-          <p className="m-muted">{product === "lifestyle" ? `Plans, tasks, goals, habits and calendar${timeZone ? ` · ${timeZone}` : ""}` : `${organizationName ?? "Your organization"} · organization context only`}</p>
+      <header className="m-assist-topbar">
+        <div className="m-assist-identity">
+          <MichaelPresence state={presenceState} size="sm" />
+          <h1 id="assistant-title">Michael</h1>
+          <span className="m-assist-state" data-tone={stateTone} aria-hidden="true">{presenceState === "idle" && <span className="m-live" />}{PRESENCE_LABELS[presenceState]}</span>
         </div>
+        <p className="m-assist-scope m-muted">{product === "lifestyle" ? `Plans, tasks, goals, habits and calendar${timeZone ? ` · ${timeZone}` : ""}` : `${organizationName ?? "Your organization"} · organization context only`}</p>
+        {hasSources && <button
+          ref={contextToggleRef}
+          type="button"
+          className="m-btn m-btn-sm m-assist-context-toggle"
+          aria-expanded={contextOpen}
+          aria-controls="assistant-context"
+          onClick={() => setContextOpen((open) => !open)}
+        ><Eye size={15} aria-hidden="true" /><span>What Michael sees</span></button>}
       </header>
 
       {enabled && consent && !consented ? <div className="m-assist-transcript"><AiConsentPrompt consent={consent} onAgreed={() => { setConsented(true); setError(""); }} /></div> : !enabled ? <div className="m-assist-unavailable" role="status"><AlertCircle size={19} aria-hidden="true" /><div><strong>Assistant unavailable</strong><p>AI is not configured on this server yet. Set an AI provider in the environment to enable Michael.</p></div></div> : <>
         <div className="m-assist-transcript" ref={listRef} aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
-          {messages.length === 0 ? <div className="m-assist-empty">
-            <span className="m-orbw" aria-hidden="true"><span className="m-ring" /><span className="m-ring m-r2" /><MichaelPresence state={presenceState} size="lg" /></span>
-            <h2 className="m-h2">What would you like help with?</h2>
+          {starting ? <div className="m-assist-hero">
+            <MichaelMascot state={presenceState} className="m-assist-hero-mascot" />
+            <h2 className="m-assist-hero-title">What would you like help with?</h2>
             <p className="m-muted">{product === "lifestyle" ? "Michael reads your saved data only when it helps answer your question, and drafts changes for you to approve." : "Michael can summarize organization details available to your role."}</p>
           </div> : <div className="m-assist-messages" key={transcriptEpoch}><AnimatedList>{messages.map((message, index) => message.role === "user"
             ? <AnimatedItem as="article" className="m-assist-message m-assist-message-user" key={`${index}-user`} aria-label="You">
@@ -559,33 +629,55 @@ export default function AssistantChat({ product, organizationId, organizationNam
         {error && <div className="m-assist-error" role="alert"><AlertCircle size={16} aria-hidden="true" /><span>{error}</span><button type="button" className="m-btn m-btn-sm" disabled={busy || !draft} onClick={() => void send(draft)}>Retry</button></div>}
 
         <div className="m-assist-footer">
-          {messages.length === 0 && <div className="m-assist-prompts" role="group" aria-label="Suggested questions">{suggestions[product].map((suggestion) => <button type="button" className="m-prompt" key={suggestion} disabled={sendBlocked} onClick={() => void send(suggestion)}>{suggestion}</button>)}</div>}
+          {starting && <div className="m-assist-prompts" role="group" aria-label="Suggested questions">{prompts.map(({ prompt, icon: Icon }) => <button type="button" className="m-prompt" key={prompt} disabled={sendBlocked} onClick={() => void send(prompt)}><Icon size={14} aria-hidden="true" />{prompt}</button>)}</div>}
           {requiresUnpaidTierAcknowledgement && <label className="m-assist-consent"><input type="checkbox" checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} /><span>I understand this development setup uses Gemini&apos;s unpaid tier, where submitted content may be used to improve Google products. I will avoid sending sensitive information.</span></label>}
           <form className="m-ai m-assist-composer" onSubmit={submit}>
-            <label className="sr-only" htmlFor="michael-message">Message Michael</label>
-            <textarea id="michael-message" className="m-field" value={draft} onChange={(event) => setDraft(event.target.value)} onFocus={() => setComposerFocused(true)} onBlur={() => setComposerFocused(false)} maxLength={4000} rows={2} placeholder="Ask Michael to plan, draft or explain anything…" disabled={busy} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
-            <button type="submit" className="m-btn m-btn-p" aria-label="Send message" disabled={!canSend}><ArrowUp size={17} aria-hidden="true" /><span>Send</span></button>
+            <div className="m-assist-composer-input">
+              <Sparkles size={18} className="m-assist-composer-spark" aria-hidden="true" />
+              <label className="sr-only" htmlFor="michael-message">Message Michael</label>
+              <textarea id="michael-message" className="m-field" value={draft} onChange={(event) => setDraft(event.target.value)} onFocus={() => setComposerFocused(true)} onBlur={() => setComposerFocused(false)} maxLength={4000} rows={2} placeholder="Ask Michael to plan, draft or explain anything…" disabled={busy} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+            </div>
+            <div className="m-assist-composer-bar">
+              <p className="m-assist-composer-notes">
+                <span><ShieldCheck size={14} aria-hidden="true" />Nothing changes until you approve</span>
+                <span className="m-assist-composer-keys"><CornerDownLeft size={14} aria-hidden="true" />Enter to send · Shift + Enter for a new line</span>
+              </p>
+              <button type="submit" className="m-assist-send" aria-label="Send message" disabled={!canSend}><ArrowUp size={17} aria-hidden="true" /></button>
+            </div>
           </form>
-          <p className="m-assist-hint">Enter to send · Shift + Enter for a new line · Replies are recommendations; nothing changes until you approve.</p>
+          {starting && <div className="m-assist-capabilities" role="group" aria-label="Things Michael can do">{capabilities.map(({ title, action, description, prompt, icon: Icon }) => <button
+            type="button"
+            className="m-assist-capability m-lift"
+            key={title}
+            disabled={sendBlocked}
+            onClick={() => void send(prompt)}
+          >
+            <span className="m-assist-capability-top">
+              <span className="m-assist-capability-icon" aria-hidden="true"><Icon size={16} /></span>
+              <span className="m-chip" aria-hidden="true">{action}</span>
+            </span>
+            <strong>{title}</strong>
+            <span className="m-assist-capability-detail">{description}</span>
+          </button>)}</div>}
         </div>
       </>}
-    </section>
 
-    {hasContext && <aside className="m-assist-context" aria-label="What Michael uses">
-      {sources && sources.length > 0 && <section className="m-card m-assist-panel" aria-labelledby="assistant-sources-title">
-        <h2 className="m-eyebrow" id="assistant-sources-title"><Eye size={13} aria-hidden="true" /> What Michael can see</h2>
-        <ul className="m-assist-sources">{sources.map((source) => <li key={source.label}><strong>{source.label}</strong><span className="m-muted">{source.detail}</span></li>)}</ul>
+      {hasSources && <aside
+        id="assistant-context"
+        className="m-assist-drawer"
+        data-open={contextOpen ? "true" : "false"}
+        aria-labelledby="assistant-sources-title"
+        inert={!contextOpen}
+        onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); closeContext(); } }}
+      >
+        <div className="m-assist-drawer-head">
+          <h2 className="m-eyebrow" id="assistant-sources-title"><Eye size={13} aria-hidden="true" /> What Michael can see</h2>
+          <button ref={contextCloseRef} type="button" className="m-btn m-btn-g m-ibtn" aria-label="Close what Michael can see" onClick={closeContext}><X size={16} aria-hidden="true" /></button>
+        </div>
+        <ul className="m-assist-sources">{sources!.map((source) => <li key={source.label}><strong>{source.label}</strong><span className="m-muted">{source.detail}</span></li>)}</ul>
         <p className="m-assist-panel-note m-muted">Michael reads these only when a question needs them. It cannot save or change anything itself.</p>
-      </section>}
-      {memory && memory.length > 0 && <section className="m-card m-assist-panel" aria-labelledby="assistant-memory-title">
-        <h2 className="m-eyebrow" id="assistant-memory-title"><Brain size={13} aria-hidden="true" /> Your routine</h2>
-        <ul className="m-assist-memory">{memory.map((item) => <li key={item} className="m-chip">{item}</li>)}</ul>
-        <Link href="/settings" className="m-assist-panel-link">Edit routine <ArrowRight size={14} aria-hidden="true" /></Link>
-      </section>}
-      {providerName && <p className="m-assist-provider m-muted"><Lock size={14} aria-hidden="true" /> Messages and the context Michael reads are processed by {providerName}.</p>}
-    </aside>}
-    {!hasContext && providerName && enabled && <p className="m-assist-provider m-muted m-assist-provider-inline"><Lock size={14} aria-hidden="true" /> Messages and the context Michael reads are processed by {providerName}.</p>}
+      </aside>}
+    </section>
     </div>
   </main>;
 }
-
