@@ -1,6 +1,8 @@
 """Service authentication, readiness and the step contract."""
 from __future__ import annotations
 
+from app.prompts.michael import MICHAEL
+from app.prompts.registry import trace_fields
 from conftest import AUTH, call, drive, say, start_body
 
 
@@ -140,4 +142,8 @@ def test_full_turn_through_the_api(client, scripted):
     final, steps = drive(client, start_body(), lambda c: seen.append(c) or {"status": "completed", "modelResult": {"tasks": [{"title": "A"}, {"title": "B"}], "count": 2}})
     assert [s["action"] for s in steps] == ["execute", "compose", "final"]
     assert seen == [{"id": "call-0-get_my_tasks", "name": "get_my_tasks", "arguments": {"view": "pending"}}]
+    trace = final.pop("trace")
     assert final == {"action": "final", "message": "You have 2 pending tasks.", "toolActivity": [{"name": "get_my_tasks", "status": "completed"}], "payloadAttempt": 1, "usage": {"inputTokens": 10, "outputTokens": 5}}
+    model_ms = trace.pop("modelMs")
+    assert isinstance(model_ms, int) and model_ms >= 0
+    assert trace == {**trace_fields(MICHAEL), "provider": "ollama", "model": "qwen2.5", "attempts": 1, "modelCalls": 2, "reply": "answered"}

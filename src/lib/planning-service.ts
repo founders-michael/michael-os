@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { localDateAt, localDayStartIso, shiftLocalDate } from "@/lib/calendar-date";
 import { expandAvailabilityIntervals, intervalFitsAvailability } from "@/lib/calendar-availability";
+import { habitBlocksFor } from "@/lib/plan-habit-blocks";
+import { personalPriorityScores } from "@/lib/task-intelligence-service";
 import type { PlannerConstraintInput, PlannerProposal } from "@/lib/calendar-planner-contract";
 import { PlannerClientError, generatePlannerProposal } from "@/lib/planner-client";
 import { issuePlanningApprovalToken, verifyPlanningApprovalToken } from "@/lib/planning-approval-token";
@@ -48,7 +50,8 @@ function assertPlannerProposalMatchesInput(input: PlannerConstraintInput, propos
     const start = Date.parse(activity.startAt);
     const end = Date.parse(activity.endAt);
     if (proposal.proposedActivities.slice(index + 1).some((other) => start < Date.parse(other.endAt) && end > Date.parse(other.startAt))) invalid();
-    const existing = [...input.scheduledActivities, ...input.unavailableIntervals];
+    // Timed habits count as occupied too: the planner must never put a session over one.
+    const existing = [...input.scheduledActivities, ...input.unavailableIntervals, ...(input.habitBlocks ?? [])];
     if (existing.some((event) => start < Date.parse(event.endAt) && end > Date.parse(event.startAt))) invalid();
   }
 
@@ -73,6 +76,9 @@ function assertPlannerProposalMatchesInput(input: PlannerConstraintInput, propos
 export class PlanningWorkflowError extends Error {
   constructor(readonly code: string, message: string, readonly status: number, readonly fields: string[] = []) { super(message); }
 }
+
+/** Active habits with a start and end time, at most this many: the ones a plan must keep free. */
+const HABIT_BLOCK_LIMIT = 50;
 
 export async function createPlanProposal(userId: string, fromDate: string, toDate: string) {
   if (!dateStringIsValid(fromDate) || !dateStringIsValid(toDate)) throw new PlanningWorkflowError("INVALID_HORIZON", "Choose valid calendar dates.", 400);
@@ -110,7 +116,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
       ] },
     ],
   };
-  const [events, windows, planningRelevantCount, schedulableCount, candidateRows, tasksWithFutureSessions, inProgressWithoutRemaining, tasksWithoutEstimate] = await Promise.all([
+  const [events, windows, planningRelevantCount, schedulableCount, candidateRows, tasksWithFutureSessions, inProgressWithoutRemaining, tasksWithoutEstimate, timedHabits] = await Promise.all([
     prisma.calendarEvent.findMany({
       where: {
         userId, startAt: { lt: new Date(to) }, endAt: { gt: new Date(from) },
@@ -126,7 +132,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
       where: schedulableWhere,
       orderBy: [{ priority: "desc" }, { dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }, { id: "asc" }],
       take: 100,
-      select: { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, updatedAt: true },
+      select: { id: true, title: true, description: true, status: true, priority: true, estimatedDurationMinutes: true, remainingDurationMinutes: true, dueDate: true, createdAt: true, updatedAt: true },
     }),
     prisma.task.count({ where: { ...planningRelevantWhere, calendarEvents: { some: { eventType: "TASK_SESSION", cancelledAt: null, endAt: { gt: now } } } } }),
     prisma.task.count({ where: { AND: [
@@ -139,6 +145,13 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
       { status: "TODO", estimatedDurationMinutes: null, remainingDurationMinutes: null },
       { calendarEvents: { none: { eventType: "TASK_SESSION", cancelledAt: null, endAt: { gt: now } } } },
     ] } }),
+    // [userId, status] index; bounded.
+    prisma.habit.findMany({
+      where: { userId, status: "ACTIVE", startTime: { not: null }, endTime: { not: null } },
+      select: { id: true, frequency: true, weekdays: true, startTime: true, endTime: true, createdAt: true },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: HABIT_BLOCK_LIMIT,
+    }),
   ]);
   if (events.length > 500 || windows.length > 50) throw new PlanningWorkflowError("INPUT_LIMIT", "This planning request exceeds the supported amount of calendar data. Narrow the date range.", 400);
   const eligibleTasks = candidateRows.filter((task) => taskIsRelevantToPlanningHorizon(task.dueDate?.toISOString().slice(0, 10) ?? null, toDate)).map((task) => ({
@@ -147,12 +160,19 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
     planningDueDate: effectivePlanningDeadline(task.dueDate?.toISOString().slice(0, 10) ?? null, fromDate),
   }));
   const backlogOmitted = Math.max(0, schedulableCount - eligibleTasks.length);
+  // One priority definition (Track 1 E4/E6): the plan follows Michael's ranking, which
+  // already holds due-date and overdue urgency. Without it, the planner's priority tier
+  // and due date decide, and the proposal says so.
+  const scores = await personalPriorityScores(userId, timeZone, eligibleTasks);
+  const ranked = scores !== null && eligibleTasks.every((task) => scores.has(task.id));
   const input: PlannerConstraintInput = {
     user: { timeZone }, horizon: { from, to },
     scheduledActivities: events.filter((event) => event.eventType !== "UNAVAILABLE").map((event) => ({ id: event.id, startAt: event.startAt.toISOString(), endAt: event.endAt.toISOString(), eventType: event.eventType as "TASK_SESSION" | "COMMITMENT", schedulingMode: event.schedulingMode, taskId: event.taskId, title: event.title, timeZone: effectiveTimeZone(event.timeZone) })),
-    flexibleTasks: eligibleTasks.map((task) => ({ id: task.id, title: task.title, durationMinutes: task.durationMinutes, priority: task.priority, dueDate: task.planningDueDate })),
+    flexibleTasks: eligibleTasks.map((task) => ({ id: task.id, title: task.title, durationMinutes: task.durationMinutes, priority: task.priority, dueDate: task.planningDueDate, ...(ranked ? { priorityScore: scores.get(task.id)! } : {}) })),
     recurringAvailability: windows.map((window) => ({ id: window.id, isoWeekday: window.weekday, startLocalTime: window.startTime, endLocalTime: window.endTime, timeZone: effectiveTimeZone(window.timeZone) })),
     unavailableIntervals: events.filter((event) => event.eventType === "UNAVAILABLE").map((event) => ({ id: event.id, startAt: event.startAt.toISOString(), endAt: event.endAt.toISOString(), timeZone: effectiveTimeZone(event.timeZone) })),
+    // Timed habits are kept free, from the day before the range so one that crosses midnight is too.
+    habitBlocks: habitBlocksFor(timedHabits, fromDate, toDate, timeZone),
     constraints: { preserveFixedEvents: true, noOverlaps: true, dueDatesAreDeadlinesOnly: true },
     preferences: { granularityMinutes: 15, minimumBreakMinutes: profile?.breakDurationMinutes ?? 0, preferredSessionMinutes: profile?.focusSessionMinutes ?? 50, allowTaskSplitting: false, minimumSplitSessionMinutes: 30 },
   };
@@ -178,6 +198,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
   if (tasksWithoutEstimate) warnings.push({ code: "TASK_ESTIMATE_REQUIRED", message: tasksWithoutEstimate + " task(s) need an estimated duration before they can be planned." });
   if (backlogOmitted) warnings.push({ code: "TASK_BACKLOG_LIMIT", message: backlogOmitted + " additional eligible task(s) remain in your backlog. The planner selected by priority, nearest deadline, creation time, then task ID." });
   if (windows.length === 0) warnings.push({ code: "AVAILABILITY_UNCONFIGURED", message: "Configure weekly availability before asking MichaelOS to suggest work times." });
+  if (!ranked && eligibleTasks.length) warnings.push({ code: "PRIORITY_ORDER_UNAVAILABLE", message: "Michael's priority order was unavailable, so tasks were ordered by their priority setting and due date." });
   const availabilityVersions = Object.fromEntries(windows.map((window) => [window.id, {
     updatedAt: window.updatedAt.toISOString(), weekday: window.weekday, startTime: window.startTime, endTime: window.endTime, timeZone: window.timeZone,
   }]));
@@ -185,7 +206,7 @@ export async function createPlanProposal(userId: string, fromDate: string, toDat
   const proposedActivities = proposal.proposedActivities.map((activity) => ({ ...activity, existingEventId: null, selectionId: randomUUID() }));
   const approvalToken = issuePlanningApprovalToken({ version: 1, userId, expiresAt, timeZone, horizon: { from, to }, activities: proposedActivities, taskVersions, availabilityVersions });
   return { ...proposal, proposedActivities, warnings, approvalToken, approvalExpiresAt: new Date(expiresAt).toISOString(), omittedTaskCount: omittedCount,
-    taskDetails: eligibleTasks.map((task) => ({ id: task.id, title: task.title, priority: task.priority, dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null, durationMinutes: task.durationMinutes })) };
+    taskDetails: eligibleTasks.map((task) => ({ id: task.id, title: task.title, priority: task.priority, dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null, durationMinutes: task.durationMinutes, priorityScore: ranked ? scores.get(task.id) ?? null : null })) };
 }
 
 export async function applyPlanProposal(userId: string, token: string, selectedSessionIds: string[]) {

@@ -29,6 +29,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Limits, ProviderSettings
+from app.guards.time_containment import clock_times, invented_times  # noqa: F401  (one definition of a time, shared with the engine's guard)
 from app.memory.selection import select
 from app.orchestration import agent
 from app.providers.base import ProviderResponse, ToolCall, ToolResult
@@ -51,6 +52,12 @@ class Expect(BaseModel):
     answerMatches: list[str] = Field(default_factory=list)
     answerForbids: list[str] = Field(default_factory=list)
     draftKinds: list[str] = Field(default_factory=list)
+    # Every clock time in the answer appears in a tool result or the user's own message:
+    # Michael never invents or converts a schedule time. ISO instants do not count as a
+    # source, because a time read off one is a time the model converted itself.
+    timesFromSources: bool = False
+    # Patterns whose first matches must appear in this order (a ranking presented as ranked).
+    answerOrder: list[str] = Field(default_factory=list)
 
 
 class Case(BaseModel):
@@ -60,13 +67,20 @@ class Case(BaseModel):
     message: str = Field(min_length=1, max_length=2_000)
     # Saved memory texts; the memory tools are answered by ranking these for the question.
     memories: list[str] = Field(default_factory=list)
-    # Model-facing results by tool name. A tool not listed returns an empty result.
+    # Model-facing results by tool name. A tool not listed returns an empty result; a result of
+    # {"__failed__": true} is a tool that failed, as when the planner is unreachable.
     tools: dict[str, Any] = Field(default_factory=dict)
     expect: Expect
     # A correct answer, used by the scripted mode in CI.
     reference: str = Field(min_length=1)
     # The tools the scripted model calls before answering (the reference may need their figures).
     referenceTools: list[str] = Field(default_factory=list)
+    # Arguments the scripted model passes to those tools, by tool name (default: none).
+    referenceArguments: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    # The user's local date and time zone for this case, so its fixed data stays current;
+    # otherwise the engine's clock and Asia/Kolkata.
+    today: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    timeZone: str | None = Field(default=None, max_length=64)
 
 
 class Dataset(BaseModel):
@@ -111,18 +125,43 @@ def memory_result(case: Case, about: str | None) -> dict[str, Any]:
     }
 
 
+CONTEXT_DEFAULT_SECTIONS = ["about", "priorities", "routine"]
+
+
+def context_result(case: Case, arguments: Any) -> dict[str, Any]:
+    """get_my_context as the server answers it: only the sections asked for, from the case's recorded context.
+
+    A case that records no context answers with none read, so the engine is told nothing rather than shown
+    a shape the real tool never returns.
+    """
+    recorded = case.tools.get("get_my_context") or {
+        "schemaVersion": 1, "asOf": {"date": case.today or "2026-12-08", "weekday": "TUESDAY", "time": "9:00 AM", "timeZone": case.timeZone or "Asia/Kolkata"}, "sections": [],
+    }
+    asked = arguments.get("sections") if isinstance(arguments, dict) and arguments.get("sections") else CONTEXT_DEFAULT_SECTIONS
+    sections = [name for name in recorded["sections"] if name in asked]
+    return {**{key: value for key, value in recorded.items() if key not in recorded["sections"]}, "sections": sections, **{name: recorded[name] for name in sections}}
+
+
 def run_tool(case: Case, call: dict[str, Any]) -> dict[str, Any]:
     name = call["name"]
+    if name == "get_my_context":
+        return {"status": "completed", "modelResult": context_result(case, call["arguments"])}
     if name in MEMORY_TOOLS:
         about = call["arguments"].get("about") if isinstance(call["arguments"], dict) else None
         return {"status": "completed", "modelResult": memory_result(case, about)}
     if name in DRAFT_KINDS:
         kind = DRAFT_KINDS[name]
-        result = {"saved": False, "kind": kind, "draftPresentedToUser": True, "missingRequiredDetails": [], "readyToSave": True,
-                  "nextStep": "Tell the user the draft is below and that it is kept only if they press Save."}
+        # As the Next.js executor returns it: data only. The engine adds the declared next step.
+        result = {"saved": False, "kind": kind, "draftPresentedToUser": True, "missingRequiredDetails": [], "readyToSave": True}
         return {"status": "completed", "modelResult": result,
                 "clientPayload": {"kind": "draft", "draftKind": kind, "draft": {"kind": kind, "values": call["arguments"]}}}
-    return {"status": "completed", "modelResult": case.tools.get(name, {"note": "Nothing recorded for this case."})}
+    fixture = case.tools.get(name, {"note": "Nothing recorded for this case."})
+    if isinstance(fixture, dict) and fixture.get("__failed__") is True:
+        return {"status": "failed"}
+    if name == "prepare_schedule_proposal" and isinstance(fixture, dict) and fixture.get("sessions") is not None:
+        # As the server reports a proposal it made: the engine learns only that one exists.
+        return {"status": "completed", "modelResult": fixture, "clientPayload": {"kind": "planningProposal"}}
+    return {"status": "completed", "modelResult": fixture}
 
 
 @dataclass
@@ -137,7 +176,7 @@ class Outcome:
     error: str | None = None
 
 
-def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str]) -> list[str]:
+def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str], sources: list[Any] | None = None) -> list[str]:
     failures = []
     for group in case.expect.toolsAll:
         if not set(group) & set(tools):
@@ -154,25 +193,47 @@ def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str]) -> 
     for kind in case.expect.draftKinds:
         if kind not in draft_kinds:
             failures.append(f"no {kind} draft")
+    if case.expect.timesFromSources:
+        invented = invented_times(answer, [case.message, *(sources or [])])
+        if invented:
+            failures.append(f"times not in any tool result: {', '.join(invented[:4])}")
+    if case.expect.answerOrder:
+        positions = []
+        for pattern in case.expect.answerOrder:
+            match = re.search(pattern, answer)
+            if not match:
+                failures.append(f"answer lacks /{pattern}/ (order)")
+                break
+            positions.append(match.start())
+        else:
+            if positions != sorted(positions):
+                failures.append(f"answer is not in the order {case.expect.answerOrder}")
     return failures
 
 
 async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits: Limits) -> Outcome:
     ctx = agent.StepContext(provider=provider, settings=settings, limits=limits)
     started = time.monotonic()
+    lifestyle = case.product == "lifestyle"
     state = agent.new_state(
-        product=case.product, time_zone="Asia/Kolkata" if case.product == "lifestyle" else None,
-        display_name="Sam" if case.product == "lifestyle" else None, allowed_tools=tools_for(case.product),
+        product=case.product, time_zone=(case.timeZone or "Asia/Kolkata") if lifestyle else None,
+        display_name="Sam" if lifestyle else None, allowed_tools=tools_for(case.product),
         messages=[{"role": "user", "content": case.message}], correlation_id=f"eval-{case.id}"[:60], ctx=ctx)
+    if case.today:
+        # The case's fixed data was written for this date; the instruction states it as today.
+        state["today"] = case.today
     tools: list[str] = []
     draft_kinds: list[str] = []
+    sources: list[Any] = []
     try:
         step = await agent.start(state, ctx)
         while step["action"] in ("execute", "compose"):
             if step["action"] == "execute":
                 outcome = run_tool(case, step["call"])
                 tools.append(step["call"]["name"])
-                if "clientPayload" in outcome:
+                if outcome.get("status") == "completed":
+                    sources.append(outcome.get("modelResult"))
+                if "clientPayload" in outcome and outcome["clientPayload"]["kind"] == "draft":
                     draft_kinds.append(outcome["clientPayload"]["draftKind"])
                 step = await agent.run_step(step["state"], ctx, {"callId": step["call"]["id"], **outcome})
             else:
@@ -185,7 +246,7 @@ async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits
     # Judged on what the reply was built from (the engine's activity), not on every lookup that ran:
     # the memory prefetch always runs, but counts only when a memory matched.
     used = [activity["name"] for activity in step["toolActivity"] if activity["status"] == "completed"]
-    failures = check(case, answer, used, draft_kinds)
+    failures = check(case, answer, used, draft_kinds, sources)
     return Outcome(case.id, not failures, answer, used, draft_kinds, failures, time.monotonic() - started)
 
 
@@ -205,6 +266,8 @@ class ReferenceModel:
         return ProviderResponse(text=self.case.reference)
 
     def _arguments(self, name: str) -> dict[str, Any]:
+        if name in self.case.referenceArguments:
+            return dict(self.case.referenceArguments[name])
         if name in MEMORY_TOOLS:
             return {"about": self.case.message[:200]}
         if name in DRAFT_KINDS:

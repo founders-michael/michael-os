@@ -19,21 +19,27 @@ Everything the turn needs between steps travels in a sealed state
 (`app.security.state_seal`). The rules carried over unchanged and are pinned by
 `tests/fixtures/golden.json` and `tests/test_agent.py`: bounded calls and iterations, one planner
 proposal and three drafts per reply, the grounding retry, figure containment and
-the write-claim guard.
+the write-claim guard. Track 1 added time containment (E6) and the lookups the engine
+runs before the model (memories, the ranking, the PersonalContext, the planner), which
+execute as attempt 0 so what they hand the client belongs to the accepted attempt.
 """
 from __future__ import annotations
 
 import logging
 import time
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, Callable
 
 from app.config import Limits, ProviderSettings
-from app.guards.figure_containment import check_figure_containment, describe_containment_failure
+from app.context.personal import INTENT_SECTIONS, fit_to_budget, parse_context
+from app.guards.figure_containment import check_figure_containment
+from app.guards.time_containment import check_time_containment
 from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
 from app.orchestration import intents
 from app.orchestration.text import bounded_tool_result, safe_text, utf16_slice
+from app.prompts.registry import trace_fields
 from app.providers.base import Provider, ProviderError, ProviderResponse, ToolResult
 from app.tools.catalog import ToolDeclaration, arguments_have_valid_shape, catalog, tools_for
 
@@ -48,6 +54,17 @@ PROPOSAL_TOOL = "prepare_schedule_proposal"
 MEMORY_TOOLS = {"lifestyle": "get_my_memories", "work": "get_organization_memories"}
 MEMORY_PREFETCH_ID = "memory-prefetch"
 PRIORITY_PREFETCH_ID = "priority-prefetch"
+# E2: a question about planning, reviewing or advice reads the user's saved context first, with the
+# sections that kind of question needs (app/context/personal.py), so the answer never depends on the
+# model choosing get_my_context.
+CONTEXT_TOOL = "get_my_context"
+CONTEXT_PREFETCH_ID = "context-prefetch"
+# E6: a request to plan the user's own time runs the deterministic planner first, for the dates the request
+# names (intents.plan_dates), so session times only ever come from it.
+PLAN_PREFETCH_ID = "plan-prefetch"
+# Prefetches run before attempt 1, as attempt 0: what they hand the client (a planner proposal) is delivered
+# with whichever attempt's reply is accepted.
+PREFETCH_ATTEMPT = 0
 MEMORY_QUERY_MAX = 200
 
 
@@ -69,7 +86,7 @@ def _new_turn() -> dict[str, Any]:
     return {
         "activity": [], "seen": [], "draftKinds": [], "proposals": 0,
         "totalCalls": 0, "iteration": 0,
-        "continuation": None, "usage": None,
+        "continuation": None,
         "pending": [], "cursor": 0, "results": [], "awaiting": None,
     }
 
@@ -102,10 +119,25 @@ def _with_note(messages: list[dict[str, str]], note: str, user_only: bool) -> li
     return [*messages[:-1], {"role": last["role"], "content": f"{last['content']}\n\n{note}"}]
 
 
-def _final(message: str, activity: list[dict[str, str]], payload_attempt: int | None, usage: dict[str, int] | None = None) -> dict[str, Any]:
+def _trace(state: dict[str, Any]) -> dict[str, Any]:
+    # Pre-trace states (a turn in flight across a deploy) start counting from here.
+    return state.setdefault("trace", {"modelCalls": 0, "modelMs": 0, "usage": {}})
+
+
+def _final(state: dict[str, Any], message: str, activity: list[dict[str, str]], payload_attempt: int | None, reply: str) -> dict[str, Any]:
+    """The reviewed answer, with the turn's trace: which prompt, provider and model, how many calls, how long.
+
+    `usage` is the whole reply's: every model call, both attempts, the withheld ones included.
+    `reply` is what the guards decided: answered, corrected (a false save claim replaced), withheld, lookup_limit.
+    """
+    trace = _trace(state)
     response: dict[str, Any] = {"action": "final", "message": message, "toolActivity": activity, "payloadAttempt": payload_attempt}
-    if usage:
-        response["usage"] = usage
+    if trace["usage"]:
+        response["usage"] = dict(trace["usage"])
+    response["trace"] = {
+        **trace_fields(inst.PROMPT), "provider": state["provider"], "model": state["model"],
+        "attempts": state["attempt"], "modelCalls": trace["modelCalls"], "modelMs": trace["modelMs"], "reply": reply,
+    }
     return response
 
 
@@ -113,12 +145,20 @@ async def _call_model(state: dict[str, Any], ctx: StepContext, call: Callable[[f
     """A provider call bounded by the turn's deadline; a failure after it is a timeout."""
     if _expired(state, ctx):
         raise AgentError("REQUEST_TIMEOUT")
+    trace = _trace(state)
+    started = ctx.now_ms()
     try:
-        return await call(_remaining_s(state, ctx))
+        response = await call(_remaining_s(state, ctx))
     except Exception:
         if _expired(state, ctx):
             raise AgentError("REQUEST_TIMEOUT") from None
         raise
+    trace["modelCalls"] += 1
+    trace["modelMs"] += max(0, ctx.now_ms() - started)
+    for key, value in (response.usage or {}).items():
+        if isinstance(value, int) and value >= 0:
+            trace["usage"][key] = trace["usage"].get(key, 0) + value
+    return response
 
 
 def _latest_user_message(state: dict[str, Any]) -> str:
@@ -131,15 +171,20 @@ def _memory_messages(state: dict[str, Any]) -> list[dict[str, str]]:
     return _with_note(state["messages"], "\n\n".join(notes), user_only=True) if notes else state["messages"]
 
 
-def _seed_memories(state: dict[str, Any]) -> None:
-    """Prefetched results are sources of this reply: shown as used, and their figures may be repeated."""
+def _seed_prefetched(state: dict[str, Any]) -> None:
+    """Prefetched results are sources of this reply: shown as used, their figures and times may be repeated,
+    and a prefetched planner proposal is the reply's one proposal."""
     for prefetched in state.get("prefetchedSources") or []:
         state["turn"]["activity"].append({"name": prefetched["name"], "status": "completed"})
         state["turn"]["seen"].append(prefetched["result"])
+    state["turn"]["seen"].extend(state.get("engineFacts") or [])
+    state["turn"]["proposals"] += state.get("prefetchedProposals", 0)
 
 
 def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
-    """What the engine looks up before the model runs: memories always, the ranking when the question asks for an order."""
+    """What the engine looks up before the model runs: memories always; the ranking when the question asks for an
+    order; the PersonalContext for planning, review, advice and "about me" questions; the planner for a request to
+    plan the user's time (intents.py)."""
     product = state["product"]
     message = _latest_user_message(state)
     query = utf16_slice(message.strip(), MEMORY_QUERY_MAX).strip()
@@ -148,8 +193,21 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     if memory_tool in state["allowedTools"] and query:
         queue.append({"id": MEMORY_PREFETCH_ID, "name": memory_tool, "kind": "memory", "arguments": {"about": query}})
     priority_tool = intents.PRIORITY_TOOLS.get(product)
-    if priority_tool in state["allowedTools"] and intents.asks_for_priorities(message):
+    ranking = priority_tool in state["allowedTools"] and intents.asks_for_priorities(message)
+    if ranking:
         queue.append({"id": PRIORITY_PREFETCH_ID, "name": priority_tool, "kind": "priorities", "arguments": {}})
+    intent = intents.context_intent(message)
+    # "What should I do first?" also reads as advice; the ranking is its answer, so no context is added to it.
+    if intent == "advice" and ranking:
+        intent = None
+    dates = intents.plan_dates(message, date.fromisoformat(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
+    # When the planner answers a planning request, its proposal covers tasks, calendar, availability and habits.
+    if dates and intent == "plan":
+        intent = "schedule"
+    if intent and CONTEXT_TOOL in state["allowedTools"]:
+        queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
+    if dates:
+        queue.append({"id": PLAN_PREFETCH_ID, "name": PROPOSAL_TOOL, "kind": "plan", "arguments": {"fromDate": dates[0].isoformat(), "toDate": dates[1].isoformat()}})
     return queue
 
 
@@ -157,7 +215,7 @@ def _execute_next_prefetch(state: dict[str, Any], ctx: StepContext) -> dict[str,
     item = state["prefetchQueue"].pop(0)
     state["phase"] = "prefetch"
     state["prefetch"] = item
-    return {"action": "execute", "call": {"id": item["id"], "name": item["name"], "arguments": item["arguments"]}, "attempt": 1, "remainingMs": _remaining_ms(state, ctx), "state": state}
+    return {"action": "execute", "call": {"id": item["id"], "name": item["name"], "arguments": item["arguments"]}, "attempt": PREFETCH_ATTEMPT, "remainingMs": _remaining_ms(state, ctx), "state": state}
 
 
 async def start(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
@@ -165,6 +223,12 @@ async def start(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
     state["prefetchQueue"] = _prefetch_queue(state)
     state["contextNotes"] = []
     state["prefetchedSources"] = []
+    # Facts the engine itself tells the model (the planner's 7-day limit) are sources too, like a tool result.
+    state["engineFacts"] = []
+    # A month is not planned (Track 2): the planner takes 7 days, so Michael is told to offer a week instead.
+    if PROPOSAL_TOOL in state["allowedTools"] and intents.asks_to_plan_month(_latest_user_message(state)):
+        state["contextNotes"].append(inst.MONTH_NOTE)
+        state["engineFacts"].append(inst.MONTH_NOTE)
     if state["prefetchQueue"]:
         return _execute_next_prefetch(state, ctx)
     return await _first_model_call(state, ctx)
@@ -196,12 +260,32 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
         if matched:
             state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded_tool_result(matched)})
             state["contextNotes"].append(inst.memory_context_note(state["product"], matched))
+    elif prefetch["kind"] == "context":
+        context = parse_context(outcome.get("modelResult")) if outcome.get("status") == "completed" else None
+        if context is not None:
+            fitted = fit_to_budget(context, INTENT_SECTIONS[prefetch["intent"]])
+            state["prefetchedSources"].append({"name": prefetch["name"], "result": fitted})
+            state["contextNotes"].append(inst.personal_context_note(fitted))
+        elif outcome.get("status") == "completed":
+            log.warning("[ai-agent] A context lookup did not match its contract; answering without it (%s).", state["correlationId"])
+    elif prefetch["kind"] == "plan":
+        if outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
+            bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
+            state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
+            state["contextNotes"].append(inst.plan_context_note(prefetch["arguments"], bounded))
+            # The reply's one proposal: the model may not prepare a second.
+            if (outcome.get("clientPayload") or {}).get("kind") == "planningProposal":
+                state["prefetchedProposals"] = 1
+        else:
+            # The planner was unreachable or timed out: Michael says so instead of planning on his own.
+            state["contextNotes"].append(inst.PLAN_FAILED_NOTE)
+            state.setdefault("engineFacts", []).append(inst.PLAN_FAILED_NOTE)
     elif outcome.get("status") == "completed" and isinstance(outcome.get("modelResult"), dict):
-        bounded = bounded_tool_result(outcome["modelResult"])
+        bounded = bounded_tool_result(catalog()[prefetch["name"]].guide(outcome["modelResult"]))
         state["prefetchedSources"].append({"name": prefetch["name"], "result": bounded})
         state["contextNotes"].append(inst.priority_context_note(prefetch["name"], bounded))
     if outcome.get("status") != "completed":
-        log.warning("[ai-agent] A prefetch lookup failed; answering without it.")
+        log.warning("[ai-agent] A prefetch lookup failed; answering without it (%s).", state["correlationId"])
     state["prefetch"] = None
     if state["prefetchQueue"]:
         return _execute_next_prefetch(state, ctx)
@@ -210,7 +294,7 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
 
 
 async def _first_model_call(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
-    _seed_memories(state)
+    _seed_prefetched(state)
     first = _with_note(_memory_messages(state), inst.FRESH_DATA_NOTE, user_only=True)
     response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
         model=ctx.settings.model, system_instruction=_system(state), messages=first,
@@ -231,13 +315,13 @@ def new_state(*, product: str, time_zone: str | None, display_name: str | None, 
         # What the user said may be repeated back; Michael's own earlier replies may not.
         "userStated": [m["content"] for m in messages if m["role"] == "user"],
         "attempt": 1, "firstActivity": None, "turn": _new_turn(), "phase": "model",
+        "trace": {"modelCalls": 0, "modelMs": 0, "usage": {}},
     }
 
 
 async def _advance(state: dict[str, Any], response: ProviderResponse, ctx: StepContext) -> dict[str, Any]:
     turn = state["turn"]
     turn["continuation"] = response.continuation
-    turn["usage"] = response.usage
     if not response.tool_calls:
         return await _finish_turn(state, response.text, ctx, limited=False)
     limits = state["limits"]
@@ -299,6 +383,16 @@ def record_outcome(state: dict[str, Any], outcome: dict[str, Any], ctx: StepCont
     turn["awaiting"] = None
     call = {"id": awaiting["id"], "name": awaiting["name"]}
     status = outcome["status"]
+    result = outcome.get("modelResult")
+    if status == "completed" and call["name"] == CONTEXT_TOOL:
+        # Checked against its contract and fitted by whole items, never cut mid-way. One that does not
+        # match is a failed lookup: the model is told the information is unavailable, not shown it.
+        context = parse_context(result)
+        if context is None:
+            log.warning("[ai-agent] A context lookup did not match its contract (%s).", state["correlationId"])
+            status = "failed"
+        else:
+            result = fit_to_budget(context, context["sections"])
     if status == "completed":
         payload = outcome.get("clientPayload")
         if payload is not None:
@@ -307,7 +401,8 @@ def record_outcome(state: dict[str, Any], outcome: dict[str, Any], ctx: StepCont
                 turn["seen"].append(payload.get("draft"))
             else:
                 turn["proposals"] += 1
-        bounded = bounded_tool_result(outcome.get("modelResult"))
+        # The tool's declared guidance is added here, so the executors return data only.
+        bounded = bounded_tool_result(catalog()[call["name"]].guide(result))
         turn["activity"].append({"name": call["name"], "status": "completed"})
         turn["seen"].append(bounded)
         turn["results"].append({"callId": call["id"], "name": call["name"], "result": bounded})
@@ -342,28 +437,34 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
     max_chars = state["limits"]["maxOutputChars"]
     if state["attempt"] == 1:
         if limited:
-            return _final(inst.LOOKUP_LIMIT, turn["activity"], 1)
+            return _final(state, inst.LOOKUP_LIMIT, turn["activity"], 1, "lookup_limit")
         if _expired(state, ctx):
             raise AgentError("REQUEST_TIMEOUT")
         text = safe_text(raw_text, max_chars)
         if not text:
             raise AgentError("INVALID_MODEL_RESPONSE")
-        containment = check_figure_containment(text, [*turn["seen"], *_user_stated(state)])
-        if containment.contained:
+        sources = [*turn["seen"], *_user_stated(state)]
+        containment = check_figure_containment(text, sources)
+        # E6: a clock time no tool result or user message gave is a made-up schedule; it is held to its sources too.
+        times = check_time_containment(text, sources)
+        if containment.contained and times.contained:
             review = review_write_claims(text, turn["draftKinds"])
             if review.corrected:
-                log.warning("[ai-agent] Replaced a false claim that a record had been saved.")
-            return _final(review.message, turn["activity"], 1, turn["usage"])
+                log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
+            return _final(state, review.message, turn["activity"], 1, "corrected" if review.corrected else "answered")
         # A retry is a whole second turn: only worth it with most of the budget left.
+        # Logs carry how many figures and times were unsupported, never the values: they come from user data.
         if ctx.now_ms() - state["startedAt"] > state["limits"]["timeoutMs"] * inst.RETRY_BUDGET_FRACTION:
-            log.warning("[ai-agent] Withheld a reply with unsupported figures; no time to retry. %s", describe_containment_failure(containment))
-            return _final(inst.ungrounded_reply(state["product"]), turn["activity"], None)
-        log.warning("[ai-agent] Retrying a reply with unsupported figures. %s", describe_containment_failure(containment))
+            log.warning("[ai-agent] Withheld a reply with %d unsupported figure(s) and %d invented time(s); no time to retry (%s).", len(containment.uncontained), len(times.invented), state["correlationId"])
+            return _final(state, inst.ungrounded_reply(state["product"]), turn["activity"], None, "withheld")
+        log.warning("[ai-agent] Retrying a reply with %d unsupported figure(s) and %d invented time(s) (%s).", len(containment.uncontained), len(times.invented), state["correlationId"])
         state["firstActivity"] = turn["activity"]
         state["attempt"] = 2
         state["turn"] = _new_turn()
-        _seed_memories(state)
-        retry = _with_note(_memory_messages(state), inst.GROUNDING_RETRY_NOTE, user_only=False)
+        _seed_prefetched(state)
+        # A made-up time cannot be fixed by another lookup: that retry asks for honesty instead.
+        retry_note = inst.GROUNDING_RETRY_NOTE if times.contained else inst.TIME_RETRY_NOTE
+        retry = _with_note(_memory_messages(state), retry_note, user_only=False)
         response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
             model=ctx.settings.model, system_instruction=_system(state), messages=retry,
             tools=[d.for_model() for d in _declarations(state)], timeout_s=timeout))
@@ -372,13 +473,14 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
     if _expired(state, ctx):
         raise AgentError("REQUEST_TIMEOUT")
     text = "" if limited else safe_text(raw_text, max_chars)
-    if text and check_figure_containment(text, [*turn["seen"], *_user_stated(state)]).contained:
+    sources = [*turn["seen"], *_user_stated(state)]
+    if text and check_figure_containment(text, sources).contained and check_time_containment(text, sources).contained:
         review = review_write_claims(text, turn["draftKinds"])
         if review.corrected:
-            log.warning("[ai-agent] Replaced a false claim that a record had been saved.")
-        return _final(review.message, turn["activity"], 2, turn["usage"])
-    log.warning("[ai-agent] Withheld a reply whose figures no tool result supports.")
-    return _final(inst.ungrounded_reply(state["product"]), state["firstActivity"] or [], None)
+            log.warning("[ai-agent] Replaced a false claim that a record had been saved (%s).", state["correlationId"])
+        return _final(state, review.message, turn["activity"], 2, "corrected" if review.corrected else "answered")
+    log.warning("[ai-agent] Withheld a reply whose figures no tool result supports (%s).", state["correlationId"])
+    return _final(state, inst.ungrounded_reply(state["product"]), state["firstActivity"] or [], None, "withheld")
 
 
 async def run_step(state: dict[str, Any], ctx: StepContext, outcome: dict[str, Any] | None) -> dict[str, Any]:

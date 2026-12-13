@@ -36,6 +36,11 @@ class ProviderSettings:
     data_tier: Literal["paid", "unpaid"]
     api_key: str | None = None
     base_url: str | None = None
+    # Ollama only: the context window to load the model with. Ollama's own default is
+    # sized to the machine's memory (4,096 tokens on a developer laptop), smaller than
+    # Michael's fixed prompt plus history and tool results, and it silently drops the
+    # start of a prompt that does not fit — the system instruction first.
+    context_window: int | None = None
 
 
 def service_token() -> str:
@@ -68,7 +73,8 @@ def provider_settings() -> ProviderSettings:
         if not base_url.startswith(("http://", "https://")):
             raise ConfigurationError("AI_PROVIDER_UNAVAILABLE")
         # Nothing leaves the machine, so the unpaid-tier guard does not apply.
-        return ProviderSettings(provider="ollama", model=os.environ.get("OLLAMA_MODEL") or "qwen2.5", data_tier="paid", base_url=base_url)
+        return ProviderSettings(provider="ollama", model=os.environ.get("OLLAMA_MODEL") or "qwen2.5", data_tier="paid", base_url=base_url,
+                                context_window=_bounded("OLLAMA_NUM_CTX", 32_768, 4_096, 131_072))
     if provider != "gemini":
         raise ConfigurationError("AI_CONFIGURATION_ERROR")
     data_tier: Literal["paid", "unpaid"] = "paid" if os.environ.get("GEMINI_DATA_TIER") == "paid" else "unpaid"

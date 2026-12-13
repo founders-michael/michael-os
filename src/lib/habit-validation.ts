@@ -47,7 +47,18 @@ function checkHabitTimes(habit: { startTime?: string | null; endTime?: string | 
   if (habit.endTime && habit.startTime && habit.endTime === habit.startTime) context.addIssue({ code: "custom", path: ["endTime"], message: "Choose an end time different from the start." });
 }
 
-export const habitListQuerySchema = z.object({ status: z.enum(["ACTIVE", "ARCHIVED"]).optional() }).strict();
+/**
+ * The most habits one list request returns (rule 3: every list read is bounded).
+ * Generous on purpose: the Habits screen and the apps read one page, documented
+ * as the whole list, so the default must cover every habit a person keeps.
+ */
+export const HABIT_LIST_LIMIT_MAX = 200;
+
+export const habitListQuerySchema = z.object({
+  status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
+  page: z.coerce.number().int().min(1).max(1_000).default(1),
+  limit: z.coerce.number().int().min(1).max(HABIT_LIST_LIMIT_MAX).default(HABIT_LIST_LIMIT_MAX),
+}).strict();
 
 export const checkInCreateSchema = z.object({
   localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a local date in YYYY-MM-DD format.").refine((value) => {
@@ -59,4 +70,6 @@ export const checkInCreateSchema = z.object({
 export type HabitCreateInput = z.infer<typeof habitCreateSchema>;
 export type HabitUpdateInput = z.infer<typeof habitUpdateSchema>;
 export type HabitListQuery = z.infer<typeof habitListQuerySchema>;
+/** What a server-side caller passes to `listHabits`; omitted fields take the schema's defaults. */
+export type HabitListOptions = Partial<HabitListQuery>;
 export type CheckInCreateInput = z.infer<typeof checkInCreateSchema>;

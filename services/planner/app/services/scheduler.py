@@ -78,18 +78,44 @@ def _deadline_for(task: FlexibleTask, request: PlannerConstraintInput) -> int | 
     return to_minute(deadline_end(task.due_date, request.user.time_zone))
 
 
+def uses_priority_scores(request: PlannerConstraintInput) -> bool:
+    """True when every task carries Michael's ranking score, so the plan follows that one priority definition."""
+    return bool(request.flexible_tasks) and all(task.priority_score is not None for task in request.flexible_tasks)
+
+
+def score_weight(score: float) -> int:
+    """A task's weight doubles for every 5 points of ranking score (1 at 0, 2**20 at 100).
+
+    So a clearly higher-ranked task is placed before several lower-ranked ones,
+    while tasks within a few points of each other can share the time.
+    """
+    return int(round(2 ** (score / 5)))
+
+
+def priority_order(request: PlannerConstraintInput) -> list[FlexibleTask]:
+    """The order tasks are considered in: by ranking score when given, else by priority tier and due date."""
+    if uses_priority_scores(request):
+        return sorted(request.flexible_tasks, key=lambda task: (-(task.priority_score or 0.0), task.due_date or "9999-12-31", task.id))
+    tier = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
+    return sorted(request.flexible_tasks, key=lambda task: (tier[task.priority], task.due_date or "9999-12-31", task.id))
+
+
 def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[MinuteInterval, ...], *, require_all: bool = False, time_limit_seconds: float = 2.0) -> SolveResult:
     started = perf_counter()
     model = cp_model.CpModel()
     horizon_start = to_minute(request.horizon.from_)
     horizon_end = to_minute(request.horizon.to)
-    tasks = sorted(request.flexible_tasks, key=lambda task: (task.priority, task.due_date or "9999-12-31", task.id))
+    scored = uses_priority_scores(request)
+    tasks = priority_order(request) if scored else sorted(request.flexible_tasks, key=lambda task: (task.priority, task.due_date or "9999-12-31", task.id))
     count = len(tasks)
     split_penalty = 1
     minute_weight = count + 1
     deadline_weight = count * 1440 * minute_weight + count * split_penalty + 1
     priority_weight = count * 8 * deadline_weight + count * 1440 * minute_weight + count * split_penalty + 1
     priority_tier = {"LOW": 1, "MEDIUM": count + 1, "HIGH": (count + 1) ** 2}
+    # With ranking scores, one score-weighted term replaces the tier and deadline terms
+    # (the score already holds due-date urgency); useful minutes and fewer splits stay below it.
+    ranked_weight = count * 1440 * minute_weight + count * split_penalty + 1
     buffered_intervals: list[cp_model.IntervalVar] = []
     task_variables: list[TaskVariables] = []
     objective_terms: list[cp_model.LinearExpr] = []
@@ -138,6 +164,12 @@ def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[Minut
             model.Add(split_presence == 0)
 
         task_variables.append(TaskVariables(task, scheduled, whole_presence, whole_start_variable, split_presence, split_segments))
+        if scored:
+            # Michael's ranking first, then useful minutes, then fewer splits.
+            objective_terms.append(scheduled * score_weight(task.priority_score or 0.0) * ranked_weight)
+            objective_terms.append(scheduled * task.duration_minutes * minute_weight)
+            objective_terms.append(-split_presence * split_penalty)
+            continue
         deadline_score = 0
         if task.due_date is not None:
             due = datetime.fromisoformat(task.due_date).date()

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "description": "Principles Michael's task ranking must follow, as orderings over small task sets. Each scenario states its principle in words and the order its named tasks must appear in; tasks not named may fall anywhere. A scoring change is accepted only when every scenario holds. Add a scenario for every ranking a person reports as wrong; never edit one to make a model pass. Fields a task omits take these defaults: product lifestyle, status todo, priority medium, no due date, created on asOfDate, no estimate, no goal or project, never postponed.",
+  "asOfDate": "2026-12-08",
+  "scenarios": [
+    {
+      "id": "overdue-low-below-high-due-today",
+      "principle": "Overdue work gains full urgency, but that never lifts a low-priority task above a high-priority task due today.",
+      "tasks": [
+        { "title": "Return library books", "priority": "low", "dueDate": "2026-12-05" },
+        { "title": "Client presentation", "priority": "high", "dueDate": "2026-12-08" }
+      ],
+      "expectedOrder": ["Client presentation", "Return library books"]
+    },
+    {
+      "id": "explicit-high-over-mild-urgency",
+      "principle": "A priority the user set to high outweighs a modestly nearer due date on low-priority work.",
+      "tasks": [
+        { "title": "Water the plants", "priority": "low", "dueDate": "2026-12-10" },
+        { "title": "Board deck", "priority": "high", "dueDate": "2026-12-15" }
+      ],
+      "expectedOrder": ["Board deck", "Water the plants"]
+    },
+    {
+      "id": "undated-not-starved",
+      "principle": "Work without a due date gains urgency the longer it stays open, so it is not buried forever beneath distant deadlines.",
+      "tasks": [
+        { "title": "Renew the passport", "dueDate": "2027-01-07", "createdDate": "2026-12-06" },
+        { "title": "Learn Spanish", "createdDate": "2026-10-09" }
+      ],
+      "expectedOrder": ["Learn Spanish", "Renew the passport"]
+    },
+    {
+      "id": "new-undated-below-due-tomorrow",
+      "principle": "A brand-new task without a due date does not jump ahead of work due tomorrow at the same priority.",
+      "tasks": [
+        { "title": "Read a book" },
+        { "title": "Send the invoice", "dueDate": "2026-12-09" }
+      ],
+      "expectedOrder": ["Send the invoice", "Read a book"]
+    },
+    {
+      "id": "goal-target-is-the-deadline",
+      "principle": "A task without its own due date takes the nearest target date of the goals it supports as its deadline.",
+      "tasks": [
+        { "title": "Tidy the desk" },
+        { "title": "Call the plumber", "dueDate": "2026-12-14" },
+        { "title": "Book the race", "alignment": { "goals": [{ "targetDate": "2026-12-13" }], "project": null } }
+      ],
+      "expectedOrder": ["Book the race", "Call the plumber", "Tidy the desk"]
+    },
+    {
+      "id": "effort-counts-once",
+      "principle": "Work that needs every remaining day before its due date is as urgent as work due now; its effort counts once, inside the due date's urgency.",
+      "tasks": [
+        { "title": "Send the invoice", "dueDate": "2026-12-09" },
+        { "title": "Write the thesis chapter", "dueDate": "2026-12-13", "remainingMinutes": 1200 }
+      ],
+      "expectedOrder": ["Write the thesis chapter", "Send the invoice"]
+    },
+    {
+      "id": "goal-link-not-above-explicit-high",
+      "principle": "Supporting a goal lifts a task, but not above a task the user marked high with the same due date.",
+      "tasks": [
+        { "title": "Outline the course", "dueDate": "2026-12-13", "alignment": { "goals": [{ "targetDate": "2027-01-17" }], "project": null } },
+        { "title": "Prepare the pitch", "priority": "high", "dueDate": "2026-12-13" }
+      ],
+      "expectedOrder": ["Prepare the pitch", "Outline the course"]
+    },
+    {
+      "id": "goal-link-lifts-equal-work",
+      "principle": "Between two tasks with the same priority and due date, the one that supports a goal comes first.",
+      "tasks": [
+        { "title": "Clean the inbox", "dueDate": "2026-12-11" },
+        { "title": "Draft the essay", "dueDate": "2026-12-11", "alignment": { "goals": [{ "targetDate": "2027-03-01" }], "project": null } }
+      ],
+      "expectedOrder": ["Draft the essay", "Clean the inbox"]
+    },
+    {
+      "id": "overdue-by-priority-then-age",
+      "principle": "Among overdue tasks, a higher priority comes first, then the one overdue longest.",
+      "tasks": [
+        { "title": "Sort old photos", "priority": "low", "dueDate": "2026-11-20" },
+        { "title": "Reply to the landlord", "dueDate": "2026-12-07" },
+        { "title": "File the expense claim", "dueDate": "2026-12-03" },
+        { "title": "Pay the electricity bill", "priority": "high", "dueDate": "2026-12-06" }
+      ],
+      "expectedOrder": ["Pay the electricity bill", "File the expense claim", "Reply to the landlord", "Sort old photos"]
+    },
+    {
+      "id": "postponed-rises",
+      "principle": "A task that keeps being postponed rises above an otherwise equal one.",
+      "tasks": [
+        { "title": "Car service", "dueDate": "2026-12-11" },
+        { "title": "Dentist appointment", "dueDate": "2026-12-11", "postponements": 3 }
+      ],
+      "expectedOrder": ["Dentist appointment", "Car service"]
+    },
+    {
+      "id": "old-undated-high-over-distant-low",
+      "principle": "An undated high-priority task that has been open for weeks is not buried beneath low-priority work due in two weeks.",
+      "tasks": [
+        { "title": "Archive old files", "priority": "low", "dueDate": "2026-12-22" },
+        { "title": "Plan the offsite", "priority": "high", "createdDate": "2026-11-10" }
+      ],
+      "expectedOrder": ["Plan the offsite", "Archive old files"]
+    },
+    {
+      "id": "work-blocking-first",
+      "principle": "In WorkOS, work other tasks are waiting on ranks above equal work that blocks nothing.",
+      "tasks": [
+        { "title": "Polish the footer", "product": "work", "dueDate": "2026-12-11" },
+        { "title": "Fix the login bug", "product": "work", "dueDate": "2026-12-11", "dependencies": { "openBlockers": 0, "openDependents": 3 } }
+      ],
+      "expectedOrder": ["Fix the login bug", "Polish the footer"]
+    }
+  ]
+}

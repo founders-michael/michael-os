@@ -3,8 +3,7 @@ import { getProfileForUser } from "@/lib/profile-service";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { requireOrganizationPermission, organizationErrorResponse } from "@/lib/organization-authorization";
 import { getAIConfiguration } from "@/lib/ai/config";
-import { AIProviderError } from "@/lib/ai/provider-error";
-import { AIAgentError } from "@/lib/ai/agent-error";
+import { chatFailureFor, streamFailureEvent } from "@/lib/ai/chat-failure";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { executeAITool, getAITools } from "@/lib/ai/tools";
 import type { AIAgentContext } from "@/lib/ai/types";
@@ -14,9 +13,10 @@ import { isRecordDraft } from "@/lib/ai/draft-model";
 import { AI_STREAM_PING_MS, encodeStreamEvent, type AIStreamEvent } from "@/lib/ai/agent-events";
 import { hasProductPermission } from "@/lib/product-authorization";
 import { appendExchange, loadConversationForChat, ConversationError } from "@/lib/ai-conversation-service";
+import { historyForContext } from "@/lib/ai-conversation-model";
 import { runIntelligenceTurn } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
-import { IntelligenceConfigurationError } from "@/lib/intelligence-protocol";
+import { privateJson } from "@/lib/private-api-response";
 
 function error(status: number, code: string, message: string, headers?: HeadersInit) {
   return Response.json({ error: message, code }, { status, headers });
@@ -74,20 +74,19 @@ export async function POST(request: Request) {
   if (input.message.length > config.maxInputChars) return error(413, "MESSAGE_TOO_LARGE", "Shorten your message and try again.");
   // A named conversation's transcript comes from the database, never from the
   // caller: client-supplied history could otherwise forge what Michael "said".
+  // History has its own budget (AI_HISTORY_MAX_CHARS), separate from the limit
+  // on the new message, so one long reply cannot erase the conversation.
   let history: Array<{ role: "user" | "assistant"; content: string }>;
   if (input.conversationId) {
     try {
-      const loaded = await loadConversationForChat(session.user.id, input.conversationId, input.product, input.organizationId, config.maxInputChars);
+      const loaded = await loadConversationForChat(session.user.id, input.conversationId, input.product, input.organizationId, config.maxHistoryChars);
       history = loaded.history;
     } catch (cause) {
       if (cause instanceof ConversationError) return error(cause.status, cause.code, cause.message);
       return organizationErrorResponse(cause);
     }
   } else {
-    history = input.history.map((entry) => ({ ...entry, content: entry.content.trim() })).filter((entry) => entry.content.length > 0);
-    if (history.reduce((length, entry) => length + entry.content.length, 0) + input.message.length > config.maxInputChars * 2) {
-      return error(413, "CONVERSATION_TOO_LARGE", "Start a new conversation or remove earlier messages.");
-    }
+    history = historyForContext(input.history.map((entry) => ({ role: entry.role === "user" ? "USER" as const : "ASSISTANT" as const, content: entry.content.trim() })), config.maxHistoryChars);
   }
   const limit = checkAIRateLimit(session.user.id);
   if (!limit.allowed) return error(429, "RATE_LIMITED", "Too many assistant requests. Wait a moment and try again.", { "Retry-After": String(limit.retryAfterSeconds) });
@@ -149,36 +148,6 @@ export async function POST(request: Request) {
     return { result, drafts, planningProposal };
   };
 
-  /**
-   * Maps a turn failure to the status, code and message the client sees. Shared
-   * so a streamed failure reports exactly what the JSON path would have, the
-   * only difference being that it arrives as an event once headers are sent.
-   */
-  type Failure = { status: number; code: string; message: string; retryAfterSeconds?: number };
-  const mapFailure = (cause: unknown): Failure => {
-    if (cause instanceof AIProviderError) {
-      if (cause.code === "RATE_LIMITED") return { status: 429, code: "PROVIDER_RATE_LIMITED", message: "The AI provider is busy. Please wait and retry.", retryAfterSeconds: 30 };
-      if (cause.code === "TIMEOUT") return { status: 504, code: "AI_TIMEOUT", message: "Michael took too long to respond. Please retry." };
-      if (cause.code === "UNAVAILABLE") return { status: 503, code: "AI_UNAVAILABLE", message: "The AI service is temporarily unavailable." };
-      if (cause.code === "MODEL_NOT_FOUND") return { status: 503, code: "AI_MODEL_NOT_FOUND", message: "The configured AI model is not installed on the provider. For local development, pull it first (for example: ollama pull qwen2.5)." };
-      if (cause.code === "ACCESS_DENIED") return { status: 503, code: "AI_PROJECT_ACCESS_DENIED", message: "Gemini denied access for this project. Check AI Studio project eligibility and API access or billing status." };
-      return { status: 502, code: "AI_INVALID_RESPONSE", message: "The AI service returned an unusable response." };
-    }
-    if (cause instanceof AIAgentError && cause.code === "REQUEST_TIMEOUT") return { status: 504, code: "AI_TIMEOUT", message: "Michael took too long to respond. Please retry." };
-    if (cause instanceof AIAgentError) return { status: 502, code: "AI_INVALID_RESPONSE", message: "The AI service returned an unusable response." };
-    if (cause instanceof IntelligenceConfigurationError) {
-      // The engine's own configuration refusals keep the codes clients already handle.
-      if (cause.code === "AI_PROVIDER_UNAVAILABLE") return { status: 503, code: "AI_NOT_CONFIGURED", message: "The AI provider is not configured yet." };
-      if (cause.code === "AI_UNPAID_TIER_DISABLED") return { status: 503, code: "AI_PAID_TIER_REQUIRED", message: "AI is disabled in production unless the Gemini project is configured for paid-tier data handling." };
-      if (cause.code === "AI_LOCAL_PROVIDER_NOT_FOR_PRODUCTION") return { status: 503, code: "AI_LOCAL_PROVIDER_NOT_FOR_PRODUCTION", message: "The local model provider is for development only." };
-      if (cause.code === "DATA_USE_ACKNOWLEDGEMENT_REQUIRED") return { status: 400, code: "DATA_USE_ACKNOWLEDGEMENT_REQUIRED", message: "Confirm that you understand this development conversation may be processed under Gemini's unpaid-tier data terms." };
-      console.error(`[ai] The intelligence service is misconfigured (${cause.code}).`);
-      return { status: 503, code: "AI_CONFIGURATION_ERROR", message: "The AI service is not configured correctly." };
-    }
-    console.error("[ai] Assistant request failed.");
-    return { status: 500, code: "AI_REQUEST_FAILED", message: "Michael could not complete that request. Please try again." };
-  };
-
   if (input.stream) {
     // Every authorization and configuration check above has already run, so
     // the stream only opens for a request that was going to be served. A
@@ -211,13 +180,14 @@ export async function POST(request: Request) {
           });
         } catch (cause) {
           // A WorkOS membership revoked mid-turn must surface as the
-          // authorization failure, matching the non-streaming path.
+          // authorization failure, matching the non-streaming path. Exactly
+          // one error event is sent either way.
+          let organizationAccessLost = false;
           if (input.product === "work") {
             try { await requireOrganizationPermission(input.organizationId!, "organization.read"); }
-            catch { send({ type: "error", code: "ORGANIZATION_ACCESS_DENIED", message: "You no longer have access to this organization." }); }
+            catch { organizationAccessLost = true; }
           }
-          const failure = mapFailure(cause);
-          send({ type: "error", code: failure.code, message: failure.message, ...(failure.retryAfterSeconds ? { retryAfterSeconds: failure.retryAfterSeconds } : {}) });
+          send(streamFailureEvent(cause, organizationAccessLost));
         } finally {
           clearInterval(heartbeat);
           open = false;
@@ -241,13 +211,14 @@ export async function POST(request: Request) {
 
   try {
     const { result, drafts, planningProposal } = await runTurn();
-    return Response.json({ success: true, message: { role: "assistant", content: result.message }, toolActivity: result.toolActivity, usedSavedData: result.toolActivity.some(({ status }) => status === "completed"), ...(planningProposal ? { planningProposal } : {}), ...(drafts.length > 0 ? { drafts } : {}), ...(result.usage ? { usage: result.usage } : {}) }, { headers: { "Cache-Control": "no-store" } });
+    // Rule 5: a private reply carries no-store and the matching Vary.
+    return privateJson({ success: true, message: { role: "assistant", content: result.message }, toolActivity: result.toolActivity, usedSavedData: result.toolActivity.some(({ status }) => status === "completed"), ...(planningProposal ? { planningProposal } : {}), ...(drafts.length > 0 ? { drafts } : {}), ...(result.usage ? { usage: result.usage } : {}) });
   } catch (cause) {
     if (input.product === "work") {
       try { await requireOrganizationPermission(input.organizationId!, "organization.read"); }
       catch (authorizationError) { return organizationErrorResponse(authorizationError); }
     }
-    const failure = mapFailure(cause);
+    const failure = chatFailureFor(cause);
     return error(failure.status, failure.code, failure.message, failure.retryAfterSeconds ? { "Retry-After": String(failure.retryAfterSeconds) } : undefined);
   }
 }

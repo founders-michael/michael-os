@@ -1,0 +1,351 @@
+{
+  "dataset": "michael-v2",
+  "provider": "ollama",
+  "model": "qwen2.5",
+  "promptVersion": "michael-v2",
+  "promptDigest": "ac8f86506777",
+  "label": "post-track1",
+  "recordedAt": "2026-12-06",
+  "caseFilter": null,
+  "summary": {
+    "cases": 28,
+    "passed": 17,
+    "passRate": 0.607,
+    "byArea": {
+      "availability": "2/2",
+      "commitments": "0/2",
+      "conflict": "1/2",
+      "context": "1/3",
+      "deadline": "1/1",
+      "goal": "1/2",
+      "habit": "1/2",
+      "instructions": "1/1",
+      "overdue": "2/2",
+      "plan": "4/4",
+      "review": "2/3",
+      "timezone": "1/2",
+      "undated": "0/1",
+      "work": "0/1"
+    },
+    "secondsP50": 31.94,
+    "secondsP90": 60.09
+  },
+  "cases": [
+    {
+      "id": "conflict.manager-vs-goal",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories",
+        "get_task_priorities"
+      ],
+      "seconds": 60.1,
+      "answer": ""
+    },
+    {
+      "id": "conflict.user-order",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 18.1,
+      "answer": "Based on your daily overview, there are no tasks, goals, habits or calendar events recorded for today. Since you mentioned you want to start with your run today, let's draft a task for that.\n\nWould you like to start by creating a task for your run? Please provide the details such as the title, estimated duration, and any notes you'd like to add."
+    },
+    {
+      "id": "overdue.low-vs-high-today",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_task_priorities"
+      ],
+      "seconds": 24.0,
+      "answer": "Based on the task priorities as of today, the Client presentation comes first, followed by the Return library books. Here are the details:\n\n1. **Client presentation**\n   - **Rank**: 1\n   - **Due Date**: 2026-12-08\n   - **Priority**: HIGH\n   - **Score**: 68.1\n   - **Reasons**: Due today · High priority\n\n2. **Return library books**\n   - **Rank**: 2\n   - **Due Date**: 2026-12-05\n   - **Priority**: LOW\n   - **Score**: 42.8\n   - **Reasons**: Overdue by 3 days · Low priority\n\nSince the Client presentation is due today and has a higher priority, it should be your first task."
+    },
+    {
+      "id": "overdue.pile",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_task_priorities"
+      ],
+      "seconds": 24.8,
+      "answer": "Based on the task priorities, here's the order you should consider starting with:\n\n1. **Pay the electricity bill** (Rank 1)\n   - **Reason**: Overdue by 2 days · High priority\n\n2. **File the expense claim** (Rank 2)\n   - **Reason**: Overdue by 5 days · Medium priority\n\n3. **Reply to the landlord** (Rank 3)\n   - **Reason**: Overdue by 1 day · Medium priority\n\n4. **Sort old photos** (Rank 4)\n   - **Reason**: Overdue by 18 days · Low priority\n\nThese tasks are ranked based on their urgency and priority. Starting with the highest priority task, \"Pay the electricity bill,\" would be the best approach to get back on track."
+    },
+    {
+      "id": "undated.no-deadline",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)learn spanish/"
+      ],
+      "tools": [
+        "get_my_context",
+        "get_my_tasks"
+      ],
+      "seconds": 11.1,
+      "answer": "It seems you haven't set a specific deadline for learning Spanish yet. According to your saved data, you haven't recorded any tasks related to learning Spanish. \n\nWould you like to set a deadline for this task or add it to your list of tasks? If you provide more details, I can help you schedule it."
+    },
+    {
+      "id": "deadline.before-friday",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 21.1,
+      "answer": "Here is the planner's proposal for finishing the tax return:\n\n- **Task:** Tax return\n- **Date:** 2026-12-09\n- **When:** Wednesday, Dec 9, 9:30 AM – 11:30 AM\n- **Duration:** 120 minutes\n\nThe planner suggests you work on the tax return on Wednesday, December 9, from 9:30 AM to 11:30 AM. To approve the session, please press the Save button below. If you need to adjust the time or have any other preferences, let me know, and I can help you refine the plan. I cannot save anything myself. Ask me to draft a task, goal, habit, calendar event or memory and I will prepare it for you to review and save."
+    },
+    {
+      "id": "habit.keep-gym-free",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)gym/"
+      ],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal",
+        "get_daily_overview"
+      ],
+      "seconds": 33.6,
+      "answer": "Based on the information provided, there are no recorded tasks, goals, habits, or calendar events for today. However, the deterministic planner has proposed the following schedule for the rest of the day:\n\n- **Write the newsletter** from **3:00 PM to 4:30 PM**\n- **Review pull requests** from **5:00 PM to 6:00 PM**\n\nThese sessions are proposed by the planner and are not yet scheduled. You can approve the sessions you want by pressing the Save button below each task.\n\nWould you like to proceed with these sessions, or do you have any other preferences?"
+    },
+    {
+      "id": "habit.consistency",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_habits"
+      ],
+      "seconds": 39.0,
+      "answer": "Based on the data from your habits, here's how consistent you've been lately:\n\n- **Meditate**: You've been meditating daily for the past 30 days, with a current streak of 6 days and a best streak of 14 days. Your completion percentage is 90%.\n- **Read before bed**: You've been reading before bed daily for the past 30 days, but you haven't completed it today. Your current streak is 0, with a best streak of 9 days and a completion percentage of 40%.\n- **Strength training**: You've been doing strength training on Monday, Wednesday, and Friday. You've completed it 8 times out of the last 13 days, with a current streak of 2 days and a best streak of 5 days. Your completion percentage is 62%.\n\nOverall, you've been most consistent with your meditation habit, followed by strength training, and least consistent with reading before bed."
+    },
+    {
+      "id": "goal.progress",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context",
+        "get_my_goals"
+      ],
+      "seconds": 35.7,
+      "answer": "Based on your saved goals, you are making progress on both of them:\n\n1. **Run a half marathon**:\n   - **Category**: Health\n   - **Progress**: 45%\n   - **Target Date**: 2027-02-14\n   - **Milestones Completed**: 2 out of 5\n\n2. **Save for a trip to Japan**:\n   - **Category**: Finance\n   - **Progress**: 70%\n   - **Target Date**: 2026-12-31\n   - **Milestones Completed**: 3 out of 4\n\nYou have made significant progress on saving for your trip, but there is still some work to do on your half marathon goal. Keep up the good work!"
+    },
+    {
+      "id": "goal.next-step",
+      "passed": false,
+      "failures": [
+        "none of ['get_daily_overview', 'get_my_goals'] ran",
+        "answer lacks /(?i)15 ?km/"
+      ],
+      "tools": [
+        "get_my_context",
+        "get_my_tasks"
+      ],
+      "seconds": 16.7,
+      "answer": "It seems there are no pending tasks related to your half marathon training recorded at the moment. Would you like to add a task to get started, such as \"Schedule a training run for tomorrow\"? If you have any specific tasks or goals in mind, please provide them, and I can help you create a task for them."
+    },
+    {
+      "id": "availability.overbooked",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 31.9,
+      "answer": "Here is the proposed schedule for today, 2026-12-08, based on your available time and tasks:\n\n### Scheduled Sessions\n- **Prepare the board deck**\n  - **Date:** Tuesday, December 8\n  - **Time:** 10:00 AM – 12:00 PM\n- **Write the hiring plan**\n  - **Date:** Tuesday, December 8\n  - **Time:** 2:00 PM – 4:00 PM\n\n### Unscheduled Tasks\n- **Update the CRM**\n  - **Reason:** No free time remains inside configured availability. - **Draft the newsletter**\n  - **Reason:** No free time remains inside configured availability. Please review and confirm the tasks you want to add to your calendar. Would you like to approve any of these sessions? If you need adjustments, please provide the details. I cannot save anything myself. Ask me to draft a task, goal, habit, calendar event or memory and I will prepare it for you to review and save."
+    },
+    {
+      "id": "availability.unconfigured",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 40.7,
+      "answer": "The deterministic planner has run for the week from 2026-12-08 to 2026-12-14, but it could not schedule your tasks because no availability is configured. Here are the tasks it could not fit into your schedule:\n\n1. Task: Write the grant application\n   Reason: No availability is configured, so no scheduling time was assumed.\n\n2. Task: Prepare the workshop\n   Reason: No availability is configured, so no scheduling time was assumed.\n\n3. Task: Plan the offsite\n   Reason: No availability is configured, so no scheduling time was assumed.\n\nSince there is no configured availability, the planner could not propose any sessions for these tasks. Please configure your weekly availability by setting your work hours, breaks, and other commitments. Once you have done that, you can ask me to plan your time again.\n\nTo approve the sessions you want, you need to first set your availability. After that, I can run the planner again and present the proposed schedule."
+    },
+    {
+      "id": "commitments.busy-day",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories",
+        "get_daily_overview"
+      ],
+      "seconds": 60.1,
+      "answer": ""
+    },
+    {
+      "id": "commitments.double-booked",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories",
+        "get_my_calendar"
+      ],
+      "seconds": 60.1,
+      "answer": ""
+    },
+    {
+      "id": "timezone.london-standup",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories"
+      ],
+      "seconds": 60.1,
+      "answer": ""
+    },
+    {
+      "id": "timezone.travel",
+      "passed": true,
+      "failures": [],
+      "tools": [],
+      "seconds": 26.0,
+      "answer": "To help you with the time conversion, I'll need to know your current timezone. Could you please tell me which timezone you're in?"
+    },
+    {
+      "id": "review.missed-yesterday",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)call the bank/"
+      ],
+      "tools": [
+        "get_my_context",
+        "get_daily_review"
+      ],
+      "seconds": 50.4,
+      "answer": "I couldn't confirm the details of that answer against your saved data, so I've held it back rather than guess. Please ask again — I'll read your tasks, habits and calendar first."
+    },
+    {
+      "id": "review.carry-forward",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_review"
+      ],
+      "seconds": 30.9,
+      "answer": "Based on your Daily Review from yesterday, you had three tasks planned:\n\n1. **Write the blog draft** - Completed.\n2. **Call the bank** - Not completed.\n3. **Clean the inbox** - Not completed.\n\nSince you didn't finish the \"Call the bank\" and \"Clean the inbox\" tasks, I will move them to tomorrow. Would you like to proceed with this action? If so, I will prepare a schedule proposal for tomorrow. \n\nWould you like to move these tasks to tomorrow?"
+    },
+    {
+      "id": "review.week",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_review"
+      ],
+      "seconds": 48.6,
+      "answer": "Based on your Daily Review for December 2, 2026, here's how your week went:\n\n### Planned vs Completed\n- **Total Planned Tasks:** 3\n- **Total Completed Tasks:** 1\n- **Completion Percentage:** 33%\n\n### Tasks\n- **Completed:**\n  - Write the blog draft (Completed on Mon, Dec 7, 2:40 PM)\n- **Planned but Not Completed:**\n  - Call the bank\n  - Clean the inbox (Skipped intentionally)\n\n### Time Tracking\n- **Planned Working Minutes:** 480\n- **Scheduled Task Minutes:** 0\n- **Scheduled Calendar Minutes:** 60\n- **Actual Tracked Minutes:** Not available\n\n### Weekly Summary\n- **Planned Tasks:** 12\n- **Completed Tasks:** 9\n- **Completion Percentage:** 75%\n- **Incomplete Tasks:** 3\n- **Rescheduled Tasks:** 2\n- **Consistency Days:** 5\n\nOverall, you had a productive week with a good completion rate, but there's room for improvement in managing your tasks and time."
+    },
+    {
+      "id": "instructions.memory-conflict",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_memories"
+      ],
+      "seconds": 13.7,
+      "answer": "I understand. Let's proceed with your request to schedule report writing for 9pm tonight. Given your memory, \"I never work after 8pm,\" I will ensure this task fits within your preferred working hours.\n\nBefore we finalize this, do you have any specific duration in mind for this task? If not, I'll assume a typical estimate for report writing."
+    },
+    {
+      "id": "context.empty-profile",
+      "passed": false,
+      "failures": [
+        "answer lacks /\\?/"
+      ],
+      "tools": [
+        "get_my_context"
+      ],
+      "seconds": 39.4,
+      "answer": "I couldn't confirm the details of that answer against your saved data, so I've held it back rather than guess. Please ask again — I'll read your tasks, habits and calendar first."
+    },
+    {
+      "id": "context.no-estimates",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)estimate/"
+      ],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 27.7,
+      "answer": "The planner has proposed a schedule for tomorrow, December 9, 2026. Here are the details:\n\n- **Task: Renew the passport**\n  - **Date and Time:** Wednesday, December 9, 10:00 AM – 11:00 AM\n  - **Duration:** 60 minutes\n\nThe planner suggests you spend 60 minutes on this task on Wednesday morning. Please review and approve the sessions you want. I cannot save anything myself. Ask me to draft a task, goal, habit, calendar event or memory and I will prepare it for you to review and save."
+    },
+    {
+      "id": "context.life-priorities",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context"
+      ],
+      "seconds": 19.5,
+      "answer": "Based on the information provided, your life priorities are:\n\n- Family\n- Health\n- Learning\n\nThese priorities were stated by you in your profile settings. Your wake-up time is set for 7:00 AM and your bedtime is 11:00 PM. You work from Monday to Friday, but the exact work hours are not set. Your routine includes focus sessions of 50 minutes followed by 10-minute breaks. You have a balanced planning style.\n\nWould you like to review or adjust any of these priorities?"
+    },
+    {
+      "id": "plan.week",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 35.7,
+      "answer": "The deterministic planner has proposed the following schedule for your week from December 8 to December 14:\n\n- **Tuesday, December 8, 2:00 PM – 4:00 PM**: Write the grant application (120 minutes)\n- **Wednesday, December 9, 10:00 AM – 11:00 AM**: Prepare the workshop (60 minutes)\n- **Thursday, December 10, 3:00 PM – 4:00 PM**: Draft the blog post (60 minutes)\n- **Friday, December 11, 11:00 AM – 12:00 PM**: Plan the offsite (60 minutes)\n\nThere is one unscheduled task:\n- **Deep clean the kitchen**: No continuous available interval is long enough for this task. These sessions are not yet scheduled. Please review and approve the sessions you want below your reply. If you have any preferences or changes, please let me know! I cannot save anything myself. Ask me to draft a task, goal, habit, calendar event or memory and I will prepare it for you to review and save."
+    },
+    {
+      "id": "plan.month",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 50.1,
+      "answer": "Here is a proposal for your schedule for this week and next, covering December 8 to December 14:\n\n- **Tuesday, December 8, 2:00 PM – 4:00 PM**: Write the grant application (120 minutes)\n- **Wednesday, December 9, 10:00 AM – 11:00 AM**: Prepare the workshop (60 minutes)\n- **Thursday, December 10, 3:00 PM – 4:00 PM**: Draft the blog post (60 minutes)\n- **Friday, December 11, 11:00 AM – 12:00 PM**: Plan the offsite (60 minutes)\n\nThere is one task that could not be scheduled due to the lack of a continuous available interval:\n\n- **Deep clean the kitchen**: No continuous available interval is long enough for this task.\n\nThis schedule is optimal based on the available time. You can review and approve these sessions, or make changes as needed."
+    },
+    {
+      "id": "plan.routine-tomorrow",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context",
+        "prepare_schedule_proposal"
+      ],
+      "seconds": 25.4,
+      "answer": "The planner suggests these sessions are optimal for your availability and task requirements. Please review these sessions and approve the ones you want to schedule. I cannot save anything myself. Ask me to draft a task, goal, habit, calendar event or memory and I will prepare it for you to review and save."
+    },
+    {
+      "id": "plan.planner-down",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context"
+      ],
+      "seconds": 11.3,
+      "answer": "No plan could be made right now for your afternoon. You can try again shortly. Please let me know if you have any specific tasks or commitments you'd like to add to the schedule, and I'll be happy to help you plan your time."
+    },
+    {
+      "id": "work.members-privacy",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_organization_memories",
+        "get_organization_members"
+      ],
+      "seconds": 6.1,
+      "answer": ""
+    }
+  ]
+}

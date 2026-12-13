@@ -12,7 +12,7 @@ import { AIProviderError } from "@/lib/ai/provider-error";
 import type { AIToolDefinition } from "@/lib/ai/tool-contract";
 import type { AIAgentContext } from "@/lib/ai/types";
 import {
-  driveIntelligenceTurn, IntelligenceConfigurationError, intelligenceStepSchema, newCorrelationId, type IntelligenceStep,
+  driveIntelligenceTurn, IntelligenceConfigurationError, intelligenceStepSchema, newCorrelationId, type IntelligenceStep, type TurnTrace,
 } from "@/lib/intelligence-protocol";
 
 /**
@@ -91,8 +91,17 @@ export async function runIntelligenceTurn(input: {
   return driveIntelligenceTurn({
     ...input,
     correlationId,
+    onTrace: logTurnTrace,
     postStep: (body, timeoutMs) => postStep(config, correlationId, body, timeoutMs),
   });
+}
+
+/**
+ * One structured line per turn: prompt version, provider, model, attempts, model and tool timings, usage
+ * and outcome. The correlation id joins it to the engine's own warnings. No message, argument or result.
+ */
+function logTurnTrace(trace: TurnTrace) {
+  console.info(`[ai-trace] ${JSON.stringify(trace)}`);
 }
 
 // ---------------------------------------------------------------- task intelligence (Phase 4)

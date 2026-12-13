@@ -16,7 +16,15 @@ export type AIConfiguration = {
   enabled: boolean;
   provider: AIProviderName;
   dataTier: "unpaid" | "paid";
+  /** The longest new message accepted. */
   maxInputChars: number;
+  /**
+   * Characters of earlier conversation replayed with a new message. A budget of
+   * its own, so the history a turn keeps never depends on how long the message
+   * limit is: a reply can be up to 6,000 characters, and one long reply must not
+   * erase everything said before it.
+   */
+  maxHistoryChars: number;
 };
 
 function boundedInteger(name: string, fallback: number, min: number, max: number) {
@@ -32,17 +40,18 @@ export function getAIConfiguration(): AIConfiguration {
   if (provider !== "gemini" && provider !== "ollama") throw new Error("Unsupported AI provider configuration.");
   const enabled = process.env.AI_ENABLED === "true";
   const maxInputChars = boundedInteger("AI_MAX_INPUT_CHARS", 4_000, 100, 8_000);
+  const maxHistoryChars = boundedInteger("AI_HISTORY_MAX_CHARS", 8_000, 2_000, 32_000);
 
   if (provider === "ollama") {
     // A local model sends nothing to a third party, so no data-terms
     // acknowledgement applies. It is development-only.
     if (enabled && process.env.NODE_ENV === "production") throw new Error("AI_LOCAL_PROVIDER_NOT_FOR_PRODUCTION");
-    return { enabled, provider, dataTier: "paid", maxInputChars };
+    return { enabled, provider, dataTier: "paid", maxInputChars, maxHistoryChars };
   }
 
   const dataTier = process.env.GEMINI_DATA_TIER === "paid" ? "paid" : "unpaid";
   if (enabled && process.env.NODE_ENV === "production" && dataTier !== "paid") throw new Error("AI_UNPAID_TIER_DISABLED");
-  return { enabled, provider, dataTier, maxInputChars };
+  return { enabled, provider, dataTier, maxInputChars, maxHistoryChars };
 }
 
 /** How the configured provider is named to the user, so privacy copy states who processes their messages. */

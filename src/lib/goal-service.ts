@@ -3,7 +3,7 @@ import "server-only";
 import type { GoalMilestoneStatus, GoalStatus, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { localDateAt } from "@/lib/task-service";
-import type { GoalCreateInput, GoalListQuery, GoalUpdateInput, MilestoneCreateInput, MilestoneUpdateInput } from "@/lib/goal-validation";
+import { GOAL_LIST_LIMIT_MAX, type GoalCreateInput, type GoalListOptions, type GoalUpdateInput, type MilestoneCreateInput, type MilestoneUpdateInput } from "@/lib/goal-validation";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
 import { cacheTtlSeconds, resourceCacheTags, lifestyleInvalidationTags } from "@/lib/resource-cache";
 
@@ -40,7 +40,19 @@ function dateOnly(value: string | null | undefined) {
   return value ? new Date(`${value}T00:00:00.000Z`) : null;
 }
 
-export async function listGoals(userId: string, query: GoalListQuery) {
+/**
+ * One page of the user's goals (rule 3). The default page is the largest, so
+ * callers that read "the list" still see every goal a person keeps; the read is
+ * bounded all the same. `total` and `pages` are additive to the `{ goals }`
+ * shape the screens and the apps already read.
+ */
+export async function listGoals(userId: string, options: GoalListOptions = {}) {
+  const query = {
+    status: options.status,
+    sort: options.sort ?? "recent",
+    page: options.page ?? 1,
+    limit: Math.min(options.limit ?? GOAL_LIST_LIMIT_MAX, GOAL_LIST_LIMIT_MAX),
+  };
   return getCached({
     namespace: "lifestyle",
     scope: { userId },
@@ -50,10 +62,14 @@ export async function listGoals(userId: string, query: GoalListQuery) {
     compute: async () => {
   const where: Prisma.GoalWhereInput = { userId, ...(query.status ? { status: query.status } : {}) };
   const orderBy: Prisma.GoalOrderByWithRelationInput[] = query.sort === "targetDate"
-    ? [{ targetDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }]
-    : [{ createdAt: "desc" }];
-  const goals = await prisma.goal.findMany({ where, include: goalInclude, orderBy });
-      return { goals: goals.map(toDto) };
+    ? [{ targetDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }]
+    : [{ createdAt: "desc" }, { id: "asc" }];
+  // [userId, status], [userId, targetDate] and [userId, createdAt] indexes.
+  const [goals, total] = await Promise.all([
+    prisma.goal.findMany({ where, include: goalInclude, orderBy, skip: (query.page - 1) * query.limit, take: query.limit }),
+    prisma.goal.count({ where }),
+  ]);
+      return { goals: goals.map(toDto), page: query.page, limit: query.limit, total, pages: Math.max(1, Math.ceil(total / query.limit)) };
     },
   });
 }

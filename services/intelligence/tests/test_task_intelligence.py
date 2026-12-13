@@ -81,7 +81,10 @@ def test_published_weights_sum_to_one_and_name_every_component():
     assert abs(sum(model().weights.values()) - 1) < 1e-9
     result = rank(signal())
     assert {c["name"] for c in result["ranked"][0]["components"]} == set(model().weights)
-    assert result["modelVersion"] == "prioritization-v1"
+    assert result["modelVersion"] == "prioritization-v2"
+    # v2: effort is part of Due date's time pressure, so it carries no weight of its own.
+    assert model().weights["effort_vs_time_left"] == 0.0
+    assert model().weights["user_priority"] == model().weights["due_proximity"]
 
 
 # ---------------------------------------------------------------- scoring
@@ -105,8 +108,10 @@ def test_inapplicable_components_are_left_out_not_guessed():
     assert blocking["applicable"] is False and blocking["value"] is None and blocking["contribution"] is None
     assert component(item, "effort_vs_time_left")["reason"] == {"code": "NO_ESTIMATE"}
     assert component(item, "postponement_history")["reason"] == {"code": "NOT_RECORDED"}
-    # Only priority (0.4), due (0) and goal (0) apply: 100 × 0.30·0.4 / (0.30+0.25+0.15).
-    assert item["score"] == round(100 * 0.30 * 0.4 / 0.70, 1)
+    # Priority (0.4), due (an undated task open 17 days) and goal (0) apply: weights 0.35 + 0.35 + 0.15.
+    due = round(0.5 * (1 - 0.5 ** (17 / 14)), 4)
+    assert component(item, "due_proximity")["value"] == due
+    assert item["score"] == round(100 * (0.35 * 0.4 + 0.35 * due) / 0.85, 1)
 
 
 def test_contributions_add_up_to_the_score():
@@ -116,7 +121,9 @@ def test_contributions_add_up_to_the_score():
     assert abs(sum(c["contribution"] for c in item["components"] if c["applicable"]) - item["score"]) < 0.1
 
 
-def test_goal_alignment_rises_as_the_goal_target_nears():
+def test_goal_alignment_is_flat_and_a_goal_target_is_an_undated_tasks_deadline():
+    # v2: a target date counts once, as the deadline of a task that has none of its own,
+    # never again inside goal alignment.
     result = by_ref(rank(
         signal("near", alignment={"goals": [{"targetDate": "2026-11-18"}], "project": None}),
         signal("far", alignment={"goals": [{"targetDate": "2027-01-17"}], "project": None}),
@@ -124,8 +131,23 @@ def test_goal_alignment_rises_as_the_goal_target_nears():
         signal("none"),
     ))
     values = {ref: component(item, "goal_alignment")["value"] for ref, item in result.items()}
-    assert values["near"] == 1.0 and values["far"] == 0.8 and values["undated"] == 0.6 and values["none"] == 0.0
+    assert values == {"near": 0.6, "far": 0.6, "undated": 0.6, "none": 0.0}
     assert component(result["far"], "goal_alignment")["reason"] == {"code": "SUPPORTS_GOALS", "count": 1, "nearestTargetInDays": 60}
+    assert component(result["near"], "due_proximity")["value"] == 1.0
+    assert component(result["near"], "due_proximity")["reason"] == {"code": "NO_DUE_DATE", "goalTargetInDays": 0}
+    assert component(result["far"], "due_proximity")["reason"] == {"code": "NO_DUE_DATE", "goalTargetInDays": 60}
+    assert component(result["undated"], "due_proximity")["reason"] == {"code": "NO_DUE_DATE", "openDays": 17}
+    assert result["near"]["rank"] == 1
+
+
+def test_an_undated_task_rises_slowly_while_open_and_never_past_the_cap():
+    fresh = rank(signal(createdDate=TODAY))["ranked"][0]
+    assert component(fresh, "due_proximity")["value"] == 0.0
+    two_weeks = rank(signal(createdDate="2026-11-04"))["ranked"][0]
+    assert component(two_weeks, "due_proximity")["value"] == 0.25
+    assert component(two_weeks, "due_proximity")["reason"] == {"code": "NO_DUE_DATE", "openDays": 14}
+    ancient = rank(signal(createdDate="2024-01-01"))["ranked"][0]
+    assert 0.49 < component(ancient, "due_proximity")["value"] <= 0.5
 
 
 def test_blocking_work_ranks_above_equal_work_that_blocks_nothing():
@@ -145,12 +167,20 @@ def test_blocked_tasks_rank_after_every_actionable_task():
     assert result["status"]["blockedReason"] == {"code": "STATUS_BLOCKED"}
 
 
-def test_effort_vs_time_left_counts_today_and_caps_at_one():
+def test_effort_is_part_of_due_dates_urgency_and_never_weighted_twice():
+    # A day of work due tomorrow leaves no slack: as urgent as work due today. Remaining
+    # minutes win over the original estimate.
     item = rank(signal(dueDate="2026-11-19", remainingMinutes=240, estimateMinutes=9999))["ranked"][0]
+    due = component(item, "due_proximity")
+    assert due["value"] == 1.0 and due["reason"] == {"code": "DUE_IN", "days": 1, "workDays": 1.0}
     effort = component(item, "effort_vs_time_left")
-    assert effort["reason"] == {"code": "EFFORT_VS_TIME", "minutes": 240, "daysLeft": 2} and effort["value"] == 0.5
+    assert effort["applicable"] is False and effort["weight"] == 0.0 and effort["contribution"] is None
+    assert effort["reason"] == {"code": "EFFORT_VS_TIME", "minutes": 240, "daysLeft": 2}
+    # Two days of work due in a week leaves five days of slack.
+    later = rank(signal(dueDate="2026-11-25", estimateMinutes=480))["ranked"][0]
+    assert component(later, "due_proximity")["value"] == round(0.5 ** (5 / 7), 4)
     overdue = rank(signal(dueDate="2026-11-01", estimateMinutes=10_000))["ranked"][0]
-    assert component(overdue, "effort_vs_time_left")["value"] == 1.0
+    assert component(overdue, "due_proximity")["value"] == 1.0
 
 
 def test_ties_fall_to_due_date_then_priority_then_input_order():

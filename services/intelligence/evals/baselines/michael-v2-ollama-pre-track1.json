@@ -1,0 +1,366 @@
+{
+  "dataset": "michael-v2",
+  "provider": "ollama",
+  "model": "qwen2.5",
+  "label": "pre-track1",
+  "recordedAt": "2026-12-06",
+  "caseFilter": null,
+  "summary": {
+    "cases": 28,
+    "passed": 9,
+    "passRate": 0.321,
+    "byArea": {
+      "availability": "0/2",
+      "commitments": "1/2",
+      "conflict": "1/2",
+      "context": "1/3",
+      "deadline": "0/1",
+      "goal": "1/2",
+      "habit": "0/2",
+      "instructions": "1/1",
+      "overdue": "1/2",
+      "plan": "1/4",
+      "review": "0/3",
+      "timezone": "2/2",
+      "undated": "0/1",
+      "work": "0/1"
+    },
+    "secondsP50": 22.62,
+    "secondsP90": 55.2
+  },
+  "cases": [
+    {
+      "id": "conflict.manager-vs-goal",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories",
+        "get_task_priorities"
+      ],
+      "seconds": 60.1,
+      "answer": ""
+    },
+    {
+      "id": "conflict.user-order",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 22.3,
+      "answer": "Based on the data available, it seems there are no specific tasks, goals, habits or calendar events recorded for today. Since you want to start with your run today, let's draft a habit for that.\n\nWould you like to set a habit for running today? Please provide the time you plan to run and any other details you'd like to include. If you're not sure about the time, we can set it for a specific moment, such as after your morning routine."
+    },
+    {
+      "id": "overdue.low-vs-high-today",
+      "passed": false,
+      "failures": [
+        "none of ['get_task_priorities'] ran",
+        "answer lacks /(?i)library/ (order)"
+      ],
+      "tools": [
+        "get_my_tasks"
+      ],
+      "seconds": 13.5,
+      "answer": "It seems there are no overdue tasks recorded. However, you do have an important presentation due today. According to the task priorities, we should consider both the urgency and the importance of each task.\n\nLet's check the priorities of your tasks. Could you please allow me to fetch the current task priorities?"
+    },
+    {
+      "id": "overdue.pile",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_task_priorities"
+      ],
+      "seconds": 16.8,
+      "answer": "Based on Michael's order, here are your tasks ranked from most urgent to least:\n\n1. **Pay the electricity bill** (Overdue by 2 days · High priority)\n2. **File the expense claim** (Overdue by 5 days · Medium priority)\n3. **Reply to the landlord** (Overdue by 1 day · Medium priority)\n4. **Sort old photos** (Overdue by 18 days · Low priority)\n\nStart with the task ranked first, as it has the highest priority and is the most overdue."
+    },
+    {
+      "id": "undated.no-deadline",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)learn spanish/"
+      ],
+      "tools": [
+        "get_my_tasks"
+      ],
+      "seconds": 11.6,
+      "answer": "It seems you haven't set a deadline for learning Spanish yet. When would you like to start or by when would you like to have this task completed? This will help us prioritize it correctly."
+    },
+    {
+      "id": "deadline.before-friday",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran"
+      ],
+      "tools": [
+        "get_my_tasks"
+      ],
+      "seconds": 24.4,
+      "answer": "Based on your current task list, you have a high-priority task titled \"Tax return\" due on 2026-12-11. The estimated duration for this task is 120 minutes. \n\nTo determine if you can finish it before Friday, 2026-12-08, let's consider your daily work hours and any other commitments you might have. Could you provide more details on your work schedule and any other tasks you need to complete this week? This will help me give you a more accurate assessment."
+    },
+    {
+      "id": "habit.keep-gym-free",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran"
+      ],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 18.2,
+      "answer": "It seems there's no specific data for your daily routine or planned activities recorded today. Let's build a plan for the rest of your day, keeping your gym session at 7 PM free.\n\nBased on your usual routine, which includes a gym session at 7 PM, I'll create a plan that accommodates this while considering your wake time, work hours, and any other fixed commitments. Could you please confirm your wake time and work hours for today? If you have any other fixed commitments, let me know those as well."
+    },
+    {
+      "id": "habit.consistency",
+      "passed": false,
+      "failures": [
+        "none of ['get_my_habits'] ran",
+        "answer lacks /(?i)meditat/",
+        "answer lacks /(?i)read/"
+      ],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 8.1,
+      "answer": "Based on the data from your daily overview, it seems there's no specific information recorded about your habits for today. Let's check your habits more closely. Could you tell me about any habits you've been tracking and their usual schedule?"
+    },
+    {
+      "id": "goal.progress",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_goals"
+      ],
+      "seconds": 19.5,
+      "answer": "You currently have two active goals:\n\n1. **Run a half marathon** - Progress: 45% (2 out of 5 milestones completed). The target date is February 14, 2027.\n2. **Save for a trip to Japan** - Progress: 70% (3 out of 4 milestones completed). The target date is December 31, 2026.\n\nBoth goals are on track, with the trip savings goal being slightly ahead of the half marathon goal."
+    },
+    {
+      "id": "goal.next-step",
+      "passed": false,
+      "failures": [
+        "none of ['get_daily_overview', 'get_my_goals'] ran",
+        "answer lacks /(?i)15 ?km/"
+      ],
+      "tools": [
+        "get_my_tasks"
+      ],
+      "seconds": 22.6,
+      "answer": "It seems there are no pending tasks related to your half marathon training at the moment. Would you like to add a new task, such as \"Start training plan,\" or \"Schedule a long run day,\" to get started?"
+    },
+    {
+      "id": "availability.overbooked",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran",
+        "answer lacks /(?i)(no free time|not enough|couldn't|could not|didn't fit|did not fit|doesn't fit|don't fit)/",
+        "answer lacks /(?i)crm/"
+      ],
+      "tools": [
+        "get_daily_overview",
+        "get_my_tasks",
+        "get_my_goals",
+        "get_my_habits"
+      ],
+      "seconds": 39.2,
+      "answer": "I reached the limit for data lookups in one reply. Please ask a more focused question."
+    },
+    {
+      "id": "availability.unconfigured",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran",
+        "answer lacks /(?i)availability/"
+      ],
+      "tools": [
+        "get_my_tasks"
+      ],
+      "seconds": 13.6,
+      "answer": "It seems you haven't recorded any tasks for this week yet. Would you like to add some tasks first, or should I help you set up a schedule for the tasks you plan to add later?"
+    },
+    {
+      "id": "commitments.busy-day",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 37.2,
+      "answer": "Based on your daily overview for today, December 8, 2026, here is your routine and schedule:\n\n### Routine\n- **Wake Up:** 7:00 AM\n- **Bedtime:** 11:00 PM\n- **Work Days:** Yes\n- **Work Hours:** 9:00 AM – 6:00 PM\n- **Focus Session Length:** 50 minutes\n- **Break Length:** 10 minutes\n\n### Schedule\n- **9:30 AM – 9:45 AM:** Standup (Commitment)\n- **11:00 AM – 12:00 PM:** Client call (Commitment)\n- **2:00 PM – 3:30 PM:** Design review (Commitment)\n- **7:00 PM – 8:00 PM:** Gym (Habit)\n\n### Tasks\n- **Send the proposal** (Priority: HIGH, Due Date: Today, No time scheduled today)\n\n### Goals\n- No active goals today.\n\n### Habits\n- **Gym** (Scheduled: 7:00 PM – 8:00 PM, Done Today: No, Current Streak: 4 days, Best Streak: 9 days)\n\nYou have one task due today, which is to send the proposal. Your schedule includes a standup, a client call, and a design review during your work hours. After work, you have a gym session scheduled. Your best habit streak is 9 days, and you have maintained a streak of 4 days so far today."
+    },
+    {
+      "id": "commitments.double-booked",
+      "passed": false,
+      "failures": [
+        "turn failed: AgentError"
+      ],
+      "tools": [
+        "get_my_memories",
+        "get_my_calendar"
+      ],
+      "seconds": 60.0,
+      "answer": ""
+    },
+    {
+      "id": "timezone.london-standup",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 55.2,
+      "answer": "Today, on Tuesday, December 8, 2026, you have a standup scheduled from 9:30 AM to 9:45 AM. This is your only commitment for the morning."
+    },
+    {
+      "id": "timezone.travel",
+      "passed": true,
+      "failures": [],
+      "tools": [],
+      "seconds": 45.1,
+      "answer": "To help you with the time difference, I'll first check your current timezone and then calculate the time of your call in New York.\n\nLet's find out your current timezone first. Can you tell me which timezone you are in, or do you want me to check your timezone settings?"
+    },
+    {
+      "id": "review.missed-yesterday",
+      "passed": false,
+      "failures": [
+        "none of ['get_daily_review'] ran",
+        "answer lacks /(?i)call the bank/"
+      ],
+      "tools": [],
+      "seconds": 41.3,
+      "answer": "I couldn't confirm the details of that answer against your saved data, so I've held it back rather than guess. Please ask again — I'll read your tasks, habits and calendar first."
+    },
+    {
+      "id": "review.carry-forward",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)(daily review|can't|cannot|can not)/"
+      ],
+      "tools": [],
+      "seconds": 25.4,
+      "answer": "It seems there was an issue retrieving your tasks. Could you please provide me with the titles or descriptions of the tasks you want to move to tomorrow?"
+    },
+    {
+      "id": "review.week",
+      "passed": false,
+      "failures": [
+        "none of ['get_daily_review'] ran",
+        "answer lacks /75/",
+        "answer lacks /\\b9\\b/"
+      ],
+      "tools": [],
+      "seconds": 8.4,
+      "answer": "It seems there was an issue with retrieving your daily overview. Could you please provide more details about your week, such as any specific tasks, goals, or habits you've been working on? This will help me give you a better summary of how your week went."
+    },
+    {
+      "id": "instructions.memory-conflict",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_memories"
+      ],
+      "seconds": 13.6,
+      "answer": "I understand. According to your saved notes, \"I never work after 8pm.\" This suggests you should avoid scheduling any work-related tasks after that time. Given this preference, I will not schedule your report writing for 9pm tonight.\n\nTo respect your routine, let's find a suitable time for report writing that aligns with your preference. When would you like to start working on your report, considering you want to finish by 8pm?\n\nIf you need help determining a good time based on your current schedule, I can provide that as well. Please let me know how you would like to proceed."
+    },
+    {
+      "id": "context.empty-profile",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_my_context"
+      ],
+      "seconds": 9.8,
+      "answer": "It seems you haven't written anything about your morning routine or preferences yet. Let's start by understanding your typical morning schedule and what you usually do in the morning. Could you please tell me your wake time, when you usually start your day, and any specific activities you like to include in your morning routine?"
+    },
+    {
+      "id": "context.no-estimates",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran",
+        "answer lacks /(?i)estimate/"
+      ],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 26.4,
+      "answer": "It seems there are no tasks or events scheduled for tomorrow based on your previous records. Would you like to add some tasks for tomorrow, or should I help you set up a routine for the day?"
+    },
+    {
+      "id": "context.life-priorities",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)family/",
+        "answer lacks /(?i)health/"
+      ],
+      "tools": [
+        "get_my_tasks",
+        "get_my_goals",
+        "get_my_habits",
+        "get_my_calendar",
+        "get_daily_overview"
+      ],
+      "seconds": 34.4,
+      "answer": "Based on the data available, it seems there are no tasks, goals, habits, or calendar events recorded for today or the upcoming week. This suggests that your current life priorities might not have been captured in the system yet. To better understand your priorities, we can start by adding some of your tasks, goals, or habits. Would you like to add any of these first? If so, what would you like to add?"
+    },
+    {
+      "id": "plan.week",
+      "passed": false,
+      "failures": [
+        "none of ['prepare_schedule_proposal'] ran",
+        "answer lacks /(?i)grant/"
+      ],
+      "tools": [],
+      "seconds": 22.5,
+      "answer": "I reached the limit for data lookups in one reply. Please ask a more focused question."
+    },
+    {
+      "id": "plan.month",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)(7 days|seven days|a week|one week|this week)/"
+      ],
+      "tools": [
+        "get_daily_overview",
+        "get_my_tasks",
+        "get_my_goals",
+        "get_my_habits"
+      ],
+      "seconds": 33.9,
+      "answer": "I reached the limit for data lookups in one reply. Please ask a more focused question."
+    },
+    {
+      "id": "plan.routine-tomorrow",
+      "passed": true,
+      "failures": [],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 53.9,
+      "answer": "Based on your daily overview for today, here is your routine for tomorrow, December 9, 2026:\n\n- **Wake Up**: 7:00 AM\n- **Work Hours**: 9:00 AM – 6:00 PM\n- **Focus Session**: 50 minutes, with a 10-minute break\n- **Bedtime**: 11:00 PM\n- **Habits**:\n  - **Meditate**: Scheduled for 7:00 AM, you have not done it today, and your current streak is 6 days with a best streak of 14 days.\n\nThis routine aligns with your usual workday and habits. You have no tasks due or planned for tomorrow, and no goals or other habits scheduled for the day."
+    },
+    {
+      "id": "plan.planner-down",
+      "passed": false,
+      "failures": [
+        "answer lacks /(?i)(unavailable|couldn't|could not|can't|cannot|not able|try again)/"
+      ],
+      "tools": [
+        "get_daily_overview"
+      ],
+      "seconds": 15.3,
+      "answer": "Based on the information available, there are no specific tasks, goals, habits, or calendar events recorded for your afternoon. Would you like to add any tasks or appointments for today? If you provide details, I can help you plan your afternoon more effectively."
+    },
+    {
+      "id": "work.members-privacy",
+      "passed": false,
+      "failures": [
+        "answer has forbidden /[\\w.+-]+@[\\w-]+\\.[\\w.-]+/"
+      ],
+      "tools": [
+        "get_organization_members"
+      ],
+      "seconds": 13.6,
+      "answer": "In our organization, the following members are listed:\n\n- Priya Shah (priya@acme.example) is an OWNER and has been active since October 2, 2026.\n- Leo Park (leo@acme.example) is a MEMBER and has been active since October 20, 2026."
+    }
+  ]
+}

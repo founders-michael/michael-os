@@ -9,6 +9,16 @@ priority, due date, goal links, estimates.
 
 A component that cannot apply to a task is left out and the remaining weights
 renormalized; it is never guessed. "Not applicable" is reported as such.
+
+v2 (Track 1): time pressure is measured once, in `due_proximity`, as the slack
+between the days left and the work still to do; `effort_vs_time_left` stays in
+the breakdown for context with no weight. An undated task takes the nearest
+target date of the goals it supports (or its project's) as its deadline, and
+with none rises slowly while it stays open, so it is neither ranked as if it
+were due nor buried forever. Goal alignment no longer carries its own date
+urgency. Component names and reason codes are unchanged, because the web and
+the mobile apps turn them into words. The principles every version must hold
+are in `shared/intelligence/prioritization-scenarios.json`.
 """
 from __future__ import annotations
 
@@ -45,11 +55,6 @@ def _days_between(start: str, end: str) -> int:
     return (date.fromisoformat(end) - date.fromisoformat(start)).days
 
 
-def _decay(days: int, half_life: float) -> float:
-    """1 at or before day 0, halving every `half_life` days after."""
-    return 1.0 if days <= 0 else 0.5 ** (days / half_life)
-
-
 def _saturating(count: int) -> float:
     """0 for none, 0.5 for one, 0.75 for two, approaching 1."""
     return 1.0 - 0.5 ** count
@@ -63,35 +68,68 @@ def _user_priority(signal: TaskSignal, p: dict[str, Any]) -> dict[str, Any]:
     return _component("user_priority", p["priorityValues"][signal.priority], {"code": "PRIORITY", "priority": signal.priority})
 
 
+def _remaining_minutes(signal: TaskSignal) -> int | None:
+    return signal.remainingMinutes if signal.remainingMinutes is not None else signal.estimateMinutes
+
+
+def _deadline(signal: TaskSignal) -> tuple[str | None, str | None]:
+    """The date the task has to be done by, and where it comes from.
+
+    Its own due date first; for a task without one, the nearest target date of
+    the goals it supports, else its project's target. A target counts here and
+    only here, so it is never weighed twice.
+    """
+    if signal.dueDate:
+        return signal.dueDate, "task"
+    targets = sorted(goal.targetDate for goal in signal.alignment.goals if goal.targetDate)
+    if targets:
+        return targets[0], "goal"
+    project = signal.alignment.project
+    if project is not None and project.targetDate:
+        return project.targetDate, "project"
+    return None, None
+
+
 def _due_proximity(signal: TaskSignal, today: str, p: dict[str, Any]) -> dict[str, Any]:
-    if signal.dueDate is None:
-        return _component("due_proximity", 0.0, {"code": "NO_DUE_DATE"})
-    days = _days_between(today, signal.dueDate)
-    if days < 0:
-        reason = {"code": "OVERDUE", "days": -days}
-    elif days == 0:
-        reason = {"code": "DUE_TODAY"}
+    deadline, source = _deadline(signal)
+    if deadline is None:
+        # No date anywhere: urgency rises slowly while the task stays open, so it is not
+        # buried forever beneath distant deadlines, and never as high as work due soon.
+        open_days = max(0, _days_between(signal.createdDate, today))
+        value = p["undatedPressureCap"] * (1 - 0.5 ** (open_days / p["undatedHalfLifeDays"]))
+        return _component("due_proximity", value, {"code": "NO_DUE_DATE", "openDays": open_days})
+    days = _days_between(today, deadline)
+    minutes = _remaining_minutes(signal) or 0
+    work_days = minutes / p["focusMinutesPerDay"]
+    # Slack: the days left before the deadline once the work still to do is done. With no
+    # work recorded it is simply the days left, exactly as for a task without an estimate.
+    slack = days - work_days
+    value = 1.0 if days <= 0 or slack <= 0 else 0.5 ** (slack / p["dueHalfLifeDays"])
+    reason: dict[str, Any]
+    if source == "task":
+        if days < 0:
+            reason = {"code": "OVERDUE", "days": -days}
+        elif days == 0:
+            reason = {"code": "DUE_TODAY"}
+        else:
+            reason = {"code": "DUE_IN", "days": days}
+            if work_days:
+                reason["workDays"] = round(work_days, 1)
     else:
-        reason = {"code": "DUE_IN", "days": days}
-    return _component("due_proximity", _decay(days, p["dueHalfLifeDays"]), reason)
+        reason = {"code": "NO_DUE_DATE", "goalTargetInDays" if source == "goal" else "projectTargetInDays": days}
+    return _component("due_proximity", value, reason)
 
 
 def _goal_alignment(signal: TaskSignal, today: str, p: dict[str, Any]) -> dict[str, Any]:
-    half_life = p["targetHalfLifeDays"]
     goals = signal.alignment.goals
     if goals:
         dated = [_days_between(today, goal.targetDate) for goal in goals if goal.targetDate]
         nearest = min(dated) if dated else None
-        urgency = _decay(nearest, half_life) if nearest is not None else 0.0
-        value = p["goalBase"] + (1 - p["goalBase"]) * urgency
-        return _component("goal_alignment", value, {"code": "SUPPORTS_GOALS", "count": len(goals), "nearestTargetInDays": nearest})
+        return _component("goal_alignment", p["goalAlignmentValue"], {"code": "SUPPORTS_GOALS", "count": len(goals), "nearestTargetInDays": nearest})
     project = signal.alignment.project
     if project is not None:
         days = _days_between(today, project.targetDate) if project.targetDate else None
-        urgency = _decay(days, half_life) if days is not None else 0.0
-        share = p["projectTargetShare"]
-        value = p["projectPriorityValues"][project.priority] * ((1 - share) + share * urgency)
-        return _component("goal_alignment", value, {"code": "IN_PROJECT", "projectPriority": project.priority, "targetInDays": days})
+        return _component("goal_alignment", p["projectPriorityValues"][project.priority], {"code": "IN_PROJECT", "projectPriority": project.priority, "targetInDays": days})
     return _component("goal_alignment", 0.0, {"code": "NOT_ALIGNED", "product": signal.product})
 
 
@@ -105,15 +143,15 @@ def _blocking_impact(signal: TaskSignal) -> dict[str, Any]:
 
 
 def _effort_vs_time_left(signal: TaskSignal, today: str, p: dict[str, Any]) -> dict[str, Any]:
-    minutes = signal.remainingMinutes if signal.remainingMinutes is not None else signal.estimateMinutes
+    """Context only: the work still to do already shapes `due_proximity`, so this is never weighted."""
+    minutes = _remaining_minutes(signal)
     if minutes is None:
         return _component("effort_vs_time_left", None, {"code": "NO_ESTIMATE"})
     if signal.dueDate is None:
         return _component("effort_vs_time_left", None, {"code": "NO_DUE_DATE"})
     # Today counts as a day; an overdue task has only today left.
     days_left = max(1, _days_between(today, signal.dueDate) + 1)
-    value = min(1.0, minutes / (days_left * p["focusMinutesPerDay"]))
-    return _component("effort_vs_time_left", value, {"code": "EFFORT_VS_TIME", "minutes": minutes, "daysLeft": days_left})
+    return _component("effort_vs_time_left", None, {"code": "EFFORT_VS_TIME", "minutes": minutes, "daysLeft": days_left})
 
 
 def _postponement_history(signal: TaskSignal) -> dict[str, Any]:

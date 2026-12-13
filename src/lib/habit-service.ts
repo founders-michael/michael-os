@@ -5,7 +5,7 @@ import type { HabitFrequency, HabitStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { localDateAt } from "@/lib/task-service";
 import { calculateHabitStats, isHabitScheduled, shiftLocalDate } from "@/lib/habit-stats";
-import type { CheckInCreateInput, HabitCreateInput, HabitListQuery, HabitUpdateInput } from "@/lib/habit-validation";
+import { HABIT_LIST_LIMIT_MAX, type CheckInCreateInput, type HabitCreateInput, type HabitListOptions, type HabitUpdateInput } from "@/lib/habit-validation";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
 import { cacheTtlSeconds, resourceCacheTags, lifestyleInvalidationTags } from "@/lib/resource-cache";
 
@@ -45,7 +45,20 @@ function toDto(habit: HabitWithCheckIns, timeZone: string, now = new Date()): Ha
   };
 }
 
-export async function listHabits(userId: string, timeZone: string, query: HabitListQuery = {}) {
+/**
+ * One page of the user's habits (rule 3). The default page is the largest, so
+ * callers that read "the list" still see every habit a person keeps; the read
+ * is bounded all the same. `total` and `pages` are additive to the `{ habits }`
+ * shape the screens and the apps already read. Each habit still loads its whole
+ * check-in history: the all-time best streak is computed from it, and it grows
+ * by at most one row a day.
+ */
+export async function listHabits(userId: string, timeZone: string, options: HabitListOptions = {}) {
+  const query = {
+    status: options.status,
+    page: options.page ?? 1,
+    limit: Math.min(options.limit ?? HABIT_LIST_LIMIT_MAX, HABIT_LIST_LIMIT_MAX),
+  };
   return getCached({
     namespace: "lifestyle",
     scope: { userId },
@@ -53,12 +66,19 @@ export async function listHabits(userId: string, timeZone: string, query: HabitL
     tags: [resourceCacheTags.lifestyleHabits(userId)],
     ttlSeconds: cacheTtlSeconds.personalLists,
     compute: async () => {
-  const habits = await prisma.habit.findMany({
-    where: { userId, ...(query.status ? { status: query.status } : {}) },
-    include: habitInclude,
-    orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-  });
-      return { habits: habits.map((habit) => toDto(habit, timeZone)) };
+  const where = { userId, ...(query.status ? { status: query.status } : {}) };
+  // [userId, status] and [userId, createdAt] indexes.
+  const [habits, total] = await Promise.all([
+    prisma.habit.findMany({
+      where,
+      include: habitInclude,
+      orderBy: [{ status: "asc" }, { createdAt: "desc" }, { id: "asc" }],
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+    }),
+    prisma.habit.count({ where }),
+  ]);
+      return { habits: habits.map((habit) => toDto(habit, timeZone)), page: query.page, limit: query.limit, total, pages: Math.max(1, Math.ceil(total / query.limit)) };
     },
   });
 }
@@ -167,12 +187,12 @@ export async function getHabitDashboardData(userId: string, timeZone: string) {
     tags: [resourceCacheTags.lifestyleHabits(userId)],
     ttlSeconds: cacheTtlSeconds.personalSummaries,
     compute: async () => {
-  const { habits } = await listHabits(userId, timeZone, { status: "ACTIVE" });
+  const { habits, total } = await listHabits(userId, timeZone, { status: "ACTIVE" });
   const today = localDateAt(timeZone);
   const scheduled = habits.filter((habit) => habit.todayScheduled);
       return {
     today,
-    summary: { active: habits.length, scheduledToday: scheduled.length, completedToday: scheduled.filter((habit) => habit.completedToday).length },
+    summary: { active: total, scheduledToday: scheduled.length, completedToday: scheduled.filter((habit) => habit.completedToday).length },
     habits: scheduled.sort((a, b) => a.title.localeCompare(b.title)).slice(0, 4),
       };
     },

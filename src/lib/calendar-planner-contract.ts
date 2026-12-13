@@ -7,9 +7,12 @@ export type PlannerConstraintInput = {
   user: { timeZone: string };
   horizon: { from: string; to: string };
   scheduledActivities: Array<{ id: string; eventType: "TASK_SESSION" | "COMMITMENT"; schedulingMode: "FIXED" | "FLEXIBLE"; taskId: string | null; title: string; startAt: string; endAt: string; timeZone: string }>;
-  flexibleTasks: Array<{ id: string; title: string; durationMinutes: number; dueDate: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; earliestStart?: string | null }>;
+  /** `priorityScore` is Michael's ranking score (0–100); when every task has one, the plan follows that order. */
+  flexibleTasks: Array<{ id: string; title: string; durationMinutes: number; dueDate: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; earliestStart?: string | null; priorityScore?: number }>;
   recurringAvailability: Array<{ id: string; isoWeekday: number; startLocalTime: string; endLocalTime: string; timeZone: string }>;
   unavailableIntervals: Array<{ id: string; startAt: string; endAt: string; timeZone: string }>;
+  /** Timed habits: kept free like a commitment, never reported as calendar conflicts. */
+  habitBlocks?: Array<{ id: string; startAt: string; endAt: string; timeZone: string }>;
   constraints: { preserveFixedEvents: true; noOverlaps: true; dueDatesAreDeadlinesOnly: true };
   preferences?: { granularityMinutes: 15; minimumBreakMinutes?: number; preferredSessionMinutes?: number; allowTaskSplitting?: boolean; minimumSplitSessionMinutes?: number };
 };
@@ -35,5 +38,6 @@ export type PlannerReviewProposal = Omit<PlannerProposal, "proposedActivities"> 
   approvalToken: string;
   approvalExpiresAt: string;
   omittedTaskCount: number;
-  taskDetails: Array<{ id: string; title: string; priority: "LOW" | "MEDIUM" | "HIGH"; dueDate: string | null; durationMinutes: number }>;
+  /** `priorityScore` is null when the ranking was unavailable and the plan used the priority setting instead. */
+  taskDetails: Array<{ id: string; title: string; priority: "LOW" | "MEDIUM" | "HIGH"; dueDate: string | null; durationMinutes: number; priorityScore: number | null }>;
 };

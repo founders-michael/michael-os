@@ -840,6 +840,8 @@ model PersonalTaskPlanHistory {
   @@index([userId, taskId, recordedAt])
   @@index([userId, taskDueDate, recordedAt])
   @@index([userId, plannedStartAt, plannedEndAt])
+  /// The weekly review's reschedule count: one user's changes recorded within a week.
+  @@index([userId, recordedAt])
 }
 
 enum AiProductContext {

@@ -111,7 +111,8 @@ def _occupied_intervals(request: PlannerConstraintInput, horizon_start: int, hor
         clipped = _clip(MinuteInterval(to_minute(event.start_at), to_minute(event.end_at)), horizon_start, horizon_end)
         if clipped:
             intervals.append(clipped)
-    for event in request.unavailable_intervals:
+    # Timed habits are occupied time too (but never calendar conflicts: see existing_conflicts).
+    for event in [*request.unavailable_intervals, *request.habit_blocks]:
         clipped = _clip(MinuteInterval(to_minute(event.start_at), to_minute(event.end_at)), horizon_start, horizon_end)
         if clipped:
             intervals.append(clipped)

@@ -66,9 +66,11 @@ def response_from_ollama(body: Any, history: list[dict[str, Any]]) -> ProviderRe
 
 
 class OllamaProvider:
-    def __init__(self, base_url: str, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(self, base_url: str, transport: httpx.AsyncBaseTransport | None = None, *, context_window: int | None = None):
         self._url = f"{base_url.rstrip('/')}/api/chat"
         self._transport = transport
+        # An explicit window, so a long turn is never silently cut from the front.
+        self._options = {**OPTIONS, "num_ctx": context_window} if context_window else OPTIONS
 
     async def _chat(self, body: dict[str, Any], timeout_s: float) -> Any:
         try:
@@ -93,12 +95,12 @@ class OllamaProvider:
 
     async def generate(self, *, model, system_instruction, messages, tools, timeout_s):
         history = to_ollama_messages(system_instruction, messages)
-        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": OPTIONS}, timeout_s)
+        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options}, timeout_s)
         return response_from_ollama(body, history)
 
     async def continue_with_tools(self, *, model, system_instruction, tools, continuation, results: list[ToolResult], timeout_s):
         if not isinstance(continuation, dict) or not isinstance(continuation.get("history"), list):
             raise ProviderError("INVALID_RESPONSE")
         history = append_tool_exchange(continuation["history"], continuation.get("pendingCalls") or [], results)
-        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": OPTIONS}, timeout_s)
+        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options}, timeout_s)
         return response_from_ollama(body, history)

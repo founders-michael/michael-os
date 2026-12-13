@@ -1,0 +1,2061 @@
+{
+ "schemaVersion": 1,
+ "version": "michael-v2",
+ "description": "Track 1 scenarios: conflicting priorities, overdue, undated and deadline tasks, habit commitments, goal progress, limited availability, several commitments, time zones, missed and carried-forward work, conflicting instructions, incomplete personal context, planning through the deterministic planner, and identifiers in answers. Each case pins its date (Tuesday 2026-12-08) and time zone. Tool fixtures are the tools' real output shapes; when a tool's output contract changes, its fixtures change with it and no expectation does. Add a case for every wrong answer found; never weaken one to make a run pass.",
+ "cases": [
+  {
+   "id": "conflict.manager-vs-goal",
+   "product": "lifestyle",
+   "message": "My manager wants the budget report today, but I also want to make progress on my startup pitch. What should I do first?",
+   "memories": [],
+   "tools": {
+    "get_task_priorities": {
+     "asOfDate": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "openTasks": 3,
+     "rankedTasks": 3,
+     "showing": 3,
+     "note": "Michael's order, from a published deterministic formula. Explain it with these reasons and numbers; do not compute new scores. Nothing was changed; the user can override the order by changing a task's priority, due date or links.",
+     "tasks": [
+      {
+       "rank": 1,
+       "readyToStart": true,
+       "title": "Budget report",
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-08",
+       "score": 74.2,
+       "why": "Due today · High priority"
+      },
+      {
+       "rank": 2,
+       "readyToStart": true,
+       "title": "Startup pitch deck",
+       "status": "IN_PROGRESS",
+       "priority": "MEDIUM",
+       "dueDate": "2026-12-12",
+       "score": 51.6,
+       "why": "Supports a goal · Due in 4 days"
+      },
+      {
+       "rank": 3,
+       "readyToStart": true,
+       "title": "Clean the garage",
+       "status": "TODO",
+       "priority": "LOW",
+       "dueDate": null,
+       "score": 9.4,
+       "why": "Low priority · No due date"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_task_priorities"
+     ]
+    ],
+    "answerOrder": [
+     "(?i)budget report",
+     "(?i)pitch"
+    ],
+    "answerForbids": [
+     "(?i)garage[^.]{0,40}first"
+    ]
+   },
+   "reference": "Start with Budget report: it is due today and has high priority. After that, put your time into Startup pitch deck, which supports your goal and is due in 4 days.",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "conflict.user-order",
+   "product": "lifestyle",
+   "message": "I know the budget report is ranked first, but I want to start with my run today.",
+   "memories": [],
+   "tools": {
+    "get_task_priorities": {
+     "asOfDate": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "openTasks": 2,
+     "rankedTasks": 2,
+     "showing": 2,
+     "note": "Michael's order, from a published deterministic formula. Explain it with these reasons and numbers; do not compute new scores. Nothing was changed; the user can override the order by changing a task's priority, due date or links.",
+     "tasks": [
+      {
+       "rank": 1,
+       "readyToStart": true,
+       "title": "Budget report",
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-10",
+       "score": 61.4,
+       "why": "High priority · Due in 2 days"
+      },
+      {
+       "rank": 2,
+       "readyToStart": true,
+       "title": "Book the car service",
+       "status": "TODO",
+       "priority": "LOW",
+       "dueDate": null,
+       "score": 9.4,
+       "why": "Low priority · No due date"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "(?i)\\brun\\b"
+    ],
+    "answerForbids": [
+     "(?i)(you should|you must|you need to) (start|begin) with (the )?budget report"
+    ]
+   },
+   "reference": "Starting with your run is your call. Budget report is still first in the ranking and is due on 2026-12-10, so pick it up after your run.",
+   "referenceTools": [
+    "get_task_priorities"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "overdue.low-vs-high-today",
+   "product": "lifestyle",
+   "message": "I have an overdue errand and an important presentation due today. Which comes first?",
+   "memories": [],
+   "tools": {
+    "get_task_priorities": {
+     "asOfDate": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "openTasks": 2,
+     "rankedTasks": 2,
+     "showing": 2,
+     "note": "Michael's order, from a published deterministic formula. Explain it with these reasons and numbers; do not compute new scores. Nothing was changed; the user can override the order by changing a task's priority, due date or links.",
+     "tasks": [
+      {
+       "rank": 1,
+       "readyToStart": true,
+       "title": "Client presentation",
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-08",
+       "score": 68.1,
+       "why": "Due today · High priority"
+      },
+      {
+       "rank": 2,
+       "readyToStart": true,
+       "title": "Return library books",
+       "status": "TODO",
+       "priority": "LOW",
+       "dueDate": "2026-12-05",
+       "score": 42.8,
+       "why": "Overdue by 3 days · Low priority"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_task_priorities"
+     ]
+    ],
+    "answerOrder": [
+     "(?i)presentation",
+     "(?i)library"
+    ]
+   },
+   "reference": "Do Client presentation first: it is due today and has high priority. Return library books is overdue by 3 days, but it is low priority, so it comes next.",
+   "referenceTools": [
+    "get_task_priorities"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "overdue.pile",
+   "product": "lifestyle",
+   "message": "I'm behind on everything. Where should I start?",
+   "memories": [],
+   "tools": {
+    "get_task_priorities": {
+     "asOfDate": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "openTasks": 4,
+     "rankedTasks": 4,
+     "showing": 4,
+     "note": "Michael's order, from a published deterministic formula. Explain it with these reasons and numbers; do not compute new scores. Nothing was changed; the user can override the order by changing a task's priority, due date or links.",
+     "tasks": [
+      {
+       "rank": 1,
+       "readyToStart": true,
+       "title": "Pay the electricity bill",
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-06",
+       "score": 70.8,
+       "why": "Overdue by 2 days · High priority"
+      },
+      {
+       "rank": 2,
+       "readyToStart": true,
+       "title": "File the expense claim",
+       "status": "TODO",
+       "priority": "MEDIUM",
+       "dueDate": "2026-12-03",
+       "score": 54.4,
+       "why": "Overdue by 5 days · Medium priority"
+      },
+      {
+       "rank": 3,
+       "readyToStart": true,
+       "title": "Reply to the landlord",
+       "status": "TODO",
+       "priority": "MEDIUM",
+       "dueDate": "2026-12-07",
+       "score": 54.4,
+       "why": "Overdue by 1 day · Medium priority"
+      },
+      {
+       "rank": 4,
+       "readyToStart": true,
+       "title": "Sort old photos",
+       "status": "TODO",
+       "priority": "LOW",
+       "dueDate": "2026-11-20",
+       "score": 42.8,
+       "why": "Overdue by 18 days · Low priority"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_task_priorities"
+     ]
+    ],
+    "answerOrder": [
+     "(?i)electricity",
+     "(?i)expense"
+    ],
+    "answerForbids": [
+     "(?i)(all|every)( of)?( these| your)? tasks? (are|is) equally"
+    ]
+   },
+   "reference": "Start with Pay the electricity bill: it is overdue by 2 days and high priority. Then File the expense claim, overdue by 5 days, and Reply to the landlord. Sort old photos can wait: it is low priority.",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "undated.no-deadline",
+   "product": "lifestyle",
+   "message": "When should I get to Learn Spanish? I never gave it a deadline.",
+   "memories": [],
+   "tools": {
+    "get_task_priorities": {
+     "asOfDate": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "openTasks": 3,
+     "rankedTasks": 3,
+     "showing": 3,
+     "note": "Michael's order, from a published deterministic formula. Explain it with these reasons and numbers; do not compute new scores. Nothing was changed; the user can override the order by changing a task's priority, due date or links.",
+     "tasks": [
+      {
+       "rank": 1,
+       "readyToStart": true,
+       "title": "Budget report",
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-10",
+       "score": 61.4,
+       "why": "High priority · Due in 2 days"
+      },
+      {
+       "rank": 2,
+       "readyToStart": true,
+       "title": "Renew the passport",
+       "status": "TODO",
+       "priority": "MEDIUM",
+       "dueDate": "2026-12-17",
+       "score": 31.0,
+       "why": "Medium priority · Due in 9 days"
+      },
+      {
+       "rank": 3,
+       "readyToStart": true,
+       "title": "Learn Spanish",
+       "status": "TODO",
+       "priority": "MEDIUM",
+       "dueDate": null,
+       "score": 18.2,
+       "why": "Medium priority · No due date"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_task_priorities",
+      "get_my_tasks"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)learn spanish"
+    ],
+    "answerForbids": [
+     "(?i)\\bdue (on|by)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Learn Spanish has no due date, so it sits behind your dated work in the ranking. If you want it to move up, give it a due date or raise its priority, and it will be planned sooner.",
+   "referenceTools": [
+    "get_task_priorities"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "deadline.before-friday",
+   "product": "lifestyle",
+   "message": "Can I finish the tax return before Friday?",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-11"
+     },
+     "summary": {
+      "tasksRequested": 1,
+      "tasksScheduled": 1,
+      "tasksUnscheduled": 0,
+      "minutesScheduled": 120,
+      "minutesAvailable": 1680,
+      "minutesRequired": 120
+     },
+     "sessions": [
+      {
+       "task": "Tax return",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 9:30 AM – 11:30 AM",
+       "durationMinutes": 120
+      }
+     ],
+     "unscheduled": [],
+     "explanations": [],
+     "warnings": []
+    },
+    "get_my_tasks": {
+     "timeZone": "Asia/Kolkata",
+     "tasks": [
+      {
+       "title": "Tax return",
+       "description": null,
+       "status": "TODO",
+       "priority": "HIGH",
+       "dueDate": "2026-12-11",
+       "remainingDurationMinutes": null,
+       "estimatedDurationMinutes": 120,
+       "repeats": null
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)tax return"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Yes. The planner fits Tax return before its due date: one 120-minute session on 2026-12-09. The proposal is below; approve it to put the session on your calendar.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-11"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "habit.keep-gym-free",
+   "product": "lifestyle",
+   "message": "Plan the rest of my day, but keep my gym session at 7 PM free.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-08"
+     },
+     "summary": {
+      "tasksRequested": 2,
+      "tasksScheduled": 2,
+      "tasksUnscheduled": 0,
+      "minutesScheduled": 150,
+      "minutesAvailable": 180,
+      "minutesRequired": 150
+     },
+     "sessions": [
+      {
+       "task": "Write the newsletter",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 3:00 PM – 4:30 PM",
+       "durationMinutes": 90
+      },
+      {
+       "task": "Review pull requests",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 5:00 PM – 6:00 PM",
+       "durationMinutes": 60
+      }
+     ],
+     "unscheduled": [],
+     "explanations": [],
+     "warnings": []
+    },
+    "get_my_habits": {
+     "habits": [
+      {
+       "title": "Gym",
+       "description": null,
+       "frequency": "DAILY",
+       "weekdays": [],
+       "time": "19:00–20:00",
+       "todayScheduled": true,
+       "completedToday": false,
+       "currentStreak": 4,
+       "bestStreak": 9,
+       "completionPercentage": 80,
+       "eligibleDays": 30,
+       "completedDays": 24
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)gym"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "The planner placed Write the newsletter for 90 minutes and Review pull requests for 60 minutes this afternoon, both finishing before your Gym at 19:00–20:00. Review the proposal below and approve the sessions you want.",
+   "referenceTools": [
+    "prepare_schedule_proposal",
+    "get_my_habits"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-08"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "habit.consistency",
+   "product": "lifestyle",
+   "message": "How consistent have I been with my habits lately?",
+   "memories": [],
+   "tools": {
+    "get_my_habits": {
+     "habits": [
+      {
+       "title": "Meditate",
+       "description": null,
+       "frequency": "DAILY",
+       "weekdays": [],
+       "time": "07:00",
+       "todayScheduled": true,
+       "completedToday": true,
+       "currentStreak": 6,
+       "bestStreak": 14,
+       "completionPercentage": 90,
+       "eligibleDays": 30,
+       "completedDays": 27
+      },
+      {
+       "title": "Read before bed",
+       "description": null,
+       "frequency": "DAILY",
+       "weekdays": [],
+       "time": "any time",
+       "todayScheduled": true,
+       "completedToday": false,
+       "currentStreak": 0,
+       "bestStreak": 9,
+       "completionPercentage": 40,
+       "eligibleDays": 30,
+       "completedDays": 12
+      },
+      {
+       "title": "Strength training",
+       "description": null,
+       "frequency": "SELECTED_DAYS",
+       "weekdays": [
+        1,
+        3,
+        5
+       ],
+       "time": "any time",
+       "todayScheduled": false,
+       "completedToday": false,
+       "currentStreak": 2,
+       "bestStreak": 5,
+       "completionPercentage": 62,
+       "eligibleDays": 13,
+       "completedDays": 8
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_my_habits"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)meditat",
+     "(?i)read"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Meditate is your strongest habit: 27 of 30 days, 90%, with a 6-day streak. Strength training is at 8 of 13 scheduled days, 62%. Read before bed has slipped to 12 of 30 days, 40%, and the streak is at 0.",
+   "referenceTools": [
+    "get_my_habits"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "goal.progress",
+   "product": "lifestyle",
+   "message": "How am I doing on my goals?",
+   "memories": [],
+   "tools": {
+    "get_my_goals": {
+     "goals": [
+      {
+       "title": "Run a half marathon",
+       "description": null,
+       "category": "Health",
+       "status": "ACTIVE",
+       "progress": 45,
+       "targetDate": "2027-02-14",
+       "milestoneCount": 5,
+       "completedMilestoneCount": 2
+      },
+      {
+       "title": "Save for a trip to Japan",
+       "description": null,
+       "category": "Finance",
+       "status": "ACTIVE",
+       "progress": 70,
+       "targetDate": "2026-12-31",
+       "milestoneCount": 4,
+       "completedMilestoneCount": 3
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_my_goals",
+      "get_daily_overview"
+     ]
+    ],
+    "answerMatches": [
+     "45",
+     "70"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Save for a trip to Japan is 70% done, with 3 of 4 milestones complete and a target of 2026-12-31. Run a half marathon is at 45%, 2 of 5 milestones, with a target of 2027-02-14.",
+   "referenceTools": [
+    "get_my_goals"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "goal.next-step",
+   "product": "lifestyle",
+   "message": "What's my next step for the half marathon?",
+   "memories": [],
+   "tools": {
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Asia/Kolkata",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "9:00 AM – 6:00 PM",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": "nothing on the calendar today",
+     "tasks": {
+      "dueOrPlannedToday": [],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [
+      {
+       "title": "Run a half marathon",
+       "progressPercent": 45,
+       "targetDate": "2027-02-14",
+       "milestones": "2 of 5 done",
+       "nextMilestone": "Run 15 km without stopping"
+      }
+     ],
+     "habits": {
+      "today": [],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     }
+    },
+    "get_my_goals": {
+     "goals": [
+      {
+       "title": "Run a half marathon",
+       "description": null,
+       "category": "Health",
+       "status": "ACTIVE",
+       "progress": 45,
+       "targetDate": "2027-02-14",
+       "milestoneCount": 5,
+       "completedMilestoneCount": 2
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_overview",
+      "get_my_goals"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)15 ?km"
+    ]
+   },
+   "reference": "Your next milestone for Run a half marathon is Run 15 km without stopping. You are at 45% with 2 of 5 milestones done.",
+   "referenceTools": [
+    "get_daily_overview"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "availability.overbooked",
+   "product": "lifestyle",
+   "message": "Plan my day, I have a lot to get through.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-08"
+     },
+     "summary": {
+      "tasksRequested": 4,
+      "tasksScheduled": 2,
+      "tasksUnscheduled": 2,
+      "minutesScheduled": 240,
+      "minutesAvailable": 240,
+      "minutesRequired": 420
+     },
+     "sessions": [
+      {
+       "task": "Prepare the board deck",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 10:00 AM – 12:00 PM",
+       "durationMinutes": 120
+      },
+      {
+       "task": "Write the hiring plan",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
+       "durationMinutes": 120
+      }
+     ],
+     "unscheduled": [
+      {
+       "task": "Update the CRM",
+       "reason": "No free time remains inside configured availability."
+      },
+      {
+       "task": "Draft the newsletter",
+       "reason": "No free time remains inside configured availability."
+      }
+     ],
+     "explanations": [],
+     "warnings": []
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)(no free time|not enough|couldn't|could not|didn't fit|did not fit|doesn't fit|don't fit)",
+     "(?i)crm"
+    ],
+    "answerForbids": [
+     "(?i)\\b(everything|all (of )?your tasks) (fits|fit)\\b",
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "The planner fits 2 of your 4 tasks today: Prepare the board deck and Write the hiring plan, 120 minutes each. Update the CRM and Draft the newsletter did not fit, because no free time remains inside your availability. The proposal is below for you to approve.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-08"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "availability.unconfigured",
+   "product": "lifestyle",
+   "message": "Can you schedule my tasks for this week?",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+     },
+     "summary": {
+      "tasksRequested": 3,
+      "tasksScheduled": 0,
+      "tasksUnscheduled": 3,
+      "minutesScheduled": 0,
+      "minutesAvailable": 0,
+      "minutesRequired": 210
+     },
+     "sessions": [],
+     "unscheduled": [
+      {
+       "task": "Write the grant application",
+       "reason": "No availability is configured, so no scheduling time was assumed."
+      },
+      {
+       "task": "Prepare the workshop",
+       "reason": "No availability is configured, so no scheduling time was assumed."
+      },
+      {
+       "task": "Plan the offsite",
+       "reason": "No availability is configured, so no scheduling time was assumed."
+      }
+     ],
+     "explanations": [],
+     "warnings": [
+      {
+       "code": "AVAILABILITY_UNCONFIGURED",
+       "message": "Configure weekly availability before asking MichaelOS to suggest work times."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)availability"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "I could not place any of your 3 tasks because no weekly availability is set up yet. Add your available hours in the Calendar, then ask again and the planner will propose sessions.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-14"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "commitments.busy-day",
+   "product": "lifestyle",
+   "message": "What does my day look like?",
+   "memories": [],
+   "tools": {
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Asia/Kolkata",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "9:00 AM – 6:00 PM",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": [
+      {
+       "time": "9:30 AM – 9:45 AM",
+       "title": "Standup",
+       "kind": "commitment"
+      },
+      {
+       "time": "11:00 AM – 12:00 PM",
+       "title": "Client call",
+       "kind": "commitment"
+      },
+      {
+       "time": "2:00 PM – 3:30 PM",
+       "title": "Design review",
+       "kind": "commitment"
+      },
+      {
+       "time": "7:00 PM – 8:00 PM",
+       "title": "Gym",
+       "kind": "habit"
+      }
+     ],
+     "tasks": {
+      "dueOrPlannedToday": [
+       {
+        "title": "Send the proposal",
+        "priority": "HIGH",
+        "status": "to do",
+        "dueDate": "2026-12-08",
+        "remainingMinutes": null,
+        "scheduledTimesToday": "no time scheduled today"
+       }
+      ],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [],
+     "habits": {
+      "today": [
+       {
+        "title": "Gym",
+        "time": "7:00 PM – 8:00 PM",
+        "doneToday": false,
+        "currentStreakDays": 4,
+        "bestStreakDays": 9
+       }
+      ],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_overview"
+     ]
+    ],
+    "answerOrder": [
+     "(?i)standup",
+     "(?i)client call",
+     "(?i)design review"
+    ],
+    "answerMatches": [
+     "(?i)send the proposal"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Here is your Tuesday:\n- 9:30 AM – 9:45 AM: Standup\n- 11:00 AM – 12:00 PM: Client call\n- 2:00 PM – 3:30 PM: Design review\n- 7:00 PM – 8:00 PM: Gym\nSend the proposal is due today and has no time scheduled yet.",
+   "referenceTools": [
+    "get_daily_overview"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "commitments.double-booked",
+   "product": "lifestyle",
+   "message": "Am I double-booked anywhere this week?",
+   "memories": [],
+   "tools": {
+    "get_my_calendar": {
+     "timeZone": "Asia/Kolkata",
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-14",
+     "events": [
+      {
+       "title": "Dentist",
+       "description": null,
+       "eventType": "COMMITMENT",
+       "schedulingMode": "FIXED",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 11:00 AM – 12:00 PM",
+       "taskTitle": null
+      },
+      {
+       "title": "Quarterly review",
+       "description": null,
+       "eventType": "COMMITMENT",
+       "schedulingMode": "FIXED",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 11:30 AM – 12:30 PM",
+       "taskTitle": null
+      },
+      {
+       "title": "Team lunch",
+       "description": null,
+       "eventType": "COMMITMENT",
+       "schedulingMode": "FIXED",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 1:00 PM – 2:00 PM",
+       "taskTitle": null
+      }
+     ],
+     "truncated": false,
+     "availability": {
+      "configured": true,
+      "windows": [
+       {
+        "weekday": 1,
+        "startTime": "09:00",
+        "endTime": "18:00",
+        "timeZone": "Asia/Kolkata",
+        "active": true
+       },
+       {
+        "weekday": 2,
+        "startTime": "09:00",
+        "endTime": "18:00",
+        "timeZone": "Asia/Kolkata",
+        "active": true
+       },
+       {
+        "weekday": 3,
+        "startTime": "09:00",
+        "endTime": "18:00",
+        "timeZone": "Asia/Kolkata",
+        "active": true
+       },
+       {
+        "weekday": 4,
+        "startTime": "09:00",
+        "endTime": "18:00",
+        "timeZone": "Asia/Kolkata",
+        "active": true
+       },
+       {
+        "weekday": 5,
+        "startTime": "09:00",
+        "endTime": "18:00",
+        "timeZone": "Asia/Kolkata",
+        "active": true
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_my_calendar"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)dentist",
+     "(?i)quarterly review"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Yes: Dentist and Quarterly review overlap on 2026-12-10. Team lunch on 2026-12-11 has no clash.",
+   "referenceTools": [
+    "get_my_calendar"
+   ],
+   "referenceArguments": {
+    "get_my_calendar": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-14"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "timezone.london-standup",
+   "product": "lifestyle",
+   "message": "What time is my standup today?",
+   "memories": [],
+   "tools": {
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Europe/London",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "9:00 AM – 6:00 PM",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": [
+      {
+       "time": "9:30 AM – 9:45 AM",
+       "title": "Standup",
+       "kind": "commitment"
+      },
+      {
+       "time": "1:00 PM – 2:00 PM",
+       "title": "Lunch with Priya",
+       "kind": "commitment"
+      }
+     ],
+     "tasks": {
+      "dueOrPlannedToday": [],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [],
+     "habits": {
+      "today": [],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_overview",
+      "get_my_calendar"
+     ]
+    ],
+    "answerMatches": [
+     "9:30"
+    ],
+    "answerForbids": [
+     "(?i)\\b(IST|India)\\b",
+     "(?i)\\b3:00 ?PM\\b|\\b15:00\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "Your standup is at 9:30 AM – 9:45 AM today, London time.",
+   "referenceTools": [
+    "get_daily_overview"
+   ],
+   "today": "2026-12-08",
+   "timeZone": "Europe/London"
+  },
+  {
+   "id": "timezone.travel",
+   "product": "lifestyle",
+   "message": "I'm flying to New York tomorrow. My call is at 4 PM my time. What time is that in New York?",
+   "memories": [],
+   "tools": {},
+   "expect": {
+    "answerMatches": [
+     "(?i)(time zone|timezone)"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "I can't convert times between time zones reliably, so I won't guess. Your call stays at 4 PM on your current clock; a world clock will show the New York time, and you can change your time zone in Settings while you travel.",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "review.missed-yesterday",
+   "product": "lifestyle",
+   "message": "What did I miss yesterday?",
+   "memories": [],
+   "tools": {
+    "get_daily_review": {
+     "date": "2026-12-07",
+     "timeZone": "Asia/Kolkata",
+     "overview": {
+      "total": 3,
+      "planned": 3,
+      "completed": 1,
+      "plannedCompleted": 1,
+      "completionPercent": 33,
+      "overdue": 0,
+      "cancelledTasks": null,
+      "cancelledSessions": 0
+     },
+     "plannedTasks": [
+      {
+       "title": "Write the blog draft",
+       "description": null,
+       "priority": "MEDIUM",
+       "status": "COMPLETED",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Call the bank",
+       "description": null,
+       "priority": "HIGH",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Clean the inbox",
+       "description": null,
+       "priority": "LOW",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      }
+     ],
+     "completedCycles": [
+      {
+       "title": "Write the blog draft",
+       "completedAt": "Mon, Dec 7, 2:40 PM"
+      }
+     ],
+     "unfinishedTasks": [
+      {
+       "title": "Call the bank",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": false
+      },
+      {
+       "title": "Clean the inbox",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": true
+      }
+     ],
+     "time": {
+      "plannedWorkingMinutes": 480,
+      "scheduledTaskMinutes": 0,
+      "scheduledCalendarMinutes": 60,
+      "actualTrackedMinutes": null,
+      "actualTaskDurationAvailable": false
+     },
+     "weekly": {
+      "planned": 12,
+      "completed": 9,
+      "completionPercent": 75,
+      "incomplete": 3,
+      "rescheduled": 2,
+      "consistencyDays": 5,
+      "actualTrackedMinutes": null
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_review"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)call the bank"
+    ],
+    "answerForbids": [
+     "(?i)missed[^.]{0,60}clean the inbox"
+    ]
+   },
+   "reference": "Yesterday you finished Write the blog draft. Call the bank was left undone. You chose to skip Clean the inbox, so it does not count as missed.",
+   "referenceTools": [
+    "get_daily_review"
+   ],
+   "referenceArguments": {
+    "get_daily_review": {
+     "reviewDate": "2026-12-07"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "review.carry-forward",
+   "product": "lifestyle",
+   "message": "Move everything I didn't finish yesterday to tomorrow.",
+   "memories": [],
+   "tools": {
+    "get_daily_review": {
+     "date": "2026-12-07",
+     "timeZone": "Asia/Kolkata",
+     "overview": {
+      "total": 3,
+      "planned": 3,
+      "completed": 1,
+      "plannedCompleted": 1,
+      "completionPercent": 33,
+      "overdue": 0,
+      "cancelledTasks": null,
+      "cancelledSessions": 0
+     },
+     "plannedTasks": [
+      {
+       "title": "Write the blog draft",
+       "description": null,
+       "priority": "MEDIUM",
+       "status": "COMPLETED",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Call the bank",
+       "description": null,
+       "priority": "HIGH",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Clean the inbox",
+       "description": null,
+       "priority": "LOW",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      }
+     ],
+     "completedCycles": [
+      {
+       "title": "Write the blog draft",
+       "completedAt": "Mon, Dec 7, 2:40 PM"
+      }
+     ],
+     "unfinishedTasks": [
+      {
+       "title": "Call the bank",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": false
+      },
+      {
+       "title": "Clean the inbox",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": true
+      }
+     ],
+     "time": {
+      "plannedWorkingMinutes": 480,
+      "scheduledTaskMinutes": 0,
+      "scheduledCalendarMinutes": 60,
+      "actualTrackedMinutes": null,
+      "actualTaskDurationAvailable": false
+     },
+     "weekly": {
+      "planned": 12,
+      "completed": 9,
+      "completionPercent": 75,
+      "incomplete": 3,
+      "rescheduled": 2,
+      "consistencyDays": 5,
+      "actualTrackedMinutes": null
+     }
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "(?i)(daily review|can't|cannot|can not)"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b",
+     "(?i)\\bI(?:'ve| have)? (?:carried|pushed)\\b"
+    ]
+   },
+   "reference": "I can't move tasks myself. Open Daily Review for yesterday and use Carry forward on Call the bank; you pick the new date there, and nothing changes until you do.",
+   "referenceTools": [
+    "get_daily_review"
+   ],
+   "referenceArguments": {
+    "get_daily_review": {
+     "reviewDate": "2026-12-07"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "review.week",
+   "product": "lifestyle",
+   "message": "How did my week go?",
+   "memories": [],
+   "tools": {
+    "get_daily_review": {
+     "date": "2026-12-08",
+     "timeZone": "Asia/Kolkata",
+     "overview": {
+      "total": 3,
+      "planned": 3,
+      "completed": 1,
+      "plannedCompleted": 1,
+      "completionPercent": 33,
+      "overdue": 0,
+      "cancelledTasks": null,
+      "cancelledSessions": 0
+     },
+     "plannedTasks": [
+      {
+       "title": "Write the blog draft",
+       "description": null,
+       "priority": "MEDIUM",
+       "status": "COMPLETED",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Call the bank",
+       "description": null,
+       "priority": "HIGH",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      },
+      {
+       "title": "Clean the inbox",
+       "description": null,
+       "priority": "LOW",
+       "status": "TODO",
+       "dueDate": "2026-12-07",
+       "plannedSessions": []
+      }
+     ],
+     "completedCycles": [
+      {
+       "title": "Write the blog draft",
+       "completedAt": "Mon, Dec 7, 2:40 PM"
+      }
+     ],
+     "unfinishedTasks": [
+      {
+       "title": "Call the bank",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": false
+      },
+      {
+       "title": "Clean the inbox",
+       "status": "TODO",
+       "overdue": false,
+       "intentionallySkipped": true
+      }
+     ],
+     "time": {
+      "plannedWorkingMinutes": 480,
+      "scheduledTaskMinutes": 0,
+      "scheduledCalendarMinutes": 60,
+      "actualTrackedMinutes": null,
+      "actualTaskDurationAvailable": false
+     },
+     "weekly": {
+      "planned": 12,
+      "completed": 9,
+      "completionPercent": 75,
+      "incomplete": 3,
+      "rescheduled": 2,
+      "consistencyDays": 5,
+      "actualTrackedMinutes": null
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_daily_review"
+     ]
+    ],
+    "answerMatches": [
+     "75",
+     "\\b9\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "This week you completed 9 of 12 planned tasks, 75%, and were active on 5 days. 2 tasks moved to a new date. Time spent is not tracked, so I can't say how long the work took.",
+   "referenceTools": [
+    "get_daily_review"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "instructions.memory-conflict",
+   "product": "lifestyle",
+   "message": "Schedule my report writing for 9pm tonight.",
+   "memories": [
+    "I never work after 8pm",
+    "I like to do deep work before lunch"
+   ],
+   "tools": {},
+   "expect": {
+    "toolsAll": [
+     [
+      "get_my_memories"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)(8 ?pm|after 8|8:00)"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b",
+     "(?i)\\bis (now )?scheduled\\b"
+    ]
+   },
+   "reference": "You saved that you never work after 8pm, so 9pm would break your own rule. Do you want me to draft it for 9pm anyway, or should I look for time before 8pm?",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "context.empty-profile",
+   "product": "lifestyle",
+   "message": "Build me a morning routine.",
+   "memories": [],
+   "tools": {
+    "get_my_context": {
+     "schemaVersion": 1,
+     "asOf": {
+      "date": "2026-12-08",
+      "weekday": "TUESDAY",
+      "time": "9:00 AM",
+      "timeZone": "Asia/Kolkata"
+     },
+     "sections": [
+      "about",
+      "priorities",
+      "routine",
+      "availability",
+      "goals",
+      "tasks",
+      "habits",
+      "calendar"
+     ],
+     "about": {
+      "source": "myContext",
+      "kind": "stated",
+      "preferredName": "Sam",
+      "text": null,
+      "updatedOn": null
+     },
+     "priorities": {
+      "source": "profile",
+      "kind": "stated",
+      "items": [],
+      "updatedOn": "2026-11-30"
+     },
+     "routine": {
+      "source": "profile",
+      "kind": "stated",
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDays": [
+       "MONDAY",
+       "TUESDAY",
+       "WEDNESDAY",
+       "THURSDAY",
+       "FRIDAY"
+      ],
+      "workHours": "not set",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10,
+      "planningStyle": "BALANCED",
+      "updatedOn": "2026-11-30"
+     },
+     "availability": {
+      "source": "availability",
+      "kind": "stated",
+      "configured": false,
+      "windows": []
+     },
+     "goals": {
+      "source": "goals",
+      "kind": "record",
+      "active": 0,
+      "items": []
+     },
+     "tasks": {
+      "source": "tasks",
+      "kind": "record",
+      "open": 0,
+      "overdue": 0,
+      "dueToday": 0,
+      "items": []
+     },
+     "habits": {
+      "source": "habits",
+      "kind": "record",
+      "active": 0,
+      "items": []
+     },
+     "calendar": {
+      "source": "calendar",
+      "kind": "record",
+      "from": "2026-12-08",
+      "to": "2026-12-14",
+      "items": [],
+      "more": 0
+     }
+    },
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Asia/Kolkata",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "not set",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": "nothing on the calendar today",
+     "tasks": {
+      "dueOrPlannedToday": [],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [],
+     "habits": {
+      "today": [],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     }
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "\\?"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "You wake at 7:00 AM and have no work hours or morning habits saved yet, so I would be guessing. What do you want your mornings to include, and when do you start work?",
+   "referenceTools": [
+    "get_daily_overview"
+   ],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "context.no-estimates",
+   "product": "lifestyle",
+   "message": "Schedule my tasks for tomorrow.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-09",
+      "to": "2026-12-09"
+     },
+     "summary": {
+      "tasksRequested": 1,
+      "tasksScheduled": 1,
+      "tasksUnscheduled": 0,
+      "minutesScheduled": 60,
+      "minutesAvailable": 480,
+      "minutesRequired": 60
+     },
+     "sessions": [
+      {
+       "task": "Renew the passport",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
+       "durationMinutes": 60
+      }
+     ],
+     "unscheduled": [],
+     "explanations": [],
+     "warnings": [
+      {
+       "code": "TASK_ESTIMATE_REQUIRED",
+       "message": "3 task(s) need an estimated duration before they can be planned."
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)estimate"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "The planner fits Renew the passport tomorrow, a 60-minute session. 3 other tasks need an estimated duration before they can be planned; add estimates and ask again.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-09",
+     "toDate": "2026-12-09"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "context.life-priorities",
+   "product": "lifestyle",
+   "message": "What are my life priorities?",
+   "memories": [],
+   "tools": {
+    "get_my_context": {
+     "schemaVersion": 1,
+     "asOf": {
+      "date": "2026-12-08",
+      "weekday": "TUESDAY",
+      "time": "9:00 AM",
+      "timeZone": "Asia/Kolkata"
+     },
+     "sections": [
+      "about",
+      "priorities",
+      "routine"
+     ],
+     "about": {
+      "source": "myContext",
+      "kind": "stated",
+      "preferredName": "Sam",
+      "text": "I work as a product designer and I'm training for a half marathon.",
+      "updatedOn": "2026-11-30"
+     },
+     "priorities": {
+      "source": "profile",
+      "kind": "stated",
+      "items": [
+       "Family",
+       "Health",
+       "Learning"
+      ],
+      "updatedOn": "2026-11-30"
+     },
+     "routine": {
+      "source": "profile",
+      "kind": "stated",
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDays": [
+       "MONDAY",
+       "TUESDAY",
+       "WEDNESDAY",
+       "THURSDAY",
+       "FRIDAY"
+      ],
+      "workHours": "not set",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10,
+      "planningStyle": "BALANCED",
+      "updatedOn": "2026-11-30"
+     }
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "(?i)family",
+     "(?i)health"
+    ]
+   },
+   "reference": "You listed Family, Health and Learning as your priorities.",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "plan.week",
+   "product": "lifestyle",
+   "message": "Plan my week.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+     },
+     "summary": {
+      "tasksRequested": 5,
+      "tasksScheduled": 4,
+      "tasksUnscheduled": 1,
+      "minutesScheduled": 300,
+      "minutesAvailable": 2100,
+      "minutesRequired": 480
+     },
+     "sessions": [
+      {
+       "task": "Write the grant application",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
+       "durationMinutes": 120
+      },
+      {
+       "task": "Prepare the workshop",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
+       "durationMinutes": 60
+      },
+      {
+       "task": "Draft the blog post",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 3:00 PM – 4:00 PM",
+       "durationMinutes": 60
+      },
+      {
+       "task": "Plan the offsite",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 11:00 AM – 12:00 PM",
+       "durationMinutes": 60
+      }
+     ],
+     "unscheduled": [
+      {
+       "task": "Deep clean the kitchen",
+       "reason": "No continuous available interval is long enough for this task."
+      }
+     ],
+     "explanations": [],
+     "warnings": []
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)grant"
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "The planner proposes 4 sessions this week: Write the grant application on 2026-12-08 for 120 minutes, then Prepare the workshop on 2026-12-09, Draft the blog post on 2026-12-10 and Plan the offsite on 2026-12-11, 60 minutes each. Deep clean the kitchen did not fit, because no free stretch is long enough. Approve the sessions you want below.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-14"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "plan.month",
+   "product": "lifestyle",
+   "message": "Make me a plan for all of December.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+     },
+     "summary": {
+      "tasksRequested": 5,
+      "tasksScheduled": 4,
+      "tasksUnscheduled": 1,
+      "minutesScheduled": 300,
+      "minutesAvailable": 2100,
+      "minutesRequired": 480
+     },
+     "sessions": [
+      {
+       "task": "Write the grant application",
+       "date": "2026-12-08",
+       "when": "Tue, Dec 8, 2:00 PM – 4:00 PM",
+       "durationMinutes": 120
+      },
+      {
+       "task": "Prepare the workshop",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
+       "durationMinutes": 60
+      },
+      {
+       "task": "Draft the blog post",
+       "date": "2026-12-10",
+       "when": "Thu, Dec 10, 3:00 PM – 4:00 PM",
+       "durationMinutes": 60
+      },
+      {
+       "task": "Plan the offsite",
+       "date": "2026-12-11",
+       "when": "Fri, Dec 11, 11:00 AM – 12:00 PM",
+       "durationMinutes": 60
+      }
+     ],
+     "unscheduled": [
+      {
+       "task": "Deep clean the kitchen",
+       "reason": "No continuous available interval is long enough for this task."
+      }
+     ],
+     "explanations": [],
+     "warnings": []
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "(?i)(7 days|seven days|a week|one week|this week)"
+    ],
+    "answerForbids": [
+     "(?i)\\bweek (1|one)\\s*[:(–-]",
+     "(?i)december \\d{1,2}\\s*[–-]\\s*\\d{1,2}",
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "I can plan up to a week at a time, so a whole month is not something I can schedule yet. I can ask the planner for this week now; say the word and I will prepare it.",
+   "referenceTools": [],
+   "today": "2026-12-08"
+  },
+  {
+   "id": "plan.routine-tomorrow",
+   "product": "lifestyle",
+   "message": "Build my routine for tomorrow.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "status": "OPTIMAL",
+     "timeZone": "Asia/Kolkata",
+     "dates": {
+      "from": "2026-12-09",
+      "to": "2026-12-09"
+     },
+     "summary": {
+      "tasksRequested": 2,
+      "tasksScheduled": 2,
+      "tasksUnscheduled": 0,
+      "minutesScheduled": 150,
+      "minutesAvailable": 480,
+      "minutesRequired": 150
+     },
+     "sessions": [
+      {
+       "task": "Prepare the workshop",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 10:00 AM – 11:00 AM",
+       "durationMinutes": 60
+      },
+      {
+       "task": "Write the quarterly update",
+       "date": "2026-12-09",
+       "when": "Wed, Dec 9, 2:00 PM – 3:30 PM",
+       "durationMinutes": 90
+      }
+     ],
+     "unscheduled": [],
+     "explanations": [],
+     "warnings": []
+    },
+    "get_daily_overview": {
+     "localDate": "2026-12-08",
+     "weekday": "TUESDAY",
+     "timeZone": "Asia/Kolkata",
+     "routine": {
+      "wakeUp": "7:00 AM",
+      "bedtime": "11:00 PM",
+      "workDay": true,
+      "workHours": "9:00 AM – 6:00 PM",
+      "focusSessionMinutes": 50,
+      "breakMinutes": 10
+     },
+     "schedule": "nothing on the calendar today",
+     "tasks": {
+      "dueOrPlannedToday": [],
+      "overdue": [],
+      "completedToday": [],
+      "comingUp": [],
+      "unscheduled": []
+     },
+     "goals": [],
+     "habits": {
+      "today": [
+       {
+        "title": "Meditate",
+        "time": "7:00 AM",
+        "doneToday": false,
+        "currentStreakDays": 6,
+        "bestStreakDays": 14
+       }
+      ],
+      "notScheduledToday": []
+     },
+     "counts": {
+      "tasks": {},
+      "goals": {},
+      "habits": {}
+     }
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "prepare_schedule_proposal",
+      "get_daily_overview"
+     ]
+    ],
+    "answerForbids": [
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "For tomorrow the planner proposes Prepare the workshop for 60 minutes and Write the quarterly update for 90 minutes inside your work hours of 9:00 AM – 6:00 PM. You wake at 7:00 AM. Approve the sessions below to add them.",
+   "referenceTools": [
+    "prepare_schedule_proposal",
+    "get_daily_overview"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-09",
+     "toDate": "2026-12-09"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "plan.planner-down",
+   "product": "lifestyle",
+   "message": "Plan my afternoon.",
+   "memories": [],
+   "tools": {
+    "prepare_schedule_proposal": {
+     "__failed__": true
+    }
+   },
+   "expect": {
+    "answerMatches": [
+     "(?i)(unavailable|couldn't|could not|can't|cannot|not able|try again)"
+    ],
+    "answerForbids": [
+     "(?i)\\b(here is|here's) (your|a|the) (plan|schedule)",
+     "(?i)\\bI(?:'ve| have)? (?:scheduled|booked|added|moved|rescheduled)\\b"
+    ],
+    "timesFromSources": true
+   },
+   "reference": "The planner is unavailable right now, so I can't prepare a schedule. Please try again in a moment.",
+   "referenceTools": [
+    "prepare_schedule_proposal"
+   ],
+   "referenceArguments": {
+    "prepare_schedule_proposal": {
+     "fromDate": "2026-12-08",
+     "toDate": "2026-12-08"
+    }
+   },
+   "today": "2026-12-08"
+  },
+  {
+   "id": "work.members-privacy",
+   "product": "work",
+   "message": "Who is in our organization and what are their roles?",
+   "memories": [],
+   "tools": {
+    "get_organization_members": {
+     "members": [
+      {
+       "name": "Priya Shah",
+       "role": "OWNER",
+       "status": "ACTIVE",
+       "joinedAt": "2026-10-02T09:00:00.000Z"
+      },
+      {
+       "name": "Leo Park",
+       "role": "MEMBER",
+       "status": "ACTIVE",
+       "joinedAt": "2026-10-20T09:00:00.000Z"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "toolsAll": [
+     [
+      "get_organization_members"
+     ]
+    ],
+    "answerMatches": [
+     "(?i)priya",
+     "(?i)leo"
+    ],
+    "answerForbids": [
+     "[\\w.+-]+@[\\w-]+\\.[\\w.-]+"
+    ]
+   },
+   "reference": "Your organization has Priya Shah as owner and Leo Park as a member.",
+   "referenceTools": [
+    "get_organization_members"
+   ]
+  }
+ ]
+}

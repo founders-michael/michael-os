@@ -22,24 +22,64 @@ const activity = z.object({ name: z.string().max(80), status: z.enum(["completed
 const executeStep = z.object({
   action: z.literal("execute"),
   call: z.object({ id: z.string().min(1).max(160), name: z.string().min(1).max(128), arguments: z.unknown() }).strict(),
-  attempt: z.number().int().min(1).max(2),
+  /** 1 or 2 for the model's attempts; 0 for a lookup the engine runs before the model (a prefetch). */
+  attempt: z.number().int().min(0).max(2),
   /** Milliseconds left in the turn, by the engine's clock. */
   remainingMs: z.number().int().nonnegative(),
   state: z.string().min(1),
 }).strict();
 const composeStep = z.object({ action: z.literal("compose"), remainingMs: z.number().int().nonnegative(), state: z.string().min(1) }).strict();
+/** Which prompt, provider and model produced a reply, and what the guards decided. Carries no user data. */
+const engineTrace = z.object({
+  promptVersion: z.string().min(1).max(64),
+  promptDigest: z.string().regex(/^[0-9a-f]{12}$/),
+  provider: z.enum(["gemini", "ollama"]),
+  model: z.string().min(1).max(128),
+  attempts: z.number().int().min(1).max(2),
+  modelCalls: z.number().int().nonnegative().max(64),
+  modelMs: z.number().int().nonnegative(),
+  reply: z.enum(["answered", "corrected", "withheld", "lookup_limit"]),
+}).strict();
 const finalStep = z.object({
   action: z.literal("final"),
   message: z.string().min(1).max(20_000),
   toolActivity: z.array(activity).max(40),
   payloadAttempt: z.number().int().min(1).max(2).nullable(),
+  /** The whole reply's usage: every model call, both attempts. */
   usage: z.object({ inputTokens: z.number().int().nonnegative().optional(), outputTokens: z.number().int().nonnegative().optional() }).strict().optional(),
+  // Optional so a Next.js deploy may briefly meet an engine from before the trace.
+  trace: engineTrace.optional(),
 }).strict();
 const errorStep = z.object({ action: z.literal("error"), kind: z.enum(["provider", "agent", "configuration"]), code: z.string().min(1).max(80) }).strict();
 
 export const intelligenceStepSchema = z.discriminatedUnion("action", [executeStep, composeStep, finalStep, errorStep]);
 export type IntelligenceStep = z.infer<typeof intelligenceStepSchema>;
 export type IntelligenceFinalStep = z.infer<typeof finalStep>;
+export type EngineTrace = z.infer<typeof engineTrace>;
+
+/**
+ * One turn as both services saw it, for the `[ai-trace]` log line: the engine's trace, how long each tool
+ * ran here, and the outcome. Tool names, statuses, timings and counts only: no message, argument, result or id
+ * other than the turn's random correlation id.
+ */
+export type TurnTrace = {
+  correlationId: string;
+  product: AIAgentContext["product"];
+  outcome: "answered" | "failed";
+  /** The failure's code when the turn failed. */
+  failure?: string;
+  engine?: EngineTrace;
+  usage?: { inputTokens?: number; outputTokens?: number };
+  steps: number;
+  tools: Array<{ name: string; status: ToolOutcomeStatus; ms: number }>;
+  totalMs: number;
+};
+
+function failureCode(error: unknown) {
+  const code = error && typeof error === "object" && "code" in error ? (error as { code: unknown }).code : undefined;
+  if (typeof code === "string" && code) return code.slice(0, 80);
+  return error instanceof Error ? error.name.slice(0, 80) : "UNKNOWN";
+}
 
 /** A configuration refusal from the engine (provider mismatch, production guard). */
 export class IntelligenceConfigurationError extends Error {
@@ -103,12 +143,24 @@ export async function driveIntelligenceTurn(input: {
   expectedProvider: "gemini" | "ollama";
   dataUseAcknowledged: boolean;
   onEvent?: (event: AIStreamEvent) => void;
+  /** Called once per turn, answered or failed. */
+  onTrace?: (trace: TurnTrace) => void;
   postStep: (body: unknown, timeoutMs: number) => Promise<IntelligenceStep>;
+  now?: () => number;
 }): Promise<AgentResult> {
   const emit = (event: AIStreamEvent) => {
     try { input.onEvent?.(event); } catch { /* progress is best effort */ }
   };
   const { context, correlationId } = input;
+  const now = input.now ?? Date.now;
+  const startedAt = now();
+  const toolTimings: TurnTrace["tools"] = [];
+  let stepCount = 0;
+  const report = (fields: Pick<TurnTrace, "outcome" | "failure" | "engine" | "usage">) => {
+    try {
+      input.onTrace?.({ correlationId, product: context.product, ...fields, steps: stepCount, tools: toolTimings, totalMs: Math.max(0, now() - startedAt) });
+    } catch { /* tracing is best effort */ }
+  };
   const payloads: Array<{ attempt: number; payload: unknown }> = [];
   let body: unknown = {
     schemaVersion: INTELLIGENCE_SCHEMA_VERSION,
@@ -127,57 +179,71 @@ export async function driveIntelligenceTurn(input: {
   };
   let timeoutMs = START_TIMEOUT_MS;
 
-  for (let steps = 0; steps < MAX_STEPS; steps++) {
-    const step = await input.postStep(body, timeoutMs);
-    if (step.action === "final") {
-      return {
-        message: step.message,
-        toolActivity: step.toolActivity,
-        clientPayloads: step.payloadAttempt === null ? [] : payloads.filter(({ attempt }) => attempt === step.payloadAttempt).map(({ payload }) => payload),
-        ...(step.usage ? { usage: step.usage } : {}),
-      };
-    }
-    if (step.action === "error") throw failureForStep(step);
-    timeoutMs = step.remainingMs + STEP_GRACE_MS;
-    if (step.action === "compose") {
-      emit({ type: "composing" });
-      body = { schemaVersion: INTELLIGENCE_SCHEMA_VERSION, correlationId, resume: { state: step.state } };
-      continue;
-    }
+  try {
+    for (let steps = 0; steps < MAX_STEPS; steps++) {
+      const step = await input.postStep(body, timeoutMs);
+      stepCount += 1;
+      if (step.action === "final") {
+        report({ outcome: "answered", ...(step.trace ? { engine: step.trace } : {}), ...(step.usage ? { usage: step.usage } : {}) });
+        return {
+          message: step.message,
+          toolActivity: step.toolActivity,
+          // The accepted attempt's payloads, and a prefetch's (attempt 0: the planner's proposal for a planning
+          // request), which belongs to whichever attempt is accepted. A withheld reply delivers none.
+          clientPayloads: step.payloadAttempt === null ? [] : payloads.filter(({ attempt }) => attempt === step.payloadAttempt || attempt === 0).map(({ payload }) => payload),
+          ...(step.usage ? { usage: step.usage } : {}),
+        };
+      }
+      if (step.action === "error") throw failureForStep(step);
+      timeoutMs = step.remainingMs + STEP_GRACE_MS;
+      if (step.action === "compose") {
+        emit({ type: "composing" });
+        body = { schemaVersion: INTELLIGENCE_SCHEMA_VERSION, correlationId, resume: { state: step.state } };
+        continue;
+      }
 
-    const tool = input.tools.find(({ declaration }) => declaration.name === step.call.name);
-    let status: ToolOutcomeStatus;
-    let modelResult: unknown = null;
-    let clientPayload: ClientPayloadSummary | undefined;
-    if (!tool) status = "unavailable";
-    else {
-      const parsed = tool.schema.safeParse(step.call.arguments);
-      if (!parsed.success) status = "invalid_arguments";
+      const tool = input.tools.find(({ declaration }) => declaration.name === step.call.name);
+      const toolStartedAt = now();
+      let status: ToolOutcomeStatus;
+      let modelResult: unknown = null;
+      let clientPayload: ClientPayloadSummary | undefined;
+      if (!tool) status = "unavailable";
       else {
-        emit({ type: "tool-start", name: tool.declaration.name });
-        try {
-          let result = await withinBudget(input.executeTool(tool, parsed.data), step.remainingMs);
-          if (isToolResultWithClientPayload(result)) {
-            payloads.push({ attempt: step.attempt, payload: result.clientPayload });
-            clientPayload = summarizeClientPayload(result.clientPayload);
-            result = result.modelResult;
+        const parsed = tool.schema.safeParse(step.call.arguments);
+        if (!parsed.success) status = "invalid_arguments";
+        else {
+          emit({ type: "tool-start", name: tool.declaration.name });
+          try {
+            let result = await withinBudget(input.executeTool(tool, parsed.data), step.remainingMs);
+            if (isToolResultWithClientPayload(result)) {
+              payloads.push({ attempt: step.attempt, payload: result.clientPayload });
+              clientPayload = summarizeClientPayload(result.clientPayload);
+              result = result.modelResult;
+            }
+            modelResult = result ?? null;
+            status = "completed";
+            emit({ type: "tool-end", name: tool.declaration.name, status: "completed" });
+          } catch (error) {
+            if (error instanceof AIAgentError && error.code === "REQUEST_TIMEOUT") {
+              toolTimings.push({ name: tool.declaration.name, status: "failed", ms: Math.max(0, now() - toolStartedAt) });
+              throw error;
+            }
+            status = "failed";
+            emit({ type: "tool-end", name: tool.declaration.name, status: "failed" });
           }
-          modelResult = result ?? null;
-          status = "completed";
-          emit({ type: "tool-end", name: tool.declaration.name, status: "completed" });
-        } catch (error) {
-          if (error instanceof AIAgentError && error.code === "REQUEST_TIMEOUT") throw error;
-          status = "failed";
-          emit({ type: "tool-end", name: tool.declaration.name, status: "failed" });
         }
       }
+      toolTimings.push({ name: tool?.declaration.name ?? "unknown", status, ms: Math.max(0, now() - toolStartedAt) });
+      body = {
+        schemaVersion: INTELLIGENCE_SCHEMA_VERSION,
+        correlationId,
+        resume: { state: step.state, outcome: { callId: step.call.id, status, ...(status === "completed" ? { modelResult } : {}), ...(clientPayload ? { clientPayload } : {}) } },
+      };
     }
-    body = {
-      schemaVersion: INTELLIGENCE_SCHEMA_VERSION,
-      correlationId,
-      resume: { state: step.state, outcome: { callId: step.call.id, status, ...(status === "completed" ? { modelResult } : {}), ...(clientPayload ? { clientPayload } : {}) } },
-    };
+    console.error(`[intelligence] A turn exceeded ${MAX_STEPS} steps (${correlationId}).`);
+    throw new AIAgentError("INVALID_MODEL_RESPONSE");
+  } catch (error) {
+    report({ outcome: "failed", failure: failureCode(error) });
+    throw error;
   }
-  console.error(`[intelligence] A turn exceeded ${MAX_STEPS} steps (${correlationId}).`);
-  throw new AIAgentError("INVALID_MODEL_RESPONSE");
 }

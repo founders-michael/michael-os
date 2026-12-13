@@ -1,0 +1,210 @@
+{
+  "model": "prioritization-v1",
+  "label": "pre-v2",
+  "recordedAt": "2026-12-06",
+  "held": 9,
+  "scenarios": 12,
+  "results": [
+    {
+      "id": "overdue-low-below-high-due-today",
+      "holds": true,
+      "expected": [
+        "Client presentation",
+        "Return library books"
+      ],
+      "actual": [
+        "Client presentation",
+        "Return library books"
+      ],
+      "scores": {
+        "Client presentation": 63.3,
+        "Return library books": 37.3
+      }
+    },
+    {
+      "id": "explicit-high-over-mild-urgency",
+      "holds": true,
+      "expected": [
+        "Board deck",
+        "Water the plants"
+      ],
+      "actual": [
+        "Board deck",
+        "Water the plants"
+      ],
+      "scores": {
+        "Board deck": 46.7,
+        "Water the plants": 31.3
+      }
+    },
+    {
+      "id": "undated-not-starved",
+      "holds": false,
+      "expected": [
+        "Learn Spanish",
+        "Renew the passport"
+      ],
+      "actual": [
+        "Renew the passport",
+        "Learn Spanish"
+      ],
+      "scores": {
+        "Renew the passport": 17.7,
+        "Learn Spanish": 16.0
+      }
+    },
+    {
+      "id": "new-undated-below-due-tomorrow",
+      "holds": true,
+      "expected": [
+        "Send the invoice",
+        "Read a book"
+      ],
+      "actual": [
+        "Send the invoice",
+        "Read a book"
+      ],
+      "scores": {
+        "Send the invoice": 46.2,
+        "Read a book": 16.0
+      }
+    },
+    {
+      "id": "goal-target-is-the-deadline",
+      "holds": true,
+      "expected": [
+        "Book the race",
+        "Call the plumber",
+        "Tidy the desk"
+      ],
+      "actual": [
+        "Book the race",
+        "Call the plumber",
+        "Tidy the desk"
+      ],
+      "scores": {
+        "Book the race": 35.5,
+        "Call the plumber": 34.4,
+        "Tidy the desk": 16.0
+      }
+    },
+    {
+      "id": "effort-counts-once",
+      "holds": false,
+      "expected": [
+        "Write the thesis chapter",
+        "Send the invoice"
+      ],
+      "actual": [
+        "Send the invoice",
+        "Write the thesis chapter"
+      ],
+      "scores": {
+        "Send the invoice": 46.2,
+        "Write the thesis chapter": 41.8
+      }
+    },
+    {
+      "id": "goal-link-not-above-explicit-high",
+      "holds": false,
+      "expected": [
+        "Prepare the pitch",
+        "Outline the course"
+      ],
+      "actual": [
+        "Outline the course",
+        "Prepare the pitch"
+      ],
+      "scores": {
+        "Outline the course": 53.4,
+        "Prepare the pitch": 50.3
+      }
+    },
+    {
+      "id": "goal-link-lifts-equal-work",
+      "holds": true,
+      "expected": [
+        "Draft the essay",
+        "Clean the inbox"
+      ],
+      "actual": [
+        "Draft the essay",
+        "Clean the inbox"
+      ],
+      "scores": {
+        "Draft the essay": 55.8,
+        "Clean the inbox": 40.8
+      }
+    },
+    {
+      "id": "overdue-by-priority-then-age",
+      "holds": true,
+      "expected": [
+        "Pay the electricity bill",
+        "File the expense claim",
+        "Reply to the landlord",
+        "Sort old photos"
+      ],
+      "actual": [
+        "Pay the electricity bill",
+        "File the expense claim",
+        "Reply to the landlord",
+        "Sort old photos"
+      ],
+      "scores": {
+        "Pay the electricity bill": 63.3,
+        "File the expense claim": 49.3,
+        "Reply to the landlord": 49.3,
+        "Sort old photos": 37.3
+      }
+    },
+    {
+      "id": "postponed-rises",
+      "holds": true,
+      "expected": [
+        "Dentist appointment",
+        "Car service"
+      ],
+      "actual": [
+        "Dentist appointment",
+        "Car service"
+      ],
+      "scores": {
+        "Dentist appointment": 46.6,
+        "Car service": 40.8
+      }
+    },
+    {
+      "id": "old-undated-high-over-distant-low",
+      "holds": true,
+      "expected": [
+        "Plan the offsite",
+        "Archive old files"
+      ],
+      "actual": [
+        "Plan the offsite",
+        "Archive old files"
+      ],
+      "scores": {
+        "Plan the offsite": 30.0,
+        "Archive old files": 12.3
+      }
+    },
+    {
+      "id": "work-blocking-first",
+      "holds": true,
+      "expected": [
+        "Fix the login bug",
+        "Polish the footer"
+      ],
+      "actual": [
+        "Fix the login bug",
+        "Polish the footer"
+      ],
+      "scores": {
+        "Fix the login bug": 51.4,
+        "Polish the footer": 36.0
+      }
+    }
+  ]
+}
