@@ -56,3 +56,45 @@ test("a decision names a known proposal and nothing else", () => {
   assert.equal(proposalDecisionSchema.safeParse({ key: "avoid_day_part:evening", decision: "accept", windows: [] }).success, false);
   assert.equal(proposalDecisionSchema.safeParse({ key: "delete_everything", decision: "accept" }).success, false);
 });
+
+// ---------------------------------------------------------------- PR 3 (E8)
+
+test("decision keys cover focus length and one habit weekday, and nothing looser", async () => {
+  const { habitWeekdayKey, parseProposalKey } = await import("@/lib/preference-proposals");
+  const habitKey = habitWeekdayKey("cm4habit0000abc", 6);
+  assert.equal(habitKey, "habit_weekday:cm4habit0000abc:6");
+  assert.deepEqual(parseProposalKey(habitKey), { kind: "HABIT_WEEKDAY", habitId: "cm4habit0000abc", weekday: 6 });
+  assert.deepEqual(parseProposalKey("focus_length"), { kind: "FOCUS_LENGTH" });
+  assert.deepEqual(parseProposalKey("avoid_day_part:morning"), { kind: "AVOID_DAY_PART", dayPart: "morning" });
+  for (const key of ["habit_weekday:cm4:8", "habit_weekday:CM4:1", "habit_weekday::1", "focus_length:x", "habit_weekday:a b:1"]) {
+    assert.equal(parseProposalKey(key), null, key);
+    assert.equal(proposalDecisionSchema.safeParse({ key, decision: "dismiss" }).success, false, key);
+  }
+  assert.equal(proposalDecisionSchema.safeParse({ key: habitKey, decision: "accept" }).success, true);
+  assert.equal(proposalDecisionSchema.safeParse({ key: "focus_length", decision: "accept", value: 25 }).success, false, "a client never names the new value");
+  // Every stored key must satisfy OutcomeEvent.subject's CHECK.
+  assert.match(habitKey, /^[a-zA-Z][a-zA-Z0-9_.:-]{0,79}$/);
+});
+
+test("a decision silences its proposal for 30 days; two dismissals silence it for 180", async () => {
+  const { suppressedKeys } = await import("@/lib/preference-proposals");
+  const now = new Date("2026-12-09T12:00:00.000Z");
+  const ago = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  assert.deepEqual(suppressedKeys([{ subject: "focus_length", kind: "PROPOSAL_DISMISSED", count: 1, latest: ago(10) }], now), ["focus_length"]);
+  assert.deepEqual(suppressedKeys([{ subject: "focus_length", kind: "PROPOSAL_DISMISSED", count: 1, latest: ago(31) }], now), [], "one dismissal: back after 30 days");
+  assert.deepEqual(suppressedKeys([{ subject: "focus_length", kind: "PROPOSAL_DISMISSED", count: 2, latest: ago(90) }], now), ["focus_length"], "repeatedly dismissed");
+  assert.deepEqual(suppressedKeys([{ subject: "focus_length", kind: "PROPOSAL_DISMISSED", count: 2, latest: ago(181) }], now), []);
+  assert.deepEqual(suppressedKeys([{ subject: "avoid_day_part:evening", kind: "PROPOSAL_ACCEPTED", count: 3, latest: ago(40) }], now), [], "acceptances are not dismissals");
+  assert.deepEqual(suppressedKeys([
+    { subject: "habit_weekday:h:6", kind: "PROPOSAL_DISMISSED", count: 1, latest: ago(100) },
+    { subject: "habit_weekday:h:6", kind: "PROPOSAL_DISMISSED", count: 1, latest: ago(60) },
+  ], now), ["habit_weekday:h:6"], "dismissal counts add up across rows");
+});
+
+test("E8 thresholds are published", () => {
+  assert.equal(feedback.modelVersion, "proposals-v2");
+  assert.deepEqual(feedback.proposals.repeatedDismissals, { count: 2, windowDays: 180, suppressDays: 180 });
+  assert.equal(feedback.proposals.freshnessDays, 14);
+  assert.equal(feedback.proposals.focusLength.minSessions, 6);
+  assert.equal(feedback.proposals.habitWeekday.minScheduledOnDay, 4);
+});

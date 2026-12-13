@@ -306,6 +306,7 @@ export type LifeProjectWhereInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationListRelationFilter
   weeklyAllocations?: Prisma.WeeklyAllocationListRelationFilter
   capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
+  knowledgeLinks?: Prisma.EntityRelationshipListRelationFilter
 }
 
 export type LifeProjectOrderByWithRelationInput = {
@@ -333,6 +334,7 @@ export type LifeProjectOrderByWithRelationInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationOrderByRelationAggregateInput
   weeklyAllocations?: Prisma.WeeklyAllocationOrderByRelationAggregateInput
   capture?: Prisma.CaptureItemOrderByWithRelationInput
+  knowledgeLinks?: Prisma.EntityRelationshipOrderByRelationAggregateInput
 }
 
 export type LifeProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -364,6 +366,7 @@ export type LifeProjectWhereUniqueInput = Prisma.AtLeast<{
   monthlyAllocations?: Prisma.MonthlyAllocationListRelationFilter
   weeklyAllocations?: Prisma.WeeklyAllocationListRelationFilter
   capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
+  knowledgeLinks?: Prisma.EntityRelationshipListRelationFilter
 }, "id" | "id_userId">
 
 export type LifeProjectOrderByWithAggregationInput = {
@@ -432,6 +435,7 @@ export type LifeProjectCreateInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateInput = {
@@ -456,6 +460,7 @@ export type LifeProjectUncheckedCreateInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUpdateInput = {
@@ -480,6 +485,7 @@ export type LifeProjectUpdateInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateInput = {
@@ -504,6 +510,7 @@ export type LifeProjectUncheckedUpdateInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateManyInput = {
@@ -702,6 +709,22 @@ export type LifeProjectUpdateOneWithoutTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LifeProjectUpdateToOneWithWhereWithoutTasksInput, Prisma.LifeProjectUpdateWithoutTasksInput>, Prisma.LifeProjectUncheckedUpdateWithoutTasksInput>
 }
 
+export type LifeProjectCreateNestedOneWithoutKnowledgeLinksInput = {
+  create?: Prisma.XOR<Prisma.LifeProjectCreateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedCreateWithoutKnowledgeLinksInput>
+  connectOrCreate?: Prisma.LifeProjectCreateOrConnectWithoutKnowledgeLinksInput
+  connect?: Prisma.LifeProjectWhereUniqueInput
+}
+
+export type LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.LifeProjectCreateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedCreateWithoutKnowledgeLinksInput>
+  connectOrCreate?: Prisma.LifeProjectCreateOrConnectWithoutKnowledgeLinksInput
+  upsert?: Prisma.LifeProjectUpsertWithoutKnowledgeLinksInput
+  disconnect?: Prisma.LifeProjectWhereInput | boolean
+  delete?: Prisma.LifeProjectWhereInput | boolean
+  connect?: Prisma.LifeProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LifeProjectUpdateToOneWithWhereWithoutKnowledgeLinksInput, Prisma.LifeProjectUpdateWithoutKnowledgeLinksInput>, Prisma.LifeProjectUncheckedUpdateWithoutKnowledgeLinksInput>
+}
+
 export type LifeProjectCreateNestedManyWithoutGoalInput = {
   create?: Prisma.XOR<Prisma.LifeProjectCreateWithoutGoalInput, Prisma.LifeProjectUncheckedCreateWithoutGoalInput> | Prisma.LifeProjectCreateWithoutGoalInput[] | Prisma.LifeProjectUncheckedCreateWithoutGoalInput[]
   connectOrCreate?: Prisma.LifeProjectCreateOrConnectWithoutGoalInput | Prisma.LifeProjectCreateOrConnectWithoutGoalInput[]
@@ -885,6 +908,7 @@ export type LifeProjectCreateWithoutUserInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutUserInput = {
@@ -908,6 +932,7 @@ export type LifeProjectUncheckedCreateWithoutUserInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutUserInput = {
@@ -978,6 +1003,7 @@ export type LifeProjectCreateWithoutTasksInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutTasksInput = {
@@ -1001,6 +1027,7 @@ export type LifeProjectUncheckedCreateWithoutTasksInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutTasksInput = {
@@ -1040,6 +1067,7 @@ export type LifeProjectUpdateWithoutTasksInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutTasksInput = {
@@ -1058,6 +1086,119 @@ export type LifeProjectUncheckedUpdateWithoutTasksInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
+  events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
+}
+
+export type LifeProjectCreateWithoutKnowledgeLinksInput = {
+  id?: string
+  name: string
+  description?: string | null
+  notes?: string | null
+  status?: $Enums.LifeProjectStatus
+  priority?: $Enums.TaskPriority
+  startDate?: Date | string | null
+  targetDate?: Date | string | null
+  estimatedMinutes?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLifeProjectsInput
+  goal?: Prisma.GoalCreateNestedOneWithoutProjectsInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutProjectsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutProjectInput
+  events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+}
+
+export type LifeProjectUncheckedCreateWithoutKnowledgeLinksInput = {
+  id?: string
+  userId: string
+  name: string
+  description?: string | null
+  notes?: string | null
+  status?: $Enums.LifeProjectStatus
+  priority?: $Enums.TaskPriority
+  startDate?: Date | string | null
+  targetDate?: Date | string | null
+  estimatedMinutes?: number | null
+  goalId?: string | null
+  lifeAreaId?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutProjectInput
+  events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+}
+
+export type LifeProjectCreateOrConnectWithoutKnowledgeLinksInput = {
+  where: Prisma.LifeProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.LifeProjectCreateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedCreateWithoutKnowledgeLinksInput>
+}
+
+export type LifeProjectUpsertWithoutKnowledgeLinksInput = {
+  update: Prisma.XOR<Prisma.LifeProjectUpdateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedUpdateWithoutKnowledgeLinksInput>
+  create: Prisma.XOR<Prisma.LifeProjectCreateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedCreateWithoutKnowledgeLinksInput>
+  where?: Prisma.LifeProjectWhereInput
+}
+
+export type LifeProjectUpdateToOneWithWhereWithoutKnowledgeLinksInput = {
+  where?: Prisma.LifeProjectWhereInput
+  data: Prisma.XOR<Prisma.LifeProjectUpdateWithoutKnowledgeLinksInput, Prisma.LifeProjectUncheckedUpdateWithoutKnowledgeLinksInput>
+}
+
+export type LifeProjectUpdateWithoutKnowledgeLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLifeProjectStatusFieldUpdateOperationsInput | $Enums.LifeProjectStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLifeProjectsNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutProjectsNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutProjectsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutProjectNestedInput
+  events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+}
+
+export type LifeProjectUncheckedUpdateWithoutKnowledgeLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumLifeProjectStatusFieldUpdateOperationsInput | $Enums.LifeProjectStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutProjectNestedInput
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
@@ -1086,6 +1227,7 @@ export type LifeProjectCreateWithoutGoalInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutGoalInput = {
@@ -1108,6 +1250,7 @@ export type LifeProjectUncheckedCreateWithoutGoalInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutGoalInput = {
@@ -1157,6 +1300,7 @@ export type LifeProjectCreateWithoutMilestonesInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutMilestonesInput = {
@@ -1180,6 +1324,7 @@ export type LifeProjectUncheckedCreateWithoutMilestonesInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutMilestonesInput = {
@@ -1219,6 +1364,7 @@ export type LifeProjectUpdateWithoutMilestonesInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutMilestonesInput = {
@@ -1242,6 +1388,7 @@ export type LifeProjectUncheckedUpdateWithoutMilestonesInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutLifeAreaInput = {
@@ -1265,6 +1412,7 @@ export type LifeProjectCreateWithoutLifeAreaInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutLifeAreaInput = {
@@ -1287,6 +1435,7 @@ export type LifeProjectUncheckedCreateWithoutLifeAreaInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutLifeAreaInput = {
@@ -1336,6 +1485,7 @@ export type LifeProjectCreateWithoutEventsInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutEventsInput = {
@@ -1359,6 +1509,7 @@ export type LifeProjectUncheckedCreateWithoutEventsInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutEventsInput = {
@@ -1398,6 +1549,7 @@ export type LifeProjectUpdateWithoutEventsInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutEventsInput = {
@@ -1421,6 +1573,7 @@ export type LifeProjectUncheckedUpdateWithoutEventsInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutMonthlyAllocationsInput = {
@@ -1444,6 +1597,7 @@ export type LifeProjectCreateWithoutMonthlyAllocationsInput = {
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutMonthlyAllocationsInput = {
@@ -1467,6 +1621,7 @@ export type LifeProjectUncheckedCreateWithoutMonthlyAllocationsInput = {
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutMonthlyAllocationsInput = {
@@ -1506,6 +1661,7 @@ export type LifeProjectUpdateWithoutMonthlyAllocationsInput = {
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutMonthlyAllocationsInput = {
@@ -1529,6 +1685,7 @@ export type LifeProjectUncheckedUpdateWithoutMonthlyAllocationsInput = {
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutWeeklyAllocationsInput = {
@@ -1552,6 +1709,7 @@ export type LifeProjectCreateWithoutWeeklyAllocationsInput = {
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutWeeklyAllocationsInput = {
@@ -1575,6 +1733,7 @@ export type LifeProjectUncheckedCreateWithoutWeeklyAllocationsInput = {
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutWeeklyAllocationsInput = {
@@ -1614,6 +1773,7 @@ export type LifeProjectUpdateWithoutWeeklyAllocationsInput = {
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutWeeklyAllocationsInput = {
@@ -1637,6 +1797,7 @@ export type LifeProjectUncheckedUpdateWithoutWeeklyAllocationsInput = {
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateWithoutCaptureInput = {
@@ -1660,6 +1821,7 @@ export type LifeProjectCreateWithoutCaptureInput = {
   events?: Prisma.LifeProjectEventCreateNestedManyWithoutProjectInput
   monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectUncheckedCreateWithoutCaptureInput = {
@@ -1683,6 +1845,7 @@ export type LifeProjectUncheckedCreateWithoutCaptureInput = {
   events?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutProjectInput
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutProjectInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutProjectInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput
 }
 
 export type LifeProjectCreateOrConnectWithoutCaptureInput = {
@@ -1722,6 +1885,7 @@ export type LifeProjectUpdateWithoutCaptureInput = {
   events?: Prisma.LifeProjectEventUpdateManyWithoutProjectNestedInput
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutCaptureInput = {
@@ -1745,6 +1909,7 @@ export type LifeProjectUncheckedUpdateWithoutCaptureInput = {
   events?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutProjectNestedInput
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectCreateManyUserInput = {
@@ -1785,6 +1950,7 @@ export type LifeProjectUpdateWithoutUserInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutUserInput = {
@@ -1808,6 +1974,7 @@ export type LifeProjectUncheckedUpdateWithoutUserInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutUserInput = {
@@ -1864,6 +2031,7 @@ export type LifeProjectUpdateWithoutGoalInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutGoalInput = {
@@ -1886,6 +2054,7 @@ export type LifeProjectUncheckedUpdateWithoutGoalInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutGoalInput = {
@@ -1941,6 +2110,7 @@ export type LifeProjectUpdateWithoutLifeAreaInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateWithoutLifeAreaInput = {
@@ -1963,6 +2133,7 @@ export type LifeProjectUncheckedUpdateWithoutLifeAreaInput = {
   monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutProjectNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutProjectNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput
 }
 
 export type LifeProjectUncheckedUpdateManyWithoutLifeAreaInput = {
@@ -1992,6 +2163,7 @@ export type LifeProjectCountOutputType = {
   events: number
   monthlyAllocations: number
   weeklyAllocations: number
+  knowledgeLinks: number
 }
 
 export type LifeProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2000,6 +2172,7 @@ export type LifeProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Exten
   events?: boolean | LifeProjectCountOutputTypeCountEventsArgs
   monthlyAllocations?: boolean | LifeProjectCountOutputTypeCountMonthlyAllocationsArgs
   weeklyAllocations?: boolean | LifeProjectCountOutputTypeCountWeeklyAllocationsArgs
+  knowledgeLinks?: boolean | LifeProjectCountOutputTypeCountKnowledgeLinksArgs
 }
 
 /**
@@ -2047,6 +2220,13 @@ export type LifeProjectCountOutputTypeCountWeeklyAllocationsArgs<ExtArgs extends
   where?: Prisma.WeeklyAllocationWhereInput
 }
 
+/**
+ * LifeProjectCountOutputType without action
+ */
+export type LifeProjectCountOutputTypeCountKnowledgeLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EntityRelationshipWhereInput
+}
+
 
 export type LifeProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2073,6 +2253,7 @@ export type LifeProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   monthlyAllocations?: boolean | Prisma.LifeProject$monthlyAllocationsArgs<ExtArgs>
   weeklyAllocations?: boolean | Prisma.LifeProject$weeklyAllocationsArgs<ExtArgs>
   capture?: boolean | Prisma.LifeProject$captureArgs<ExtArgs>
+  knowledgeLinks?: boolean | Prisma.LifeProject$knowledgeLinksArgs<ExtArgs>
   _count?: boolean | Prisma.LifeProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lifeProject"]>
 
@@ -2147,6 +2328,7 @@ export type LifeProjectInclude<ExtArgs extends runtime.Types.Extensions.Internal
   monthlyAllocations?: boolean | Prisma.LifeProject$monthlyAllocationsArgs<ExtArgs>
   weeklyAllocations?: boolean | Prisma.LifeProject$weeklyAllocationsArgs<ExtArgs>
   capture?: boolean | Prisma.LifeProject$captureArgs<ExtArgs>
+  knowledgeLinks?: boolean | Prisma.LifeProject$knowledgeLinksArgs<ExtArgs>
   _count?: boolean | Prisma.LifeProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LifeProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2172,6 +2354,7 @@ export type $LifeProjectPayload<ExtArgs extends runtime.Types.Extensions.Interna
     monthlyAllocations: Prisma.$MonthlyAllocationPayload<ExtArgs>[]
     weeklyAllocations: Prisma.$WeeklyAllocationPayload<ExtArgs>[]
     capture: Prisma.$CaptureItemPayload<ExtArgs> | null
+    knowledgeLinks: Prisma.$EntityRelationshipPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2595,6 +2778,7 @@ export interface Prisma__LifeProjectClient<T, Null = never, ExtArgs extends runt
   monthlyAllocations<T extends Prisma.LifeProject$monthlyAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$monthlyAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   weeklyAllocations<T extends Prisma.LifeProject$weeklyAllocationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$weeklyAllocationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WeeklyAllocationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   capture<T extends Prisma.LifeProject$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  knowledgeLinks<T extends Prisma.LifeProject$knowledgeLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeProject$knowledgeLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityRelationshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3214,6 +3398,30 @@ export type LifeProject$captureArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.CaptureItemInclude<ExtArgs> | null
   where?: Prisma.CaptureItemWhereInput
+}
+
+/**
+ * LifeProject.knowledgeLinks
+ */
+export type LifeProject$knowledgeLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EntityRelationship
+   */
+  select?: Prisma.EntityRelationshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EntityRelationship
+   */
+  omit?: Prisma.EntityRelationshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EntityRelationshipInclude<ExtArgs> | null
+  where?: Prisma.EntityRelationshipWhereInput
+  orderBy?: Prisma.EntityRelationshipOrderByWithRelationInput | Prisma.EntityRelationshipOrderByWithRelationInput[]
+  cursor?: Prisma.EntityRelationshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EntityRelationshipScalarFieldEnum | Prisma.EntityRelationshipScalarFieldEnum[]
 }
 
 /**

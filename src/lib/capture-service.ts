@@ -12,9 +12,7 @@ import "server-only";
 import { Prisma, type CaptureItem } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isSerializationConflict, serializableTransaction } from "@/lib/serializable-transaction";
-import { getAIConfiguration } from "@/lib/ai/config";
-import { checkAIRateLimit } from "@/lib/ai/rate-limit";
-import { hasAiConsent } from "@/lib/ai-consent-service";
+import { modelTerms } from "@/lib/ai-model-terms";
 import { CalendarConflictError, afterCalendarEventCreated, createCalendarEventWithin } from "@/lib/calendar-service";
 import {
   captureCreateInput, destinationOf, missingFor, normalizeCaptureValues, type CaptureKind, type CaptureLink, type CaptureValues, type CreateInput,
@@ -179,28 +177,18 @@ export async function getCapture(userId: string, captureId: string) {
   return (await present(userId, [row]))[0];
 }
 
+/** Refuses when the user's inbox already holds CAPTURE_OPEN_LIMIT open captures; inside the writing transaction. */
+async function assertInboxRoom(tx: Prisma.TransactionClient, userId: string) {
+  const open = await tx.captureItem.count({ where: { userId, status: { in: OPEN } } });
+  if (open >= CAPTURE_OPEN_LIMIT) throw new CaptureError(409, "INBOX_FULL", `Your inbox holds ${CAPTURE_OPEN_LIMIT} captures. Convert, keep or dismiss some first.`);
+}
+
 export async function createCapture(userId: string, input: CaptureCreateInput) {
   const row = await serializable(async (tx) => {
-    const open = await tx.captureItem.count({ where: { userId, status: { in: OPEN } } });
-    if (open >= CAPTURE_OPEN_LIMIT) throw new CaptureError(409, "INBOX_FULL", `Your inbox holds ${CAPTURE_OPEN_LIMIT} captures. Convert, keep or dismiss some first.`);
+    await assertInboxRoom(tx, userId);
     return tx.captureItem.create({ data: { userId, text: input.text } });
   });
   return (await present(userId, [row]))[0];
-}
-
-/** Whether a model may read this capture, by the same gates as a chat turn; otherwise why not (the rules answer). */
-async function modelTerms(userId: string, dataUseAcknowledged: boolean): Promise<
-  { useModel: true; provider: "gemini" | "ollama"; dataUseAcknowledged: boolean } | { useModel: false; fallback: StoredSuggestion["fallback"] }
-> {
-  let config;
-  try { config = getAIConfiguration(); } catch { return { useModel: false, fallback: null }; }
-  if (!config.enabled) return { useModel: false, fallback: null };
-  let consented = false;
-  try { consented = await hasAiConsent(userId, config.provider); } catch { consented = false; }
-  if (!consented) return { useModel: false, fallback: null };
-  if (config.dataTier === "unpaid" && !dataUseAcknowledged) return { useModel: false, fallback: "PROVIDER_TERMS" };
-  if (!checkAIRateLimit(userId).allowed) return { useModel: false, fallback: "RATE_LIMITED" };
-  return { useModel: true, provider: config.provider, dataUseAcknowledged };
 }
 
 /** The user's active goals and open projects, by request-local ref; the refs map back to ids only here. */
@@ -402,8 +390,11 @@ async function moveStatus(userId: string, captureId: string, from: CaptureStatus
     const row = await tx.captureItem.findFirst({ where: { id: captureId, userId } });
     if (!row) throw notFound();
     if (!from.includes(row.status)) throw new CaptureError(409, "CAPTURE_STATUS", refusal);
-    const updated = await tx.captureItem.update({ where: { id: row.id }, data: { status: to(row, timeZone) } });
-    return updated;
+    const status = to(row, timeZone);
+    // Back into the inbox (a restore) is bound by the same limit as a new capture: the list, the overview's counts
+    // and the briefing all rely on it.
+    if (OPEN.includes(status) && !OPEN.includes(row.status)) await assertInboxRoom(tx, userId);
+    return tx.captureItem.update({ where: { id: row.id }, data: { status } });
   }).then(async (row) => (await present(userId, [row], timeZone))[0]);
 }
 

@@ -3,7 +3,9 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { HabitFrequency, HabitStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import { localDateAt } from "@/lib/task-service";
+import { isoWeekday } from "@/lib/calendar-date";
 import { calculateHabitStats, isHabitScheduled, shiftLocalDate } from "@/lib/habit-stats";
 import { HABIT_LIST_LIMIT_MAX, type CheckInCreateInput, type HabitCreateInput, type HabitListOptions, type HabitUpdateInput } from "@/lib/habit-validation";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
@@ -109,7 +111,7 @@ export async function afterHabitCreated(userId: string, habitId: string) {
 }
 
 export async function createHabit(userId: string, input: HabitCreateInput) {
-  const habit = await prisma.$transaction((tx) => createHabitWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
+  const habit = await serializableTransaction((tx) => createHabitWithin(tx, userId, input));
   await invalidateHabitCache(userId, habit.id);
   return habit;
 }
@@ -196,12 +198,20 @@ export async function getHabitDashboardData(userId: string, timeZone: string) {
     tags: [resourceCacheTags.lifestyleHabits(userId)],
     ttlSeconds: cacheTtlSeconds.personalSummaries,
     compute: async () => {
-  const { habits, total } = await listHabits(userId, timeZone, { status: "ACTIVE" });
   const today = localDateAt(timeZone);
+  // The day's totals are counted in the database over every active habit ([userId, status]; check-ins by
+  // [habitId, localDate]), the same rule as isHabitScheduled, never over the first page the list returns: a user with
+  // more habits than a page would otherwise see the day as complete when it is not.
+  const scheduledWhere = { userId, status: "ACTIVE" as const, OR: [{ frequency: "DAILY" as const }, { weekdays: { has: isoWeekday(today) } }] };
+  const [{ habits, total }, scheduledToday, completedToday] = await Promise.all([
+    listHabits(userId, timeZone, { status: "ACTIVE" }),
+    prisma.habit.count({ where: scheduledWhere }),
+    prisma.habit.count({ where: { ...scheduledWhere, checkIns: { some: { localDate: new Date(`${today}T00:00:00.000Z`) } } } }),
+  ]);
   const scheduled = habits.filter((habit) => habit.todayScheduled);
       return {
     today,
-    summary: { active: total, scheduledToday: scheduled.length, completedToday: scheduled.filter((habit) => habit.completedToday).length },
+    summary: { active: total, scheduledToday, completedToday },
     habits: scheduled.sort((a, b) => a.title.localeCompare(b.title)).slice(0, 4),
       };
     },

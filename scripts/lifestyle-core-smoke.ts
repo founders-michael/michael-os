@@ -239,6 +239,15 @@ async function captureInbox({ a, b }: Accounts) {
   assert((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "keep" })).status === 409, "A kept note was kept twice.");
   assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "dismiss" })).json.capture as Json).status === "DISMISSED", "Dismissing failed.");
   assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" })).json.capture as Json).status === "NEW", "Restoring an uninterpreted capture did not return it as NEW.");
+  // A restore is bound by the inbox limit like a new capture: a full inbox refuses it, and the capture stays dismissed.
+  assert((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "dismiss" })).status === 200, "Dismissing again failed.");
+  const open = await prisma.captureItem.count({ where: { userId: a.id, status: { in: ["NEW", "INTERPRETED", "NEEDS_INPUT", "FAILED"] } } });
+  await prisma.captureItem.createMany({ data: Array.from({ length: Math.max(0, 500 - open) }, (_, index) => ({ userId: a.id, text: `Inbox filler ${index}` })) });
+  const full = await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" });
+  assert(full.status === 409 && full.json.code === "INBOX_FULL", `Restoring into a full inbox answered ${full.status}.`);
+  assert((await prisma.captureItem.findUniqueOrThrow({ where: { id: String(idea.id) } })).status === "DISMISSED", "A refused restore moved the capture.");
+  await prisma.captureItem.deleteMany({ where: { userId: a.id, text: { startsWith: "Inbox filler " } } });
+  assert(((await call(`/api/captures/${idea.id}/status`, "POST", a.cookie, { action: "restore" })).json.capture as Json).status === "NEW", "Restoring with room did not work.");
   assert((await call(`/api/captures/${reminder.id}/status`, "POST", a.cookie, { action: "dismiss" })).status === 409, "A converted capture was dismissed.");
   assert((await call(`/api/captures/${idea.id}`, "DELETE", a.cookie)).status === 204, "Deleting a capture failed.");
   assert((await prisma.captureItem.count({ where: { id: String(idea.id) } })) === 0, "The deleted capture is still stored.");
@@ -429,8 +438,12 @@ async function multiHorizonPlanning({ a, b }: Accounts) {
   assert(savedWeek.status === 200 && ((savedWeek.json.plan as Json).saved as Json[])[0]?.minutes === 60, `Saving the week answered ${savedWeek.status}.`);
   assert((await call("/api/planning/week", "PUT", b.cookie, { weekStart, allocations: [{ projectId: project.id, minutes: 60 }] })).status === 404, "B allocated A's week.");
 
-  // The day: the planner keeps the project within what is left of its week (60 minutes: one of the two tasks).
-  const plan = await call("/api/calendar/plan", "POST", a.cookie, { fromDate: today, toDate: kolkataDate(1) });
+  // The day: the planner keeps the project within what is left of its week (60 minutes: one of the two tasks). The
+  // range stays inside this week (on a Sunday, tomorrow is next week, which has its own allocation).
+  const sunday = new Date(`${weekStart}T12:00:00Z`);
+  sunday.setUTCDate(sunday.getUTCDate() + 6);
+  const sundayDate = sunday.toISOString().slice(0, 10);
+  const plan = await call("/api/calendar/plan", "POST", a.cookie, { fromDate: today, toDate: today === sundayDate ? today : kolkataDate(1) });
   assert(plan.status === 200, `Drafting a plan answered ${plan.status}: ${JSON.stringify(plan.json)}.`);
   const proposal = plan.json.proposal as Json & { proposedActivities: Json[]; unscheduledTasks: Json[]; warnings: Json[]; taskDetails: Json[] };
   const budgeted = new Set(proposal.taskDetails.filter((task) => String(task.title).startsWith("Budget task")).map((task) => task.id));
@@ -438,6 +451,21 @@ async function multiHorizonPlanning({ a, b }: Accounts) {
   assert(budgeted.size === 2 && placed === 60, `The plan gave the project ${placed} minutes against a 60-minute week.`);
   assert(proposal.unscheduledTasks.some((item) => budgeted.has(item.taskId) && item.reasonCode === "WEEKLY_ALLOCATION_REACHED"), "The left-out task did not say its week was used.");
   assert(proposal.warnings.some((warning) => warning.code === "WEEKLY_ALLOCATION_APPLIED"), "The plan did not say it kept the weekly allocation.");
+  // Across two weeks, each week keeps its own allocation: 60 minutes this Sunday and 60 next Monday, never both hours
+  // on Sunday (one budget of the two weeks' sum would allow that).
+  const monday = new Date(`${sundayDate}T12:00:00Z`);
+  monday.setUTCDate(monday.getUTCDate() + 1);
+  const mondayDate = monday.toISOString().slice(0, 10);
+  assert((await call("/api/planning/week", "PUT", a.cookie, { weekStart: mondayDate, allocations: [{ projectId: project.id, minutes: 60 }] })).status === 200, "Saving next week failed.");
+  const across = await call("/api/calendar/plan", "POST", a.cookie, { fromDate: sundayDate, toDate: mondayDate });
+  assert(across.status === 200, `Drafting a plan across two weeks answered ${across.status}: ${JSON.stringify(across.json)}.`);
+  const acrossProposal = across.json.proposal as Json & { proposedActivities: Json[] };
+  const nextWeekFrom = Date.parse(`${mondayDate}T00:00:00+05:30`);
+  const budgetMinutes = (inNextWeek: boolean) => acrossProposal.proposedActivities
+    .filter((item) => budgeted.has(item.taskId) && (Date.parse(String(item.startAt)) >= nextWeekFrom) === inNextWeek)
+    .reduce((sum, item) => sum + (item.durationMinutes as number), 0);
+  assert(budgetMinutes(false) <= 60 && budgetMinutes(true) === 60, `Across two weeks the project got ${budgetMinutes(false)} minutes this week and ${budgetMinutes(true)} next week, against 60 each.`);
+
   const theirPlan = await call("/api/calendar/plan", "POST", b.cookie, { fromDate: today, toDate: kolkataDate(1) });
   assert(!((theirPlan.json.proposal as Json | undefined)?.warnings as Json[] | undefined)?.some((warning) => warning.code === "WEEKLY_ALLOCATION_APPLIED"), "A's allocation reached B's plan.");
 

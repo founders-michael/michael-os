@@ -35,6 +35,7 @@
     "test:location": "tsx scripts/location-smoke.ts",
     "test:intelligence-smoke": "tsx scripts/intelligence-smoke.ts",
     "test:lifestyle-core": "tsx scripts/lifestyle-core-smoke.ts",
+    "test:advanced-intelligence": "tsx scripts/advanced-intelligence-smoke.ts",
     "test:classification": "tsx scripts/classification-smoke.ts",
     "test:task-intelligence": "tsx scripts/task-intelligence-smoke.ts",
     "test:memory": "tsx scripts/memory-smoke.ts",

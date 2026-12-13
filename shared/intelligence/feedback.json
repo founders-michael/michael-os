@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "modelVersion": "proposals-v1",
-  "description": "Phase 6 feedback. Which outcomes a client may report (the rest are recorded by the server where they happen), and the rules Michael uses to propose a preference change from them. services/intelligence/app/feedback/proposals.py applies the rules; src/lib/preference-proposals.ts shows and applies an accepted change. A proposal is never applied without the user pressing Apply, and a decision (accept or dismiss) silences that proposal for suppressDays and resets its evidence.",
+  "modelVersion": "proposals-v2",
+  "description": "Phase 6 feedback, extended by PR 3 (E8). Which outcomes a client may report (the rest are recorded by the server where they happen), and the rules Michael uses to propose a preference change from evidence: planning outcomes (avoidDayPart), completed focus sessions (focusLength) and habit check-ins per weekday (habitWeekday). services/intelligence/app/feedback/proposals.py applies the rules; src/lib/preference-proposals.ts shows and applies an accepted change. A proposal is never applied without the user pressing Apply. A decision (accept or dismiss) silences that proposal for suppressDays and resets its evidence; a proposal dismissed repeatedDismissals.count times within repeatedDismissals.windowDays stays silent for repeatedDismissals.suppressDays. Evidence whose newest item is older than freshnessDays proposes nothing. Confidence is a label for the amount of evidence (medium at the minimum, high at highAtMultiple times it), never a probability.",
   "clientOutcomes": {
     "kinds": ["DRAFT_SAVED", "DRAFT_DISCARDED"],
     "lifestyleSubjects": ["task", "goal", "habit", "calendarEvent", "memory"],
@@ -10,6 +10,9 @@
   "proposals": {
     "lookbackDays": 60,
     "suppressDays": 30,
+    "repeatedDismissals": { "count": 2, "windowDays": 180, "suppressDays": 180 },
+    "freshnessDays": 14,
+    "confidence": { "highAtMultiple": 2 },
     "avoidDayPart": {
       "dayParts": {
         "morning": { "hours": [5, 11], "change": { "field": "startTime", "value": "12:00" } },
@@ -19,6 +22,21 @@
       "minDeselectedShareInPart": 0.75,
       "minProposedOutside": 3,
       "maxDeselectedShareOutside": 0.5
+    },
+    "focusLength": {
+      "minSessions": 6,
+      "nearMinutes": 10,
+      "minShareNearMedian": 0.6,
+      "minDifferenceMinutes": 10,
+      "roundToMinutes": 5,
+      "minMinutes": 15,
+      "maxMinutes": 180
+    },
+    "habitWeekday": {
+      "minScheduledOnDay": 4,
+      "maxDoneShareOnDay": 0.25,
+      "minScheduledOtherDays": 8,
+      "minDoneShareOtherDays": 0.6
     }
   }
 }

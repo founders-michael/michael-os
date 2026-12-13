@@ -17,13 +17,22 @@ import { listGoals } from "@/lib/goal-service";
 import { listHabits } from "@/lib/habit-service";
 import { buildPersonalContext, CONTEXT_LIMITS, contextSections, type PersonalContext, type PersonalContextInput, type PersonalContextSection } from "@/lib/personal-context-model";
 import { getTaskDashboardData } from "@/lib/task-service";
+import { knowledgeForAssistant } from "@/lib/knowledge-service";
+import type { KnowledgeSensitivity } from "@/lib/knowledge-model";
 
 type ContextProfile = NonNullable<PersonalContextInput["profile"]> & { preferredName: string; timeZone: string };
 type DashboardEntry = { task: { title: string; priority: "LOW" | "MEDIUM" | "HIGH"; status: string; dueDate: string | null; remainingDurationMinutes: number | null } };
 
 const taskRows = (entries: readonly DashboardEntry[]) => entries.map(({ task }) => task);
 
-export async function getAssistantPersonalContext(userId: string, profile: ContextProfile, requested: readonly PersonalContextSection[] | null, now = new Date()): Promise<PersonalContext> {
+/**
+ * `knowledge.about` is what the question is about (the user's words), used only to choose Knowledge Hub entries;
+ * `knowledge.allowed` the sensitivity levels the active provider may receive.
+ */
+export async function getAssistantPersonalContext(
+  userId: string, profile: ContextProfile, requested: readonly PersonalContextSection[] | null, now = new Date(),
+  knowledge: { about: string | null; allowed: readonly KnowledgeSensitivity[] } = { about: null, allowed: ["STANDARD"] },
+): Promise<PersonalContext> {
   const sections = contextSections(requested);
   const wants = (section: PersonalContextSection) => sections.includes(section);
   const timeZone = profile.timeZone;
@@ -31,7 +40,7 @@ export async function getAssistantPersonalContext(userId: string, profile: Conte
   const calendarTo = shiftLocalDate(today, CONTEXT_LIMITS.calendarDays);
   const recentFrom = shiftLocalDate(today, -CONTEXT_LIMITS.recentDays);
 
-  const [about, availability, goals, tasks, habits, calendar, recent] = await Promise.all([
+  const [about, availability, goals, tasks, habits, calendar, recent, notes] = await Promise.all([
     wants("about") ? getPersonalContext(userId) : null,
     wants("availability") ? getAvailability(userId) : null,
     wants("goals") ? listGoals(userId, { status: "ACTIVE", sort: "targetDate", limit: CONTEXT_LIMITS.goals }) : null,
@@ -41,6 +50,7 @@ export async function getAssistantPersonalContext(userId: string, profile: Conte
     wants("calendar") ? listCalendarEvents(userId, calendarRange(today, "day", timeZone).from, calendarRange(calendarTo, "day", timeZone).from) : null,
     // The seven days before today, as the Daily Review counts them.
     wants("recent") ? getWeeklyReviewSummary(userId, timeZone, recentFrom) : null,
+    wants("knowledge") ? knowledgeForAssistant(userId, { about: knowledge.about, allowed: knowledge.allowed, timeZone, now }) : null,
   ]);
 
   return buildPersonalContext({
@@ -59,5 +69,6 @@ export async function getAssistantPersonalContext(userId: string, profile: Conte
     ...(habits ? { habits: { total: habits.total, habits: habits.habits } } : {}),
     ...(calendar ? { calendar: { from: today, to: shiftLocalDate(calendarTo, -1), events: calendar.events } } : {}),
     ...(recent ? { recent: { from: recentFrom, to: shiftLocalDate(today, -1), ...recent } } : {}),
+    ...(notes ? { knowledge: notes } : {}),
   });
 }

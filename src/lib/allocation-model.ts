@@ -4,7 +4,7 @@
  * - A month's allocation spreads each open project's remaining effort over the months left to its target date,
  *   within the time the user's availability gives that month.
  * - A week's allocation takes what is left of each project's month and gives the week its share by available days.
- * - The day is the CP-SAT planner's: it keeps each project within what is left of its week (`weeklyTaskBudgets`).
+ * - The day is the CP-SAT planner's: it keeps each project within what is left of each week (`plannerTaskBudgets`).
  *
  * Every figure here is planned time from the user's own estimates and availability, never actual time (§8).
  */
@@ -169,4 +169,40 @@ export function remainingWeeklyBudgets(allocations: Array<{ projectId: string; m
   const total = new Map<string, number>();
   for (const row of allocations) total.set(row.projectId, (total.get(row.projectId) ?? 0) + row.minutes);
   return new Map([...total.entries()].map(([projectId, minutes]) => [projectId, Math.max(0, minutes - (usedMinutes.get(projectId) ?? 0))]));
+}
+
+export type PlannerTaskBudget = { id: string; taskIds: string[]; maxMinutes: number; windowStart?: string; windowEnd?: string };
+
+/**
+ * The planner's task budgets, one per project per allocation week the plan touches: what is left of that week's
+ * allocation (minus the time already used in that week), for the project's tasks. When the plan touches more than
+ * one week, each budget carries its week as a window (planner `windowStart`/`windowEnd`, half-open), so a plan made
+ * on Friday for the next seven days cannot spend next week's minutes this week; a plan inside one week sends no
+ * window, exactly as before. Weeks give their bounds as instants (`from`, `to`); sessions count toward the week
+ * they start in. Projects without an allocation in a week are not limited in it.
+ */
+export function plannerTaskBudgets(input: {
+  weeks: Array<{ weekStart: string; from: string; to: string }>;
+  allocations: Array<{ projectId: string; weekStart: string; minutes: number }>;
+  sessions: Array<{ projectId: string; startAt: Date; minutes: number }>;
+  tasks: Array<{ id: string; projectId: string | null }>;
+  maxMinutes: number;
+  maxBudgets: number;
+}): PlannerTaskBudget[] {
+  const windowed = input.weeks.length > 1;
+  const budgets: Array<Omit<PlannerTaskBudget, "id">> = [];
+  for (const week of input.weeks) {
+    const from = Date.parse(week.from);
+    const to = Date.parse(week.to);
+    const used = new Map<string, number>();
+    for (const session of input.sessions) {
+      if (session.startAt.getTime() >= from && session.startAt.getTime() < to) used.set(session.projectId, (used.get(session.projectId) ?? 0) + session.minutes);
+    }
+    for (const [projectId, minutes] of remainingWeeklyBudgets(input.allocations.filter((row) => row.weekStart === week.weekStart), used)) {
+      const taskIds = input.tasks.filter((task) => task.projectId === projectId).map((task) => task.id);
+      if (taskIds.length === 0) continue;
+      budgets.push({ taskIds, maxMinutes: Math.min(minutes, input.maxMinutes), ...(windowed ? { windowStart: week.from, windowEnd: week.to } : {}) });
+    }
+  }
+  return budgets.slice(0, input.maxBudgets).map((budget, index) => ({ id: `budget-${index + 1}`, ...budget }));
 }

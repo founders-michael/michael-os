@@ -25,6 +25,45 @@ stored in `DigestSchedule`, on the profile's clock):
   batch in one query, and delivers per the switches. A send more than six hours late is skipped and rescheduled.
 - Changing the time zone (profile or routine) clears the stored times; the next run recomputes them.
 
+## Accountability check-ins (PR 3)
+
+Configured on the **Check-in** screen (`src/lib/check-in-schedule.ts`, stored on `DigestSchedule`, in-app only
+through `NotificationPreference.inAppCheckIns`):
+
+- **Off by default.** Daily (default 20:30), weekly (default Sunday 18:00), or both — on the weekly day the weekly
+  check-in replaces the daily one, so there is at most one a day. A pause skips every day through a chosen date
+  (at most 90 days ahead); turning them off clears the schedule.
+- **The notification is short and factual** (how many tasks were completed in the period); the check-in itself is
+  computed when the user opens it (`getCheckIn`, `src/lib/check-in-service.ts`) from the Daily and Weekly Review,
+  goals, projects, habits, focus sessions and the ranking — facts kept apart from suggestions, no blame
+  (`accountability-model.ts`, tested against a list of words it never uses). It is never stored and never written
+  by a model.
+- **How they are sent:** `runDueCheckIns`, after the digests, with the digests' claim (`FOR UPDATE SKIP LOCKED`)
+  and next-time writer; the batch's completion counts are one statement. Each notification has a dedupe key
+  (`check-in:<period>:<date>`, partial unique index on `Notification`), so a rerun or an overlapping run never
+  sends one twice. Not delivered: no LifestyleOS, the bell switch off, or more than six hours late.
+
+## Proactive alerts (PR 3)
+
+Configured under **Settings → Notifications → Alerts** (`src/lib/proactive-model.ts`, stored on `DigestSchedule`,
+in-app only through `NotificationPreference.inAppAlerts`). Seven deterministic triggers, each stating the figures
+it fired on and one in-app action: an overlap on tomorrow's calendar, tasks due tomorrow with no time planned (or
+more than tomorrow's availability), a milestone due within three days, an open habit with a streak of three or
+more (from midday), a high-priority task past its date, a week whose estimates exceed availability (only when
+availability is set), and a goal whose forecast says its pace won't reach the date. No model runs.
+
+- **On by default**, evaluated once a day at the chosen time (default 18:00); each trigger can be muted, and
+  alerts can be turned off. Never in the user's sleep hours (profile bedtime → wake-up): a time inside them moves
+  to wake-up, and a late run that lands in them is skipped.
+- **Frequency:** at most one alert per trigger and three a day. Dedupe keys carry a period — a goal or habit at
+  most once a week, a milestone once per target date, tomorrow's plan once per day — so the same alert never
+  repeats inside its period.
+- **How they are sent:** `runDueAlerts` (`src/lib/proactive-service.ts`), after check-ins, with the same claim;
+  the whole batch's records are loaded in a fixed set of `userId IN …` queries, evaluated, and written with
+  `skipDuplicates`. Settings → Notifications shows the same evaluation for the user ("Right now"), writing nothing.
+- Existing users got the default schedule on the first run after the migration; on the shared dev database that
+  includes real dev accounts.
+
 ## How a reminder is sent
 
 `/api/internal/reminders/run` (`src/lib/reminder-service.ts`) sends every due reminder. It is called by a
@@ -78,3 +117,5 @@ reserved test domains never are.
 on the job, exactly-once delivery under overlapping runs, settings, isolation, re-arming, the not-delivered
 cases, repeating tasks, and the database rules. The job processes every due reminder in the database it runs
 against, so on the shared dev database it may also deliver a real dev user's due reminder.
+`npm run test:advanced-intelligence` covers check-in and alert delivery: once per key under reruns, the bell
+switch, sleep hours, muting, off, and isolation between users.

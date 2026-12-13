@@ -156,10 +156,22 @@ export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
 export const NotificationKind = {
   TASK_REMINDER: 'TASK_REMINDER',
   HABIT_DIGEST: 'HABIT_DIGEST',
-  GOAL_DIGEST: 'GOAL_DIGEST'
+  GOAL_DIGEST: 'GOAL_DIGEST',
+  CHECK_IN: 'CHECK_IN',
+  PROACTIVE_ALERT: 'PROACTIVE_ALERT'
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
+
+
+export const CheckInMode = {
+  OFF: 'OFF',
+  DAILY: 'DAILY',
+  WEEKLY: 'WEEKLY',
+  BOTH: 'BOTH'
+} as const
+
+export type CheckInMode = (typeof CheckInMode)[keyof typeof CheckInMode]
 
 
 export const HabitDigestMode = {
@@ -322,7 +334,11 @@ export type DataSource = (typeof DataSource)[keyof typeof DataSource]
 
 
 export const RelationshipKind = {
-  TASK_SUPPORTS_GOAL: 'TASK_SUPPORTS_GOAL'
+  TASK_SUPPORTS_GOAL: 'TASK_SUPPORTS_GOAL',
+  KNOWLEDGE_ABOUT_GOAL: 'KNOWLEDGE_ABOUT_GOAL',
+  KNOWLEDGE_ABOUT_PROJECT: 'KNOWLEDGE_ABOUT_PROJECT',
+  KNOWLEDGE_ABOUT_TASK: 'KNOWLEDGE_ABOUT_TASK',
+  KNOWLEDGE_ABOUT_AREA: 'KNOWLEDGE_ABOUT_AREA'
 } as const
 
 export type RelationshipKind = (typeof RelationshipKind)[keyof typeof RelationshipKind]
@@ -425,3 +441,47 @@ export const SchedulingMode = {
 } as const
 
 export type SchedulingMode = (typeof SchedulingMode)[keyof typeof SchedulingMode]
+
+
+export const KnowledgeKind = {
+  NOTE: 'NOTE',
+  IDEA: 'IDEA',
+  DECISION: 'DECISION',
+  RESEARCH: 'RESEARCH',
+  MEETING: 'MEETING',
+  REFERENCE: 'REFERENCE',
+  LESSON: 'LESSON',
+  REFLECTION: 'REFLECTION'
+} as const
+
+export type KnowledgeKind = (typeof KnowledgeKind)[keyof typeof KnowledgeKind]
+
+
+export const FocusSessionStatus = {
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  COMPLETED: 'COMPLETED',
+  ABANDONED: 'ABANDONED',
+  INTERRUPTED: 'INTERRUPTED'
+} as const
+
+export type FocusSessionStatus = (typeof FocusSessionStatus)[keyof typeof FocusSessionStatus]
+
+
+export const FocusOutcome = {
+  TASK_DONE: 'TASK_DONE',
+  PROGRESS: 'PROGRESS',
+  NO_PROGRESS: 'NO_PROGRESS'
+} as const
+
+export type FocusOutcome = (typeof FocusOutcome)[keyof typeof FocusOutcome]
+
+
+export const ToolAuditStatus = {
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  INVALID_ARGUMENTS: 'INVALID_ARGUMENTS',
+  UNAVAILABLE: 'UNAVAILABLE'
+} as const
+
+export type ToolAuditStatus = (typeof ToolAuditStatus)[keyof typeof ToolAuditStatus]

@@ -1,6 +1,6 @@
 # Michael Intelligence — Phase 0 audit and architecture
 
-Status: **Phases 0–6, the Track 1 foundation and Track 2's deterministic allocation done; Phase 7 remains.** Python (`services/intelligence`) is the only AI engine. Parts
+Status: **Phases 0–6, the Track 1 foundation (with E7–E9 in PR 3) and Track 2's deterministic allocation done; Phase 7 remains.** Python (`services/intelligence`) is the only AI engine. Parts
 B.3 onward are planned unless marked _Exists_. Part A is the audit as of 2026-11-17 (`main` at `3da2115`) and is kept as the
 record the design was derived from; the TypeScript files it lists under "moves" were removed in Phase 2. Decisions marked _Proposed_ need approval before the phase
 that depends on them starts.
@@ -18,6 +18,7 @@ that depends on them starts.
 | 7 | Taxonomy expansion and industry modules, as products need them | **Not started** |
 | Track 1 | Intelligence foundation: stabilisation, prompt registry and trace, PersonalContext, prioritization-v2, planner-only schedules (below) | Done |
 | Track 2 | Monthly allocation: month → week allocation per life project (`allocation-model.ts`), saved by the user, kept by the daily planner as `taskBudgets` (PR 2, LC F). No model involved | Done (deterministic) |
+| PR 3 (LA) | E7 approvals (`approval-token.ts`), idempotent saves and tool audit; E8 proposals-v2 (focus length, habit weekdays) with confidence and freshness; E9 proactive alerts (deterministic, no model); the knowledge section of PersonalContext; scenario interpretation (`scenario-v1`) | Done, not merged (depends on PR 2) |
 
 Still open across phases, not tied to Phase 7:
 
@@ -25,9 +26,11 @@ Still open across phases, not tied to Phase 7:
   `npm run eval:live` on Gemini (paid tier for real data) before relying on it.
 - **Semantic memory retrieval** (embeddings) stays deferred until `eval:live` shows word-group matching missing
   real questions (B.8).
-- **Per-user prioritization weights** (B.9) are not learned yet: the only learned proposal is the planner's
-  day-part rule. More rules need outcome data first; add them to `shared/intelligence/feedback.json`.
-- **Tool-execution audit events** (B.10) and a **shared rate limiter** are still planned.
+- **Per-user prioritization weights** (B.9) are not learned yet: the learned proposals are the planner's
+  day-part rule and, since PR 3, focus length and habit weekdays. More rules need outcome data first; add them to
+  `shared/intelligence/feedback.json`.
+- **Tool-execution audit events** (B.10) exist since PR 3 (`AiToolAuditEvent`: tool, status and time per turn);
+  a **shared rate limiter** is still planned.
 - The write-claim guard flags "X is/was scheduled for …" even when true (pinned by the golden fixture);
   Michael is told to repeat memories in their own words, which avoids it, but the guard itself is unchanged.
 - **Mobile follow-ups from Track 1** (the apps were not changed): the iOS and Android `ToolLabel` text for

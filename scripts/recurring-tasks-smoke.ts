@@ -115,6 +115,21 @@ try {
   const lateNext = (await occurrences(dailySeries)).at(-1)!;
   assert(day(lateNext.dueDate) === today, `A late completion created ${day(lateNext.dueDate)}, expected today ${today}.`);
 
+  // ---------------------------------------------------------------- the next occurrence stays in its project
+  const projectResponse = await call("/api/projects", "POST", a.cookie, { name: "Write a book" });
+  assert(projectResponse.status === 201, `Creating a project answered ${projectResponse.status}.`);
+  const projectId = (await json<{ project: { id: string } }>(projectResponse)).project.id;
+  const chapter = await createTask(a.cookie, { title: "Write a chapter", priority: "MEDIUM", dueDate: today, recurrence: { frequency: "DAILY" }, projectId });
+  const chapterSeries = (await prisma.task.findUniqueOrThrow({ where: { id: chapter.id } })).recurrenceId!;
+  assert((await patch(a.cookie, chapter.id, { status: "COMPLETED" })).ok, "Completing a project's repeating task failed.");
+  const chapterNext = (await occurrences(chapterSeries)).at(-1)!;
+  assert(chapterNext.id !== chapter.id && chapterNext.projectId === projectId, "The next occurrence left its project.");
+  // An archived project takes no new tasks, so the occurrence after it is archived is left unfiled.
+  assert((await call(`/api/projects/${projectId}`, "PATCH", a.cookie, { status: "ARCHIVED" })).ok, "Archiving the project failed.");
+  assert((await patch(a.cookie, chapterNext.id, { status: "COMPLETED" })).ok, "Completing in an archived project failed.");
+  const afterArchive = (await occurrences(chapterSeries)).at(-1)!;
+  assert(afterArchive.id !== chapterNext.id && afterArchive.projectId === null, "An occurrence was filed in an archived project.");
+
   // ---------------------------------------------------------------- skip
   const skipped = await call(`/api/tasks/${lateNext.id}/skip`, "POST", a.cookie);
   assert(skipped.ok && (await json<{ task: Task }>(skipped)).task.dueDate === shiftLocalDate(today, 1), "Skip did not move the occurrence to the next date.");

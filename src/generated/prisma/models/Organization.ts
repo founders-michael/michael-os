@@ -200,6 +200,7 @@ export type OrganizationWhereInput = {
   classifications?: Prisma.EntityClassificationListRelationFilter
   memories?: Prisma.MemoryItemListRelationFilter
   outcomes?: Prisma.OutcomeEventListRelationFilter
+  toolAuditEvents?: Prisma.AiToolAuditEventListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -226,6 +227,7 @@ export type OrganizationOrderByWithRelationInput = {
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
   memories?: Prisma.MemoryItemOrderByRelationAggregateInput
   outcomes?: Prisma.OutcomeEventOrderByRelationAggregateInput
+  toolAuditEvents?: Prisma.AiToolAuditEventOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -255,6 +257,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   classifications?: Prisma.EntityClassificationListRelationFilter
   memories?: Prisma.MemoryItemListRelationFilter
   outcomes?: Prisma.OutcomeEventListRelationFilter
+  toolAuditEvents?: Prisma.AiToolAuditEventListRelationFilter
 }, "id" | "slug">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -303,6 +306,7 @@ export type OrganizationCreateInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -329,6 +333,7 @@ export type OrganizationUncheckedCreateInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -355,6 +360,7 @@ export type OrganizationUpdateInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -381,6 +387,7 @@ export type OrganizationUncheckedUpdateInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -701,6 +708,22 @@ export type OrganizationUpdateOneWithoutOutcomesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutOutcomesInput, Prisma.OrganizationUpdateWithoutOutcomesInput>, Prisma.OrganizationUncheckedUpdateWithoutOutcomesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutToolAuditEventsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedCreateWithoutToolAuditEventsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutToolAuditEventsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneWithoutToolAuditEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedCreateWithoutToolAuditEventsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutToolAuditEventsInput
+  upsert?: Prisma.OrganizationUpsertWithoutToolAuditEventsInput
+  disconnect?: Prisma.OrganizationWhereInput | boolean
+  delete?: Prisma.OrganizationWhereInput | boolean
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutToolAuditEventsInput, Prisma.OrganizationUpdateWithoutToolAuditEventsInput>, Prisma.OrganizationUncheckedUpdateWithoutToolAuditEventsInput>
+}
+
 export type OrganizationCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -724,6 +747,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -749,6 +773,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -790,6 +815,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -815,6 +841,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutInvitationsInput = {
@@ -840,6 +867,7 @@ export type OrganizationCreateWithoutInvitationsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutInvitationsInput = {
@@ -865,6 +893,7 @@ export type OrganizationUncheckedCreateWithoutInvitationsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutInvitationsInput = {
@@ -906,6 +935,7 @@ export type OrganizationUpdateWithoutInvitationsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
@@ -931,6 +961,7 @@ export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutPolicyInput = {
@@ -956,6 +987,7 @@ export type OrganizationCreateWithoutPolicyInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutPolicyInput = {
@@ -981,6 +1013,7 @@ export type OrganizationUncheckedCreateWithoutPolicyInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutPolicyInput = {
@@ -1022,6 +1055,7 @@ export type OrganizationUpdateWithoutPolicyInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutPolicyInput = {
@@ -1047,6 +1081,7 @@ export type OrganizationUncheckedUpdateWithoutPolicyInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTeamsInput = {
@@ -1072,6 +1107,7 @@ export type OrganizationCreateWithoutTeamsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamsInput = {
@@ -1097,6 +1133,7 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamsInput = {
@@ -1138,6 +1175,7 @@ export type OrganizationUpdateWithoutTeamsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamsInput = {
@@ -1163,6 +1201,7 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTeamCapacityPoliciesInput = {
@@ -1188,6 +1227,7 @@ export type OrganizationCreateWithoutTeamCapacityPoliciesInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamCapacityPoliciesInput = {
@@ -1213,6 +1253,7 @@ export type OrganizationUncheckedCreateWithoutTeamCapacityPoliciesInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamCapacityPoliciesInput = {
@@ -1254,6 +1295,7 @@ export type OrganizationUpdateWithoutTeamCapacityPoliciesInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamCapacityPoliciesInput = {
@@ -1279,6 +1321,7 @@ export type OrganizationUncheckedUpdateWithoutTeamCapacityPoliciesInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMemberAvailabilitiesInput = {
@@ -1304,6 +1347,7 @@ export type OrganizationCreateWithoutMemberAvailabilitiesInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMemberAvailabilitiesInput = {
@@ -1329,6 +1373,7 @@ export type OrganizationUncheckedCreateWithoutMemberAvailabilitiesInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMemberAvailabilitiesInput = {
@@ -1370,6 +1415,7 @@ export type OrganizationUpdateWithoutMemberAvailabilitiesInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMemberAvailabilitiesInput = {
@@ -1395,6 +1441,7 @@ export type OrganizationUncheckedUpdateWithoutMemberAvailabilitiesInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMemberAvailabilityExceptionsInput = {
@@ -1420,6 +1467,7 @@ export type OrganizationCreateWithoutMemberAvailabilityExceptionsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMemberAvailabilityExceptionsInput = {
@@ -1445,6 +1493,7 @@ export type OrganizationUncheckedCreateWithoutMemberAvailabilityExceptionsInput 
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMemberAvailabilityExceptionsInput = {
@@ -1486,6 +1535,7 @@ export type OrganizationUpdateWithoutMemberAvailabilityExceptionsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMemberAvailabilityExceptionsInput = {
@@ -1511,6 +1561,7 @@ export type OrganizationUncheckedUpdateWithoutMemberAvailabilityExceptionsInput 
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProjectsInput = {
@@ -1536,6 +1587,7 @@ export type OrganizationCreateWithoutProjectsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProjectsInput = {
@@ -1561,6 +1613,7 @@ export type OrganizationUncheckedCreateWithoutProjectsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProjectsInput = {
@@ -1602,6 +1655,7 @@ export type OrganizationUpdateWithoutProjectsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProjectsInput = {
@@ -1627,6 +1681,7 @@ export type OrganizationUncheckedUpdateWithoutProjectsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutProjectMilestonesInput = {
@@ -1652,6 +1707,7 @@ export type OrganizationCreateWithoutProjectMilestonesInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutProjectMilestonesInput = {
@@ -1677,6 +1733,7 @@ export type OrganizationUncheckedCreateWithoutProjectMilestonesInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutProjectMilestonesInput = {
@@ -1718,6 +1775,7 @@ export type OrganizationUpdateWithoutProjectMilestonesInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutProjectMilestonesInput = {
@@ -1743,6 +1801,7 @@ export type OrganizationUncheckedUpdateWithoutProjectMilestonesInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditEventsInput = {
@@ -1768,6 +1827,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
@@ -1793,6 +1853,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditEventsInput = {
@@ -1834,6 +1895,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
@@ -1859,6 +1921,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkTasksInput = {
@@ -1884,6 +1947,7 @@ export type OrganizationCreateWithoutWorkTasksInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkTasksInput = {
@@ -1909,6 +1973,7 @@ export type OrganizationUncheckedCreateWithoutWorkTasksInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkTasksInput = {
@@ -1950,6 +2015,7 @@ export type OrganizationUpdateWithoutWorkTasksInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkTasksInput = {
@@ -1975,6 +2041,7 @@ export type OrganizationUncheckedUpdateWithoutWorkTasksInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkTaskAssignmentsInput = {
@@ -2000,6 +2067,7 @@ export type OrganizationCreateWithoutWorkTaskAssignmentsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkTaskAssignmentsInput = {
@@ -2025,6 +2093,7 @@ export type OrganizationUncheckedCreateWithoutWorkTaskAssignmentsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkTaskAssignmentsInput = {
@@ -2066,6 +2135,7 @@ export type OrganizationUpdateWithoutWorkTaskAssignmentsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkTaskAssignmentsInput = {
@@ -2091,6 +2161,7 @@ export type OrganizationUncheckedUpdateWithoutWorkTaskAssignmentsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkTaskDependenciesInput = {
@@ -2116,6 +2187,7 @@ export type OrganizationCreateWithoutWorkTaskDependenciesInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkTaskDependenciesInput = {
@@ -2141,6 +2213,7 @@ export type OrganizationUncheckedCreateWithoutWorkTaskDependenciesInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkTaskDependenciesInput = {
@@ -2182,6 +2255,7 @@ export type OrganizationUpdateWithoutWorkTaskDependenciesInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkTaskDependenciesInput = {
@@ -2207,6 +2281,7 @@ export type OrganizationUncheckedUpdateWithoutWorkTaskDependenciesInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWorkTaskActivitiesInput = {
@@ -2232,6 +2307,7 @@ export type OrganizationCreateWithoutWorkTaskActivitiesInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWorkTaskActivitiesInput = {
@@ -2257,6 +2333,7 @@ export type OrganizationUncheckedCreateWithoutWorkTaskActivitiesInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWorkTaskActivitiesInput = {
@@ -2298,6 +2375,7 @@ export type OrganizationUpdateWithoutWorkTaskActivitiesInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWorkTaskActivitiesInput = {
@@ -2323,6 +2401,7 @@ export type OrganizationUncheckedUpdateWithoutWorkTaskActivitiesInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAiConversationsInput = {
@@ -2348,6 +2427,7 @@ export type OrganizationCreateWithoutAiConversationsInput = {
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAiConversationsInput = {
@@ -2373,6 +2453,7 @@ export type OrganizationUncheckedCreateWithoutAiConversationsInput = {
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAiConversationsInput = {
@@ -2414,6 +2495,7 @@ export type OrganizationUpdateWithoutAiConversationsInput = {
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAiConversationsInput = {
@@ -2439,6 +2521,7 @@ export type OrganizationUncheckedUpdateWithoutAiConversationsInput = {
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutClassificationsInput = {
@@ -2464,6 +2547,7 @@ export type OrganizationCreateWithoutClassificationsInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutClassificationsInput = {
@@ -2489,6 +2573,7 @@ export type OrganizationUncheckedCreateWithoutClassificationsInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutClassificationsInput = {
@@ -2530,6 +2615,7 @@ export type OrganizationUpdateWithoutClassificationsInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutClassificationsInput = {
@@ -2555,6 +2641,7 @@ export type OrganizationUncheckedUpdateWithoutClassificationsInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutMemoriesInput = {
@@ -2580,6 +2667,7 @@ export type OrganizationCreateWithoutMemoriesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionCreateNestedManyWithoutOrganizationInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMemoriesInput = {
@@ -2605,6 +2693,7 @@ export type OrganizationUncheckedCreateWithoutMemoriesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedCreateNestedManyWithoutOrganizationInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMemoriesInput = {
@@ -2646,6 +2735,7 @@ export type OrganizationUpdateWithoutMemoriesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUpdateManyWithoutOrganizationNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMemoriesInput = {
@@ -2671,6 +2761,7 @@ export type OrganizationUncheckedUpdateWithoutMemoriesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedUpdateManyWithoutOrganizationNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOutcomesInput = {
@@ -2696,6 +2787,7 @@ export type OrganizationCreateWithoutOutcomesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionCreateNestedManyWithoutOrganizationInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOutcomesInput = {
@@ -2721,6 +2813,7 @@ export type OrganizationUncheckedCreateWithoutOutcomesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedCreateNestedManyWithoutOrganizationInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
   memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOutcomesInput = {
@@ -2762,6 +2855,7 @@ export type OrganizationUpdateWithoutOutcomesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUpdateManyWithoutOrganizationNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOutcomesInput = {
@@ -2787,6 +2881,127 @@ export type OrganizationUncheckedUpdateWithoutOutcomesInput = {
   memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedUpdateManyWithoutOrganizationNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
   memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutToolAuditEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
+  policy?: Prisma.OrganizationPolicyCreateNestedOneWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.OrganizationAuditEventCreateNestedManyWithoutOrganizationInput
+  workTasks?: Prisma.WorkTaskCreateNestedManyWithoutOrganizationInput
+  projectMilestones?: Prisma.ProjectMilestoneCreateNestedManyWithoutOrganizationInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutOrganizationInput
+  workTaskAssignments?: Prisma.WorkTaskAssignmentCreateNestedManyWithoutOrganizationInput
+  workTaskDependencies?: Prisma.WorkTaskDependencyCreateNestedManyWithoutOrganizationInput
+  workTaskActivities?: Prisma.WorkTaskActivityCreateNestedManyWithoutOrganizationInput
+  teamCapacityPolicies?: Prisma.TeamCapacityPolicyCreateNestedManyWithoutOrganizationInput
+  memberAvailabilities?: Prisma.MemberAvailabilityCreateNestedManyWithoutOrganizationInput
+  memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionCreateNestedManyWithoutOrganizationInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutOrganizationInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutOrganizationInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutToolAuditEventsInput = {
+  id?: string
+  name: string
+  slug: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
+  policy?: Prisma.OrganizationPolicyUncheckedCreateNestedOneWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.OrganizationAuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  workTasks?: Prisma.WorkTaskUncheckedCreateNestedManyWithoutOrganizationInput
+  projectMilestones?: Prisma.ProjectMilestoneUncheckedCreateNestedManyWithoutOrganizationInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutOrganizationInput
+  workTaskAssignments?: Prisma.WorkTaskAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  workTaskDependencies?: Prisma.WorkTaskDependencyUncheckedCreateNestedManyWithoutOrganizationInput
+  workTaskActivities?: Prisma.WorkTaskActivityUncheckedCreateNestedManyWithoutOrganizationInput
+  teamCapacityPolicies?: Prisma.TeamCapacityPolicyUncheckedCreateNestedManyWithoutOrganizationInput
+  memberAvailabilities?: Prisma.MemberAvailabilityUncheckedCreateNestedManyWithoutOrganizationInput
+  memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedCreateNestedManyWithoutOrganizationInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutOrganizationInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutOrganizationInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutToolAuditEventsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedCreateWithoutToolAuditEventsInput>
+}
+
+export type OrganizationUpsertWithoutToolAuditEventsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedUpdateWithoutToolAuditEventsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedCreateWithoutToolAuditEventsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutToolAuditEventsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutToolAuditEventsInput, Prisma.OrganizationUncheckedUpdateWithoutToolAuditEventsInput>
+}
+
+export type OrganizationUpdateWithoutToolAuditEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
+  policy?: Prisma.OrganizationPolicyUpdateOneWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.OrganizationAuditEventUpdateManyWithoutOrganizationNestedInput
+  workTasks?: Prisma.WorkTaskUpdateManyWithoutOrganizationNestedInput
+  projectMilestones?: Prisma.ProjectMilestoneUpdateManyWithoutOrganizationNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutOrganizationNestedInput
+  workTaskAssignments?: Prisma.WorkTaskAssignmentUpdateManyWithoutOrganizationNestedInput
+  workTaskDependencies?: Prisma.WorkTaskDependencyUpdateManyWithoutOrganizationNestedInput
+  workTaskActivities?: Prisma.WorkTaskActivityUpdateManyWithoutOrganizationNestedInput
+  teamCapacityPolicies?: Prisma.TeamCapacityPolicyUpdateManyWithoutOrganizationNestedInput
+  memberAvailabilities?: Prisma.MemberAvailabilityUpdateManyWithoutOrganizationNestedInput
+  memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUpdateManyWithoutOrganizationNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutOrganizationNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutOrganizationNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutToolAuditEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+  policy?: Prisma.OrganizationPolicyUncheckedUpdateOneWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.OrganizationAuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  workTasks?: Prisma.WorkTaskUncheckedUpdateManyWithoutOrganizationNestedInput
+  projectMilestones?: Prisma.ProjectMilestoneUncheckedUpdateManyWithoutOrganizationNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+  workTaskAssignments?: Prisma.WorkTaskAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  workTaskDependencies?: Prisma.WorkTaskDependencyUncheckedUpdateManyWithoutOrganizationNestedInput
+  workTaskActivities?: Prisma.WorkTaskActivityUncheckedUpdateManyWithoutOrganizationNestedInput
+  teamCapacityPolicies?: Prisma.TeamCapacityPolicyUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberAvailabilities?: Prisma.MemberAvailabilityUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberAvailabilityExceptions?: Prisma.MemberAvailabilityExceptionUncheckedUpdateManyWithoutOrganizationNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutOrganizationNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutOrganizationNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -2812,6 +3027,7 @@ export type OrganizationCountOutputType = {
   classifications: number
   memories: number
   outcomes: number
+  toolAuditEvents: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2832,6 +3048,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   classifications?: boolean | OrganizationCountOutputTypeCountClassificationsArgs
   memories?: boolean | OrganizationCountOutputTypeCountMemoriesArgs
   outcomes?: boolean | OrganizationCountOutputTypeCountOutcomesArgs
+  toolAuditEvents?: boolean | OrganizationCountOutputTypeCountToolAuditEventsArgs
 }
 
 /**
@@ -2963,6 +3180,13 @@ export type OrganizationCountOutputTypeCountOutcomesArgs<ExtArgs extends runtime
   where?: Prisma.OutcomeEventWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountToolAuditEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiToolAuditEventWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2988,6 +3212,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   classifications?: boolean | Prisma.Organization$classificationsArgs<ExtArgs>
   memories?: boolean | Prisma.Organization$memoriesArgs<ExtArgs>
   outcomes?: boolean | Prisma.Organization$outcomesArgs<ExtArgs>
+  toolAuditEvents?: boolean | Prisma.Organization$toolAuditEventsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -3035,6 +3260,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   classifications?: boolean | Prisma.Organization$classificationsArgs<ExtArgs>
   memories?: boolean | Prisma.Organization$memoriesArgs<ExtArgs>
   outcomes?: boolean | Prisma.Organization$outcomesArgs<ExtArgs>
+  toolAuditEvents?: boolean | Prisma.Organization$toolAuditEventsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3061,6 +3287,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
     memories: Prisma.$MemoryItemPayload<ExtArgs>[]
     outcomes: Prisma.$OutcomeEventPayload<ExtArgs>[]
+    toolAuditEvents: Prisma.$AiToolAuditEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3480,6 +3707,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   classifications<T extends Prisma.Organization$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memories<T extends Prisma.Organization$memoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$memoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemoryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   outcomes<T extends Prisma.Organization$outcomesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$outcomesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OutcomeEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  toolAuditEvents<T extends Prisma.Organization$toolAuditEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$toolAuditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiToolAuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4331,6 +4559,30 @@ export type Organization$outcomesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.OutcomeEventScalarFieldEnum | Prisma.OutcomeEventScalarFieldEnum[]
+}
+
+/**
+ * Organization.toolAuditEvents
+ */
+export type Organization$toolAuditEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiToolAuditEvent
+   */
+  select?: Prisma.AiToolAuditEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiToolAuditEvent
+   */
+  omit?: Prisma.AiToolAuditEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiToolAuditEventInclude<ExtArgs> | null
+  where?: Prisma.AiToolAuditEventWhereInput
+  orderBy?: Prisma.AiToolAuditEventOrderByWithRelationInput | Prisma.AiToolAuditEventOrderByWithRelationInput[]
+  cursor?: Prisma.AiToolAuditEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiToolAuditEventScalarFieldEnum | Prisma.AiToolAuditEventScalarFieldEnum[]
 }
 
 /**

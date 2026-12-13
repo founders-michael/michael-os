@@ -106,7 +106,11 @@ export const ModelName = {
   HabitCheckIn: 'HabitCheckIn',
   Session: 'Session',
   Account: 'Account',
-  Verification: 'Verification'
+  Verification: 'Verification',
+  KnowledgeEntry: 'KnowledgeEntry',
+  FocusSession: 'FocusSession',
+  IdempotencyRecord: 'IdempotencyRecord',
+  AiToolAuditEvent: 'AiToolAuditEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -536,6 +540,7 @@ export const NotificationScalarFieldEnum = {
   title: 'title',
   body: 'body',
   link: 'link',
+  dedupeKey: 'dedupeKey',
   readAt: 'readAt',
   createdAt: 'createdAt'
 } as const
@@ -553,6 +558,16 @@ export const DigestScheduleScalarFieldEnum = {
   goalsTime: 'goalsTime',
   nextHabitsAt: 'nextHabitsAt',
   nextGoalsAt: 'nextGoalsAt',
+  checkInMode: 'checkInMode',
+  checkInDailyTime: 'checkInDailyTime',
+  checkInWeekday: 'checkInWeekday',
+  checkInWeeklyTime: 'checkInWeeklyTime',
+  checkInsPausedUntil: 'checkInsPausedUntil',
+  nextCheckInAt: 'nextCheckInAt',
+  alertsEnabled: 'alertsEnabled',
+  alertsTime: 'alertsTime',
+  alertsMuted: 'alertsMuted',
+  nextAlertsAt: 'nextAlertsAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -567,6 +582,8 @@ export const NotificationPreferenceScalarFieldEnum = {
   emailTasks: 'emailTasks',
   emailGoals: 'emailGoals',
   emailHabits: 'emailHabits',
+  inAppCheckIns: 'inAppCheckIns',
+  inAppAlerts: 'inAppAlerts',
   updatedAt: 'updatedAt'
 } as const
 
@@ -701,6 +718,9 @@ export const EntityRelationshipScalarFieldEnum = {
   kind: 'kind',
   taskId: 'taskId',
   goalId: 'goalId',
+  knowledgeEntryId: 'knowledgeEntryId',
+  lifeProjectId: 'lifeProjectId',
+  lifeAreaId: 'lifeAreaId',
   source: 'source',
   recordedAt: 'recordedAt'
 } as const
@@ -1001,6 +1021,76 @@ export const VerificationScalarFieldEnum = {
 } as const
 
 export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[keyof typeof VerificationScalarFieldEnum]
+
+
+export const KnowledgeEntryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  title: 'title',
+  body: 'body',
+  tags: 'tags',
+  sourceLabel: 'sourceLabel',
+  sourceUrl: 'sourceUrl',
+  sensitivity: 'sensitivity',
+  source: 'source',
+  pinned: 'pinned',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type KnowledgeEntryScalarFieldEnum = (typeof KnowledgeEntryScalarFieldEnum)[keyof typeof KnowledgeEntryScalarFieldEnum]
+
+
+export const FocusSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  taskId: 'taskId',
+  plannedMinutes: 'plannedMinutes',
+  breakMinutes: 'breakMinutes',
+  status: 'status',
+  startedAt: 'startedAt',
+  pausedAt: 'pausedAt',
+  pausedSeconds: 'pausedSeconds',
+  endedAt: 'endedAt',
+  focusedSeconds: 'focusedSeconds',
+  outcome: 'outcome',
+  distractions: 'distractions',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FocusSessionScalarFieldEnum = (typeof FocusSessionScalarFieldEnum)[keyof typeof FocusSessionScalarFieldEnum]
+
+
+export const IdempotencyRecordScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  key: 'key',
+  operation: 'operation',
+  requestHash: 'requestHash',
+  responseStatus: 'responseStatus',
+  responseBody: 'responseBody',
+  createdAt: 'createdAt'
+} as const
+
+export type IdempotencyRecordScalarFieldEnum = (typeof IdempotencyRecordScalarFieldEnum)[keyof typeof IdempotencyRecordScalarFieldEnum]
+
+
+export const AiToolAuditEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  product: 'product',
+  tool: 'tool',
+  status: 'status',
+  durationMs: 'durationMs',
+  correlationId: 'correlationId',
+  recordedAt: 'recordedAt'
+} as const
+
+export type AiToolAuditEventScalarFieldEnum = (typeof AiToolAuditEventScalarFieldEnum)[keyof typeof AiToolAuditEventScalarFieldEnum]
 
 
 export const SortOrder = {

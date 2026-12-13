@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from time import perf_counter
 from zoneinfo import ZoneInfo
@@ -20,6 +20,9 @@ class TaskVariables:
     whole_start: cp_model.IntVar | None
     split_presence: cp_model.IntVar
     split_segments: list[tuple[cp_model.IntVar, int]]
+    # The allowed start minutes of whole_start and of each split segment (a budget window splits them in and out).
+    whole_starts: list[int] = field(default_factory=list)
+    split_starts: list[list[int]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -145,6 +148,7 @@ def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[Minut
             model.Add(whole_presence == 0)
 
         split_segments: list[tuple[cp_model.IntVar, int]] = []
+        split_starts: list[list[int]] = []
         split_lengths = _split_lengths(task, request)
         if split_lengths:
             for segment_index, duration in enumerate(split_lengths):
@@ -160,10 +164,11 @@ def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[Minut
                 buffered_intervals.append(interval)
                 start_variables.append(start_variable)
                 split_segments.append((start_variable, duration))
+                split_starts.append(starts)
         else:
             model.Add(split_presence == 0)
 
-        task_variables.append(TaskVariables(task, scheduled, whole_presence, whole_start_variable, split_presence, split_segments))
+        task_variables.append(TaskVariables(task, scheduled, whole_presence, whole_start_variable, split_presence, split_segments, whole_starts, split_starts))
         if scored:
             # Michael's ranking first, then useful minutes, then fewer splits.
             objective_terms.append(scheduled * score_weight(task.priority_score or 0.0) * ranked_weight)
@@ -181,10 +186,36 @@ def solve_plan(request: PlannerConstraintInput, placement_intervals: tuple[Minut
         objective_terms.append(scheduled * task.duration_minutes * minute_weight)
         objective_terms.append(-split_presence * split_penalty)
 
-    # Feature F: a budgeted group of tasks takes at most its minutes (a project's remaining weekly allocation).
+    # Feature F: a budgeted group of tasks takes at most its minutes (a project's remaining weekly allocation); with a
+    # window, only the sessions that start inside it count.
     scheduled_by_id = {variables.task.id: variables for variables in task_variables}
-    for budget in request.task_budgets:
-        model.Add(sum(scheduled_by_id[task_id].scheduled * scheduled_by_id[task_id].task.duration_minutes for task_id in budget.task_ids) <= budget.max_minutes)
+    for budget_index, budget in enumerate(request.task_budgets):
+        if budget.window_start is None or budget.window_end is None:
+            model.Add(sum(scheduled_by_id[task_id].scheduled * scheduled_by_id[task_id].task.duration_minutes for task_id in budget.task_ids) <= budget.max_minutes)
+            continue
+        window_start, window_end = to_minute(budget.window_start), to_minute(budget.window_end)
+        counted: list[cp_model.LinearExpr] = []
+        for task_id in budget.task_ids:
+            variables = scheduled_by_id[task_id]
+            placements = [(variables.whole_start, variables.whole_starts, variables.whole_presence, variables.task.duration_minutes)] if variables.whole_start is not None else []
+            placements += [(start, values, variables.split_presence, duration) for (start, duration), values in zip(variables.split_segments, variables.split_starts)]
+            for placement_index, (start, values, presence, duration) in enumerate(placements):
+                inside_values = [value for value in values if window_start <= value < window_end]
+                if not inside_values:
+                    continue
+                if len(inside_values) == len(values):
+                    counted.append(presence * duration)
+                    continue
+                # inside <=> the start falls in the window; a present session starting inside is counted.
+                name = f"budget_{budget_index}_{task_id}_{placement_index}"
+                inside = model.NewBoolVar(f"{name}_inside")
+                model.AddLinearExpressionInDomain(start, cp_model.Domain.FromValues(inside_values)).OnlyEnforceIf(inside)
+                model.AddLinearExpressionInDomain(start, cp_model.Domain.FromValues([value for value in values if not window_start <= value < window_end])).OnlyEnforceIf(inside.Not())
+                in_window = model.NewBoolVar(f"{name}_counted")
+                model.AddBoolOr([presence.Not(), inside.Not(), in_window])
+                counted.append(in_window * duration)
+        if counted:
+            model.Add(sum(counted) <= budget.max_minutes)
 
     if buffered_intervals:
         model.AddNoOverlap(buffered_intervals)

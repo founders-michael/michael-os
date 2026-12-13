@@ -1,0 +1,112 @@
+/* LifestyleOS advanced intelligence (PR 3): forecasts, scenarios, knowledge, focus, check-ins, insights. Tokens only. */
+
+/* Goal forecast (Feature A) */
+.m-forecast { margin-top: 14px; border-top: 1px solid var(--m-border); padding-top: 12px; }
+.m-forecast-toggle { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--m-text); font: inherit; font-weight: 500; cursor: pointer; }
+.m-forecast-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.m-forecast-body { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; font-size: 13.5px; }
+.m-forecast-evidence { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 0; }
+.m-forecast-evidence div { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--m-border); background: var(--m-raise); min-width: 0; }
+.m-forecast-evidence dt { font-size: 12px; color: var(--m-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.m-forecast-evidence dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.m-forecast-kind { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--m-border2); color: var(--m-faint); }
+.m-forecast-kind-measured { border-color: var(--m-chipb); color: var(--m-atext); }
+.m-forecast-kind-estimated, .m-forecast-kind-assumed { border-color: var(--m-warn); color: var(--m-warn); }
+.m-forecast-status { font-size: 12px; }
+.m-forecast-behind, .m-forecast-target_passed { background: var(--m-warnbg); color: var(--m-warn); border-color: transparent; }
+.m-forecast-range { margin: 0; }
+.m-forecast-note { padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--m-border2); color: var(--m-muted); }
+.m-forecast-note ul, .m-forecast-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.m-forecast-h { margin: 0; font-size: 13px; font-weight: 600; }
+.m-forecast-small { font-size: 12px; margin: 0; }
+.m-forecast-assume { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.m-forecast-assume label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--m-muted); }
+.m-forecast-assume .m-field { width: 150px; }
+
+/* What-if Life Simulator (PR 3, Feature B) */
+.m-whatif-ask { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-whatif-ask .m-life-grow { flex: 1 1 320px; min-width: 0; display: flex; }
+.m-whatif-ask .m-field { width: 100%; }
+.m-whatif-scenarios { display: flex; flex-direction: column; gap: 14px; }
+.m-whatif-scenario { margin: 0; padding: 14px; border: 1px solid var(--m-border); border-radius: 14px; background: var(--m-raise); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.m-whatif-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.m-whatif-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--m-muted); font-weight: 500; min-width: 0; }
+.m-whatif-row .m-life-grow { flex: 1 1 200px; }
+.m-whatif-commitment label:not(.m-life-grow) .m-field { width: 120px; }
+.m-whatif-commitment select.m-field { width: 160px; }
+.m-whatif-add { align-self: flex-start; }
+.m-whatif-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-whatif-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px; align-items: start; }
+.m-whatif-table-wrap { overflow-x: auto; }
+.m-whatif-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.m-whatif-table th, .m-whatif-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--m-border); white-space: nowrap; }
+.m-whatif-table thead th { color: var(--m-muted); font-weight: 500; font-size: 12px; }
+.m-whatif-alternatives { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-whatif-alternatives li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--m-border); border-radius: 12px; }
+.m-whatif-alternatives .m-life-grow { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* Personal Knowledge Hub (PR 3, Feature C) */
+.m-knowledge-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.m-knowledge-search { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; color: var(--m-muted); min-width: 0; }
+.m-knowledge-search .m-field { flex: 1 1 auto; min-width: 0; }
+.m-knowledge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-knowledge-chips .m-chip { cursor: pointer; }
+.m-knowledge-count { margin: 0 0 10px; font-size: 13px; }
+.m-knowledge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.m-knowledge-entry { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.m-knowledge-entry-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.m-knowledge-entry-head h2 { flex: 1 1 200px; margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.m-knowledge-actions { display: flex; gap: 6px; }
+.m-knowledge-excerpt { margin: 0; color: var(--m-muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.m-knowledge-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.m-knowledge-meta .m-chip { cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.m-knowledge-tag { background: none; border: 0; padding: 0 2px; color: var(--m-atext); font: inherit; font-size: 12.5px; cursor: pointer; }
+.m-knowledge-source { font-size: 12.5px; }
+.m-knowledge-more { align-self: center; margin: 14px auto 0; display: flex; }
+.m-knowledge-body { min-height: 160px; resize: vertical; font: inherit; }
+.m-knowledge-check { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--m-text) !important; }
+.m-knowledge-links { margin: 0; padding: 12px; border: 1px solid var(--m-border); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.m-knowledge-links legend { padding: 0 6px; font-size: 13px; color: var(--m-muted); }
+.m-knowledge-links summary { cursor: pointer; font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.m-knowledge-links ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 180px; overflow: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+/* Focus Mode (PR 3, Feature D) */
+.m-focus-session { align-items: stretch; }
+.m-focus-context { display: flex; flex-direction: column; gap: 4px; }
+.m-focus-context p { margin: 0; font-size: 13.5px; }
+.m-focus-clock { margin: 6px 0 0; font-size: clamp(48px, 9vw, 84px); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: center; color: var(--m-text); }
+.m-focus-over { color: var(--m-warn); }
+.m-focus-sub { margin: 0; text-align: center; }
+.m-focus-session .m-whatif-actions { justify-content: center; }
+.m-focus-outcomes { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-life-form-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--m-muted); font-weight: 500; }
+.m-focus-next p { margin: 0; }
+
+/* Accountability check-in (PR 3, Feature E) */
+.m-checkin-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Proactive alerts (PR 3, Feature H): settings → notifications. */
+.m-alert-triggers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-alert-triggers .m-knowledge-check { align-items: flex-start; }
+.m-alert-triggers span { display: flex; flex-direction: column; gap: 2px; }
+.m-alert-now-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.m-alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-alert-item { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.m-alert-item p { margin: 0; color: var(--m-muted); }
+.m-alert-why { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 14px; font-size: 13px; }
+.m-alert-why dt { color: var(--m-faint); }
+.m-alert-why dd { margin: 0; color: var(--m-text); }
+.m-alert-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* What Michael has learned (PR 3, E8): insights page. */
+.m-learning { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.m-learning-h { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 15px; }
+.m-learning-h small { font-weight: 400; font-size: 12px; }
+.m-learning-observations { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.m-learning-observations > div { border: 1px solid var(--m-border); border-radius: 12px; padding: 12px 14px; }
+.m-learning-observations dt { font-size: 13px; color: var(--m-muted); }
+.m-learning-observations dd { margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.m-learning-observations dd strong { font-size: 16px; color: var(--m-text); }
+.m-learning-thin dd strong { color: var(--m-muted); }
+.m-learning-confidence { margin: 0; font-size: 12px; color: var(--m-faint); }
+.m-learning-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }

@@ -3,6 +3,7 @@ import { CalendarConflictError, createCalendarEvent, listCalendarEvents } from "
 import { calendarEventCreateSchema, calendarRangeSchema } from "@/lib/calendar-validation";
 import { Prisma } from "@/generated/prisma/client";
 import { privateJson } from "@/lib/private-api-response";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const instant = false;
 
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
   if (!json.ok) return Response.json({ error: "Send event data as valid JSON." }, { status: 400 });
   const parsed = calendarEventCreateSchema.safeParse(json.body);
   if (!parsed.success) return Response.json({ error: "Check the event details and try again.", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
+  return withIdempotency(request, user.id, "POST /api/calendar/events", json.body, async () => {
   try { return Response.json({ event: await createCalendarEvent(user.id, parsed.data) }, { status: 201 }); }
   catch (error) {
     if (error instanceof CalendarConflictError) return Response.json({ error: "This time overlaps another calendar event.", conflicts: error.conflicts }, { status: 409 });
@@ -32,4 +34,5 @@ export async function POST(request: Request) {
     const diagnostic = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : error instanceof Error ? error.name : "unknown";
     console.error(`[calendar] Could not create an event (${diagnostic}).`); return Response.json({ error: "We couldn't create that event. Please try again." }, { status: 500 });
   }
+  });
 }

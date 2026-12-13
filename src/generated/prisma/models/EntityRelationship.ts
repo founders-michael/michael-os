@@ -34,6 +34,9 @@ export type EntityRelationshipMinAggregateOutputType = {
   kind: $Enums.RelationshipKind | null
   taskId: string | null
   goalId: string | null
+  knowledgeEntryId: string | null
+  lifeProjectId: string | null
+  lifeAreaId: string | null
   source: $Enums.DataSource | null
   recordedAt: Date | null
 }
@@ -44,6 +47,9 @@ export type EntityRelationshipMaxAggregateOutputType = {
   kind: $Enums.RelationshipKind | null
   taskId: string | null
   goalId: string | null
+  knowledgeEntryId: string | null
+  lifeProjectId: string | null
+  lifeAreaId: string | null
   source: $Enums.DataSource | null
   recordedAt: Date | null
 }
@@ -54,6 +60,9 @@ export type EntityRelationshipCountAggregateOutputType = {
   kind: number
   taskId: number
   goalId: number
+  knowledgeEntryId: number
+  lifeProjectId: number
+  lifeAreaId: number
   source: number
   recordedAt: number
   _all: number
@@ -66,6 +75,9 @@ export type EntityRelationshipMinAggregateInputType = {
   kind?: true
   taskId?: true
   goalId?: true
+  knowledgeEntryId?: true
+  lifeProjectId?: true
+  lifeAreaId?: true
   source?: true
   recordedAt?: true
 }
@@ -76,6 +88,9 @@ export type EntityRelationshipMaxAggregateInputType = {
   kind?: true
   taskId?: true
   goalId?: true
+  knowledgeEntryId?: true
+  lifeProjectId?: true
+  lifeAreaId?: true
   source?: true
   recordedAt?: true
 }
@@ -86,6 +101,9 @@ export type EntityRelationshipCountAggregateInputType = {
   kind?: true
   taskId?: true
   goalId?: true
+  knowledgeEntryId?: true
+  lifeProjectId?: true
+  lifeAreaId?: true
   source?: true
   recordedAt?: true
   _all?: true
@@ -169,6 +187,9 @@ export type EntityRelationshipGroupByOutputType = {
   kind: $Enums.RelationshipKind
   taskId: string | null
   goalId: string | null
+  knowledgeEntryId: string | null
+  lifeProjectId: string | null
+  lifeAreaId: string | null
   source: $Enums.DataSource
   recordedAt: Date
   _count: EntityRelationshipCountAggregateOutputType | null
@@ -200,11 +221,17 @@ export type EntityRelationshipWhereInput = {
   kind?: Prisma.EnumRelationshipKindFilter<"EntityRelationship"> | $Enums.RelationshipKind
   taskId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   goalId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  knowledgeEntryId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeProjectId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeAreaId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   source?: Prisma.EnumDataSourceFilter<"EntityRelationship"> | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFilter<"EntityRelationship"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   task?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  knowledgeEntry?: Prisma.XOR<Prisma.KnowledgeEntryNullableScalarRelationFilter, Prisma.KnowledgeEntryWhereInput> | null
+  lifeProject?: Prisma.XOR<Prisma.LifeProjectNullableScalarRelationFilter, Prisma.LifeProjectWhereInput> | null
+  lifeArea?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
 }
 
 export type EntityRelationshipOrderByWithRelationInput = {
@@ -213,11 +240,17 @@ export type EntityRelationshipOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeEntryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeProjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeAreaId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   task?: Prisma.TaskOrderByWithRelationInput
   goal?: Prisma.GoalOrderByWithRelationInput
+  knowledgeEntry?: Prisma.KnowledgeEntryOrderByWithRelationInput
+  lifeProject?: Prisma.LifeProjectOrderByWithRelationInput
+  lifeArea?: Prisma.LifeAreaOrderByWithRelationInput
 }
 
 export type EntityRelationshipWhereUniqueInput = Prisma.AtLeast<{
@@ -230,11 +263,17 @@ export type EntityRelationshipWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumRelationshipKindFilter<"EntityRelationship"> | $Enums.RelationshipKind
   taskId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   goalId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  knowledgeEntryId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeProjectId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeAreaId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   source?: Prisma.EnumDataSourceFilter<"EntityRelationship"> | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFilter<"EntityRelationship"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   task?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  knowledgeEntry?: Prisma.XOR<Prisma.KnowledgeEntryNullableScalarRelationFilter, Prisma.KnowledgeEntryWhereInput> | null
+  lifeProject?: Prisma.XOR<Prisma.LifeProjectNullableScalarRelationFilter, Prisma.LifeProjectWhereInput> | null
+  lifeArea?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
 }, "id" | "userId_kind_taskId_goalId_source">
 
 export type EntityRelationshipOrderByWithAggregationInput = {
@@ -243,6 +282,9 @@ export type EntityRelationshipOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  knowledgeEntryId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeProjectId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeAreaId?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
   _count?: Prisma.EntityRelationshipCountOrderByAggregateInput
@@ -259,6 +301,9 @@ export type EntityRelationshipScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumRelationshipKindWithAggregatesFilter<"EntityRelationship"> | $Enums.RelationshipKind
   taskId?: Prisma.StringNullableWithAggregatesFilter<"EntityRelationship"> | string | null
   goalId?: Prisma.StringNullableWithAggregatesFilter<"EntityRelationship"> | string | null
+  knowledgeEntryId?: Prisma.StringNullableWithAggregatesFilter<"EntityRelationship"> | string | null
+  lifeProjectId?: Prisma.StringNullableWithAggregatesFilter<"EntityRelationship"> | string | null
+  lifeAreaId?: Prisma.StringNullableWithAggregatesFilter<"EntityRelationship"> | string | null
   source?: Prisma.EnumDataSourceWithAggregatesFilter<"EntityRelationship"> | $Enums.DataSource
   recordedAt?: Prisma.DateTimeWithAggregatesFilter<"EntityRelationship"> | Date | string
 }
@@ -271,6 +316,9 @@ export type EntityRelationshipCreateInput = {
   user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
   goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
 }
 
 export type EntityRelationshipUncheckedCreateInput = {
@@ -279,6 +327,9 @@ export type EntityRelationshipUncheckedCreateInput = {
   kind: $Enums.RelationshipKind
   taskId?: string | null
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -291,6 +342,9 @@ export type EntityRelationshipUpdateInput = {
   user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
   goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
 }
 
 export type EntityRelationshipUncheckedUpdateInput = {
@@ -299,6 +353,9 @@ export type EntityRelationshipUncheckedUpdateInput = {
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -309,6 +366,9 @@ export type EntityRelationshipCreateManyInput = {
   kind: $Enums.RelationshipKind
   taskId?: string | null
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -326,6 +386,9 @@ export type EntityRelationshipUncheckedUpdateManyInput = {
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -354,6 +417,9 @@ export type EntityRelationshipCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  knowledgeEntryId?: Prisma.SortOrder
+  lifeProjectId?: Prisma.SortOrder
+  lifeAreaId?: Prisma.SortOrder
   source?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
 }
@@ -364,6 +430,9 @@ export type EntityRelationshipMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  knowledgeEntryId?: Prisma.SortOrder
+  lifeProjectId?: Prisma.SortOrder
+  lifeAreaId?: Prisma.SortOrder
   source?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
 }
@@ -374,6 +443,9 @@ export type EntityRelationshipMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  knowledgeEntryId?: Prisma.SortOrder
+  lifeProjectId?: Prisma.SortOrder
+  lifeAreaId?: Prisma.SortOrder
   source?: Prisma.SortOrder
   recordedAt?: Prisma.SortOrder
 }
@@ -512,6 +584,132 @@ export type EntityRelationshipUncheckedUpdateManyWithoutGoalNestedInput = {
   deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
 }
 
+export type EntityRelationshipCreateNestedManyWithoutLifeAreaInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput> | Prisma.EntityRelationshipCreateWithoutLifeAreaInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeAreaInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUncheckedCreateNestedManyWithoutLifeAreaInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput> | Prisma.EntityRelationshipCreateWithoutLifeAreaInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeAreaInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUpdateManyWithoutLifeAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput> | Prisma.EntityRelationshipCreateWithoutLifeAreaInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeAreaInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeAreaInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeAreaInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeAreaInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeAreaInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeAreaInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeAreaInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutLifeAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput> | Prisma.EntityRelationshipCreateWithoutLifeAreaInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeAreaInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeAreaInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeAreaInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeAreaInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeAreaInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeAreaInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeAreaInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeAreaInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
+export type EntityRelationshipCreateNestedManyWithoutLifeProjectInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput> | Prisma.EntityRelationshipCreateWithoutLifeProjectInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeProjectInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUncheckedCreateNestedManyWithoutLifeProjectInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput> | Prisma.EntityRelationshipCreateWithoutLifeProjectInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeProjectInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUpdateManyWithoutLifeProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput> | Prisma.EntityRelationshipCreateWithoutLifeProjectInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeProjectInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeProjectInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeProjectInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeProjectInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeProjectInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeProjectInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeProjectInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutLifeProjectNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput> | Prisma.EntityRelationshipCreateWithoutLifeProjectInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput | Prisma.EntityRelationshipCreateOrConnectWithoutLifeProjectInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeProjectInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutLifeProjectInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyLifeProjectInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeProjectInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutLifeProjectInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeProjectInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutLifeProjectInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
+export type EntityRelationshipCreateNestedManyWithoutKnowledgeEntryInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput> | Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput | Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyKnowledgeEntryInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUncheckedCreateNestedManyWithoutKnowledgeEntryInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput> | Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput | Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyKnowledgeEntryInputEnvelope
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+}
+
+export type EntityRelationshipUpdateManyWithoutKnowledgeEntryNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput> | Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput | Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutKnowledgeEntryInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyKnowledgeEntryInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutKnowledgeEntryInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutKnowledgeEntryInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutKnowledgeEntryNestedInput = {
+  create?: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput> | Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput[] | Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput[]
+  connectOrCreate?: Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput | Prisma.EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput[]
+  upsert?: Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpsertWithWhereUniqueWithoutKnowledgeEntryInput[]
+  createMany?: Prisma.EntityRelationshipCreateManyKnowledgeEntryInputEnvelope
+  set?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  disconnect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  delete?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  connect?: Prisma.EntityRelationshipWhereUniqueInput | Prisma.EntityRelationshipWhereUniqueInput[]
+  update?: Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpdateWithWhereUniqueWithoutKnowledgeEntryInput[]
+  updateMany?: Prisma.EntityRelationshipUpdateManyWithWhereWithoutKnowledgeEntryInput | Prisma.EntityRelationshipUpdateManyWithWhereWithoutKnowledgeEntryInput[]
+  deleteMany?: Prisma.EntityRelationshipScalarWhereInput | Prisma.EntityRelationshipScalarWhereInput[]
+}
+
 export type EntityRelationshipCreateWithoutUserInput = {
   id?: string
   kind: $Enums.RelationshipKind
@@ -519,6 +717,9 @@ export type EntityRelationshipCreateWithoutUserInput = {
   recordedAt?: Date | string
   task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
   goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
 }
 
 export type EntityRelationshipUncheckedCreateWithoutUserInput = {
@@ -526,6 +727,9 @@ export type EntityRelationshipUncheckedCreateWithoutUserInput = {
   kind: $Enums.RelationshipKind
   taskId?: string | null
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -565,6 +769,9 @@ export type EntityRelationshipScalarWhereInput = {
   kind?: Prisma.EnumRelationshipKindFilter<"EntityRelationship"> | $Enums.RelationshipKind
   taskId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   goalId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  knowledgeEntryId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeProjectId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
+  lifeAreaId?: Prisma.StringNullableFilter<"EntityRelationship"> | string | null
   source?: Prisma.EnumDataSourceFilter<"EntityRelationship"> | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFilter<"EntityRelationship"> | Date | string
 }
@@ -576,12 +783,18 @@ export type EntityRelationshipCreateWithoutTaskInput = {
   recordedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
   goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
 }
 
 export type EntityRelationshipUncheckedCreateWithoutTaskInput = {
   id?: string
   kind: $Enums.RelationshipKind
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -619,12 +832,18 @@ export type EntityRelationshipCreateWithoutGoalInput = {
   recordedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
   task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
 }
 
 export type EntityRelationshipUncheckedCreateWithoutGoalInput = {
   id?: string
   kind: $Enums.RelationshipKind
   taskId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -655,11 +874,161 @@ export type EntityRelationshipUpdateManyWithWhereWithoutGoalInput = {
   data: Prisma.XOR<Prisma.EntityRelationshipUpdateManyMutationInput, Prisma.EntityRelationshipUncheckedUpdateManyWithoutGoalInput>
 }
 
+export type EntityRelationshipCreateWithoutLifeAreaInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
+  task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
+  goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+}
+
+export type EntityRelationshipUncheckedCreateWithoutLifeAreaInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipCreateOrConnectWithoutLifeAreaInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput>
+}
+
+export type EntityRelationshipCreateManyLifeAreaInputEnvelope = {
+  data: Prisma.EntityRelationshipCreateManyLifeAreaInput | Prisma.EntityRelationshipCreateManyLifeAreaInput[]
+  skipDuplicates?: boolean
+}
+
+export type EntityRelationshipUpsertWithWhereUniqueWithoutLifeAreaInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  update: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedUpdateWithoutLifeAreaInput>
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeAreaInput>
+}
+
+export type EntityRelationshipUpdateWithWhereUniqueWithoutLifeAreaInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutLifeAreaInput, Prisma.EntityRelationshipUncheckedUpdateWithoutLifeAreaInput>
+}
+
+export type EntityRelationshipUpdateManyWithWhereWithoutLifeAreaInput = {
+  where: Prisma.EntityRelationshipScalarWhereInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateManyMutationInput, Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeAreaInput>
+}
+
+export type EntityRelationshipCreateWithoutLifeProjectInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
+  task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
+  goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  knowledgeEntry?: Prisma.KnowledgeEntryCreateNestedOneWithoutLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
+}
+
+export type EntityRelationshipUncheckedCreateWithoutLifeProjectInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeAreaId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipCreateOrConnectWithoutLifeProjectInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput>
+}
+
+export type EntityRelationshipCreateManyLifeProjectInputEnvelope = {
+  data: Prisma.EntityRelationshipCreateManyLifeProjectInput | Prisma.EntityRelationshipCreateManyLifeProjectInput[]
+  skipDuplicates?: boolean
+}
+
+export type EntityRelationshipUpsertWithWhereUniqueWithoutLifeProjectInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  update: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedUpdateWithoutLifeProjectInput>
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedCreateWithoutLifeProjectInput>
+}
+
+export type EntityRelationshipUpdateWithWhereUniqueWithoutLifeProjectInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutLifeProjectInput, Prisma.EntityRelationshipUncheckedUpdateWithoutLifeProjectInput>
+}
+
+export type EntityRelationshipUpdateManyWithWhereWithoutLifeProjectInput = {
+  where: Prisma.EntityRelationshipScalarWhereInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateManyMutationInput, Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeProjectInput>
+}
+
+export type EntityRelationshipCreateWithoutKnowledgeEntryInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutRelationshipsInput
+  task?: Prisma.TaskCreateNestedOneWithoutGoalLinksInput
+  goal?: Prisma.GoalCreateNestedOneWithoutTaskLinksInput
+  lifeProject?: Prisma.LifeProjectCreateNestedOneWithoutKnowledgeLinksInput
+  lifeArea?: Prisma.LifeAreaCreateNestedOneWithoutKnowledgeLinksInput
+}
+
+export type EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipCreateOrConnectWithoutKnowledgeEntryInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput>
+}
+
+export type EntityRelationshipCreateManyKnowledgeEntryInputEnvelope = {
+  data: Prisma.EntityRelationshipCreateManyKnowledgeEntryInput | Prisma.EntityRelationshipCreateManyKnowledgeEntryInput[]
+  skipDuplicates?: boolean
+}
+
+export type EntityRelationshipUpsertWithWhereUniqueWithoutKnowledgeEntryInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  update: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedUpdateWithoutKnowledgeEntryInput>
+  create: Prisma.XOR<Prisma.EntityRelationshipCreateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedCreateWithoutKnowledgeEntryInput>
+}
+
+export type EntityRelationshipUpdateWithWhereUniqueWithoutKnowledgeEntryInput = {
+  where: Prisma.EntityRelationshipWhereUniqueInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateWithoutKnowledgeEntryInput, Prisma.EntityRelationshipUncheckedUpdateWithoutKnowledgeEntryInput>
+}
+
+export type EntityRelationshipUpdateManyWithWhereWithoutKnowledgeEntryInput = {
+  where: Prisma.EntityRelationshipScalarWhereInput
+  data: Prisma.XOR<Prisma.EntityRelationshipUpdateManyMutationInput, Prisma.EntityRelationshipUncheckedUpdateManyWithoutKnowledgeEntryInput>
+}
+
 export type EntityRelationshipCreateManyUserInput = {
   id?: string
   kind: $Enums.RelationshipKind
   taskId?: string | null
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -671,6 +1040,9 @@ export type EntityRelationshipUpdateWithoutUserInput = {
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
   goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
 }
 
 export type EntityRelationshipUncheckedUpdateWithoutUserInput = {
@@ -678,6 +1050,9 @@ export type EntityRelationshipUncheckedUpdateWithoutUserInput = {
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -687,6 +1062,9 @@ export type EntityRelationshipUncheckedUpdateManyWithoutUserInput = {
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -695,6 +1073,9 @@ export type EntityRelationshipCreateManyTaskInput = {
   id?: string
   kind: $Enums.RelationshipKind
   goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -706,12 +1087,18 @@ export type EntityRelationshipUpdateWithoutTaskInput = {
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
   goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
 }
 
 export type EntityRelationshipUncheckedUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -720,6 +1107,9 @@ export type EntityRelationshipUncheckedUpdateManyWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -728,6 +1118,9 @@ export type EntityRelationshipCreateManyGoalInput = {
   id?: string
   kind: $Enums.RelationshipKind
   taskId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
   source: $Enums.DataSource
   recordedAt?: Date | string
 }
@@ -739,12 +1132,18 @@ export type EntityRelationshipUpdateWithoutGoalInput = {
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
   task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
 }
 
 export type EntityRelationshipUncheckedUpdateWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -753,6 +1152,144 @@ export type EntityRelationshipUncheckedUpdateManyWithoutGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipCreateManyLifeAreaInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeProjectId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipUpdateWithoutLifeAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
+  task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+}
+
+export type EntityRelationshipUncheckedUpdateWithoutLifeAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutLifeAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipCreateManyLifeProjectInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  knowledgeEntryId?: string | null
+  lifeAreaId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipUpdateWithoutLifeProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
+  task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  knowledgeEntry?: Prisma.KnowledgeEntryUpdateOneWithoutLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
+}
+
+export type EntityRelationshipUncheckedUpdateWithoutLifeProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutLifeProjectInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knowledgeEntryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipCreateManyKnowledgeEntryInput = {
+  id?: string
+  kind: $Enums.RelationshipKind
+  taskId?: string | null
+  goalId?: string | null
+  lifeProjectId?: string | null
+  lifeAreaId?: string | null
+  source: $Enums.DataSource
+  recordedAt?: Date | string
+}
+
+export type EntityRelationshipUpdateWithoutKnowledgeEntryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutRelationshipsNestedInput
+  task?: Prisma.TaskUpdateOneWithoutGoalLinksNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutTaskLinksNestedInput
+  lifeProject?: Prisma.LifeProjectUpdateOneWithoutKnowledgeLinksNestedInput
+  lifeArea?: Prisma.LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput
+}
+
+export type EntityRelationshipUncheckedUpdateWithoutKnowledgeEntryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EntityRelationshipUncheckedUpdateManyWithoutKnowledgeEntryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumRelationshipKindFieldUpdateOperationsInput | $Enums.RelationshipKind
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeProjectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lifeAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
   recordedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -765,11 +1302,17 @@ export type EntityRelationshipSelect<ExtArgs extends runtime.Types.Extensions.In
   kind?: boolean
   taskId?: boolean
   goalId?: boolean
+  knowledgeEntryId?: boolean
+  lifeProjectId?: boolean
+  lifeAreaId?: boolean
   source?: boolean
   recordedAt?: boolean
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }, ExtArgs["result"]["entityRelationship"]>
 
 export type EntityRelationshipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -778,11 +1321,17 @@ export type EntityRelationshipSelectCreateManyAndReturn<ExtArgs extends runtime.
   kind?: boolean
   taskId?: boolean
   goalId?: boolean
+  knowledgeEntryId?: boolean
+  lifeProjectId?: boolean
+  lifeAreaId?: boolean
   source?: boolean
   recordedAt?: boolean
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }, ExtArgs["result"]["entityRelationship"]>
 
 export type EntityRelationshipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -791,11 +1340,17 @@ export type EntityRelationshipSelectUpdateManyAndReturn<ExtArgs extends runtime.
   kind?: boolean
   taskId?: boolean
   goalId?: boolean
+  knowledgeEntryId?: boolean
+  lifeProjectId?: boolean
+  lifeAreaId?: boolean
   source?: boolean
   recordedAt?: boolean
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }, ExtArgs["result"]["entityRelationship"]>
 
 export type EntityRelationshipSelectScalar = {
@@ -804,25 +1359,37 @@ export type EntityRelationshipSelectScalar = {
   kind?: boolean
   taskId?: boolean
   goalId?: boolean
+  knowledgeEntryId?: boolean
+  lifeProjectId?: boolean
+  lifeAreaId?: boolean
   source?: boolean
   recordedAt?: boolean
 }
 
-export type EntityRelationshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "kind" | "taskId" | "goalId" | "source" | "recordedAt", ExtArgs["result"]["entityRelationship"]>
+export type EntityRelationshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "kind" | "taskId" | "goalId" | "knowledgeEntryId" | "lifeProjectId" | "lifeAreaId" | "source" | "recordedAt", ExtArgs["result"]["entityRelationship"]>
 export type EntityRelationshipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }
 export type EntityRelationshipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }
 export type EntityRelationshipIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.EntityRelationship$userArgs<ExtArgs>
   task?: boolean | Prisma.EntityRelationship$taskArgs<ExtArgs>
   goal?: boolean | Prisma.EntityRelationship$goalArgs<ExtArgs>
+  knowledgeEntry?: boolean | Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>
+  lifeProject?: boolean | Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>
+  lifeArea?: boolean | Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>
 }
 
 export type $EntityRelationshipPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -831,6 +1398,9 @@ export type $EntityRelationshipPayload<ExtArgs extends runtime.Types.Extensions.
     user: Prisma.$UserPayload<ExtArgs> | null
     task: Prisma.$TaskPayload<ExtArgs> | null
     goal: Prisma.$GoalPayload<ExtArgs> | null
+    knowledgeEntry: Prisma.$KnowledgeEntryPayload<ExtArgs> | null
+    lifeProject: Prisma.$LifeProjectPayload<ExtArgs> | null
+    lifeArea: Prisma.$LifeAreaPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -838,6 +1408,9 @@ export type $EntityRelationshipPayload<ExtArgs extends runtime.Types.Extensions.
     kind: $Enums.RelationshipKind
     taskId: string | null
     goalId: string | null
+    knowledgeEntryId: string | null
+    lifeProjectId: string | null
+    lifeAreaId: string | null
     /**
      * USER_INPUT for every row today: Michael does not propose links yet.
      */
@@ -1240,6 +1813,9 @@ export interface Prisma__EntityRelationshipClient<T, Null = never, ExtArgs exten
   user<T extends Prisma.EntityRelationship$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   task<T extends Prisma.EntityRelationship$taskArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$taskArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   goal<T extends Prisma.EntityRelationship$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  knowledgeEntry<T extends Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$knowledgeEntryArgs<ExtArgs>>): Prisma.Prisma__KnowledgeEntryClient<runtime.Types.Result.GetResult<Prisma.$KnowledgeEntryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  lifeProject<T extends Prisma.EntityRelationship$lifeProjectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$lifeProjectArgs<ExtArgs>>): Prisma.Prisma__LifeProjectClient<runtime.Types.Result.GetResult<Prisma.$LifeProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  lifeArea<T extends Prisma.EntityRelationship$lifeAreaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EntityRelationship$lifeAreaArgs<ExtArgs>>): Prisma.Prisma__LifeAreaClient<runtime.Types.Result.GetResult<Prisma.$LifeAreaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1274,6 +1850,9 @@ export interface EntityRelationshipFieldRefs {
   readonly kind: Prisma.FieldRef<"EntityRelationship", 'RelationshipKind'>
   readonly taskId: Prisma.FieldRef<"EntityRelationship", 'String'>
   readonly goalId: Prisma.FieldRef<"EntityRelationship", 'String'>
+  readonly knowledgeEntryId: Prisma.FieldRef<"EntityRelationship", 'String'>
+  readonly lifeProjectId: Prisma.FieldRef<"EntityRelationship", 'String'>
+  readonly lifeAreaId: Prisma.FieldRef<"EntityRelationship", 'String'>
   readonly source: Prisma.FieldRef<"EntityRelationship", 'DataSource'>
   readonly recordedAt: Prisma.FieldRef<"EntityRelationship", 'DateTime'>
 }
@@ -1731,6 +2310,63 @@ export type EntityRelationship$goalArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.GoalInclude<ExtArgs> | null
   where?: Prisma.GoalWhereInput
+}
+
+/**
+ * EntityRelationship.knowledgeEntry
+ */
+export type EntityRelationship$knowledgeEntryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KnowledgeEntry
+   */
+  select?: Prisma.KnowledgeEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KnowledgeEntry
+   */
+  omit?: Prisma.KnowledgeEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KnowledgeEntryInclude<ExtArgs> | null
+  where?: Prisma.KnowledgeEntryWhereInput
+}
+
+/**
+ * EntityRelationship.lifeProject
+ */
+export type EntityRelationship$lifeProjectArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeProject
+   */
+  select?: Prisma.LifeProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeProject
+   */
+  omit?: Prisma.LifeProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeProjectInclude<ExtArgs> | null
+  where?: Prisma.LifeProjectWhereInput
+}
+
+/**
+ * EntityRelationship.lifeArea
+ */
+export type EntityRelationship$lifeAreaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeArea
+   */
+  select?: Prisma.LifeAreaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeArea
+   */
+  omit?: Prisma.LifeAreaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeAreaInclude<ExtArgs> | null
+  where?: Prisma.LifeAreaWhereInput
 }
 
 /**

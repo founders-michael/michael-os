@@ -15,6 +15,9 @@ export const LIFESTYLE_DRAFT_SUBJECTS = feedback.clientOutcomes.lifestyleSubject
 export const WORK_DRAFT_SUBJECTS = feedback.clientOutcomes.workSubjects;
 export const PROPOSAL_LOOKBACK_DAYS = feedback.proposals.lookbackDays;
 export const PROPOSAL_SUPPRESS_DAYS = feedback.proposals.suppressDays;
+/** PR 3 (E8): a proposal dismissed this many times within windowDays stays silent for suppressDays. */
+export const REPEATED_DISMISSALS = feedback.proposals.repeatedDismissals;
+export const PROPOSAL_FRESHNESS_DAYS = feedback.proposals.freshnessDays;
 
 export type DayPart = "morning" | "evening";
 export type AvailabilityChange = { field: "startTime" | "endTime"; value: string };
@@ -22,6 +25,56 @@ export type AvailabilityWindowInput = { id?: string; weekday: number; startTime:
 
 export function proposalKey(dayPart: DayPart) {
   return `avoid_day_part:${dayPart}`;
+}
+
+/**
+ * The keys a decision is stored under (OutcomeEvent.subject). A habit's key carries the habit's own id — the
+ * engine only ever sees a request-local ref — so a decision about one habit never silences another's.
+ */
+export const FOCUS_LENGTH_KEY = "focus_length";
+export const habitWeekdayKey = (habitId: string, weekday: number) => `habit_weekday:${habitId}:${weekday}`;
+export const PROPOSAL_KEY_PATTERN = /^(avoid_day_part:(morning|evening)|focus_length|habit_weekday:[a-z0-9]{1,40}:[1-7])$/;
+
+export type ParsedProposalKey =
+  | { kind: "AVOID_DAY_PART"; dayPart: DayPart }
+  | { kind: "FOCUS_LENGTH" }
+  | { kind: "HABIT_WEEKDAY"; habitId: string; weekday: number };
+
+export function parseProposalKey(key: string): ParsedProposalKey | null {
+  if (!PROPOSAL_KEY_PATTERN.test(key)) return null;
+  if (key === FOCUS_LENGTH_KEY) return { kind: "FOCUS_LENGTH" };
+  const [prefix, a, b] = key.split(":");
+  if (prefix === "avoid_day_part") return { kind: "AVOID_DAY_PART", dayPart: a as DayPart };
+  return { kind: "HABIT_WEEKDAY", habitId: a, weekday: Number(b) };
+}
+
+/**
+ * Which proposal keys are silenced now: any decided within suppressDays, and any dismissed
+ * repeatedDismissals.count times within its window for repeatedDismissals.suppressDays.
+ */
+export function suppressedKeys(decisions: Array<{ subject: string; kind: "PROPOSAL_ACCEPTED" | "PROPOSAL_DISMISSED"; count: number; latest: Date }>, now: Date) {
+  const day = 86_400_000;
+  const latest = new Map<string, Date>();
+  const dismissals = new Map<string, number>();
+  for (const row of decisions) {
+    const current = latest.get(row.subject);
+    if (!current || row.latest > current) latest.set(row.subject, row.latest);
+    if (row.kind === "PROPOSAL_DISMISSED") dismissals.set(row.subject, (dismissals.get(row.subject) ?? 0) + row.count);
+  }
+  return [...latest.entries()].filter(([subject, at]) => {
+    const age = now.getTime() - at.getTime();
+    if (age < PROPOSAL_SUPPRESS_DAYS * day) return true;
+    return (dismissals.get(subject) ?? 0) >= REPEATED_DISMISSALS.count && age < REPEATED_DISMISSALS.suppressDays * day;
+  }).map(([subject]) => subject);
+}
+
+export const WEEKDAY_LONG = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** "Mondays, Wednesdays and Fridays", for a habit's days after a change. */
+export function describeWeekdays(weekdays: number[]) {
+  if (weekdays.length === 7) return "every day";
+  const names = [...weekdays].sort((a, b) => a - b).map((day) => `${WEEKDAY_LONG[day]}s`);
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
 /**

@@ -2,6 +2,7 @@ import { createMemory, listMemories, memoryErrorResponse } from "@/lib/memory-se
 import { invalidMemoryRequest, personalMemoryOwner, readJson } from "@/lib/memory-http";
 import { memoryInputSchema, memoryListQuerySchema } from "@/lib/memory-validation";
 import { privateJson } from "@/lib/private-api-response";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const instant = false;
 
@@ -26,11 +27,14 @@ export async function POST(request: Request) {
   if (!body.ok) return invalidMemoryRequest();
   const parsed = memoryInputSchema.safeParse(body.body);
   if (!parsed.success) return invalidMemoryRequest(parsed.error.flatten().fieldErrors);
-  try {
-    return privateJson({ memory: await createMemory(resolved.owner, parsed.data) }, { status: 201 });
-  } catch (error) {
-    return memoryErrorResponse(error) ?? failed("save");
-  }
+  const actorId = resolved.owner.kind === "user" ? resolved.owner.userId : resolved.owner.actorUserId;
+  return withIdempotency(request, actorId, "POST /api/memories", body.body, async () => {
+    try {
+      return privateJson({ memory: await createMemory(resolved.owner, parsed.data) }, { status: 201 });
+    } catch (error) {
+      return memoryErrorResponse(error) ?? failed("save");
+    }
+  });
 }
 
 function failed(action: "load" | "save") {

@@ -9,24 +9,26 @@ saved records and is never stored here: memories stay in MemoryItem, read throug
 from __future__ import annotations
 
 import copy
-from typing import Any, Literal, Sequence
+from typing import Annotated, Any, Literal, Sequence
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 
 from app.orchestration.text import js_json, utf16_length
 
 STRICT = ConfigDict(extra="forbid")
 DATE = r"^\d{4}-\d{2}-\d{2}$"
 Weekday = Literal["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
-SectionName = Literal["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent"]
-SECTIONS: tuple[str, ...] = ("about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent")
+SectionName = Literal["about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent", "knowledge"]
+SECTIONS: tuple[str, ...] = ("about", "priorities", "routine", "availability", "goals", "tasks", "habits", "calendar", "recent", "knowledge")
 
 # Which sections each kind of question reads, most important first (the budget keeps the first).
 INTENT_SECTIONS: dict[str, tuple[str, ...]] = {
     "plan": ("routine", "availability", "calendar", "tasks", "habits", "priorities", "goals", "about"),
     "review": ("recent", "goals", "habits", "tasks", "priorities"),
-    "advice": ("about", "priorities", "goals", "routine", "habits", "tasks"),
-    "goals": ("goals", "tasks", "priorities"),
+    "advice": ("about", "priorities", "goals", "routine", "habits", "tasks", "knowledge"),
+    "goals": ("goals", "tasks", "priorities", "knowledge"),
+    # "What did I decide about the move?", "Find my notes on sleep": the Knowledge Hub first (PR 3, Feature C).
+    "notes": ("knowledge", "about", "goals"),
     "about": ("about", "priorities", "routine"),
     # A planning request the planner answers: its proposal already covers tasks, calendar, availability and
     # habits, so the context adds only who the user is and their anchors (and keeps a local model's prompt short).
@@ -36,7 +38,7 @@ INTENT_SECTIONS: dict[str, tuple[str, ...]] = {
 # whole items and sections, never cut mid-way.
 CONTEXT_BUDGET_CHARS = 7_500
 # The list in each section that can be shortened; its section's count (open, active, more) still says how many exist.
-LIST_FIELDS = {"priorities": "items", "availability": "windows", "goals": "items", "tasks": "items", "habits": "items", "calendar": "items"}
+LIST_FIELDS = {"priorities": "items", "availability": "windows", "goals": "items", "tasks": "items", "habits": "items", "calendar": "items", "knowledge": "items"}
 
 
 class AsOf(BaseModel):
@@ -179,11 +181,31 @@ class Recent(BaseModel):
     actualTimeTracked: Literal[False]
 
 
+class KnowledgeItem(BaseModel):
+    model_config = STRICT
+    title: str = Field(min_length=1, max_length=160)
+    type: Literal["note", "idea", "decision", "research", "meeting", "reference", "lesson", "reflection"]
+    tags: list[Annotated[str, StringConstraints(min_length=1, max_length=32)]] = Field(max_length=10)
+    excerpt: str = Field(max_length=400)
+    updatedOn: str = Field(pattern=DATE)
+    aboutThisQuestion: bool
+
+
+class Knowledge(BaseModel):
+    """A few of the user's own Knowledge Hub entries chosen for one question, never the whole hub (PR 3, Feature C)."""
+    model_config = STRICT
+    source: Literal["knowledgeHub"]
+    kind: Literal["stated"]
+    considered: int = Field(ge=0, le=200)
+    matchedQuestion: bool
+    items: list[KnowledgeItem] = Field(max_length=5)
+
+
 class PersonalContext(BaseModel):
     model_config = STRICT
     schemaVersion: Literal[1]
     asOf: AsOf
-    sections: list[SectionName] = Field(max_length=9)
+    sections: list[SectionName] = Field(max_length=10)
     about: About | None = None
     priorities: Priorities | None = None
     routine: Routine | None = None
@@ -193,6 +215,7 @@ class PersonalContext(BaseModel):
     habits: Habits | None = None
     calendar: Calendar | None = None
     recent: Recent | None = None
+    knowledge: Knowledge | None = None
 
 
 def parse_context(result: Any) -> dict[str, Any] | None:

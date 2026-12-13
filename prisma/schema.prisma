@@ -58,6 +58,10 @@ model User {
   monthlyAllocations     MonthlyAllocation[]
   weeklyAllocations      WeeklyAllocation[]
   captures               CaptureItem[]
+  knowledgeEntries       KnowledgeEntry[]
+  focusSessions          FocusSession[]
+  idempotencyRecords     IdempotencyRecord[]
+  toolAuditEvents        AiToolAuditEvent[]
   @@unique([email])
   @@map("user")
 }
@@ -181,6 +185,7 @@ model Organization {
   memories        MemoryItem[]
   outcomes        OutcomeEvent[]
   @@index([createdAt])
+  toolAuditEvents AiToolAuditEvent[]
 }
 
 model OrganizationMembership {
@@ -637,6 +642,18 @@ enum NotificationKind {
   TASK_REMINDER
   HABIT_DIGEST
   GOAL_DIGEST
+  /// PR 3, Feature E: the daily or weekly accountability check-in is ready.
+  CHECK_IN
+  /// PR 3, Feature H: a deterministic proactive trigger fired (proactive-model.ts).
+  PROACTIVE_ALERT
+}
+
+/// When the accountability check-in goes out (PR 3, Feature E). Off until the user turns it on.
+enum CheckInMode {
+  OFF
+  DAILY
+  WEEKLY
+  BOTH
 }
 
 enum HabitDigestMode {
@@ -698,6 +715,7 @@ model Task {
 
   classifications EntityClassification[]
   goalLinks       EntityRelationship[] @relation("EntityRelationshipTask")
+  focusSessions   FocusSession[]
   notifications   Notification[]
   capture         CaptureItem?         @relation("CaptureTask")
   @@unique([id, userId])
@@ -749,6 +767,9 @@ model Notification {
   body      String?          @db.VarChar(500)
   /// An in-app path (CHECK: starts with "/"), never an external URL.
   link      String?          @db.VarChar(300)
+  /// Proactive alerts and check-ins only: one notification per key per user (partial unique index), so a rerun
+  /// of the job, or two overlapping runs, never sends the same one twice. Null for every other kind.
+  dedupeKey String?          @db.VarChar(120)
   readAt    DateTime?        @db.Timestamptz(3)
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -757,6 +778,7 @@ model Notification {
   /// The bell lists a user's newest first and counts the unread.
   @@index([userId, createdAt])
   @@index([userId, readAt])
+  @@unique([userId, dedupeKey], where: raw("\"dedupeKey\" IS NOT NULL"), map: "Notification_userId_dedupeKey_key")
 }
 
 /// When a user's habit nudges and goal check-ins go out (src/lib/digest-schedule.ts), on their profile's clock.
@@ -773,12 +795,30 @@ model DigestSchedule {
   goalsTime         String              @default("09:00") @db.VarChar(5)
   nextHabitsAt      DateTime?           @db.Timestamptz(3)
   nextGoalsAt       DateTime?           @db.Timestamptz(3)
+  /// PR 3, Feature E: the accountability check-in. Off by default; the user chooses daily, weekly or both.
+  checkInMode       CheckInMode         @default(OFF)
+  checkInDailyTime  String              @default("20:30") @db.VarChar(5)
+  /// ISO weekday of the weekly check-in, 1 = Monday … 7 = Sunday.
+  checkInWeekday    Int                 @default(7) @db.SmallInt
+  checkInWeeklyTime String              @default("18:00") @db.VarChar(5)
+  /// Check-ins are paused through this local date, inclusive; null when not paused.
+  checkInsPausedUntil DateTime?         @db.Date
+  nextCheckInAt     DateTime?           @db.Timestamptz(3)
+  /// PR 3, Feature H: proactive alerts, evaluated once a day at alertsTime on the user's clock, never in their
+  /// sleep hours (profile bedtime → wake-up). On by default; the user can turn them off or mute single triggers.
+  alertsEnabled     Boolean             @default(true)
+  alertsTime        String              @default("18:00") @db.VarChar(5)
+  /// Trigger keys the user muted (proactive-model.ts PROACTIVE_TRIGGERS).
+  alertsMuted       String[]            @default([])
+  nextAlertsAt      DateTime?           @db.Timestamptz(3)
   updatedAt         DateTime            @updatedAt
   user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   /// The reminder job's reads: due sends by time, across users (a system job, not a tenant query).
   @@index([nextHabitsAt], where: raw("\"nextHabitsAt\" IS NOT NULL"), map: "DigestSchedule_due_habits_idx")
   @@index([nextGoalsAt], where: raw("\"nextGoalsAt\" IS NOT NULL"), map: "DigestSchedule_due_goals_idx")
+  @@index([nextCheckInAt], where: raw("\"nextCheckInAt\" IS NOT NULL"), map: "DigestSchedule_due_checkins_idx")
+  @@index([nextAlertsAt], where: raw("\"nextAlertsAt\" IS NOT NULL"), map: "DigestSchedule_due_alerts_idx")
 }
 
 /// Which reminders reach a user, per channel and category (src/lib/notification-preferences.ts). No row means
@@ -791,6 +831,9 @@ model NotificationPreference {
   emailTasks  Boolean  @default(true)
   emailGoals  Boolean  @default(true)
   emailHabits Boolean  @default(true)
+  /// PR 3: check-ins and proactive alerts arrive in the app only (no email for these categories yet).
+  inAppCheckIns Boolean @default(true)
+  inAppAlerts   Boolean @default(true)
   updatedAt   DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -1055,6 +1098,11 @@ enum RelationshipKind {
   /// A personal task contributes to one of the same user's goals (taskId → goalId). Drives goal alignment
   /// in task prioritization.
   TASK_SUPPORTS_GOAL
+  /// A Knowledge Hub entry is about one of the same user's goals, projects, tasks or life areas (PR 3, Feature C).
+  KNOWLEDGE_ABOUT_GOAL
+  KNOWLEDGE_ABOUT_PROJECT
+  KNOWLEDGE_ABOUT_TASK
+  KNOWLEDGE_ABOUT_AREA
 }
 
 /// One typed link between two existing records, never a copy of either (§10.4). Same pattern as
@@ -1068,16 +1116,25 @@ model EntityRelationship {
   kind       RelationshipKind
   taskId     String?
   goalId     String?
+  knowledgeEntryId String?
+  lifeProjectId    String?
+  lifeAreaId       String?
   /// USER_INPUT for every row today: Michael does not propose links yet.
   source     DataSource
   recordedAt DateTime         @default(now()) @db.Timestamptz(3)
   user       User?            @relation("EntityRelationshipOwner", fields: [userId], references: [id], onDelete: Cascade)
   task       Task?            @relation("EntityRelationshipTask", fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
   goal       Goal?            @relation("EntityRelationshipGoal", fields: [goalId, userId], references: [id, userId], onDelete: Cascade)
+  knowledgeEntry KnowledgeEntry? @relation("EntityRelationshipKnowledge", fields: [knowledgeEntryId, userId], references: [id, userId], onDelete: Cascade)
+  lifeProject    LifeProject?    @relation("EntityRelationshipLifeProject", fields: [lifeProjectId, userId], references: [id, userId], onDelete: Cascade)
+  lifeArea       LifeArea?       @relation("EntityRelationshipLifeArea", fields: [lifeAreaId, userId], references: [id, userId], onDelete: Cascade)
 
   /// Serves the task-side read ([userId, kind, taskId IN …]) as well as uniqueness.
   @@unique([userId, kind, taskId, goalId, source])
   @@index([userId, goalId])
+  @@index([userId, knowledgeEntryId])
+  @@index([userId, lifeProjectId])
+  @@index([userId, lifeAreaId])
 }
 
 model EntityClassification {
@@ -1271,6 +1328,7 @@ model LifeArea {
   user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   goals      Goal[]
   projects   LifeProject[]
+  knowledgeLinks EntityRelationship[] @relation("EntityRelationshipLifeArea")
 
   @@unique([id, userId])
   @@unique([userId, name])
@@ -1313,6 +1371,7 @@ model LifeProject {
   monthlyAllocations MonthlyAllocation[]
   weeklyAllocations  WeeklyAllocation[]
   capture          CaptureItem?       @relation("CaptureProject")
+  knowledgeLinks   EntityRelationship[] @relation("EntityRelationshipLifeProject")
 
   @@unique([id, userId])
   @@index([userId, status, targetDate])
@@ -1602,4 +1661,151 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+/// Personal Knowledge Hub (PR 3, Feature C).
+enum KnowledgeKind {
+  NOTE
+  IDEA
+  DECISION
+  RESEARCH
+  MEETING
+  REFERENCE
+  LESSON
+  REFLECTION
+}
+
+/// One entry the user wrote in their Knowledge Hub (PR 3, Feature C): user-owned information, never a memory and
+/// never written by a model. Links to goals, projects, tasks and life areas are EntityRelationship rows
+/// (KNOWLEDGE_ABOUT_*), so a deleted goal removes the link and leaves the note. Michael reads at most a few entries
+/// for one question (knowledge-service.ts), ranked by the memory selector; SENSITIVE ("Private") never reaches a
+/// model, PERSONAL only a paid-tier or local provider, as for memories.
+model KnowledgeEntry {
+  id          String          @id @default(cuid())
+  userId      String
+  kind        KnowledgeKind   @default(NOTE)
+  title       String          @db.VarChar(160)
+  /// At most 20,000 characters (CHECK).
+  body        String          @db.Text
+  /// Lower-case tags, at most 10 (CHECK), each at most 32 characters (validated).
+  tags        String[]        @default([])
+  /// Where the information came from, as the user wrote it ("Book: Deep Work", a URL).
+  sourceLabel String?         @db.VarChar(160)
+  /// http(s) only (CHECK).
+  sourceUrl   String?         @db.VarChar(500)
+  sensitivity DataSensitivity @default(STANDARD)
+  /// USER_INPUT for every entry: a person wrote it.
+  source      DataSource      @default(USER_INPUT)
+  pinned      Boolean         @default(false)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  links       EntityRelationship[] @relation("EntityRelationshipKnowledge")
+
+  @@unique([id, userId])
+  @@index([userId, updatedAt])
+  @@index([userId, kind, updatedAt])
+  @@index([userId, pinned, updatedAt])
+}
+
+/// Focus Mode (PR 3, Feature D).
+enum FocusSessionStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ABANDONED
+  /// Left open past its limit (focus-model.ts): when it actually stopped is unknown, so no time is recorded.
+  INTERRUPTED
+}
+
+enum FocusOutcome {
+  TASK_DONE
+  PROGRESS
+  NO_PROGRESS
+}
+
+/// One focus session (PR 3, Feature D). At most one open (ACTIVE or PAUSED) session per user (partial unique
+/// index). `focusedSeconds` is measured by the server clock from start to finish less pauses: time in the
+/// session, never the task's effort, and null when the session was interrupted. Finishing never completes the
+/// task: the user confirms that separately, through the task's own endpoint.
+model FocusSession {
+  id             String             @id @default(cuid())
+  userId         String
+  taskId         String?
+  /// 5–240 minutes (CHECK).
+  plannedMinutes Int
+  /// 0–60 minutes (CHECK).
+  breakMinutes   Int                @default(0)
+  status         FocusSessionStatus @default(ACTIVE)
+  startedAt      DateTime           @default(now()) @db.Timestamptz(3)
+  /// When the current pause began; set exactly while PAUSED (CHECK).
+  pausedAt       DateTime?          @db.Timestamptz(3)
+  pausedSeconds  Int                @default(0)
+  /// Set exactly when the session is over (CHECK).
+  endedAt        DateTime?          @db.Timestamptz(3)
+  focusedSeconds Int?
+  /// Only on a COMPLETED session (CHECK): what the user said they got done.
+  outcome        FocusOutcome?
+  /// 0–99 (CHECK): distractions the user chose to record.
+  distractions   Int                @default(0)
+  note           String?            @db.VarChar(500)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Composite with userId (only the user's own tasks). Deleting a task clears this link first (task-service.ts).
+  task           Task?              @relation(fields: [taskId, userId], references: [id, userId], onDelete: NoAction)
+
+  @@unique([userId], where: raw("status = ANY (ARRAY['ACTIVE'::\"FocusSessionStatus\", 'PAUSED'::\"FocusSessionStatus\"])"), map: "FocusSession_one_open_per_user")
+  @@index([userId, startedAt])
+  @@index([userId, taskId])
+}
+
+/// E7 (PR 3, Feature F): one retry-safe write. A client sends `Idempotency-Key` with a create; the first request
+/// reserves the key, and a retry with the same key and body gets the stored response instead of a second record
+/// (idempotency.ts). A key reused for another operation or body is refused. Rows are pruned after 7 days by the
+/// reminder job and deleted with their user.
+model IdempotencyRecord {
+  id             String   @id @default(cuid())
+  userId         String
+  /// 16–100 characters of [A-Za-z0-9_-] (CHECK).
+  key            String   @db.VarChar(100)
+  /// The operation the key was first used for ("POST /api/tasks").
+  operation      String   @db.VarChar(80)
+  /// SHA-256 of the request body, hex.
+  requestHash    String   @db.Char(64)
+  /// Null while the first request is still running.
+  responseStatus Int?     @db.SmallInt
+  responseBody   Json?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([createdAt])
+}
+
+/// E7 (PR 3, Feature F): what Michael's tools did, one row per tool run in a chat turn. Tool name, status, time
+/// and the turn's correlation id only: never an argument, a result or user content. Personal turns carry no
+/// organization; WorkOS turns carry the organization the session authorized (CHECK).
+enum ToolAuditStatus {
+  COMPLETED
+  FAILED
+  INVALID_ARGUMENTS
+  UNAVAILABLE
+}
+
+model AiToolAuditEvent {
+  id             String           @id @default(cuid())
+  userId         String
+  organizationId String?
+  product        AiProductContext
+  tool           String           @db.VarChar(64)
+  status         ToolAuditStatus
+  durationMs     Int
+  correlationId  String           @db.VarChar(64)
+  recordedAt     DateTime         @default(now()) @db.Timestamptz(3)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@index([organizationId, recordedAt])
 }

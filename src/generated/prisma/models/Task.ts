@@ -316,6 +316,7 @@ export type TaskWhereInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryListRelationFilter
   classifications?: Prisma.EntityClassificationListRelationFilter
   goalLinks?: Prisma.EntityRelationshipListRelationFilter
+  focusSessions?: Prisma.FocusSessionListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }
@@ -345,6 +346,7 @@ export type TaskOrderByWithRelationInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryOrderByRelationAggregateInput
   classifications?: Prisma.EntityClassificationOrderByRelationAggregateInput
   goalLinks?: Prisma.EntityRelationshipOrderByRelationAggregateInput
+  focusSessions?: Prisma.FocusSessionOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   capture?: Prisma.CaptureItemOrderByWithRelationInput
 }
@@ -379,6 +381,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   planningHistory?: Prisma.PersonalTaskPlanHistoryListRelationFilter
   classifications?: Prisma.EntityClassificationListRelationFilter
   goalLinks?: Prisma.EntityRelationshipListRelationFilter
+  focusSessions?: Prisma.FocusSessionListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   capture?: Prisma.XOR<Prisma.CaptureItemNullableScalarRelationFilter, Prisma.CaptureItemWhereInput> | null
 }, "id" | "id_userId" | "recurrenceId_dueDate">
@@ -451,6 +454,7 @@ export type TaskCreateInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -477,6 +481,7 @@ export type TaskUncheckedCreateInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -503,6 +508,7 @@ export type TaskUpdateInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -529,6 +535,7 @@ export type TaskUncheckedUpdateInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -926,6 +933,22 @@ export type TaskUpdateOneWithoutCalendarEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutCalendarEventsInput, Prisma.TaskUpdateWithoutCalendarEventsInput>, Prisma.TaskUncheckedUpdateWithoutCalendarEventsInput>
 }
 
+export type TaskCreateNestedOneWithoutFocusSessionsInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutFocusSessionsInput, Prisma.TaskUncheckedCreateWithoutFocusSessionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutFocusSessionsInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneWithoutFocusSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutFocusSessionsInput, Prisma.TaskUncheckedCreateWithoutFocusSessionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutFocusSessionsInput
+  upsert?: Prisma.TaskUpsertWithoutFocusSessionsInput
+  disconnect?: Prisma.TaskWhereInput | boolean
+  delete?: Prisma.TaskWhereInput | boolean
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutFocusSessionsInput, Prisma.TaskUpdateWithoutFocusSessionsInput>, Prisma.TaskUncheckedUpdateWithoutFocusSessionsInput>
+}
+
 export type TaskCreateWithoutUserInput = {
   id?: string
   title: string
@@ -947,6 +970,7 @@ export type TaskCreateWithoutUserInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -972,6 +996,7 @@ export type TaskUncheckedCreateWithoutUserInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1045,6 +1070,7 @@ export type TaskCreateWithoutRecurrenceInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1069,6 +1095,7 @@ export type TaskUncheckedCreateWithoutRecurrenceInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1121,6 +1148,7 @@ export type TaskCreateWithoutNotificationsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
 
@@ -1146,6 +1174,7 @@ export type TaskUncheckedCreateWithoutNotificationsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
 
@@ -1187,6 +1216,7 @@ export type TaskUpdateWithoutNotificationsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
 
@@ -1212,6 +1242,7 @@ export type TaskUncheckedUpdateWithoutNotificationsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
 
@@ -1236,6 +1267,7 @@ export type TaskCreateWithoutStatusHistoryInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1261,6 +1293,7 @@ export type TaskUncheckedCreateWithoutStatusHistoryInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1302,6 +1335,7 @@ export type TaskUpdateWithoutStatusHistoryInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -1327,6 +1361,7 @@ export type TaskUncheckedUpdateWithoutStatusHistoryInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -1352,6 +1387,7 @@ export type TaskCreateWithoutPlanningHistoryInput = {
   statusHistory?: Prisma.TaskStatusHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1377,6 +1413,7 @@ export type TaskUncheckedCreateWithoutPlanningHistoryInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1418,6 +1455,7 @@ export type TaskUpdateWithoutPlanningHistoryInput = {
   statusHistory?: Prisma.TaskStatusHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -1443,6 +1481,7 @@ export type TaskUncheckedUpdateWithoutPlanningHistoryInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -1468,6 +1507,7 @@ export type TaskCreateWithoutGoalLinksInput = {
   statusHistory?: Prisma.TaskStatusHistoryCreateNestedManyWithoutTaskInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1493,6 +1533,7 @@ export type TaskUncheckedCreateWithoutGoalLinksInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedCreateNestedManyWithoutTaskInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1534,6 +1575,7 @@ export type TaskUpdateWithoutGoalLinksInput = {
   statusHistory?: Prisma.TaskStatusHistoryUpdateManyWithoutTaskNestedInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -1559,6 +1601,7 @@ export type TaskUncheckedUpdateWithoutGoalLinksInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedUpdateManyWithoutTaskNestedInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -1584,6 +1627,7 @@ export type TaskCreateWithoutClassificationsInput = {
   statusHistory?: Prisma.TaskStatusHistoryCreateNestedManyWithoutTaskInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1609,6 +1653,7 @@ export type TaskUncheckedCreateWithoutClassificationsInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedCreateNestedManyWithoutTaskInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1650,6 +1695,7 @@ export type TaskUpdateWithoutClassificationsInput = {
   statusHistory?: Prisma.TaskStatusHistoryUpdateManyWithoutTaskNestedInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -1675,6 +1721,7 @@ export type TaskUncheckedUpdateWithoutClassificationsInput = {
   statusHistory?: Prisma.TaskStatusHistoryUncheckedUpdateManyWithoutTaskNestedInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -1700,6 +1747,7 @@ export type TaskCreateWithoutProjectInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1724,6 +1772,7 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1776,6 +1825,7 @@ export type TaskCreateWithoutCaptureInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
 }
 
@@ -1801,6 +1851,7 @@ export type TaskUncheckedCreateWithoutCaptureInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
 }
 
@@ -1842,6 +1893,7 @@ export type TaskUpdateWithoutCaptureInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
 }
 
@@ -1867,6 +1919,7 @@ export type TaskUncheckedUpdateWithoutCaptureInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
 }
 
@@ -1891,6 +1944,7 @@ export type TaskCreateWithoutCalendarEventsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
 }
@@ -1916,6 +1970,7 @@ export type TaskUncheckedCreateWithoutCalendarEventsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
   classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
   goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutTaskInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
   capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
 }
@@ -1957,6 +2012,7 @@ export type TaskUpdateWithoutCalendarEventsInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -1978,6 +2034,127 @@ export type TaskUncheckedUpdateWithoutCalendarEventsInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  statusHistory?: Prisma.TaskStatusHistoryUncheckedUpdateManyWithoutTaskNestedInput
+  planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
+  goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
+  capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutFocusSessionsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
+  estimatedDurationMinutes?: number | null
+  remainingDurationMinutes?: number | null
+  dueDate?: Date | string | null
+  completedAt?: Date | string | null
+  remindAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutTasksInput
+  recurrence?: Prisma.TaskRecurrenceCreateNestedOneWithoutTasksInput
+  project?: Prisma.LifeProjectCreateNestedOneWithoutTasksInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutTaskInput
+  statusHistory?: Prisma.TaskStatusHistoryCreateNestedManyWithoutTaskInput
+  planningHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutTaskInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutTaskInput
+  goalLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutTaskInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutTaskInput
+  capture?: Prisma.CaptureItemCreateNestedOneWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutFocusSessionsInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  status?: $Enums.TaskStatus
+  priority?: $Enums.TaskPriority
+  estimatedDurationMinutes?: number | null
+  remainingDurationMinutes?: number | null
+  dueDate?: Date | string | null
+  completedAt?: Date | string | null
+  recurrenceId?: string | null
+  remindAt?: Date | string | null
+  reminderSentAt?: Date | string | null
+  projectId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutTaskInput
+  statusHistory?: Prisma.TaskStatusHistoryUncheckedCreateNestedManyWithoutTaskInput
+  planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutTaskInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutTaskInput
+  goalLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutTaskInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutTaskInput
+  capture?: Prisma.CaptureItemUncheckedCreateNestedOneWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutFocusSessionsInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutFocusSessionsInput, Prisma.TaskUncheckedCreateWithoutFocusSessionsInput>
+}
+
+export type TaskUpsertWithoutFocusSessionsInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutFocusSessionsInput, Prisma.TaskUncheckedUpdateWithoutFocusSessionsInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutFocusSessionsInput, Prisma.TaskUncheckedCreateWithoutFocusSessionsInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutFocusSessionsInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutFocusSessionsInput, Prisma.TaskUncheckedUpdateWithoutFocusSessionsInput>
+}
+
+export type TaskUpdateWithoutFocusSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  estimatedDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  remainingDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  remindAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
+  recurrence?: Prisma.TaskRecurrenceUpdateOneWithoutTasksNestedInput
+  project?: Prisma.LifeProjectUpdateOneWithoutTasksNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutTaskNestedInput
+  statusHistory?: Prisma.TaskStatusHistoryUpdateManyWithoutTaskNestedInput
+  planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
+  goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
+  capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutFocusSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  priority?: Prisma.EnumTaskPriorityFieldUpdateOperationsInput | $Enums.TaskPriority
+  estimatedDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  remainingDurationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recurrenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  remindAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutTaskNestedInput
   statusHistory?: Prisma.TaskStatusHistoryUncheckedUpdateManyWithoutTaskNestedInput
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
@@ -2025,6 +2202,7 @@ export type TaskUpdateWithoutUserInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -2050,6 +2228,7 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -2110,6 +2289,7 @@ export type TaskUpdateWithoutRecurrenceInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -2134,6 +2314,7 @@ export type TaskUncheckedUpdateWithoutRecurrenceInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -2193,6 +2374,7 @@ export type TaskUpdateWithoutProjectInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUpdateOneWithoutTaskNestedInput
 }
@@ -2217,6 +2399,7 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   planningHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutTaskNestedInput
   classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutTaskNestedInput
   goalLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutTaskNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutTaskNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutTaskNestedInput
   capture?: Prisma.CaptureItemUncheckedUpdateOneWithoutTaskNestedInput
 }
@@ -2249,6 +2432,7 @@ export type TaskCountOutputType = {
   planningHistory: number
   classifications: number
   goalLinks: number
+  focusSessions: number
   notifications: number
 }
 
@@ -2258,6 +2442,7 @@ export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   planningHistory?: boolean | TaskCountOutputTypeCountPlanningHistoryArgs
   classifications?: boolean | TaskCountOutputTypeCountClassificationsArgs
   goalLinks?: boolean | TaskCountOutputTypeCountGoalLinksArgs
+  focusSessions?: boolean | TaskCountOutputTypeCountFocusSessionsArgs
   notifications?: boolean | TaskCountOutputTypeCountNotificationsArgs
 }
 
@@ -2309,6 +2494,13 @@ export type TaskCountOutputTypeCountGoalLinksArgs<ExtArgs extends runtime.Types.
 /**
  * TaskCountOutputType without action
  */
+export type TaskCountOutputTypeCountFocusSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FocusSessionWhereInput
+}
+
+/**
+ * TaskCountOutputType without action
+ */
 export type TaskCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NotificationWhereInput
 }
@@ -2339,6 +2531,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   planningHistory?: boolean | Prisma.Task$planningHistoryArgs<ExtArgs>
   classifications?: boolean | Prisma.Task$classificationsArgs<ExtArgs>
   goalLinks?: boolean | Prisma.Task$goalLinksArgs<ExtArgs>
+  focusSessions?: boolean | Prisma.Task$focusSessionsArgs<ExtArgs>
   notifications?: boolean | Prisma.Task$notificationsArgs<ExtArgs>
   capture?: boolean | Prisma.Task$captureArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
@@ -2417,6 +2610,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   planningHistory?: boolean | Prisma.Task$planningHistoryArgs<ExtArgs>
   classifications?: boolean | Prisma.Task$classificationsArgs<ExtArgs>
   goalLinks?: boolean | Prisma.Task$goalLinksArgs<ExtArgs>
+  focusSessions?: boolean | Prisma.Task$focusSessionsArgs<ExtArgs>
   notifications?: boolean | Prisma.Task$notificationsArgs<ExtArgs>
   capture?: boolean | Prisma.Task$captureArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
@@ -2446,6 +2640,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     planningHistory: Prisma.$PersonalTaskPlanHistoryPayload<ExtArgs>[]
     classifications: Prisma.$EntityClassificationPayload<ExtArgs>[]
     goalLinks: Prisma.$EntityRelationshipPayload<ExtArgs>[]
+    focusSessions: Prisma.$FocusSessionPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     capture: Prisma.$CaptureItemPayload<ExtArgs> | null
   }
@@ -2886,6 +3081,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   planningHistory<T extends Prisma.Task$planningHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$planningHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonalTaskPlanHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   classifications<T extends Prisma.Task$classificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$classificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityClassificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   goalLinks<T extends Prisma.Task$goalLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$goalLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityRelationshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  focusSessions<T extends Prisma.Task$focusSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$focusSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.Task$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   capture<T extends Prisma.Task$captureArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$captureArgs<ExtArgs>>): Prisma.Prisma__CaptureItemClient<runtime.Types.Result.GetResult<Prisma.$CaptureItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -3489,6 +3685,30 @@ export type Task$goalLinksArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.EntityRelationshipScalarFieldEnum | Prisma.EntityRelationshipScalarFieldEnum[]
+}
+
+/**
+ * Task.focusSessions
+ */
+export type Task$focusSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FocusSession
+   */
+  select?: Prisma.FocusSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FocusSession
+   */
+  omit?: Prisma.FocusSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FocusSessionInclude<ExtArgs> | null
+  where?: Prisma.FocusSessionWhereInput
+  orderBy?: Prisma.FocusSessionOrderByWithRelationInput | Prisma.FocusSessionOrderByWithRelationInput[]
+  cursor?: Prisma.FocusSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FocusSessionScalarFieldEnum | Prisma.FocusSessionScalarFieldEnum[]
 }
 
 /**

@@ -207,7 +207,11 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     if dates and intent == "plan":
         intent = "schedule"
     if intent and CONTEXT_TOOL in state["allowedTools"]:
-        queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": {"sections": list(INTENT_SECTIONS[intent])}})
+        arguments: dict[str, Any] = {"sections": list(INTENT_SECTIONS[intent])}
+        # Knowledge entries are chosen by what the question is about: the user's own words, as for memories.
+        if "knowledge" in INTENT_SECTIONS[intent] and query:
+            arguments["about"] = query
+        queue.append({"id": CONTEXT_PREFETCH_ID, "name": CONTEXT_TOOL, "kind": "context", "intent": intent, "arguments": arguments})
     if dates:
         queue.append({"id": PLAN_PREFETCH_ID, "name": PROPOSAL_TOOL, "kind": "plan", "arguments": {"fromDate": dates[0].isoformat(), "toDate": dates[1].isoformat()}})
     # A request to plan is answered by the planner; otherwise a question about how today looks reads the briefing.

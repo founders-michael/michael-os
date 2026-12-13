@@ -582,6 +582,22 @@ try {
   );
   assert(deleteOther.ok, "Other test habit cleanup failed.");
 
+  // The dashboard's day totals cover every active habit, not the first page of the list (200): B gets 211 daily
+  // habits, and the one done today is among the oldest, beyond that page.
+  const zoneB = (await prisma.userProfile.findUnique({ where: { userId: userB.id }, select: { timeZone: true } }))?.timeZone ?? "UTC";
+  const todayB = new Intl.DateTimeFormat("en-CA", { timeZone: zoneB, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  await prisma.habit.createMany({
+    data: Array.from({ length: 210 }, (_, index) => ({ userId: userB.id, title: `Many ${index}`, frequency: "DAILY" as const, createdAt: new Date(Date.UTC(2026, 0, 1, 0, index)) })),
+  });
+  const oldest = await prisma.habit.findFirstOrThrow({ where: { userId: userB.id, title: "Many 0" }, select: { id: true } });
+  await prisma.habitCheckIn.create({ data: { habitId: oldest.id, localDate: new Date(`${todayB}T00:00:00.000Z`) } });
+  assert((await req("/api/habits", "POST", cookieB, { title: "Newest habit" })).ok, "B's newest habit was not created.");
+  const manySummary = (await payload(await req("/api/habits/summary", "GET", cookieB))).summary as Record<string, unknown>;
+  assert(
+    manySummary.active === 211 && manySummary.scheduledToday === 211 && manySummary.completedToday === 1,
+    `The dashboard counted only the first page of habits: ${JSON.stringify(manySummary)}.`,
+  );
+
   console.log(
     "Habit smoke checks passed: persistence, authenticated ownership, strict validation, ISO weekdays, concurrent idempotent check-ins, local-date/timezone rules, archive/reactivation, cleanup, current/best streaks, missed versus unscheduled days, 30-day scheduled completion rates, and dashboard rendering/summaries.",
   );

@@ -235,6 +235,7 @@ export type LifeAreaWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   goals?: Prisma.GoalListRelationFilter
   projects?: Prisma.LifeProjectListRelationFilter
+  knowledgeLinks?: Prisma.EntityRelationshipListRelationFilter
 }
 
 export type LifeAreaOrderByWithRelationInput = {
@@ -248,6 +249,7 @@ export type LifeAreaOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   goals?: Prisma.GoalOrderByRelationAggregateInput
   projects?: Prisma.LifeProjectOrderByRelationAggregateInput
+  knowledgeLinks?: Prisma.EntityRelationshipOrderByRelationAggregateInput
 }
 
 export type LifeAreaWhereUniqueInput = Prisma.AtLeast<{
@@ -266,6 +268,7 @@ export type LifeAreaWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   goals?: Prisma.GoalListRelationFilter
   projects?: Prisma.LifeProjectListRelationFilter
+  knowledgeLinks?: Prisma.EntityRelationshipListRelationFilter
 }, "id" | "id_userId" | "userId_name">
 
 export type LifeAreaOrderByWithAggregationInput = {
@@ -306,6 +309,7 @@ export type LifeAreaCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutLifeAreasInput
   goals?: Prisma.GoalCreateNestedManyWithoutLifeAreaInput
   projects?: Prisma.LifeProjectCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaUncheckedCreateInput = {
@@ -318,6 +322,7 @@ export type LifeAreaUncheckedCreateInput = {
   updatedAt?: Date | string
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutLifeAreaInput
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaUpdateInput = {
@@ -330,6 +335,7 @@ export type LifeAreaUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutLifeAreasNestedInput
   goals?: Prisma.GoalUpdateManyWithoutLifeAreaNestedInput
   projects?: Prisma.LifeProjectUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaUncheckedUpdateInput = {
@@ -342,6 +348,7 @@ export type LifeAreaUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   goals?: Prisma.GoalUncheckedUpdateManyWithoutLifeAreaNestedInput
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaCreateManyInput = {
@@ -478,6 +485,22 @@ export type LifeAreaUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.LifeAreaScalarWhereInput | Prisma.LifeAreaScalarWhereInput[]
 }
 
+export type LifeAreaCreateNestedOneWithoutKnowledgeLinksInput = {
+  create?: Prisma.XOR<Prisma.LifeAreaCreateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedCreateWithoutKnowledgeLinksInput>
+  connectOrCreate?: Prisma.LifeAreaCreateOrConnectWithoutKnowledgeLinksInput
+  connect?: Prisma.LifeAreaWhereUniqueInput
+}
+
+export type LifeAreaUpdateOneWithoutKnowledgeLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.LifeAreaCreateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedCreateWithoutKnowledgeLinksInput>
+  connectOrCreate?: Prisma.LifeAreaCreateOrConnectWithoutKnowledgeLinksInput
+  upsert?: Prisma.LifeAreaUpsertWithoutKnowledgeLinksInput
+  disconnect?: Prisma.LifeAreaWhereInput | boolean
+  delete?: Prisma.LifeAreaWhereInput | boolean
+  connect?: Prisma.LifeAreaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LifeAreaUpdateToOneWithWhereWithoutKnowledgeLinksInput, Prisma.LifeAreaUpdateWithoutKnowledgeLinksInput>, Prisma.LifeAreaUncheckedUpdateWithoutKnowledgeLinksInput>
+}
+
 export type LifeAreaCreateNestedOneWithoutGoalsInput = {
   create?: Prisma.XOR<Prisma.LifeAreaCreateWithoutGoalsInput, Prisma.LifeAreaUncheckedCreateWithoutGoalsInput>
   connectOrCreate?: Prisma.LifeAreaCreateOrConnectWithoutGoalsInput
@@ -519,6 +542,7 @@ export type LifeAreaCreateWithoutUserInput = {
   updatedAt?: Date | string
   goals?: Prisma.GoalCreateNestedManyWithoutLifeAreaInput
   projects?: Prisma.LifeProjectCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaUncheckedCreateWithoutUserInput = {
@@ -530,6 +554,7 @@ export type LifeAreaUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutLifeAreaInput
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaCreateOrConnectWithoutUserInput = {
@@ -571,6 +596,70 @@ export type LifeAreaScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"LifeArea"> | Date | string
 }
 
+export type LifeAreaCreateWithoutKnowledgeLinksInput = {
+  id?: string
+  name: string
+  position?: number
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutLifeAreasInput
+  goals?: Prisma.GoalCreateNestedManyWithoutLifeAreaInput
+  projects?: Prisma.LifeProjectCreateNestedManyWithoutLifeAreaInput
+}
+
+export type LifeAreaUncheckedCreateWithoutKnowledgeLinksInput = {
+  id?: string
+  userId: string
+  name: string
+  position?: number
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutLifeAreaInput
+  projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutLifeAreaInput
+}
+
+export type LifeAreaCreateOrConnectWithoutKnowledgeLinksInput = {
+  where: Prisma.LifeAreaWhereUniqueInput
+  create: Prisma.XOR<Prisma.LifeAreaCreateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedCreateWithoutKnowledgeLinksInput>
+}
+
+export type LifeAreaUpsertWithoutKnowledgeLinksInput = {
+  update: Prisma.XOR<Prisma.LifeAreaUpdateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedUpdateWithoutKnowledgeLinksInput>
+  create: Prisma.XOR<Prisma.LifeAreaCreateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedCreateWithoutKnowledgeLinksInput>
+  where?: Prisma.LifeAreaWhereInput
+}
+
+export type LifeAreaUpdateToOneWithWhereWithoutKnowledgeLinksInput = {
+  where?: Prisma.LifeAreaWhereInput
+  data: Prisma.XOR<Prisma.LifeAreaUpdateWithoutKnowledgeLinksInput, Prisma.LifeAreaUncheckedUpdateWithoutKnowledgeLinksInput>
+}
+
+export type LifeAreaUpdateWithoutKnowledgeLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutLifeAreasNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutLifeAreaNestedInput
+  projects?: Prisma.LifeProjectUpdateManyWithoutLifeAreaNestedInput
+}
+
+export type LifeAreaUncheckedUpdateWithoutKnowledgeLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutLifeAreaNestedInput
+  projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutLifeAreaNestedInput
+}
+
 export type LifeAreaCreateWithoutGoalsInput = {
   id?: string
   name: string
@@ -580,6 +669,7 @@ export type LifeAreaCreateWithoutGoalsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLifeAreasInput
   projects?: Prisma.LifeProjectCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaUncheckedCreateWithoutGoalsInput = {
@@ -591,6 +681,7 @@ export type LifeAreaUncheckedCreateWithoutGoalsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   projects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaCreateOrConnectWithoutGoalsInput = {
@@ -618,6 +709,7 @@ export type LifeAreaUpdateWithoutGoalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLifeAreasNestedInput
   projects?: Prisma.LifeProjectUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaUncheckedUpdateWithoutGoalsInput = {
@@ -629,6 +721,7 @@ export type LifeAreaUncheckedUpdateWithoutGoalsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaCreateWithoutProjectsInput = {
@@ -640,6 +733,7 @@ export type LifeAreaCreateWithoutProjectsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutLifeAreasInput
   goals?: Prisma.GoalCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaUncheckedCreateWithoutProjectsInput = {
@@ -651,6 +745,7 @@ export type LifeAreaUncheckedCreateWithoutProjectsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   goals?: Prisma.GoalUncheckedCreateNestedManyWithoutLifeAreaInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutLifeAreaInput
 }
 
 export type LifeAreaCreateOrConnectWithoutProjectsInput = {
@@ -678,6 +773,7 @@ export type LifeAreaUpdateWithoutProjectsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutLifeAreasNestedInput
   goals?: Prisma.GoalUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaUncheckedUpdateWithoutProjectsInput = {
@@ -689,6 +785,7 @@ export type LifeAreaUncheckedUpdateWithoutProjectsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   goals?: Prisma.GoalUncheckedUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaCreateManyUserInput = {
@@ -709,6 +806,7 @@ export type LifeAreaUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   goals?: Prisma.GoalUpdateManyWithoutLifeAreaNestedInput
   projects?: Prisma.LifeProjectUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaUncheckedUpdateWithoutUserInput = {
@@ -720,6 +818,7 @@ export type LifeAreaUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   goals?: Prisma.GoalUncheckedUpdateManyWithoutLifeAreaNestedInput
   projects?: Prisma.LifeProjectUncheckedUpdateManyWithoutLifeAreaNestedInput
+  knowledgeLinks?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutLifeAreaNestedInput
 }
 
 export type LifeAreaUncheckedUpdateManyWithoutUserInput = {
@@ -739,11 +838,13 @@ export type LifeAreaUncheckedUpdateManyWithoutUserInput = {
 export type LifeAreaCountOutputType = {
   goals: number
   projects: number
+  knowledgeLinks: number
 }
 
 export type LifeAreaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   goals?: boolean | LifeAreaCountOutputTypeCountGoalsArgs
   projects?: boolean | LifeAreaCountOutputTypeCountProjectsArgs
+  knowledgeLinks?: boolean | LifeAreaCountOutputTypeCountKnowledgeLinksArgs
 }
 
 /**
@@ -770,6 +871,13 @@ export type LifeAreaCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.LifeProjectWhereInput
 }
 
+/**
+ * LifeAreaCountOutputType without action
+ */
+export type LifeAreaCountOutputTypeCountKnowledgeLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EntityRelationshipWhereInput
+}
+
 
 export type LifeAreaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -782,6 +890,7 @@ export type LifeAreaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   goals?: boolean | Prisma.LifeArea$goalsArgs<ExtArgs>
   projects?: boolean | Prisma.LifeArea$projectsArgs<ExtArgs>
+  knowledgeLinks?: boolean | Prisma.LifeArea$knowledgeLinksArgs<ExtArgs>
   _count?: boolean | Prisma.LifeAreaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lifeArea"]>
 
@@ -822,6 +931,7 @@ export type LifeAreaInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   goals?: boolean | Prisma.LifeArea$goalsArgs<ExtArgs>
   projects?: boolean | Prisma.LifeArea$projectsArgs<ExtArgs>
+  knowledgeLinks?: boolean | Prisma.LifeArea$knowledgeLinksArgs<ExtArgs>
   _count?: boolean | Prisma.LifeAreaCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LifeAreaIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -837,6 +947,7 @@ export type $LifeAreaPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     user: Prisma.$UserPayload<ExtArgs>
     goals: Prisma.$GoalPayload<ExtArgs>[]
     projects: Prisma.$LifeProjectPayload<ExtArgs>[]
+    knowledgeLinks: Prisma.$EntityRelationshipPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1243,6 +1354,7 @@ export interface Prisma__LifeAreaClient<T, Null = never, ExtArgs extends runtime
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   goals<T extends Prisma.LifeArea$goalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeArea$goalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projects<T extends Prisma.LifeArea$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeArea$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LifeProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  knowledgeLinks<T extends Prisma.LifeArea$knowledgeLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LifeArea$knowledgeLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EntityRelationshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1725,6 +1837,30 @@ export type LifeArea$projectsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.LifeProjectScalarFieldEnum | Prisma.LifeProjectScalarFieldEnum[]
+}
+
+/**
+ * LifeArea.knowledgeLinks
+ */
+export type LifeArea$knowledgeLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EntityRelationship
+   */
+  select?: Prisma.EntityRelationshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EntityRelationship
+   */
+  omit?: Prisma.EntityRelationshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EntityRelationshipInclude<ExtArgs> | null
+  where?: Prisma.EntityRelationshipWhereInput
+  orderBy?: Prisma.EntityRelationshipOrderByWithRelationInput | Prisma.EntityRelationshipOrderByWithRelationInput[]
+  cursor?: Prisma.EntityRelationshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EntityRelationshipScalarFieldEnum | Prisma.EntityRelationshipScalarFieldEnum[]
 }
 
 /**

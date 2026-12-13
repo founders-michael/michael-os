@@ -82,6 +82,7 @@ function input(overrides: Partial<PersonalContextInput> = {}): PersonalContextIn
     habits: rows.habits,
     calendar: rows.calendar,
     recent: rows.recent,
+    knowledge: { source: "knowledgeHub", kind: "stated", considered: 3, matchedQuestion: true, items: [{ title: "Why we chose the smaller flat", type: "decision", tags: ["move"], excerpt: "The commute matters more than space.", updatedOn: "2026-12-01", aboutThisQuestion: true }] },
     ...overrides,
   };
 }

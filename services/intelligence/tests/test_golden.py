@@ -20,6 +20,7 @@ from app.orchestration.text import bounded_tool_result, safe_text
 from app.prompts.capture import CAPTURE
 from app.prompts.classify import CLASSIFY
 from app.prompts.michael import MICHAEL
+from app.prompts.scenario import SCENARIO
 FIXTURES = json.loads((Path(__file__).parent / "fixtures" / "golden.json").read_text(encoding="utf-8"))
 
 
@@ -34,7 +35,7 @@ def test_constants_match():
     assert DRAFT_LABELS == constants["draftLabels"]
 
 
-@pytest.mark.parametrize("prompt", [MICHAEL, CLASSIFY, CAPTURE], ids=lambda prompt: prompt.name)
+@pytest.mark.parametrize("prompt", [MICHAEL, CLASSIFY, CAPTURE, SCENARIO], ids=lambda prompt: prompt.name)
 def test_prompt_sets_match_their_pinned_version_and_digest(prompt):
     # A changed text changes the digest. Update the fixture in the same commit with the reason, and
     # give the set a new version if this one has reached main (a version names exactly one text).

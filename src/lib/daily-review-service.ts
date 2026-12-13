@@ -135,9 +135,11 @@ export async function getDailyReviewData(userId: string, timeZone: string, revie
 /**
  * Seven local days from `firstDate`: planned versus completed tasks, reschedules and active days, as the Daily
  * Review defines them. Also Michael's "recent" context (personal-context-service.ts), so the two cannot disagree.
+ * `dayCount` (PR 3, E8; at most 28) widens the same definitions to a longer span in the same five reads.
  */
-export async function getWeeklyReviewSummary(userId: string, timeZone: string, firstDate: string) {
-  const lastDate = shiftLocalDate(firstDate, 7);
+export async function getWeeklyReviewSummary(userId: string, timeZone: string, firstDate: string, dayCount = 7) {
+  const span = Math.min(28, Math.max(1, Math.floor(dayCount)));
+  const lastDate = shiftLocalDate(firstDate, span);
   const from = new Date(calendarRange(firstDate, "day", timeZone).from);
   const to = new Date(calendarRange(lastDate, "day", timeZone).from);
   // Every plan-history read is bounded by an index (rule 3): session reschedules by
@@ -152,7 +154,7 @@ export async function getWeeklyReviewSummary(userId: string, timeZone: string, f
   ]);
   // Only a task whose due date was set to one of the week's dates can have been due on one of them.
   const dueRows = await dueDatesBefore(userId, [...new Set(dueCandidates.map(({ taskId }) => taskId))], to);
-  const days = Array.from({ length: 7 }, (_, index) => shiftLocalDate(firstDate, index));
+  const days = Array.from({ length: span }, (_, index) => shiftLocalDate(firstDate, index));
   const daily = days.map((date) => {
     const range = calendarRange(date, "day", timeZone);
     const start = Date.parse(range.from); const end = Date.parse(range.to);

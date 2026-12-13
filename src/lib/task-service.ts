@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma, type TaskStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import type { TaskCreateInput, TaskListQuery, TaskUpdateInput } from "@/lib/task-validation";
 import { calendarRange, localDateAt, localDateTimeToIso, shiftLocalDate } from "@/lib/calendar-date";
 export { localDateAt } from "@/lib/calendar-date";
@@ -176,7 +177,8 @@ export async function createTaskWithin(tx: Prisma.TransactionClient, userId: str
 export async function createTask(userId: string, input: TaskCreateInput) {
   // Read before the transaction: the clock a reminder is set on is not part of what the write must keep consistent.
   const remindAt = await taskReminderAt(userId, input.reminder);
-  const task = await prisma.$transaction((tx) => createTaskWithin(tx, userId, input, remindAt), { maxWait: 5_000, timeout: 10_000 });
+  // Serializable (rule 4): the project check and the insert must not race the project being archived.
+  const task = await serializableTransaction((tx) => createTaskWithin(tx, userId, input, remindAt));
   await invalidatePersonalTaskCache(userId, task.id);
   return toDto(task);
 }
@@ -197,12 +199,12 @@ function isRetryableCompletionRace(error: unknown) {
 
 /**
  * Completing an occurrence of an active series creates the next one, in the
- * same transaction: same title, notes, priority, estimate and goal links, due
- * on the next scheduled date that is not in the past. Nothing is created when
- * a later occurrence already exists (completing, reopening and completing
- * again), when the series was stopped, or after its end date.
+ * same transaction: same title, notes, priority, estimate, project and goal
+ * links, due on the next scheduled date that is not in the past. Nothing is
+ * created when a later occurrence already exists (completing, reopening and
+ * completing again), when the series was stopped, or after its end date.
  */
-async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string, task: { id: string; title: string; description: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; estimatedDurationMinutes: number | null; dueDate: Date | null; recurrenceId: string | null; remindAt: Date | null }) {
+async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string, task: { id: string; title: string; description: string | null; priority: "LOW" | "MEDIUM" | "HIGH"; estimatedDurationMinutes: number | null; dueDate: Date | null; recurrenceId: string | null; remindAt: Date | null; projectId: string | null }) {
   if (!task.recurrenceId || !task.dueDate) return;
   const series = await tx.taskRecurrence.findFirst({ where: { id: task.recurrenceId, userId, active: true } });
   if (!series) return;
@@ -221,10 +223,15 @@ async function createNextOccurrence(tx: Prisma.TransactionClient, userId: string
     const candidate = new Date(localDateTimeToIso(shiftLocalDate(due, offsetDays), localTimeAt(task.remindAt, timeZone), timeZone));
     remindAt = candidate.getTime() > Date.now() ? candidate : null;
   }
+  // The project carries over while it is still open: its progress, weekly allocation and forecasts keep counting the
+  // series. An archived project takes no new tasks (assertOwnProject's rule), so the occurrence is then left unfiled.
+  const project = task.projectId
+    ? await tx.lifeProject.findFirst({ where: { id: task.projectId, userId, status: { not: "ARCHIVED" } }, select: { id: true } })
+    : null;
   const next = await tx.task.create({ data: {
     userId, title: task.title, description: task.description, priority: task.priority,
     estimatedDurationMinutes: task.estimatedDurationMinutes, remainingDurationMinutes: null,
-    dueDate: dateOnly(due), recurrenceId: series.id, remindAt,
+    dueDate: dateOnly(due), recurrenceId: series.id, remindAt, projectId: project?.id ?? null,
   } });
   await tx.taskStatusHistory.create({ data: { userId, taskId: next.id, previousStatus: null, status: next.status, changedAt: next.createdAt } });
   await tx.personalTaskPlanHistory.create({ data: { userId, taskId: next.id, changeType: "DUE_DATE_SNAPSHOT", taskDueDate: dateOnly(due) } });
@@ -361,17 +368,26 @@ export async function skipOccurrence(userId: string, taskId: string) {
 }
 
 export async function deleteTask(userId: string, taskId: string) {
-  const task = await prisma.task.findFirst({ where: { id: taskId, userId }, select: { recurrenceId: true, dueDate: true } });
-  // Deleting the newest occurrence of a series would leave nothing to complete, so the series would
-  // silently stop producing tasks. It stops explicitly instead (the confirmation says so); earlier
-  // occurrences stay.
-  if (task?.recurrenceId && task.dueDate) {
-    const later = await prisma.task.count({ where: { userId, recurrenceId: task.recurrenceId, dueDate: { gt: task.dueDate } } });
-    if (later === 0) await prisma.taskRecurrence.updateMany({ where: { id: task.recurrenceId, userId }, data: { active: false } });
-  }
-  const result = await prisma.task.deleteMany({ where: { id: taskId, userId } });
-  if (result.count > 0) await invalidatePersonalTaskCache(userId, taskId);
-  return result.count > 0;
+  // One Serializable transaction (rule 4): the series check, the focus-session unlink and the delete see one state.
+  // A focus session started for the task meanwhile makes the delete lose (a serialization conflict, not a foreign-key
+  // error), and the retry re-reads, unlinks it too and deletes.
+  const deleted = await serializableTransaction(async (tx) => {
+    const task = await tx.task.findFirst({ where: { id: taskId, userId }, select: { id: true, recurrenceId: true, dueDate: true } });
+    if (!task) return false;
+    // Deleting the newest occurrence of a series would leave nothing to complete, so the series would
+    // silently stop producing tasks. It stops explicitly instead (the confirmation says so); earlier
+    // occurrences stay.
+    if (task.recurrenceId && task.dueDate) {
+      const later = await tx.task.count({ where: { userId, recurrenceId: task.recurrenceId, dueDate: { gt: task.dueDate } } });
+      if (later === 0) await tx.taskRecurrence.updateMany({ where: { id: task.recurrenceId, userId }, data: { active: false } });
+    }
+    // Focus sessions keep their history without the task (their link is NoAction: a composite SET NULL would also
+    // null the owner), so the link is cleared before the delete.
+    await tx.focusSession.updateMany({ where: { userId, taskId: task.id }, data: { taskId: null } });
+    return (await tx.task.deleteMany({ where: { id: task.id, userId } })).count > 0;
+  });
+  if (deleted) await invalidatePersonalTaskCache(userId, taskId);
+  return deleted;
 }
 
 export async function getTaskDashboardData(userId: string, timeZone: string, selectedDate?: string) {

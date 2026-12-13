@@ -18,19 +18,9 @@ import Link from "next/link";
 import { Check, LoaderCircle, Sparkles, Target, X } from "lucide-react";
 import { priorityBreakdown, priorityWhy, type RankedPriority } from "@/lib/task-priority-format";
 import { notify } from "@/lib/notifications";
+import { requestJson } from "@/lib/request-json";
 
-type ApiError = { error?: string; code?: string };
-
-export async function requestJson<T>(path: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string; code?: string }> {
-  try {
-    const response = await fetch(path, { cache: "no-store", ...init, headers: { accept: "application/json", ...(init?.body ? { "Content-Type": "application/json" } : {}), ...init?.headers } });
-    const body = await response.json().catch(() => null) as (T & ApiError) | null;
-    if (!response.ok) return { ok: false, status: response.status, error: body?.error ?? "Something went wrong. Please try again.", code: body?.code };
-    return { ok: true, data: body as T };
-  } catch {
-    return { ok: false, status: 0, error: "We couldn’t reach MichaelOS. Check your connection and try again." };
-  }
-}
+export { requestJson };
 
 // ---------------------------------------------------------------- Michael's order
 

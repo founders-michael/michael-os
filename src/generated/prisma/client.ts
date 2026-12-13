@@ -364,3 +364,33 @@ export type Account = Prisma.AccountModel
  * 
  */
 export type Verification = Prisma.VerificationModel
+/**
+ * Model KnowledgeEntry
+ * One entry the user wrote in their Knowledge Hub (PR 3, Feature C): user-owned information, never a memory and
+ * never written by a model. Links to goals, projects, tasks and life areas are EntityRelationship rows
+ * (KNOWLEDGE_ABOUT_*), so a deleted goal removes the link and leaves the note. Michael reads at most a few entries
+ * for one question (knowledge-service.ts), ranked by the memory selector; SENSITIVE ("Private") never reaches a
+ * model, PERSONAL only a paid-tier or local provider, as for memories.
+ */
+export type KnowledgeEntry = Prisma.KnowledgeEntryModel
+/**
+ * Model FocusSession
+ * One focus session (PR 3, Feature D). At most one open (ACTIVE or PAUSED) session per user (partial unique
+ * index). `focusedSeconds` is measured by the server clock from start to finish less pauses: time in the
+ * session, never the task's effort, and null when the session was interrupted. Finishing never completes the
+ * task: the user confirms that separately, through the task's own endpoint.
+ */
+export type FocusSession = Prisma.FocusSessionModel
+/**
+ * Model IdempotencyRecord
+ * E7 (PR 3, Feature F): one retry-safe write. A client sends `Idempotency-Key` with a create; the first request
+ * reserves the key, and a retry with the same key and body gets the stored response instead of a second record
+ * (idempotency.ts). A key reused for another operation or body is refused. Rows are pruned after 7 days by the
+ * reminder job and deleted with their user.
+ */
+export type IdempotencyRecord = Prisma.IdempotencyRecordModel
+/**
+ * Model AiToolAuditEvent
+ * 
+ */
+export type AiToolAuditEvent = Prisma.AiToolAuditEventModel

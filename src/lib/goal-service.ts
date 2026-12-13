@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma, type GoalMilestoneStatus, type GoalStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { serializableTransaction } from "@/lib/serializable-transaction";
 import { localDateAt } from "@/lib/task-service";
 import { GOAL_LIST_LIMIT_MAX, type GoalCreateInput, type GoalListOptions, type GoalUpdateInput, type MilestoneCreateInput, type MilestoneUpdateInput } from "@/lib/goal-validation";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
@@ -120,7 +121,8 @@ export async function afterGoalCreated(userId: string, goalId: string) {
 }
 
 export async function createGoal(userId: string, input: GoalCreateInput) {
-  const goal = await prisma.$transaction((tx) => createGoalWithin(tx, userId, input), { maxWait: 5_000, timeout: 10_000 });
+  // Serializable (rule 4): the life-area check and the insert must not race the area's deletion.
+  const goal = await serializableTransaction((tx) => createGoalWithin(tx, userId, input));
   await invalidateGoalCache(userId, goal.id);
   return toDto(goal);
 }

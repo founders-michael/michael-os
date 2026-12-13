@@ -19,8 +19,9 @@ before writing Next.js code — this version differs from training data.
 | W6 | Adaptive Planning, Scheduling and Timelines | shipped |
 | W7 | Execution Intelligence | shipped — W7.1 milestones and metrics, W7.2 dependency analysis, W7.3 delivery risk, W7.4 AI recommendations |
 | W8 | Reporting and Analytics | **not started** |
-| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Track 1 foundation done (E0 stabilisation, E1 prompt registry and trace, E2 PersonalContext, E4 prioritization-v2, E6 planner-only schedules); Track 2 deterministic month → week → day allocation built in LC (F); Phase 7 **not started** |
+| MI | Michael Intelligence — universal data foundation and one Python intelligence layer (§10) | Phases 0–6 done (Python engine; taxonomy catalog and classifications; task signals, prioritization, category suggestions, task–goal links; personal and organization memory; feedback, evaluation and preference proposals); Track 1 foundation done (E0 stabilisation, E1 prompt registry and trace, E2 PersonalContext, E4 prioritization-v2, E6 planner-only schedules); Track 2 deterministic month → week → day allocation built in LC (F); Track 1 E7 approvals and idempotent saves, E8 evidence-based learning and E9 proactive alerts built in LA (F–H); Phase 7 **not started** |
 | LC | LifestyleOS core experience (PR 2) | built — A capture inbox, B life areas and projects, C life overview, D morning briefing, E adaptive replanning, F multi-horizon planning |
+| LA | LifestyleOS advanced intelligence (PR 3, on top of PR 2) | built — A goal forecasting, B what-if simulator, C knowledge hub, D focus mode, E accountability check-ins, F E7 execution intelligence (approvals, idempotent saves, tool audit), G E8 evidence-based learning, H E9 proactive alerts |
 
 W7 ships in four phases: W7.1 project milestones and execution metrics, W7.2 dependency analysis, W7.3 delivery
 risk scoring and deadline forecasting, W7.4 Michael AI recommendations over all three.
@@ -272,9 +273,10 @@ Reuse before writing. Already present:
   `task-dto.ts` the one task shape every screen gets (with its repeat). The next occurrence is created only in
   `task-service.ts` (`createNextOccurrence`, inside the completing transaction); never compute a next date
   elsewhere.
-- **Reminders and notifications** — `reminder-service.ts` is the only task-reminder sender and
-  `digest-service.ts` the only habit-nudge and goal-check-in sender (both claim due sends atomically, then notify
-  per `NotificationPreference`); `digest-schedule.ts` is the one definition of when a digest is next due; `notification-service.ts` owns the bell and the settings, and `notification-preferences.ts` the per-channel,
+- **Reminders and notifications** — `reminder-service.ts` is the only task-reminder sender,
+  `digest-service.ts` the only habit-nudge and goal-check-in sender, `check-in-service.ts` the only
+  accountability-check-in sender and `proactive-service.ts` the only alert sender (all claim due sends atomically,
+  then notify per `NotificationPreference`; check-ins and alerts carry a dedupe key); `digest-schedule.ts` is the one definition of when a digest is next due; `notification-service.ts` owns the bell and the settings, and `notification-preferences.ts` the per-channel,
   per-category rules (a channel's main switch is derived, never stored); the
   React Email templates live in `src/emails/` (one theme, one layout with the logo, a template per kind,
   `extras` for added content) and are sent only through `sendEmail` (Resend). The job runs only
@@ -347,15 +349,48 @@ Reuse before writing. Already present:
 - **Allocation (LC F)** — `allocation-model.ts` (month from remaining effort, target and capacity; week from what is
   left of the month by available days) and `allocation-service.ts` (rows in `MonthlyAllocation` /
   `WeeklyAllocation`, saved only by the user). `weeklyTaskBudgets` is the only path from a week's allocation to the
-  planner (`taskBudgets`); time "used" is sessions ahead plus sessions of completed tasks.
+  planner (`taskBudgets`, built by `plannerTaskBudgets`: one per project per week, each held to its week by a window
+  when the plan spans two); time "used" is sessions ahead plus sessions of completed tasks.
+- **Goal forecasting (LA A)** — `goal-forecast-model.ts` is the one forecast (measured progress and pace, required
+  pace, estimated completion, a range only from the user's own fastest and slowest stretches, never a confidence
+  percentage); `goal-forecast-service.ts` loads it in a fixed set of queries for one user or a batch
+  (`forecastGoalsForOwners`). Assumptions are typed by the user and never saved.
+- **What-if simulator (LA B)** — `scenario-model.ts` simulates deterministically over a 12-week baseline and writes
+  nothing; the engine only turns words into assumptions the user confirms (`/v1/scenario/interpret`, prompt
+  `scenario-v1`). Conversion needs the signed, user-scoped approval from `approval-token.ts` and runs once per
+  approval (`runOnce`).
+- **Knowledge hub (LA C)** — `knowledge-service.ts` is the only reader and writer of `KnowledgeEntry` (links are
+  `EntityRelationship` rows). Michael reads it only through `get_my_context`'s `knowledge` section: SQL filters by
+  sensitivity, `/v1/memory/select` ranks, at most five excerpts. Never the whole hub; not a memory.
+- **Focus mode (LA D)** — `focus-model.ts` (transitions, staleness, evidence-gated insights) and `focus-service.ts`.
+  One open session per user (partial unique index). A session never completes its task; a stale one becomes
+  INTERRUPTED and is never counted as focus. `deleteTask` unlinks sessions first (the task FK is NO ACTION).
+- **Check-ins (LA E)** — `check-in-schedule.ts` (when), `accountability-model.ts` (facts apart from suggestions, no
+  blame), `check-in-service.ts` (settings, the view computed on open from the Daily and Weekly Review, and
+  `runDueCheckIns`).
+- **Execution intelligence (LA F, E7)** — `approval-token.ts` is the one signed, purpose- and user-scoped approval
+  for a consequential write (15 minutes, nonce used once; calendar plans keep `planning-approval-token.ts`).
+  `idempotency.ts` (`withIdempotency`, `runOnce`) is the one retry-safe create; `AiToolAuditEvent` holds tool
+  name, status and time per turn only.
+- **Learning (LA G, E8)** — rules are `app/feedback/proposals.py` (proposals-v2: day part, focus length, habit
+  weekdays) with thresholds in `shared/intelligence/feedback.json`; evidence is read from the records themselves
+  in `outcome-service.ts` (nothing written to build it); `learning-model.ts` keeps measured observations apart
+  from proposals and past decisions. Apply goes only through `POST /api/feedback/proposals`.
+- **Proactive alerts (LA H, E9)** — `proactive-model.ts` is the one definition of the seven triggers, quiet hours,
+  frequency and dedupe keys; `proactive-service.ts` loads a batch in fixed queries and sends through the reminder
+  job. No model, no AI on page load.
 - **Primitives** — `summarizeDailyTasks` and `statusAtDate` (`src/lib/my-day-model.ts`) are the only correct way
   to count distinct tasks and to reconstruct a past-date status. Never recompute either.
 
 ## 8. Domain invariants that must not regress
 
-- **Planned ≠ actual.** Never derive actual duration from a scheduled interval or a completion timestamp. No
-  actual-execution columns exist; report unavailability explicitly, as `daily-review-service.ts` does with
-  `actualTrackedMinutes: null` / `actualTaskDurationAvailable: false`.
+- **Planned ≠ actual.** Never derive actual duration from a scheduled interval or a completion timestamp. The one
+  measured execution column is `FocusSession.focusedSeconds` (LA D): time a focus session actually ran, pauses
+  excluded, counted only from sessions the user ended (COMPLETED, or ABANDONED for check-in and learning totals;
+  FOCUS_LENGTH proposals read COMPLETED only). A stale session becomes INTERRUPTED and never counts. It measures
+  focus, not a task's duration: a session may cover part of a task, several, or none. So never sum focus time into
+  a task's actual time. Task-level actual duration stays unavailable, and is reported explicitly as
+  `daily-review-service.ts` does (`actualTrackedMinutes: null` / `actualTaskDurationAvailable: false`).
 - **History is append-only.** Write `TaskStatusHistory` and `PersonalTaskPlanHistory` inside the mutation's
   transaction; never update or delete a history row to reflect a new current state.
 - **Timezones.** Resolve with `effectiveTimeZone(profile.timeZone)`; compute local dates via
@@ -452,7 +487,8 @@ Three cases where the default is wrong, and the UI must wait for the server:
 
 Long form, current-state audit and open decisions: `docs/architecture/michael-intelligence.md`. Read it before
 any AI, taxonomy, memory or task-intelligence change. **Status: Phases 0–6 and the Track 1 foundation are built;
-Track 2's deterministic allocation (month → week → day, LC F) is built; Phase 7 is not started.** What remains is listed at the top of the long form. Nothing below marked
+Track 2's deterministic allocation (month → week → day, LC F) is built; E7–E9 are built in LA (PR 3); Phase 7 is
+not started.** What remains is listed at the top of the long form. Nothing below marked
 _planned_ is built; do not describe it as built, and do not code against paths that do not exist yet.
 
 ### 10.1 Product intent
@@ -584,7 +620,8 @@ that cannot be reached is explained, never replaced by Michael's own times. The 
 reply that states a time no source gave (asking for honesty, not another lookup), then withholds it.
 
 Two LC extensions (PR 2): a project's saved weekly allocation reaches the planner as `taskBudgets` (a group of tasks
-may take at most N minutes; unscheduled reason `WEEKLY_ALLOCATION_REACHED`), and "replan / reschedule <my time>" is
+may take at most N minutes, counting only sessions that start inside the budget's optional window, one per allocation
+week; unscheduled reason `WEEKLY_ALLOCATION_REACHED`), and "replan / reschedule <my time>" is
 a planning request, so a slipped day is replanned by the same planner from the next quarter hour.
 
 ### 10.7 Memory — _built (Phase 5)_
@@ -627,9 +664,12 @@ Outcome events are append-only `OutcomeEvent` rows (provenance APP_ACTIVITY): ca
 shown/confirmed/dismissed and plan session kept/removed, written **server-side inside the causing transaction**;
 draft saved/discarded, the only kinds a client may report, limited to its own product's draft kinds. Rows carry
 no user content (`subject` CHECK) and one owner (user xor organization). Learned changes to preferences are
-proposed to the user, never applied silently: the one rule today proposes moving an availability edge when the
-user keeps removing morning or evening sessions; Apply recomputes it server-side and saves through the
-availability service, Not now silences it for 30 days. Metrics are a developer report only
+proposed to the user, never applied silently. Three rules (proposals-v2, PR 3 E8): move an availability edge when
+the user keeps removing morning or evening sessions, change the planned focus length when completed focus sessions
+consistently last another length, and drop a habit's weekday it is almost never done on. Each carries its evidence
+and a confidence label (amount of evidence, never a probability); evidence older than 14 days proposes nothing.
+Apply recomputes it server-side and saves through the owning rules; Not now silences it for 30 days, twice for 180.
+Focus and habit evidence is read from `FocusSession` and `HabitCheckIn` directly — no outcome rows are made up. Metrics are a developer report only
 (`npm run report:quality`, aggregate counts). **User data never becomes model-training data**; no fine-tuning. Gemini's unpaid tier may use
 submitted content — real personal data goes only through a paid-tier or local provider.
 
@@ -665,6 +705,6 @@ an unverified database · claiming an untested phase is done.
 
 | Rule | Violation |
 | --- | --- |
-| 4 | Default isolation instead of Serializable: `task-service.ts:136`, `:218`, `:308`; `goal-service.ts:103`, `:142`, `:154`; `habit-service.ts:109`; `calendar-service.ts:163`, `:219`; `daily-review-service.ts:195` |
+| 4 | Default isolation instead of Serializable: `task-service.ts:254` (update), `:346` (skip); `goal-service.ts:131` (update); `habit-service.ts:119` (update); `calendar-service.ts:173`, `:229`; `daily-review-service.ts:197` |
 | 5 | GET returns private data without the envelope: `api/organizations/[organizationId]/route.ts`, `.../members/route.ts:11`, `.../policy/route.ts`, `.../invitations/route.ts` |
 | 8 | `task-service.ts:332` `deleteTask` hard-deletes, cascading away `TaskStatusHistory`, `PersonalTaskPlanHistory` and calendar events; `WorkTask` uses `archivedAt` instead |

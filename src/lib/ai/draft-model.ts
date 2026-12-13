@@ -73,6 +73,12 @@ const MEMORY_FIELDS: DraftFieldSpec[] = [
   { name: "keepUntil", label: "Keep until", type: "date", required: false },
 ];
 
+const REPEAT_OPTIONS = [
+  { value: "DAILY", label: "Every day" },
+  { value: "WEEKLY", label: "Every week, on the due date's weekday" },
+  { value: "MONTHLY", label: "Every month, on the due date's day" },
+];
+
 const EVENT_TYPE_OPTIONS = [
   { value: "COMMITMENT", label: "Commitment" },
   { value: "UNAVAILABLE", label: "Unavailable" },
@@ -90,6 +96,11 @@ export const DRAFT_FIELDS: Record<DraftKind, DraftFieldSpec[]> = {
     { name: "priority", label: "Priority", type: "select", required: true, options: PRIORITY_OPTIONS },
     { name: "dueDate", label: "Due date", type: "date", required: false },
     { name: "estimatedDurationMinutes", label: "Estimate", type: "number", required: false, min: 5, max: 1440, unit: "minutes" },
+    // E7: a repeat and a reminder Michael may propose, shown for review like every other field; nothing is
+    // scheduled until the user saves. The repeat follows the due date (weekly on its weekday, monthly on its day).
+    { name: "repeat", label: "Repeats", type: "select", required: false, options: REPEAT_OPTIONS },
+    { name: "reminderDate", label: "Remind me on", type: "date", required: false },
+    { name: "reminderTime", label: "Remind me at", type: "time", required: false },
   ],
   goal: [
     { name: "title", label: "Title", type: "text", required: true, maxLength: 160, placeholder: "What do you want to achieve?" },
@@ -170,6 +181,12 @@ export function missingRequiredFields(kind: DraftKind, values: DraftValues): str
   // habitCreateSchema: SELECTED_DAYS requires at least one weekday.
   if (kind === "habit" && values.frequency === "SELECTED_DAYS" && isBlank(values.weekdays)) {
     missing.push("weekdays");
+  }
+  if (kind === "task") {
+    // taskCreateSchema: a repeating task needs its first due date; a reminder needs both a day and a time.
+    if (!isBlank(values.repeat) && isBlank(values.dueDate)) missing.push("dueDate");
+    if (!isBlank(values.reminderDate) && isBlank(values.reminderTime)) missing.push("reminderTime");
+    if (!isBlank(values.reminderTime) && isBlank(values.reminderDate)) missing.push("reminderDate");
   }
   return missing;
 }
@@ -266,6 +283,15 @@ export function isRecordDraft(value: unknown): value is RecordDraft {
  * Returns null when the draft is not ready, so a half-filled draft cannot be
  * posted. The endpoint's own Zod schema remains the authority either way.
  */
+/** The repeat rule a task draft's "Repeats" choice means, anchored on its due date (recurrenceInputSchema). */
+export function repeatRule(repeat: string, dueDate: string) {
+  const [year, month, day] = dueDate.split("-").map(Number) as [number, number, number];
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay() || 7;
+  if (repeat === "WEEKLY") return { frequency: "WEEKLY", interval: 1, weekdays: [weekday], monthDay: null, endsOn: null };
+  if (repeat === "MONTHLY") return { frequency: "MONTHLY", interval: 1, weekdays: [], monthDay: day, endsOn: null };
+  return { frequency: "DAILY", interval: 1, weekdays: [], monthDay: null, endsOn: null };
+}
+
 export function draftRequestBody(draft: RecordDraft): Record<string, unknown> | null {
   if (missingRequiredFields(draft.kind, draft.values).length > 0) return null;
   const values = draft.values;
@@ -279,6 +305,8 @@ export function draftRequestBody(draft: RecordDraft): Record<string, unknown> | 
         ...(optional("description") !== undefined ? { description: values.description } : {}),
         ...(optional("dueDate") !== undefined ? { dueDate: values.dueDate } : {}),
         ...(optional("estimatedDurationMinutes") !== undefined ? { estimatedDurationMinutes: values.estimatedDurationMinutes } : {}),
+        ...(optional("repeat") !== undefined && typeof values.dueDate === "string" ? { recurrence: repeatRule(values.repeat as string, values.dueDate) } : {}),
+        ...(optional("reminderDate") !== undefined && optional("reminderTime") !== undefined ? { reminder: { date: values.reminderDate, time: values.reminderTime } } : {}),
       };
     case "goal":
       return {

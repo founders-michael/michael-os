@@ -20,6 +20,7 @@ import { AnimatedItem, AnimatedList } from "@/components/motion/animated-list";
 import { useConfirmation } from "@/components/ux/confirmation-provider";
 import AiConsentPrompt from "@/components/michael/ai-consent-prompt";
 import type { AiConsentDto } from "@/lib/ai-consent-service";
+import { IDEMPOTENCY_HEADER } from "@/lib/idempotency-header";
 
 type Product = "lifestyle" | "work";
 type ChatMessage = { role: "user" | "assistant"; content: string; usedSavedData?: boolean; toolActivity?: { name: string; status: "completed" | "unavailable" | "failed" }[]; planningProposal?: PlannerReviewProposal; drafts?: RecordDraft[]; reveal?: boolean };
@@ -61,6 +62,9 @@ function AssistantDraftCard({ draft, organizationId, onResolved }: { draft: Reco
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [discarded, setDiscarded] = useState(false);
+  // E7: one key per draft, so a Save retried after a lost response replays the first save instead of creating a
+  // second record. The server releases the key when a save fails, so correcting the form and saving again works.
+  const [idempotencyKey] = useState(() => `draft_${crypto.randomUUID().replaceAll("-", "")}`);
 
   const fields = fieldsFor(draft.kind, values);
   const missing = missingRequiredFields(draft.kind, values);
@@ -82,7 +86,7 @@ function AssistantDraftCard({ draft, organizationId, onResolved }: { draft: Reco
     setBusy(true); setError("");
     try {
       const response = await fetch(endpoint, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", [IDEMPOTENCY_HEADER]: idempotencyKey },
         cache: "no-store", body: JSON.stringify(payload),
       });
       const result = await response.json().catch(() => ({})) as { error?: string };

@@ -203,10 +203,39 @@ class UnavailableInterval(StrictModel):
 
 class TaskBudget(StrictModel):
     """At most `max_minutes` of these tasks in this plan (PR 2, Feature F): a project's weekly allocation, so the daily
-    plan never spends more of the week on one project than the user allocated. The ids are the request's own tasks."""
+    plan never spends more of the week on one project than the user allocated. The ids are the request's own tasks.
+
+    With a window (both bounds, half-open), only sessions starting inside it count: a plan that spans two allocation
+    weeks sends one budget per week, so the second week's minutes are never spent in the first. Additive: without a
+    window the budget covers the whole plan, exactly as before."""
     id: Identifier
     task_ids: list[Identifier] = Field(min_length=1, max_length=100)
     max_minutes: int = Field(ge=0, le=10080)
+    window_start: AwareDatetime | None = None
+    window_end: AwareDatetime | None = None
+
+    @field_validator("window_start", "window_end", mode="before")
+    @classmethod
+    def parse_timestamps(cls, value: object) -> object:
+        return _parse_timestamp(value)
+
+    @field_validator("window_start", "window_end")
+    @classmethod
+    def whole_minute(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        normalized = value.astimezone(timezone.utc)
+        if normalized.second or normalized.microsecond:
+            raise ValueError("Budget window timestamps must align to whole minutes.")
+        return normalized
+
+    @model_validator(mode="after")
+    def whole_window(self) -> TaskBudget:
+        if (self.window_start is None) != (self.window_end is None):
+            raise ValueError("A budget window needs both windowStart and windowEnd.")
+        if self.window_start is not None and self.window_end is not None and self.window_start >= self.window_end:
+            raise ValueError("A budget's windowEnd must be later than its windowStart.")
+        return self
 
 
 class PlanningPreferences(StrictModel):
@@ -229,7 +258,7 @@ class PlannerConstraintInput(StrictModel):
     habit_blocks: list[UnavailableInterval] = Field(default_factory=list, max_length=500)
     # Feature F: each group of tasks (a project) may take at most its remaining weekly allocation. Additive: an
     # absent or empty list plans exactly as before.
-    task_budgets: list[TaskBudget] = Field(default_factory=list, max_length=50)
+    task_budgets: list[TaskBudget] = Field(default_factory=list, max_length=100)
     constraints: dict[str, Literal[True]]
     preferences: PlanningPreferences = Field(default_factory=PlanningPreferences)
 
@@ -262,10 +291,20 @@ class PlannerConstraintInput(StrictModel):
         task_ids = {task.id for task in self.flexible_tasks}
         self._unique_ids("taskBudgets", [budget.id for budget in self.task_budgets])
         budgeted = [task_id for budget in self.task_budgets for task_id in budget.task_ids]
-        if len(budgeted) != len(set(budgeted)):
-            raise ValueError("A task may belong to at most one task budget.")
         if any(task_id not in task_ids for task_id in budgeted):
             raise ValueError("Task budgets may name only tasks in flexibleTasks.")
+        # A task may be in several budgets only when their windows never overlap (one per allocation week); a budget
+        # without a window covers the whole plan, so it overlaps every other.
+        windows_by_task: dict[str, list[tuple[datetime | None, datetime | None]]] = {}
+        for budget in self.task_budgets:
+            for task_id in budget.task_ids:
+                windows_by_task.setdefault(task_id, []).append((budget.window_start, budget.window_end))
+        for windows in windows_by_task.values():
+            if len(windows) > 1 and any(start is None for start, _ in windows):
+                raise ValueError("A task may belong to at most one task budget without a window.")
+            ordered = sorted(windows, key=lambda window: window[0])  # type: ignore[arg-type, return-value]
+            if any(earlier[1] > later[0] for earlier, later in zip(ordered, ordered[1:])):  # type: ignore[operator]
+                raise ValueError("A task's budget windows must not overlap.")
         if any(event.task_id is not None and event.task_id in task_ids for event in self.scheduled_activities):
             raise ValueError("A task cannot be both flexible and represented as an existing task session in the same request.")
         for task in self.flexible_tasks:
