@@ -6,11 +6,15 @@ export type OrbSize = "sm" | "md" | "lg" | "xl";
 /**
  * Sizes are set in `michael.css` by `data-size` (20, 34, 64 and 136px), not
  * inline, so a layout can resize an orb responsively — Home shrinks its hero
- * orb on a phone. The glow and rings extend past the diameter.
+ * orb on a phone. That is the footprint; the bot is drawn at 1.45× it so its
+ * body fills it, and the glow, rings and dots extend past it.
  */
 
 /**
- * The orb itself — markup only. `MichaelPresence` decides which motion it
+ * Michael's figure — markup only. The body is his bot: the nine frames of
+ * `public/michael-bot-{dark,light}.png` (`-hd` at the largest size), the
+ * recoloured chatbot in the logo's greens. Around it, the aura, rings and
+ * orbiting dots carry the state. `MichaelPresence` decides which motion it
  * plays and when it pauses; this component just draws one row of
  * `PRESENCE_MOTION`. It is always decorative: whoever renders it supplies the
  * accessible name.
@@ -25,7 +29,6 @@ export default function MichaelOrb({ motion, size, paused = false, className = "
   const style = {
     "--mo-core-s": `${motion.coreSeconds}s`,
     "--mo-ring-s": `${motion.ringSeconds}s`,
-    "--mo-sheen-s": `${motion.sheenSeconds}s`,
     "--mo-glow": motion.glow,
   } as CSSProperties;
 
@@ -37,7 +40,7 @@ export default function MichaelOrb({ motion, size, paused = false, className = "
       data-tone={motion.tone}
       data-core={motion.core}
       data-ring={motion.ring}
-      data-sheen={motion.sheenSeconds > 0 ? "on" : "off"}
+      data-frames={motion.frames}
       data-orbit={motion.orbit && size !== "sm" ? "on" : "off"}
       data-paused={paused ? "true" : "false"}
       style={style}
@@ -46,7 +49,7 @@ export default function MichaelOrb({ motion, size, paused = false, className = "
       <span className="mo-aura" />
       <span className="mo-ring" />
       <span className="mo-ring mo-ring-late" />
-      <span className="mo-core"><span className="mo-sheen" /></span>
+      <span className="mo-core"><span className="mo-bot"><i /></span></span>
       {size !== "sm" && <span className="mo-orbit"><i /><i /><i /></span>}
     </span>
   );

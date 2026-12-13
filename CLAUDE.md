@@ -305,7 +305,9 @@ Reuse before writing. Already present:
   what Michael is doing, from the stream events plus four page facts (reply revealing, failure shown, approvals
   pending, user typing). `MichaelPresence` renders it everywhere Michael appears; `presence-motion.ts` is the one
   table of per-state animation. Derive a state, never choose one for effect — an orb that "thinks" while nothing
-  is in flight is a fabricated state.
+  is in flight is a fabricated state. The orb's body is Michael's bot (`MichaelOrb`: the nine-frame sprite sheets
+  `public/michael-bot-{dark,light}[-hd].png`, recoloured to the logo's greens); the glow, rings and dots around it
+  carry the state. Never draw the bot or a sphere anywhere else.
 - **Michael's day overview and reply text** — `src/lib/ai/daily-overview-model.ts` shapes `get_daily_overview`
   into items with every time pre-formatted on the user's clock (Michael may not convert times himself).
   `src/lib/ai/reply-format.ts` is the only reply formatter: a text-only subset (headings, bullets, **bold**),

@@ -71,31 +71,36 @@
 }
 .michael-orb[data-size="sm"] .mo-aura { scale: 1.45; }
 
+/* The body: Michael's bot, nine sprite frames side by side, shown one at a
+ * time through a window 1.45x the footprint (so the bot's body fills it) and
+ * stepped by `translate` at the source animation's 180 ms a frame — a
+ * compositor-only loop like the rest. Each theme loads only its own sheet; the
+ * light one is a deeper green so it reads on white, and the largest size takes
+ * the full-resolution sheet. */
 .mo-core {
   position: relative;
-  overflow: hidden;
-  background: radial-gradient(circle at 34% 30%, var(--mo-light) 0%, var(--mo-mid) 48%, var(--mo-deep) 100%);
-  box-shadow:
-    inset 0 calc(var(--mo-size) * -0.07) calc(var(--mo-size) * 0.16) rgb(10 30 20 / 16%),
-    0 calc(var(--mo-size) * 0.03) calc(var(--mo-size) * 0.08) rgb(24 46 34 / 16%);
+  border-radius: 0;
 }
-.m-dark .mo-core {
-  box-shadow:
-    inset calc(var(--mo-size) * -0.06) calc(var(--mo-size) * -0.09) calc(var(--mo-size) * 0.22) rgb(0 30 40 / 60%),
-    0 0 calc(var(--mo-size) * 0.22) var(--mo-glow-color);
-}
-/* Light moving through the orb. Two soft radial highlights, rotated as one
- * layer: a radial gradient has no hard edge, so turning it reads as liquid
- * catching the light. (A conic gradient leaves a seam from the centre.) */
-.mo-sheen {
+.mo-bot {
+  --mo-bot: calc(var(--mo-size) * 1.45);
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 72% 74%, rgb(255 255 255 / 30%) 0%, transparent 36%),
-    radial-gradient(circle at 24% 66%, var(--mo-light) 0%, transparent 30%);
-  opacity: 0.7;
+  left: 50%;
+  top: 50%;
+  width: var(--mo-bot);
+  height: var(--mo-bot);
+  margin: calc(var(--mo-bot) / -2) 0 0 calc(var(--mo-bot) / -2);
+  overflow: hidden;
 }
-.michael-orb[data-sheen="on"] .mo-sheen { animation: mo-spin var(--mo-sheen-s) linear infinite; }
+.mo-bot i {
+  display: block;
+  width: 900%;
+  height: 100%;
+  background: url("/michael-bot-light.png") 0 0 / 100% 100% no-repeat;
+}
+.m-dark .mo-bot i { background-image: url("/michael-bot-dark.png"); }
+.michael-orb[data-size="xl"] .mo-bot i { background-image: url("/michael-bot-light-hd.png"); }
+.m-dark .michael-orb[data-size="xl"] .mo-bot i { background-image: url("/michael-bot-dark-hd.png"); }
+.michael-orb[data-frames="play"] .mo-bot i { animation: mo-bot-frames 1620ms steps(9) infinite; }
 
 .mo-ring {
   border: max(1px, calc(var(--mo-size) * 0.03)) solid var(--mo-ring-color);
@@ -145,6 +150,7 @@
 .michael-orb[data-paused="true"] * { animation-play-state: paused !important; }
 
 @keyframes mo-spin { to { rotate: 1turn; } }
+@keyframes mo-bot-frames { to { translate: -100% 0; } }
 @keyframes mo-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.045; } }
 @keyframes mo-lift { 0%, 100% { scale: 1.04; translate: 0 0; } 50% { scale: 1.075; translate: 0 -2.5%; } }
 @keyframes mo-pulse { 0%, 100% { scale: 0.97; } 50% { scale: 1.05; } }
@@ -442,25 +448,4 @@
 @media (prefers-reduced-motion: reduce) {
   .michael-home-prompt,
   .michael-home-prompt > svg:last-child { transition: none; }
-}
-
-/* Michael's mascot (MichaelMascot): nine sprite frames side by side, stepped
- * at the source animation's own 180 ms a frame. Each theme loads only its
- * own sheet; the light one is a deeper green so it reads on white. */
-.m-mascot {
-  --m-mascot-size: 96px;
-  display: block;
-  flex: none;
-  width: var(--m-mascot-size);
-  height: var(--m-mascot-size);
-  background: url("/michael-bot-light.png") 0 0 / calc(var(--m-mascot-size) * 9) 100% no-repeat;
-}
-.m-dark .m-mascot {
-  background-image: url("/michael-bot-dark.png");
-  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--m-accent) 28%, transparent));
-}
-.m-mascot[data-playing="true"] { animation: m-mascot-play 1620ms steps(9) infinite; }
-@keyframes m-mascot-play { to { background-position-x: calc(var(--m-mascot-size) * -9); } }
-@media (prefers-reduced-motion: reduce) {
-  .m-mascot[data-playing="true"] { animation: none; }
 }

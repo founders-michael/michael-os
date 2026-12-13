@@ -2,7 +2,7 @@
  *
  * The panel carries the aurora — mint from the top right, cyan from the top
  * left, over the solid surface — mixed from theme tokens, so the light theme
- * gets a soft wash of the same colours. An empty conversation shows the mascot,
+ * gets a soft wash of the same colours. An empty conversation shows Michael's bot,
  * starter prompts, the composer and three things Michael can do; once it has
  * messages they fill the panel and the composer stays at the bottom.
  * "What Michael can see" slides over the panel from the top bar. Cards inside
@@ -71,7 +71,8 @@
 :where(.m-assist-transcript, .m-assist-footer) > * { width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; }
 
 .m-assist-hero { margin-block: auto; max-width: 540px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; text-align: center; }
-.m-assist-hero-mascot { --m-mascot-size: 112px; margin-bottom: 8px; }
+.m-assist-hero-presence { margin: 14px 0 22px; }
+.m-assist-hero-presence .michael-orb[data-size="lg"] { --mo-size: 76px; }
 .m-assist-hero-title { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.028em; line-height: 1.15; color: var(--m-text); }
 .m-assist-hero p { margin: 0; max-width: 460px; font-size: 14px; line-height: 1.55; }
 
@@ -181,7 +182,8 @@
   .m-assist-prompts .m-prompt { flex: 0 0 auto; }
   .m-assist-context-toggle span { display: none; }
   .m-assist-context-toggle { width: 32px; padding: 0; justify-content: center; }
-  .m-assist-hero-mascot { --m-mascot-size: 84px; margin-bottom: 4px; }
+  .m-assist-hero-presence { margin: 8px 0 14px; }
+  .m-assist-hero-presence .michael-orb[data-size="lg"] { --mo-size: 58px; }
   .m-assist-hero { gap: 8px; padding: 4px 0; }
   .m-assist-composer .m-field { min-height: 72px; }
   .m-assist-composer-notes span:first-child { overflow: hidden; text-overflow: ellipsis; }

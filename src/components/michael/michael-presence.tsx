@@ -7,8 +7,9 @@ import { PRESENCE_MOTION } from "@/components/michael/presence-motion";
 import { presenceDescription, type PresenceState } from "@/lib/ai/assistant-presence";
 
 /**
- * Michael's visual identity: one orb, in every place Michael appears, whose
- * motion says what Michael is doing.
+ * Michael's visual identity: one figure — his bot, with the glow, rings and
+ * dots around it — in every place Michael appears, whose motion says what
+ * Michael is doing.
  *
  * `state` must come from `presenceStateFor` (or be a fixed `idle`/`listening`
  * where no turn can be in flight). Never pick a state for effect — an orb that
