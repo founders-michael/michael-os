@@ -1,14 +1,21 @@
-/* Michael AI (michael-redesign/screens/assistant.html): recent chats, the
- * conversation, and what Michael can see. Cards inside replies (drafts,
- * schedule proposals) keep their assistant-* rules from assistant.css. */
+/* Michael AI: recent chats beside one conversation panel.
+ *
+ * The panel carries the aurora — mint from the top right, cyan from the top
+ * left, over the solid surface — mixed from theme tokens, so the light theme
+ * gets a soft wash of the same colours. An empty conversation shows the orb,
+ * starter prompts, the composer and three things Michael can do; once it has
+ * messages they fill the panel and the composer stays at the bottom.
+ * "What Michael can see" slides over the panel from the top bar. Cards inside
+ * replies (drafts, schedule proposals) keep their assistant-* rules from
+ * assistant.css. */
 
-.m-assist-layout { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.m-assist-has-context { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(240px, 300px); }
+.m-assist-layout { display: grid; grid-template-columns: minmax(210px, 260px) minmax(0, 1fr); gap: 16px; align-items: start; }
 
 /* Recent chats ---------------------------------------------------------- */
-.m-assist-history { position: sticky; top: 96px; padding: 14px; display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 128px); overflow: auto; }
-.m-assist-new { justify-content: center; margin-bottom: 4px; }
-.m-assist-history .m-navlabel { margin: 0; padding-top: 8px; }
+.m-assist-history { position: sticky; top: 96px; height: calc(100dvh - 128px); min-height: 520px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.m-assist-new { width: 100%; justify-content: flex-start; flex: none; }
+.m-assist-history .m-navlabel { margin: 0; padding-top: 12px; }
+.m-assist-history-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
 .m-assist-empty-history { margin: 4px 12px; font-size: 13px; color: var(--m-muted); display: flex; gap: 6px; align-items: center; }
 .m-assist-conversations { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .m-assist-conversation { position: relative; display: flex; align-items: center; border-radius: 12px; }
@@ -20,21 +27,58 @@
 .m-assist-conversation-remove { width: 30px; height: 30px; margin-right: 4px; opacity: 0; }
 .m-assist-conversation:hover .m-assist-conversation-remove, .m-assist-conversation-remove:focus-visible, .m-assist-conversation-on .m-assist-conversation-remove { opacity: 1; }
 
-/* Conversation ---------------------------------------------------------- */
+/* The routine and the provider sit at the foot of the list. */
+.m-assist-history-foot { flex: none; display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+.m-assist-routine { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px 12px; border-radius: 16px; border: 1px solid var(--m-border); background: var(--m-raise); text-align: center; }
+.m-assist-routine-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--m-chipb); background: var(--m-chip); color: var(--m-atext); }
+.m-assist-routine h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.m-assist-memory { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.m-assist-memory .m-chip { white-space: normal; height: auto; min-height: 24px; padding: 3px 9px; font-size: 11.5px; line-height: 1.35; }
+.m-assist-routine-edit { width: 100%; justify-content: center; }
+.m-assist-provider { margin: 0; padding: 0 4px; font-size: 11.5px; line-height: 1.45; display: flex; gap: 7px; }
+.m-assist-provider svg { flex: none; margin-top: 2px; }
+
+/* Conversation panel ---------------------------------------------------- */
 /* A fixed-height panel: the transcript scrolls inside it, so the composer stays
  * in view and "jump to the latest message" has a scroll container to move. */
-.m-assist-chat { min-width: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; position: sticky; top: 96px; height: calc(100dvh - 128px); min-height: 480px; }
-.m-assist-header { padding: 20px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--m-border); }
-.m-assist-orb { width: 44px; height: 44px; }
-.m-assist-header-copy { flex: 1; min-width: 0; }
-.m-assist-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.m-assist-title-row h1 { font-size: 24px; }
-.m-assist-header-copy p { margin: 2px 0 0; font-size: 13px; }
+.m-assist-chat {
+  --m-aurora-a: 20%; --m-aurora-b: 11%;
+  position: sticky; top: 96px; height: calc(100dvh - 128px); min-height: 520px; min-width: 0;
+  padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
+  background:
+    linear-gradient(to bottom, transparent 55%, color-mix(in srgb, var(--m-bg) 45%, transparent)),
+    radial-gradient(520px 300px at 92% -6%, color-mix(in srgb, var(--m-accent) var(--m-aurora-a), transparent), transparent 70%),
+    radial-gradient(900px 520px at 78% -18%, color-mix(in srgb, var(--m-accent) var(--m-aurora-b), transparent), transparent 66%),
+    radial-gradient(620px 380px at 0% -20%, color-mix(in srgb, var(--m-accent2) var(--m-aurora-b), transparent), transparent 62%),
+    var(--m-solid);
+}
+.m-light .m-assist-chat { --m-aurora-a: 13%; --m-aurora-b: 8%; }
 
-.m-assist-transcript { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 28px 24px; display: flex; flex-direction: column; gap: 22px; }
+.m-assist-topbar { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+.m-assist-identity { display: inline-flex; align-items: center; gap: 9px; min-width: 0; height: 36px; padding: 0 14px 0 9px; border-radius: 999px; border: 1px solid var(--m-border2); background: color-mix(in srgb, var(--m-solid) 70%, transparent); }
+.m-dark .m-assist-identity { backdrop-filter: blur(8px); }
+.m-assist-identity h1 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.m-assist-state { display: inline-flex; align-items: center; gap: 6px; padding-left: 10px; border-left: 1px solid var(--m-border2); font-size: 12.5px; color: var(--m-atext); white-space: nowrap; }
+.m-assist-state[data-tone="warn"] { color: var(--m-warn); }
+.m-assist-state[data-tone="danger"] { color: var(--m-danger); }
+.m-assist-state .m-live { width: 6px; height: 6px; }
+.m-assist-scope { margin: 0 0 0 auto; min-width: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-assist-context-toggle { flex: none; border-radius: 999px; background: color-mix(in srgb, var(--m-solid) 70%, transparent); }
+.m-assist-context-toggle[aria-expanded="true"] { border-color: var(--m-accent); color: var(--m-atext); }
+
+/* Everything in the transcript and the footer shares one reading column. */
+.m-assist-transcript { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 22px; }
+:where(.m-assist-transcript, .m-assist-footer) > * { width: 100%; max-width: 780px; margin-left: auto; margin-right: auto; }
+
+.m-assist-hero { margin-block: auto; max-width: 540px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; text-align: center; }
+.m-assist-hero-orb { width: 80px; height: 80px; margin-bottom: 18px; }
+.m-assist-hero-orb .michael-orb[data-size="lg"] { --mo-size: 76px; }
+.m-assist-hero-title { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.028em; line-height: 1.15; color: var(--m-text); }
+.m-assist-hero p { margin: 0; max-width: 460px; font-size: 14px; line-height: 1.55; }
+
 .m-assist-messages { display: flex; flex-direction: column; gap: 22px; position: relative; }
 .m-assist-message-user { display: flex; justify-content: flex-end; }
-.m-assist-message-user .m-bubble { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-assist-message-user .m-bubble { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: color-mix(in srgb, var(--m-accent) 9%, var(--m-raise)); border-color: color-mix(in srgb, var(--m-accent) 24%, var(--m-border)); }
 .m-assist-message-michael { display: flex; gap: 14px; align-items: flex-start; }
 .m-assist-message-orb { margin-top: 2px; }
 .m-assist-message-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.6; }
@@ -42,56 +86,87 @@
 .m-assist-recommendation { align-self: flex-start; }
 .m-assist-message-body .michael-action-card { border-radius: 18px; }
 
-.m-assist-empty { margin: auto; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px 0; }
-.m-assist-empty .m-orbw { width: 64px; height: 64px; margin-bottom: 8px; }
-.m-assist-empty p { margin: 0; font-size: 14px; }
-
 .m-assist-error { margin: 0 24px 12px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--m-dangerbg); color: var(--m-danger); font-size: 13.5px; }
 .m-assist-error span { flex: 1; }
 .m-assist-unavailable { margin: 24px; display: flex; gap: 12px; padding: 16px; border-radius: 14px; background: var(--m-warnbg); color: var(--m-text); }
 .m-assist-unavailable p { margin: 4px 0 0; color: var(--m-muted); font-size: 13.5px; }
 
-.m-assist-footer { padding: 18px 24px 22px; border-top: 1px solid var(--m-border); display: flex; flex-direction: column; gap: 12px; }
+/* Footer: starter chips, the composer, then the capability cards. */
+.m-assist-footer { flex: none; padding: 0 24px 22px; display: flex; flex-direction: column; gap: 12px; }
 .m-assist-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-assist-prompts .m-prompt { height: 34px; padding: 0 13px; font-size: 12.5px; background: color-mix(in srgb, var(--m-solid) 60%, transparent); }
+.m-assist-prompts .m-prompt svg { flex: none; color: var(--m-muted); }
+.m-assist-prompts .m-prompt:hover svg { color: inherit; }
 .m-assist-prompts .m-prompt:disabled { opacity: .5; cursor: not-allowed; }
 .m-assist-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--m-muted); }
-.m-assist-composer { padding: 8px 8px 8px 16px; display: flex; align-items: flex-end; gap: 8px; }
-.m-assist-composer .m-field { border: 0; background: transparent; min-height: 52px; max-height: 220px; padding: 12px 0; resize: none; line-height: 1.5; }
+
+.m-assist-composer { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px 10px 16px; }
+.m-assist-composer-input { display: flex; align-items: flex-start; gap: 10px; }
+.m-assist-composer-spark { flex: none; margin-top: 2px; color: var(--m-accent); }
+.m-dark .m-assist-composer-spark { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--m-accent) 70%, transparent)); }
+.m-assist-composer .m-field { border: 0; border-radius: 0; background: transparent; min-height: 56px; max-height: 220px; padding: 0; resize: none; line-height: 1.5; font-size: 15px; }
 .m-assist-composer .m-field:focus { outline: none; }
 .m-assist-composer:focus-within { box-shadow: 0 0 0 2px var(--m-accent); }
-.m-assist-composer .m-btn-p:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
-.m-assist-hint { margin: 0; font-size: 12px; color: var(--m-muted); }
+.m-assist-composer-bar { display: flex; align-items: center; gap: 10px; }
+.m-assist-composer-notes { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 10px; overflow: hidden; font-size: 12px; color: var(--m-muted); }
+.m-assist-composer-notes span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.m-assist-composer-notes span + span { padding-left: 10px; border-left: 1px solid var(--m-border2); }
+.m-assist-send { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--m-fill); color: var(--m-onfill); cursor: pointer; transition: box-shadow .18s ease, opacity .18s ease; }
+.m-dark .m-assist-send { box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-accent) 45%, transparent), 0 0 22px color-mix(in srgb, var(--m-accent) 38%, transparent); }
+.m-dark .m-assist-send:not(:disabled):hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--m-accent) 65%, transparent), 0 0 34px color-mix(in srgb, var(--m-accent) 55%, transparent); }
+.m-assist-send:disabled { opacity: .4; cursor: not-allowed; box-shadow: none !important; }
+.m-assist-send:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px; }
 
-/* What Michael can see ------------------------------------------------- */
-.m-assist-context { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.m-assist-panel { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-.m-assist-panel .m-eyebrow { margin: 0; }
+.m-assist-capabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.m-assist-capability { font: inherit; text-align: left; color: var(--m-text); cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; border: 1px solid var(--m-border); background: color-mix(in srgb, var(--m-solid) 62%, transparent); }
+.m-dark .m-assist-capability { backdrop-filter: blur(8px); }
+.m-assist-capability:disabled { opacity: .5; cursor: not-allowed; }
+.m-assist-capability:disabled:hover { transform: none; box-shadow: none; border-color: var(--m-border); }
+.m-assist-capability:focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px; }
+.m-assist-capability-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.m-assist-capability-icon { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--m-border2); background: var(--m-raise); color: var(--m-atext); }
+.m-assist-capability .m-chip { height: 22px; padding: 0 9px; font-size: 11px; }
+.m-assist-capability strong { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.m-assist-capability-detail { font-size: 12.5px; line-height: 1.45; color: var(--m-muted); }
+
+/* What Michael can see: a panel over the conversation, from the top bar. */
+.m-assist-drawer {
+  position: absolute; top: 64px; right: 12px; bottom: 12px; z-index: 3;
+  width: min(330px, calc(100% - 24px)); padding: 16px 18px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  border-radius: 18px; border: 1px solid var(--m-border2); background: var(--m-solid);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--m-bg) 85%, transparent);
+  transform: translateX(calc(100% + 24px)); visibility: hidden;
+  transition: transform var(--motion-exit) var(--motion-ease-soft), visibility 0s linear var(--motion-exit);
+}
+.m-assist-drawer[data-open="true"] { transform: none; visibility: visible; transition: transform var(--motion-enter) var(--motion-ease-out), visibility 0s; }
+.m-light .m-assist-drawer { box-shadow: 0 2px 4px rgb(16 24 40 / .05), 0 18px 40px rgb(16 24 40 / .12); }
+.m-assist-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.m-assist-drawer .m-eyebrow { margin: 0; }
 .m-assist-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .m-assist-sources li { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-top: 1px solid var(--m-border); font-size: 13px; }
 .m-assist-sources li:first-child { border-top: 0; }
 .m-assist-sources strong { font-weight: 500; font-size: 14px; }
 .m-assist-panel-note { margin: 0; font-size: 12px; }
-.m-assist-memory { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.m-assist-memory .m-chip { white-space: normal; height: auto; min-height: 26px; padding: 4px 10px; }
-.m-assist-panel-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--m-muted); text-decoration: none; }
-.m-assist-panel-link:hover { color: var(--m-text); }
-.m-assist-provider { margin: 0; font-size: 12px; display: flex; gap: 8px; }
-.m-assist-provider-inline { grid-column: 2; }
 
-/* Narrower screens: context drops below, then history becomes a strip. */
-@media (max-width: 1180px) {
-  .m-assist-has-context { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); }
-  .m-assist-context { grid-column: 1 / -1; position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  /* The context now scrolls up from below: a pinned chat or history card would sit on top of it. */
-  .m-assist-has-context .m-assist-chat, .m-assist-has-context .m-assist-history { position: static; }
+/* Narrower screens --------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .m-assist-capability-detail { display: none; }
+  .m-assist-composer-keys { display: none !important; }
 }
 @media (max-width: 800px) {
-  .m-assist-layout, .m-assist-has-context { grid-template-columns: minmax(0, 1fr); }
-  .m-assist-history { position: static; max-height: 220px; }
-  .m-assist-provider-inline { grid-column: 1; }
-  .m-assist-chat { position: static; height: calc(100dvh - 96px); min-height: 420px; }
-  .m-assist-transcript { padding: 20px 16px; }
-  .m-assist-header, .m-assist-footer { padding-left: 16px; padding-right: 16px; }
+  .m-assist-layout { grid-template-columns: minmax(0, 1fr); }
+  /* History becomes a short strip above the conversation; the routine stays in Settings. */
+  .m-assist-history { position: static; height: auto; min-height: 0; max-height: 240px; }
+  .m-assist-routine { display: none; }
+  .m-assist-chat { position: static; height: calc(100dvh - 96px); min-height: 460px; }
+  .m-assist-topbar { padding: 12px; }
+  .m-assist-scope { display: none; }
+  .m-assist-context-toggle { margin-left: auto; }
+  .m-assist-transcript { padding: 8px 16px 20px; }
+  .m-assist-footer { padding: 0 12px 14px; }
+  .m-assist-capabilities { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 2px; width: auto; max-width: none; }
+  .m-assist-capability { flex: 0 0 min(220px, 70%); scroll-snap-align: start; }
 }
 
 /* History loading: a spinner and placeholder rows until the list arrives. */
@@ -101,18 +176,22 @@
 .m-assist-history-skeleton:nth-child(3) { width: 82%; }
 .m-assist-history-skeleton:nth-child(5) { width: 68%; }
 @keyframes m-assist-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-/* Phones: the chat card is one screen tall, so free vertical room for the conversation. */
+/* Phones: the panel is one screen tall, so free vertical room for the conversation. */
 @media (max-width: 480px) {
-  .m-assist-prompts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .m-assist-prompts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; width: auto; max-width: none; }
   .m-assist-prompts .m-prompt { flex: 0 0 auto; }
-  .m-assist-composer .m-btn-p { padding: 0; width: 44px; height: 44px; justify-content: center; flex: 0 0 auto; }
-  .m-assist-composer .m-btn-p span { display: none; }
-  /* The placeholder wraps to three lines at this width; show all of them. */
-  .m-assist-composer .m-field { min-height: 96px; }
-  .m-assist-empty { padding: 8px 0; gap: 8px; }
-  .m-assist-empty .m-h2 { font-size: 19px; }
+  .m-assist-context-toggle span { display: none; }
+  .m-assist-context-toggle { width: 32px; padding: 0; justify-content: center; }
+  .m-assist-hero-orb { width: 64px; height: 64px; margin-bottom: 10px; }
+  .m-assist-hero-orb .michael-orb[data-size="lg"] { --mo-size: 60px; }
+  .m-assist-hero { gap: 8px; padding: 4px 0; }
+  .m-assist-composer .m-field { min-height: 72px; }
+  .m-assist-composer-notes span:first-child { overflow: hidden; text-overflow: ellipsis; }
 }
-@media (prefers-reduced-motion: reduce) { .m-assist-history-skeleton { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .m-assist-history-skeleton { animation: none; }
+  .m-assist-drawer, .m-assist-drawer[data-open="true"] { transition: visibility 0s; }
+}
 
 /* Formatted replies (reply-format.ts): headings, bullets, numbered items, bold. */
 .m-assist-message-body > .m-reply { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; line-height: 1.6; }
