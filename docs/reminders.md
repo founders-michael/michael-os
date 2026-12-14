@@ -78,6 +78,12 @@ scheduler, never by a browser:
 
 The endpoint refuses every caller when `CRON_SECRET` is unset or shorter than 32 characters.
 
+One call runs every job in order (`src/lib/scheduled-jobs.ts`; names and rules in `scheduled-jobs-model.ts`): task
+reminders, digests, check-ins, alerts, retry-key clean-up, then service checks and log pruning. A job that fails does
+not stop the ones after it, but the call answers 500 and names it in `failed`. An admin can pause a job that is not
+critical or run one now from Background Jobs; a paused job is skipped and named in `paused`. Each run adds to the
+hourly totals (`OpsMetricHour`); only a run that sent something, failed or was started by hand gets its own `JobRun` row.
+
 Guarantees:
 
 - **Never twice.** Due reminders are claimed in one statement (`FOR UPDATE SKIP LOCKED`) that stamps

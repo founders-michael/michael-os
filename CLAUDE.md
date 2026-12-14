@@ -381,6 +381,15 @@ Reuse before writing. Already present:
 - **Proactive alerts (LA H, E9)** — `proactive-model.ts` is the one definition of the seven triggers, quiet hours,
   frequency and dedupe keys; `proactive-service.ts` loads a batch in fixed queries and sends through the reminder
   job. No model, no AI on page load.
+- **Admin console** — `/admin` (`docs/admin-console-plan.md`). `requireAdminPage` and `withAdminApi`
+  (`src/lib/admin/admin-context.ts`) are its only guards; every write goes through `adminTransaction` with a `writeAudit`
+  row in the same transaction. Admin queries select counts and metadata, never titles, notes, messages or memories. A
+  figure without a real source lives in `src/lib/admin/mock/` and shows the Sample data badge.
+- **Platform switches** — `getPlatformSettings` (`src/lib/admin/platform-settings.ts`) is the only reader of the
+  published settings and `config-service.ts` the only writer (append-only versions). `src/proxy.ts` applies maintenance
+  and read-only to the app; never gate a route by hand.
+- **Scheduled jobs** — `scheduled-jobs.ts` runs every job and records it; a new job is an entry in
+  `scheduled-jobs-model.ts` and in its `JOBS` map, never a second cron endpoint.
 - **Primitives** — `summarizeDailyTasks` and `statusAtDate` (`src/lib/my-day-model.ts`) are the only correct way
   to count distinct tasks and to reconstruct a past-date status. Never recompute either.
 
