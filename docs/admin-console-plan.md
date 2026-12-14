@@ -51,7 +51,7 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Memory & Context | R: memory counts, consent rate, retrieval contract values (`memory-selection.json`) | Pipeline status |
 | Notifications | R: in-app notifications, preference opt-in rates | Email/push delivery stats (Resend webhooks), campaigns |
 | Email Templates | R: the React Email templates, rendered with sample variables; send test to internal addresses | Edits used by the sender (they are stored as drafts) |
-| Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates, segments under 50 users suppressed) | Conversion (billing) |
+| Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 10 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
 | Subscriptions & Billing, Referrals | — | All (no payment gateway or referral system exists) |
 | Background Jobs | N: `JobRun` rows written by the reminder job | Queue internals (there is no queue; jobs run from cron) |
 | Integrations | R: which integrations are configured, live test connections | Usage and failure rates |
