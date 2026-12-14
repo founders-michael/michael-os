@@ -394,3 +394,83 @@ export type IdempotencyRecord = Prisma.IdempotencyRecordModel
  * 
  */
 export type AiToolAuditEvent = Prisma.AiToolAuditEventModel
+/**
+ * Model AdminRole
+ * One role per admin. System roles are inserted by migration from ADMIN_ROLE_DEFAULTS.
+ */
+export type AdminRole = Prisma.AdminRoleModel
+/**
+ * Model AdminAssignment
+ * 
+ */
+export type AdminAssignment = Prisma.AdminAssignmentModel
+/**
+ * Model AdminApprovalRequest
+ * A change one admin asks for and a different admin decides.
+ */
+export type AdminApprovalRequest = Prisma.AdminApprovalRequestModel
+/**
+ * Model AdminAuditLog
+ * Append-only (a trigger refuses UPDATE and DELETE) and hash-chained.
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model AdminMfaFactor
+ * The admin's TOTP secret, AES-256-GCM encrypted. Console step-up, not a sign-in factor.
+ */
+export type AdminMfaFactor = Prisma.AdminMfaFactorModel
+/**
+ * Model AdminMfaSession
+ * A better-auth session that has passed the console's TOTP step-up.
+ */
+export type AdminMfaSession = Prisma.AdminMfaSessionModel
+/**
+ * Model AdminImpersonation
+ * Read-only "view as": no session is ever minted for the target.
+ */
+export type AdminImpersonation = Prisma.AdminImpersonationModel
+/**
+ * Model UserSuspension
+ * 
+ */
+export type UserSuspension = Prisma.UserSuspensionModel
+/**
+ * Model DataSubjectRequest
+ * DPDP Act 2023 / GDPR requests: verify, Security Admin approval, 30-day grace for deletion.
+ */
+export type DataSubjectRequest = Prisma.DataSubjectRequestModel
+/**
+ * Model FeatureFlag
+ * 
+ */
+export type FeatureFlag = Prisma.FeatureFlagModel
+/**
+ * Model ConfigVersion
+ * Published configuration. `values` is validated by the scope's zod schema on every read and write.
+ */
+export type ConfigVersion = Prisma.ConfigVersionModel
+/**
+ * Model SupportTicket
+ * 
+ */
+export type SupportTicket = Prisma.SupportTicketModel
+/**
+ * Model SupportTicketMessage
+ * 
+ */
+export type SupportTicketMessage = Prisma.SupportTicketMessageModel
+/**
+ * Model JobRun
+ * One run of a background job (today: the reminder job behind CRON_SECRET).
+ */
+export type JobRun = Prisma.JobRunModel
+/**
+ * Model Incident
+ * 
+ */
+export type Incident = Prisma.IncidentModel
+/**
+ * Model IncidentUpdate
+ * 
+ */
+export type IncidentUpdate = Prisma.IncidentUpdateModel

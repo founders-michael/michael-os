@@ -110,7 +110,23 @@ export const ModelName = {
   KnowledgeEntry: 'KnowledgeEntry',
   FocusSession: 'FocusSession',
   IdempotencyRecord: 'IdempotencyRecord',
-  AiToolAuditEvent: 'AiToolAuditEvent'
+  AiToolAuditEvent: 'AiToolAuditEvent',
+  AdminRole: 'AdminRole',
+  AdminAssignment: 'AdminAssignment',
+  AdminApprovalRequest: 'AdminApprovalRequest',
+  AdminAuditLog: 'AdminAuditLog',
+  AdminMfaFactor: 'AdminMfaFactor',
+  AdminMfaSession: 'AdminMfaSession',
+  AdminImpersonation: 'AdminImpersonation',
+  UserSuspension: 'UserSuspension',
+  DataSubjectRequest: 'DataSubjectRequest',
+  FeatureFlag: 'FeatureFlag',
+  ConfigVersion: 'ConfigVersion',
+  SupportTicket: 'SupportTicket',
+  SupportTicketMessage: 'SupportTicketMessage',
+  JobRun: 'JobRun',
+  Incident: 'Incident',
+  IncidentUpdate: 'IncidentUpdate'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1091,6 +1107,249 @@ export const AiToolAuditEventScalarFieldEnum = {
 } as const
 
 export type AiToolAuditEventScalarFieldEnum = (typeof AiToolAuditEventScalarFieldEnum)[keyof typeof AiToolAuditEventScalarFieldEnum]
+
+
+export const AdminRoleScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  description: 'description',
+  permissions: 'permissions',
+  system: 'system',
+  baseRoleKey: 'baseRoleKey',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdminRoleScalarFieldEnum = (typeof AdminRoleScalarFieldEnum)[keyof typeof AdminRoleScalarFieldEnum]
+
+
+export const AdminAssignmentScalarFieldEnum = {
+  userId: 'userId',
+  roleId: 'roleId',
+  reason: 'reason',
+  assignedById: 'assignedById',
+  assignedAt: 'assignedAt'
+} as const
+
+export type AdminAssignmentScalarFieldEnum = (typeof AdminAssignmentScalarFieldEnum)[keyof typeof AdminAssignmentScalarFieldEnum]
+
+
+export const AdminApprovalRequestScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  status: 'status',
+  roleId: 'roleId',
+  permission: 'permission',
+  subjectId: 'subjectId',
+  summary: 'summary',
+  reason: 'reason',
+  requestedById: 'requestedById',
+  decidedById: 'decidedById',
+  decisionNote: 'decisionNote',
+  createdAt: 'createdAt',
+  decidedAt: 'decidedAt'
+} as const
+
+export type AdminApprovalRequestScalarFieldEnum = (typeof AdminApprovalRequestScalarFieldEnum)[keyof typeof AdminApprovalRequestScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  occurredAt: 'occurredAt',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  actorRole: 'actorRole',
+  action: 'action',
+  category: 'category',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  result: 'result',
+  reason: 'reason',
+  details: 'details',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  prevHash: 'prevHash',
+  hash: 'hash'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const AdminMfaFactorScalarFieldEnum = {
+  userId: 'userId',
+  secretCiphertext: 'secretCiphertext',
+  confirmedAt: 'confirmedAt',
+  lastUsedStep: 'lastUsedStep',
+  failedAttempts: 'failedAttempts',
+  lockedUntil: 'lockedUntil',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminMfaFactorScalarFieldEnum = (typeof AdminMfaFactorScalarFieldEnum)[keyof typeof AdminMfaFactorScalarFieldEnum]
+
+
+export const AdminMfaSessionScalarFieldEnum = {
+  sessionId: 'sessionId',
+  userId: 'userId',
+  verifiedAt: 'verifiedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type AdminMfaSessionScalarFieldEnum = (typeof AdminMfaSessionScalarFieldEnum)[keyof typeof AdminMfaSessionScalarFieldEnum]
+
+
+export const AdminImpersonationScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  targetUserId: 'targetUserId',
+  reason: 'reason',
+  ticketId: 'ticketId',
+  startedAt: 'startedAt',
+  expiresAt: 'expiresAt',
+  endedAt: 'endedAt'
+} as const
+
+export type AdminImpersonationScalarFieldEnum = (typeof AdminImpersonationScalarFieldEnum)[keyof typeof AdminImpersonationScalarFieldEnum]
+
+
+export const UserSuspensionScalarFieldEnum = {
+  userId: 'userId',
+  reason: 'reason',
+  suspendedById: 'suspendedById',
+  suspendedAt: 'suspendedAt'
+} as const
+
+export type UserSuspensionScalarFieldEnum = (typeof UserSuspensionScalarFieldEnum)[keyof typeof UserSuspensionScalarFieldEnum]
+
+
+export const DataSubjectRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  status: 'status',
+  source: 'source',
+  reason: 'reason',
+  requestedAt: 'requestedAt',
+  dueAt: 'dueAt',
+  verifiedAt: 'verifiedAt',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  scheduledFor: 'scheduledFor',
+  completedAt: 'completedAt',
+  createdById: 'createdById'
+} as const
+
+export type DataSubjectRequestScalarFieldEnum = (typeof DataSubjectRequestScalarFieldEnum)[keyof typeof DataSubjectRequestScalarFieldEnum]
+
+
+export const FeatureFlagScalarFieldEnum = {
+  key: 'key',
+  kind: 'kind',
+  name: 'name',
+  description: 'description',
+  enabled: 'enabled',
+  rolloutPercent: 'rolloutPercent',
+  environment: 'environment',
+  allowUserIds: 'allowUserIds',
+  blockUserIds: 'blockUserIds',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[keyof typeof FeatureFlagScalarFieldEnum]
+
+
+export const ConfigVersionScalarFieldEnum = {
+  id: 'id',
+  scope: 'scope',
+  version: 'version',
+  values: 'values',
+  reason: 'reason',
+  publishedById: 'publishedById',
+  publishedAt: 'publishedAt'
+} as const
+
+export type ConfigVersionScalarFieldEnum = (typeof ConfigVersionScalarFieldEnum)[keyof typeof ConfigVersionScalarFieldEnum]
+
+
+export const SupportTicketScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  userId: 'userId',
+  requesterEmail: 'requesterEmail',
+  subject: 'subject',
+  category: 'category',
+  priority: 'priority',
+  status: 'status',
+  assigneeId: 'assigneeId',
+  slaDueAt: 'slaDueAt',
+  firstResponseAt: 'firstResponseAt',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SupportTicketScalarFieldEnum = (typeof SupportTicketScalarFieldEnum)[keyof typeof SupportTicketScalarFieldEnum]
+
+
+export const SupportTicketMessageScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  kind: 'kind',
+  authorId: 'authorId',
+  body: 'body',
+  createdAt: 'createdAt'
+} as const
+
+export type SupportTicketMessageScalarFieldEnum = (typeof SupportTicketMessageScalarFieldEnum)[keyof typeof SupportTicketMessageScalarFieldEnum]
+
+
+export const JobRunScalarFieldEnum = {
+  id: 'id',
+  job: 'job',
+  status: 'status',
+  trigger: 'trigger',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs',
+  processed: 'processed',
+  failed: 'failed',
+  error: 'error'
+} as const
+
+export type JobRunScalarFieldEnum = (typeof JobRunScalarFieldEnum)[keyof typeof JobRunScalarFieldEnum]
+
+
+export const IncidentScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  severity: 'severity',
+  status: 'status',
+  service: 'service',
+  impact: 'impact',
+  ownerId: 'ownerId',
+  declaredById: 'declaredById',
+  startedAt: 'startedAt',
+  acknowledgedAt: 'acknowledgedAt',
+  resolvedAt: 'resolvedAt',
+  resolution: 'resolution'
+} as const
+
+export type IncidentScalarFieldEnum = (typeof IncidentScalarFieldEnum)[keyof typeof IncidentScalarFieldEnum]
+
+
+export const IncidentUpdateScalarFieldEnum = {
+  id: 'id',
+  incidentId: 'incidentId',
+  status: 'status',
+  note: 'note',
+  authorId: 'authorId',
+  createdAt: 'createdAt'
+} as const
+
+export type IncidentUpdateScalarFieldEnum = (typeof IncidentUpdateScalarFieldEnum)[keyof typeof IncidentUpdateScalarFieldEnum]
 
 
 export const SortOrder = {

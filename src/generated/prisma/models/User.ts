@@ -237,6 +237,12 @@ export type UserWhereInput = {
   focusSessions?: Prisma.FocusSessionListRelationFilter
   idempotencyRecords?: Prisma.IdempotencyRecordListRelationFilter
   toolAuditEvents?: Prisma.AiToolAuditEventListRelationFilter
+  adminAssignment?: Prisma.XOR<Prisma.AdminAssignmentNullableScalarRelationFilter, Prisma.AdminAssignmentWhereInput> | null
+  adminMfaFactor?: Prisma.XOR<Prisma.AdminMfaFactorNullableScalarRelationFilter, Prisma.AdminMfaFactorWhereInput> | null
+  adminImpersonations?: Prisma.AdminImpersonationListRelationFilter
+  suspension?: Prisma.XOR<Prisma.UserSuspensionNullableScalarRelationFilter, Prisma.UserSuspensionWhereInput> | null
+  dataSubjectRequests?: Prisma.DataSubjectRequestListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -286,6 +292,12 @@ export type UserOrderByWithRelationInput = {
   focusSessions?: Prisma.FocusSessionOrderByRelationAggregateInput
   idempotencyRecords?: Prisma.IdempotencyRecordOrderByRelationAggregateInput
   toolAuditEvents?: Prisma.AiToolAuditEventOrderByRelationAggregateInput
+  adminAssignment?: Prisma.AdminAssignmentOrderByWithRelationInput
+  adminMfaFactor?: Prisma.AdminMfaFactorOrderByWithRelationInput
+  adminImpersonations?: Prisma.AdminImpersonationOrderByRelationAggregateInput
+  suspension?: Prisma.UserSuspensionOrderByWithRelationInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestOrderByRelationAggregateInput
+  supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -338,6 +350,12 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   focusSessions?: Prisma.FocusSessionListRelationFilter
   idempotencyRecords?: Prisma.IdempotencyRecordListRelationFilter
   toolAuditEvents?: Prisma.AiToolAuditEventListRelationFilter
+  adminAssignment?: Prisma.XOR<Prisma.AdminAssignmentNullableScalarRelationFilter, Prisma.AdminAssignmentWhereInput> | null
+  adminMfaFactor?: Prisma.XOR<Prisma.AdminMfaFactorNullableScalarRelationFilter, Prisma.AdminMfaFactorWhereInput> | null
+  adminImpersonations?: Prisma.AdminImpersonationListRelationFilter
+  suspension?: Prisma.XOR<Prisma.UserSuspensionNullableScalarRelationFilter, Prisma.UserSuspensionWhereInput> | null
+  dataSubjectRequests?: Prisma.DataSubjectRequestListRelationFilter
+  supportTickets?: Prisma.SupportTicketListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -413,6 +431,12 @@ export type UserCreateInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -462,6 +486,12 @@ export type UserUncheckedCreateInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -511,6 +541,12 @@ export type UserUpdateInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -560,6 +596,12 @@ export type UserUncheckedUpdateInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1202,6 +1244,94 @@ export type UserUpdateOneRequiredWithoutToolAuditEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutToolAuditEventsInput, Prisma.UserUpdateWithoutToolAuditEventsInput>, Prisma.UserUncheckedUpdateWithoutToolAuditEventsInput>
 }
 
+export type UserCreateNestedOneWithoutAdminAssignmentInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAssignmentInput, Prisma.UserUncheckedCreateWithoutAdminAssignmentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAssignmentInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminAssignmentNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminAssignmentInput, Prisma.UserUncheckedCreateWithoutAdminAssignmentInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminAssignmentInput
+  upsert?: Prisma.UserUpsertWithoutAdminAssignmentInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminAssignmentInput, Prisma.UserUpdateWithoutAdminAssignmentInput>, Prisma.UserUncheckedUpdateWithoutAdminAssignmentInput>
+}
+
+export type UserCreateNestedOneWithoutAdminMfaFactorInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminMfaFactorInput, Prisma.UserUncheckedCreateWithoutAdminMfaFactorInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminMfaFactorInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminMfaFactorNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminMfaFactorInput, Prisma.UserUncheckedCreateWithoutAdminMfaFactorInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminMfaFactorInput
+  upsert?: Prisma.UserUpsertWithoutAdminMfaFactorInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminMfaFactorInput, Prisma.UserUpdateWithoutAdminMfaFactorInput>, Prisma.UserUncheckedUpdateWithoutAdminMfaFactorInput>
+}
+
+export type UserCreateNestedOneWithoutAdminImpersonationsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminImpersonationsInput, Prisma.UserUncheckedCreateWithoutAdminImpersonationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminImpersonationsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAdminImpersonationsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAdminImpersonationsInput, Prisma.UserUncheckedCreateWithoutAdminImpersonationsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAdminImpersonationsInput
+  upsert?: Prisma.UserUpsertWithoutAdminImpersonationsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminImpersonationsInput, Prisma.UserUpdateWithoutAdminImpersonationsInput>, Prisma.UserUncheckedUpdateWithoutAdminImpersonationsInput>
+}
+
+export type UserCreateNestedOneWithoutSuspensionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSuspensionInput, Prisma.UserUncheckedCreateWithoutSuspensionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSuspensionInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutSuspensionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSuspensionInput, Prisma.UserUncheckedCreateWithoutSuspensionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSuspensionInput
+  upsert?: Prisma.UserUpsertWithoutSuspensionInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSuspensionInput, Prisma.UserUpdateWithoutSuspensionInput>, Prisma.UserUncheckedUpdateWithoutSuspensionInput>
+}
+
+export type UserCreateNestedOneWithoutDataSubjectRequestsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedCreateWithoutDataSubjectRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDataSubjectRequestsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutDataSubjectRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedCreateWithoutDataSubjectRequestsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDataSubjectRequestsInput
+  upsert?: Prisma.UserUpsertWithoutDataSubjectRequestsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDataSubjectRequestsInput, Prisma.UserUpdateWithoutDataSubjectRequestsInput>, Prisma.UserUncheckedUpdateWithoutDataSubjectRequestsInput>
+}
+
+export type UserCreateNestedOneWithoutSupportTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutSupportTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSupportTicketsInput
+  upsert?: Prisma.UserUpsertWithoutSupportTicketsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.UserUpdateWithoutSupportTicketsInput>, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
 export type UserCreateWithoutProductPermissionsReceivedInput = {
   id: string
   name: string
@@ -1248,6 +1378,12 @@ export type UserCreateWithoutProductPermissionsReceivedInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
@@ -1296,6 +1432,12 @@ export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProductPermissionsReceivedInput = {
@@ -1349,6 +1491,12 @@ export type UserCreateWithoutProductPermissionsGrantedInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
@@ -1397,6 +1545,12 @@ export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProductPermissionsGrantedInput = {
@@ -1461,6 +1615,12 @@ export type UserUpdateWithoutProductPermissionsReceivedInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
@@ -1509,6 +1669,12 @@ export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutProductPermissionsGrantedInput = {
@@ -1568,6 +1734,12 @@ export type UserUpdateWithoutProductPermissionsGrantedInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
@@ -1616,6 +1788,12 @@ export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrganizationMembershipsInput = {
@@ -1664,6 +1842,12 @@ export type UserCreateWithoutOrganizationMembershipsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
@@ -1712,6 +1896,12 @@ export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationMembershipsInput = {
@@ -1776,6 +1966,12 @@ export type UserUpdateWithoutOrganizationMembershipsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
@@ -1824,6 +2020,12 @@ export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileInput = {
@@ -1872,6 +2074,12 @@ export type UserCreateWithoutProfileInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInput = {
@@ -1920,6 +2128,12 @@ export type UserUncheckedCreateWithoutProfileInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInput = {
@@ -1984,6 +2198,12 @@ export type UserUpdateWithoutProfileInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInput = {
@@ -2032,6 +2252,12 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutContextInput = {
@@ -2080,6 +2306,12 @@ export type UserCreateWithoutContextInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutContextInput = {
@@ -2128,6 +2360,12 @@ export type UserUncheckedCreateWithoutContextInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutContextInput = {
@@ -2192,6 +2430,12 @@ export type UserUpdateWithoutContextInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContextInput = {
@@ -2240,6 +2484,12 @@ export type UserUncheckedUpdateWithoutContextInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileImageInput = {
@@ -2288,6 +2538,12 @@ export type UserCreateWithoutProfileImageInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileImageInput = {
@@ -2336,6 +2592,12 @@ export type UserUncheckedCreateWithoutProfileImageInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileImageInput = {
@@ -2400,6 +2662,12 @@ export type UserUpdateWithoutProfileImageInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileImageInput = {
@@ -2448,6 +2716,12 @@ export type UserUncheckedUpdateWithoutProfileImageInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTasksInput = {
@@ -2496,6 +2770,12 @@ export type UserCreateWithoutTasksInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTasksInput = {
@@ -2544,6 +2824,12 @@ export type UserUncheckedCreateWithoutTasksInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTasksInput = {
@@ -2608,6 +2894,12 @@ export type UserUpdateWithoutTasksInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTasksInput = {
@@ -2656,6 +2948,12 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTaskRecurrencesInput = {
@@ -2704,6 +3002,12 @@ export type UserCreateWithoutTaskRecurrencesInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
@@ -2752,6 +3056,12 @@ export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTaskRecurrencesInput = {
@@ -2816,6 +3126,12 @@ export type UserUpdateWithoutTaskRecurrencesInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
@@ -2864,6 +3180,12 @@ export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -2912,6 +3234,12 @@ export type UserCreateWithoutNotificationsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -2960,6 +3288,12 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -3024,6 +3358,12 @@ export type UserUpdateWithoutNotificationsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -3072,6 +3412,12 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDigestScheduleInput = {
@@ -3120,6 +3466,12 @@ export type UserCreateWithoutDigestScheduleInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDigestScheduleInput = {
@@ -3168,6 +3520,12 @@ export type UserUncheckedCreateWithoutDigestScheduleInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDigestScheduleInput = {
@@ -3232,6 +3590,12 @@ export type UserUpdateWithoutDigestScheduleInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDigestScheduleInput = {
@@ -3280,6 +3644,12 @@ export type UserUncheckedUpdateWithoutDigestScheduleInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationPreferenceInput = {
@@ -3328,6 +3698,12 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -3376,6 +3752,12 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -3440,6 +3822,12 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -3488,6 +3876,12 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyReviewsInput = {
@@ -3536,6 +3930,12 @@ export type UserCreateWithoutDailyReviewsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyReviewsInput = {
@@ -3584,6 +3984,12 @@ export type UserUncheckedCreateWithoutDailyReviewsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyReviewsInput = {
@@ -3648,6 +4054,12 @@ export type UserUpdateWithoutDailyReviewsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyReviewsInput = {
@@ -3696,6 +4108,12 @@ export type UserUncheckedUpdateWithoutDailyReviewsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
@@ -3744,6 +4162,12 @@ export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
@@ -3792,6 +4216,12 @@ export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPersonalTaskPlanHistoryInput = {
@@ -3856,6 +4286,12 @@ export type UserUpdateWithoutPersonalTaskPlanHistoryInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
@@ -3904,6 +4340,12 @@ export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiConversationsInput = {
@@ -3952,6 +4394,12 @@ export type UserCreateWithoutAiConversationsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiConversationsInput = {
@@ -4000,6 +4448,12 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiConversationsInput = {
@@ -4064,6 +4518,12 @@ export type UserUpdateWithoutAiConversationsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiConversationsInput = {
@@ -4112,6 +4572,12 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiConsentInput = {
@@ -4160,6 +4626,12 @@ export type UserCreateWithoutAiConsentInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiConsentInput = {
@@ -4208,6 +4680,12 @@ export type UserUncheckedCreateWithoutAiConsentInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiConsentInput = {
@@ -4272,6 +4750,12 @@ export type UserUpdateWithoutAiConsentInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiConsentInput = {
@@ -4320,6 +4804,12 @@ export type UserUncheckedUpdateWithoutAiConsentInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiReplyReportsInput = {
@@ -4368,6 +4858,12 @@ export type UserCreateWithoutAiReplyReportsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiReplyReportsInput = {
@@ -4416,6 +4912,12 @@ export type UserUncheckedCreateWithoutAiReplyReportsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiReplyReportsInput = {
@@ -4480,6 +4982,12 @@ export type UserUpdateWithoutAiReplyReportsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiReplyReportsInput = {
@@ -4528,6 +5036,12 @@ export type UserUncheckedUpdateWithoutAiReplyReportsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRelationshipsInput = {
@@ -4576,6 +5090,12 @@ export type UserCreateWithoutRelationshipsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRelationshipsInput = {
@@ -4624,6 +5144,12 @@ export type UserUncheckedCreateWithoutRelationshipsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRelationshipsInput = {
@@ -4688,6 +5214,12 @@ export type UserUpdateWithoutRelationshipsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationshipsInput = {
@@ -4736,6 +5268,12 @@ export type UserUncheckedUpdateWithoutRelationshipsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutClassificationsInput = {
@@ -4784,6 +5322,12 @@ export type UserCreateWithoutClassificationsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClassificationsInput = {
@@ -4832,6 +5376,12 @@ export type UserUncheckedCreateWithoutClassificationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClassificationsInput = {
@@ -4885,6 +5435,12 @@ export type UserCreateWithoutClassificationsCreatedInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
@@ -4933,6 +5489,12 @@ export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClassificationsCreatedInput = {
@@ -4997,6 +5559,12 @@ export type UserUpdateWithoutClassificationsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassificationsInput = {
@@ -5045,6 +5613,12 @@ export type UserUncheckedUpdateWithoutClassificationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutClassificationsCreatedInput = {
@@ -5104,6 +5678,12 @@ export type UserUpdateWithoutClassificationsCreatedInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
@@ -5152,6 +5732,12 @@ export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoriesInput = {
@@ -5200,6 +5786,12 @@ export type UserCreateWithoutMemoriesInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesInput = {
@@ -5248,6 +5840,12 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesInput = {
@@ -5301,6 +5899,12 @@ export type UserCreateWithoutMemoriesCreatedInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
@@ -5349,6 +5953,12 @@ export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesCreatedInput = {
@@ -5413,6 +6023,12 @@ export type UserUpdateWithoutMemoriesInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesInput = {
@@ -5461,6 +6077,12 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutMemoriesCreatedInput = {
@@ -5520,6 +6142,12 @@ export type UserUpdateWithoutMemoriesCreatedInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
@@ -5568,6 +6196,12 @@ export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOutcomesInput = {
@@ -5616,6 +6250,12 @@ export type UserCreateWithoutOutcomesInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOutcomesInput = {
@@ -5664,6 +6304,12 @@ export type UserUncheckedCreateWithoutOutcomesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOutcomesInput = {
@@ -5717,6 +6363,12 @@ export type UserCreateWithoutOutcomesActedInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOutcomesActedInput = {
@@ -5765,6 +6417,12 @@ export type UserUncheckedCreateWithoutOutcomesActedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOutcomesActedInput = {
@@ -5829,6 +6487,12 @@ export type UserUpdateWithoutOutcomesInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutcomesInput = {
@@ -5877,6 +6541,12 @@ export type UserUncheckedUpdateWithoutOutcomesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOutcomesActedInput = {
@@ -5936,6 +6606,12 @@ export type UserUpdateWithoutOutcomesActedInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutcomesActedInput = {
@@ -5984,6 +6660,12 @@ export type UserUncheckedUpdateWithoutOutcomesActedInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalsInput = {
@@ -6032,6 +6714,12 @@ export type UserCreateWithoutGoalsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalsInput = {
@@ -6080,6 +6768,12 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalsInput = {
@@ -6144,6 +6838,12 @@ export type UserUpdateWithoutGoalsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalsInput = {
@@ -6192,6 +6892,12 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeAreasInput = {
@@ -6240,6 +6946,12 @@ export type UserCreateWithoutLifeAreasInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeAreasInput = {
@@ -6288,6 +7000,12 @@ export type UserUncheckedCreateWithoutLifeAreasInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeAreasInput = {
@@ -6352,6 +7070,12 @@ export type UserUpdateWithoutLifeAreasInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeAreasInput = {
@@ -6400,6 +7124,12 @@ export type UserUncheckedUpdateWithoutLifeAreasInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeProjectsInput = {
@@ -6448,6 +7178,12 @@ export type UserCreateWithoutLifeProjectsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeProjectsInput = {
@@ -6496,6 +7232,12 @@ export type UserUncheckedCreateWithoutLifeProjectsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeProjectsInput = {
@@ -6560,6 +7302,12 @@ export type UserUpdateWithoutLifeProjectsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeProjectsInput = {
@@ -6608,6 +7356,12 @@ export type UserUncheckedUpdateWithoutLifeProjectsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeProjectEventsInput = {
@@ -6656,6 +7410,12 @@ export type UserCreateWithoutLifeProjectEventsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeProjectEventsInput = {
@@ -6704,6 +7464,12 @@ export type UserUncheckedCreateWithoutLifeProjectEventsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeProjectEventsInput = {
@@ -6768,6 +7534,12 @@ export type UserUpdateWithoutLifeProjectEventsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeProjectEventsInput = {
@@ -6816,6 +7588,12 @@ export type UserUncheckedUpdateWithoutLifeProjectEventsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMonthlyAllocationsInput = {
@@ -6864,6 +7642,12 @@ export type UserCreateWithoutMonthlyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMonthlyAllocationsInput = {
@@ -6912,6 +7696,12 @@ export type UserUncheckedCreateWithoutMonthlyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMonthlyAllocationsInput = {
@@ -6976,6 +7766,12 @@ export type UserUpdateWithoutMonthlyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonthlyAllocationsInput = {
@@ -7024,6 +7820,12 @@ export type UserUncheckedUpdateWithoutMonthlyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWeeklyAllocationsInput = {
@@ -7072,6 +7874,12 @@ export type UserCreateWithoutWeeklyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWeeklyAllocationsInput = {
@@ -7120,6 +7928,12 @@ export type UserUncheckedCreateWithoutWeeklyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWeeklyAllocationsInput = {
@@ -7184,6 +7998,12 @@ export type UserUpdateWithoutWeeklyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWeeklyAllocationsInput = {
@@ -7232,6 +8052,12 @@ export type UserUncheckedUpdateWithoutWeeklyAllocationsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCapturesInput = {
@@ -7280,6 +8106,12 @@ export type UserCreateWithoutCapturesInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCapturesInput = {
@@ -7328,6 +8160,12 @@ export type UserUncheckedCreateWithoutCapturesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCapturesInput = {
@@ -7392,6 +8230,12 @@ export type UserUpdateWithoutCapturesInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCapturesInput = {
@@ -7440,6 +8284,12 @@ export type UserUncheckedUpdateWithoutCapturesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCalendarEventsInput = {
@@ -7488,6 +8338,12 @@ export type UserCreateWithoutCalendarEventsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCalendarEventsInput = {
@@ -7536,6 +8392,12 @@ export type UserUncheckedCreateWithoutCalendarEventsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCalendarEventsInput = {
@@ -7600,6 +8462,12 @@ export type UserUpdateWithoutCalendarEventsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCalendarEventsInput = {
@@ -7648,6 +8516,12 @@ export type UserUncheckedUpdateWithoutCalendarEventsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAvailabilityWindowsInput = {
@@ -7696,6 +8570,12 @@ export type UserCreateWithoutAvailabilityWindowsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
@@ -7744,6 +8624,12 @@ export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAvailabilityWindowsInput = {
@@ -7808,6 +8694,12 @@ export type UserUpdateWithoutAvailabilityWindowsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
@@ -7856,6 +8748,12 @@ export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHabitsInput = {
@@ -7904,6 +8802,12 @@ export type UserCreateWithoutHabitsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHabitsInput = {
@@ -7952,6 +8856,12 @@ export type UserUncheckedCreateWithoutHabitsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHabitsInput = {
@@ -8016,6 +8926,12 @@ export type UserUpdateWithoutHabitsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHabitsInput = {
@@ -8064,6 +8980,12 @@ export type UserUncheckedUpdateWithoutHabitsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -8112,6 +9034,12 @@ export type UserCreateWithoutSessionsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -8160,6 +9088,12 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -8224,6 +9158,12 @@ export type UserUpdateWithoutSessionsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -8272,6 +9212,12 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -8320,6 +9266,12 @@ export type UserCreateWithoutAccountsInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -8368,6 +9320,12 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -8432,6 +9390,12 @@ export type UserUpdateWithoutAccountsInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -8480,6 +9444,12 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutKnowledgeEntriesInput = {
@@ -8528,6 +9498,12 @@ export type UserCreateWithoutKnowledgeEntriesInput = {
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutKnowledgeEntriesInput = {
@@ -8576,6 +9552,12 @@ export type UserUncheckedCreateWithoutKnowledgeEntriesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutKnowledgeEntriesInput = {
@@ -8640,6 +9622,12 @@ export type UserUpdateWithoutKnowledgeEntriesInput = {
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKnowledgeEntriesInput = {
@@ -8688,6 +9676,12 @@ export type UserUncheckedUpdateWithoutKnowledgeEntriesInput = {
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFocusSessionsInput = {
@@ -8736,6 +9730,12 @@ export type UserCreateWithoutFocusSessionsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFocusSessionsInput = {
@@ -8784,6 +9784,12 @@ export type UserUncheckedCreateWithoutFocusSessionsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFocusSessionsInput = {
@@ -8848,6 +9854,12 @@ export type UserUpdateWithoutFocusSessionsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFocusSessionsInput = {
@@ -8896,6 +9908,12 @@ export type UserUncheckedUpdateWithoutFocusSessionsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIdempotencyRecordsInput = {
@@ -8944,6 +9962,12 @@ export type UserCreateWithoutIdempotencyRecordsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIdempotencyRecordsInput = {
@@ -8992,6 +10016,12 @@ export type UserUncheckedCreateWithoutIdempotencyRecordsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIdempotencyRecordsInput = {
@@ -9056,6 +10086,12 @@ export type UserUpdateWithoutIdempotencyRecordsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdempotencyRecordsInput = {
@@ -9104,6 +10140,12 @@ export type UserUncheckedUpdateWithoutIdempotencyRecordsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutToolAuditEventsInput = {
@@ -9152,6 +10194,12 @@ export type UserCreateWithoutToolAuditEventsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
   focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutToolAuditEventsInput = {
@@ -9200,6 +10248,12 @@ export type UserUncheckedCreateWithoutToolAuditEventsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
   focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutToolAuditEventsInput = {
@@ -9264,6 +10318,12 @@ export type UserUpdateWithoutToolAuditEventsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
   focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutToolAuditEventsInput = {
@@ -9312,6 +10372,1404 @@ export type UserUncheckedUpdateWithoutToolAuditEventsInput = {
   knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
   focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
   idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAdminAssignmentInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAdminAssignmentInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAdminAssignmentInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAssignmentInput, Prisma.UserUncheckedCreateWithoutAdminAssignmentInput>
+}
+
+export type UserUpsertWithoutAdminAssignmentInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminAssignmentInput, Prisma.UserUncheckedUpdateWithoutAdminAssignmentInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminAssignmentInput, Prisma.UserUncheckedCreateWithoutAdminAssignmentInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminAssignmentInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminAssignmentInput, Prisma.UserUncheckedUpdateWithoutAdminAssignmentInput>
+}
+
+export type UserUpdateWithoutAdminAssignmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminAssignmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAdminMfaFactorInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAdminMfaFactorInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAdminMfaFactorInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminMfaFactorInput, Prisma.UserUncheckedCreateWithoutAdminMfaFactorInput>
+}
+
+export type UserUpsertWithoutAdminMfaFactorInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminMfaFactorInput, Prisma.UserUncheckedUpdateWithoutAdminMfaFactorInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminMfaFactorInput, Prisma.UserUncheckedCreateWithoutAdminMfaFactorInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminMfaFactorInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminMfaFactorInput, Prisma.UserUncheckedUpdateWithoutAdminMfaFactorInput>
+}
+
+export type UserUpdateWithoutAdminMfaFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminMfaFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAdminImpersonationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAdminImpersonationsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAdminImpersonationsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminImpersonationsInput, Prisma.UserUncheckedCreateWithoutAdminImpersonationsInput>
+}
+
+export type UserUpsertWithoutAdminImpersonationsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAdminImpersonationsInput, Prisma.UserUncheckedUpdateWithoutAdminImpersonationsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAdminImpersonationsInput, Prisma.UserUncheckedCreateWithoutAdminImpersonationsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAdminImpersonationsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAdminImpersonationsInput, Prisma.UserUncheckedUpdateWithoutAdminImpersonationsInput>
+}
+
+export type UserUpdateWithoutAdminImpersonationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAdminImpersonationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSuspensionInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSuspensionInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSuspensionInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSuspensionInput, Prisma.UserUncheckedCreateWithoutSuspensionInput>
+}
+
+export type UserUpsertWithoutSuspensionInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSuspensionInput, Prisma.UserUncheckedUpdateWithoutSuspensionInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSuspensionInput, Prisma.UserUncheckedCreateWithoutSuspensionInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSuspensionInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSuspensionInput, Prisma.UserUncheckedUpdateWithoutSuspensionInput>
+}
+
+export type UserUpdateWithoutSuspensionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSuspensionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDataSubjectRequestsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDataSubjectRequestsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDataSubjectRequestsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedCreateWithoutDataSubjectRequestsInput>
+}
+
+export type UserUpsertWithoutDataSubjectRequestsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedUpdateWithoutDataSubjectRequestsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedCreateWithoutDataSubjectRequestsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDataSubjectRequestsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDataSubjectRequestsInput, Prisma.UserUncheckedUpdateWithoutDataSubjectRequestsInput>
+}
+
+export type UserUpdateWithoutDataSubjectRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDataSubjectRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutSupportTicketsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutSupportTicketsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutSupportTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+}
+
+export type UserUpsertWithoutSupportTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSupportTicketsInput, Prisma.UserUncheckedCreateWithoutSupportTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSupportTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSupportTicketsInput, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
+}
+
+export type UserUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSupportTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -9353,6 +11811,9 @@ export type UserCountOutputType = {
   focusSessions: number
   idempotencyRecords: number
   toolAuditEvents: number
+  adminImpersonations: number
+  dataSubjectRequests: number
+  supportTickets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9389,6 +11850,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   focusSessions?: boolean | UserCountOutputTypeCountFocusSessionsArgs
   idempotencyRecords?: boolean | UserCountOutputTypeCountIdempotencyRecordsArgs
   toolAuditEvents?: boolean | UserCountOutputTypeCountToolAuditEventsArgs
+  adminImpersonations?: boolean | UserCountOutputTypeCountAdminImpersonationsArgs
+  dataSubjectRequests?: boolean | UserCountOutputTypeCountDataSubjectRequestsArgs
+  supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
 }
 
 /**
@@ -9632,6 +12096,27 @@ export type UserCountOutputTypeCountToolAuditEventsArgs<ExtArgs extends runtime.
   where?: Prisma.AiToolAuditEventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAdminImpersonationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AdminImpersonationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDataSubjectRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DataSubjectRequestWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SupportTicketWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -9680,6 +12165,12 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   focusSessions?: boolean | Prisma.User$focusSessionsArgs<ExtArgs>
   idempotencyRecords?: boolean | Prisma.User$idempotencyRecordsArgs<ExtArgs>
   toolAuditEvents?: boolean | Prisma.User$toolAuditEventsArgs<ExtArgs>
+  adminAssignment?: boolean | Prisma.User$adminAssignmentArgs<ExtArgs>
+  adminMfaFactor?: boolean | Prisma.User$adminMfaFactorArgs<ExtArgs>
+  adminImpersonations?: boolean | Prisma.User$adminImpersonationsArgs<ExtArgs>
+  suspension?: boolean | Prisma.User$suspensionArgs<ExtArgs>
+  dataSubjectRequests?: boolean | Prisma.User$dataSubjectRequestsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -9754,6 +12245,12 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   focusSessions?: boolean | Prisma.User$focusSessionsArgs<ExtArgs>
   idempotencyRecords?: boolean | Prisma.User$idempotencyRecordsArgs<ExtArgs>
   toolAuditEvents?: boolean | Prisma.User$toolAuditEventsArgs<ExtArgs>
+  adminAssignment?: boolean | Prisma.User$adminAssignmentArgs<ExtArgs>
+  adminMfaFactor?: boolean | Prisma.User$adminMfaFactorArgs<ExtArgs>
+  adminImpersonations?: boolean | Prisma.User$adminImpersonationsArgs<ExtArgs>
+  suspension?: boolean | Prisma.User$suspensionArgs<ExtArgs>
+  dataSubjectRequests?: boolean | Prisma.User$dataSubjectRequestsArgs<ExtArgs>
+  supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -9801,6 +12298,12 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     focusSessions: Prisma.$FocusSessionPayload<ExtArgs>[]
     idempotencyRecords: Prisma.$IdempotencyRecordPayload<ExtArgs>[]
     toolAuditEvents: Prisma.$AiToolAuditEventPayload<ExtArgs>[]
+    adminAssignment: Prisma.$AdminAssignmentPayload<ExtArgs> | null
+    adminMfaFactor: Prisma.$AdminMfaFactorPayload<ExtArgs> | null
+    adminImpersonations: Prisma.$AdminImpersonationPayload<ExtArgs>[]
+    suspension: Prisma.$UserSuspensionPayload<ExtArgs> | null
+    dataSubjectRequests: Prisma.$DataSubjectRequestPayload<ExtArgs>[]
+    supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -10243,6 +12746,12 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   focusSessions<T extends Prisma.User$focusSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$focusSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FocusSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   idempotencyRecords<T extends Prisma.User$idempotencyRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$idempotencyRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IdempotencyRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   toolAuditEvents<T extends Prisma.User$toolAuditEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$toolAuditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiToolAuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  adminAssignment<T extends Prisma.User$adminAssignmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminAssignmentArgs<ExtArgs>>): Prisma.Prisma__AdminAssignmentClient<runtime.Types.Result.GetResult<Prisma.$AdminAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  adminMfaFactor<T extends Prisma.User$adminMfaFactorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminMfaFactorArgs<ExtArgs>>): Prisma.Prisma__AdminMfaFactorClient<runtime.Types.Result.GetResult<Prisma.$AdminMfaFactorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  adminImpersonations<T extends Prisma.User$adminImpersonationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminImpersonationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminImpersonationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  suspension<T extends Prisma.User$suspensionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$suspensionArgs<ExtArgs>>): Prisma.Prisma__UserSuspensionClient<runtime.Types.Result.GetResult<Prisma.$UserSuspensionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  dataSubjectRequests<T extends Prisma.User$dataSubjectRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dataSubjectRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataSubjectRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11575,6 +14084,135 @@ export type User$toolAuditEventsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.AiToolAuditEventScalarFieldEnum | Prisma.AiToolAuditEventScalarFieldEnum[]
+}
+
+/**
+ * User.adminAssignment
+ */
+export type User$adminAssignmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAssignment
+   */
+  select?: Prisma.AdminAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAssignment
+   */
+  omit?: Prisma.AdminAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAssignmentInclude<ExtArgs> | null
+  where?: Prisma.AdminAssignmentWhereInput
+}
+
+/**
+ * User.adminMfaFactor
+ */
+export type User$adminMfaFactorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminMfaFactor
+   */
+  select?: Prisma.AdminMfaFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminMfaFactor
+   */
+  omit?: Prisma.AdminMfaFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminMfaFactorInclude<ExtArgs> | null
+  where?: Prisma.AdminMfaFactorWhereInput
+}
+
+/**
+ * User.adminImpersonations
+ */
+export type User$adminImpersonationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminImpersonation
+   */
+  select?: Prisma.AdminImpersonationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminImpersonation
+   */
+  omit?: Prisma.AdminImpersonationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminImpersonationInclude<ExtArgs> | null
+  where?: Prisma.AdminImpersonationWhereInput
+  orderBy?: Prisma.AdminImpersonationOrderByWithRelationInput | Prisma.AdminImpersonationOrderByWithRelationInput[]
+  cursor?: Prisma.AdminImpersonationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AdminImpersonationScalarFieldEnum | Prisma.AdminImpersonationScalarFieldEnum[]
+}
+
+/**
+ * User.suspension
+ */
+export type User$suspensionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserSuspension
+   */
+  select?: Prisma.UserSuspensionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserSuspension
+   */
+  omit?: Prisma.UserSuspensionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSuspensionInclude<ExtArgs> | null
+  where?: Prisma.UserSuspensionWhereInput
+}
+
+/**
+ * User.dataSubjectRequests
+ */
+export type User$dataSubjectRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DataSubjectRequest
+   */
+  select?: Prisma.DataSubjectRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DataSubjectRequest
+   */
+  omit?: Prisma.DataSubjectRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DataSubjectRequestInclude<ExtArgs> | null
+  where?: Prisma.DataSubjectRequestWhereInput
+  orderBy?: Prisma.DataSubjectRequestOrderByWithRelationInput | Prisma.DataSubjectRequestOrderByWithRelationInput[]
+  cursor?: Prisma.DataSubjectRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DataSubjectRequestScalarFieldEnum | Prisma.DataSubjectRequestScalarFieldEnum[]
+}
+
+/**
+ * User.supportTickets
+ */
+export type User$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupportTicket
+   */
+  select?: Prisma.SupportTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupportTicket
+   */
+  omit?: Prisma.SupportTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupportTicketInclude<ExtArgs> | null
+  where?: Prisma.SupportTicketWhereInput
+  orderBy?: Prisma.SupportTicketOrderByWithRelationInput | Prisma.SupportTicketOrderByWithRelationInput[]
+  cursor?: Prisma.SupportTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
 }
 
 /**
