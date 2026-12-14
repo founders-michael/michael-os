@@ -37,7 +37,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
       tabs={TABS.map((item) => ({ ...item, count: counts[item.key] }))} />
     <Card flush>
       <UsersTable rows={list.rows} pagination={{ page: list.page, limit: list.limit, total: list.total }} sort={{ sort: query.sort === "joined" ? "joined" : query.sort, dir: query.dir }}
-        canSuspend={can(actor, "users.suspend")} canExport={can(actor, "users.export")} />
+        canSuspend={can(actor, "users.suspend")} canExport={can(actor, "users.export")} now={new Date().toISOString()} />
     </Card>
   </>;
 }

@@ -18,8 +18,9 @@ import type { AdminUserRow } from "@/lib/admin/users-service";
 const STATUS_TONE = { active: "ok", suspended: "bad", unverified: "warn" } as const;
 const PROVIDER_LABEL: Record<string, string> = { credential: "Password", google: "Google", github: "GitHub" };
 
-export function UsersTable({ rows, pagination, sort, canSuspend, canExport }: {
-  rows: AdminUserRow[]; pagination: DataTablePagination; sort: { sort: string; dir: "asc" | "desc" }; canSuspend: boolean; canExport: boolean;
+/** `now` is the server's clock, so a relative time reads the same in the server's HTML and after hydration. */
+export function UsersTable({ rows, pagination, sort, canSuspend, canExport, now }: {
+  rows: AdminUserRow[]; pagination: DataTablePagination; sort: { sort: string; dir: "asc" | "desc" }; canSuspend: boolean; canExport: boolean; now: string;
 }) {
   const params = useSearchParams();
   const [pending, setPending] = useState<AdminUserRow[] | null>(null);
@@ -37,9 +38,9 @@ export function UsersTable({ rows, pagination, sort, canSuspend, canExport }: {
     { id: "signIn", header: "Sign-in", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted">{row.original.signInMethods.map((method) => PROVIDER_LABEL[method] ?? method).join(", ") || "—"}</span> },
     { id: "onboarded", header: "Onboarding", meta: { hideSm: true }, cell: ({ row }) => row.original.onboarded ? <Badge tone="ok">done</Badge> : <Badge>pending</Badge> },
     { id: "joined", header: "Joined", meta: { sortKey: "joined" }, cell: ({ row }) => <span className="adm-num">{formatDate(row.original.joinedAt)}</span> },
-    { id: "lastActive", header: "Last active", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted adm-nowrap">{row.original.lastActiveAt ? formatRelative(row.original.lastActiveAt) : "never"}</span> },
+    { id: "lastActive", header: "Last active", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted adm-nowrap">{row.original.lastActiveAt ? formatRelative(row.original.lastActiveAt, new Date(now)) : "never"}</span> },
     { id: "role", header: "Admin", meta: { hideSm: true }, cell: ({ row }) => row.original.adminRole ? <Badge tone="brand">{row.original.adminRole}</Badge> : null },
-  ], []);
+  ], [now]);
 
   const exportHref = `/api/admin/users/export?${new URLSearchParams([...params.entries()].filter(([key]) => ["q", "status", "onboarding"].includes(key))).toString()}`;
 

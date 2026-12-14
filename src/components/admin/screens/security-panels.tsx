@@ -127,9 +127,9 @@ export function PrivacyQueue({ rows, pagination, actorId, canAdvance, now }: { r
       id: "due", header: "Due",
       cell: ({ row }) => {
         if (row.original.completedAt) return <span className="adm-muted">Closed {formatDate(row.original.completedAt)}</span>;
-        if (row.original.scheduledFor) return <span className="adm-cell-main"><strong className="adm-num">Runs {formatDate(row.original.scheduledFor)}</strong><span>{formatRelative(row.original.scheduledFor)}</span></span>;
+        if (row.original.scheduledFor) return <span className="adm-cell-main"><strong className="adm-num">Runs {formatDate(row.original.scheduledFor)}</strong><span>{formatRelative(row.original.scheduledFor, new Date(nowMs))}</span></span>;
         const late = Date.parse(row.original.dueAt) < nowMs;
-        return <span className="adm-cell-main"><strong className="adm-num">{formatDate(row.original.dueAt)}</strong><span>{late ? <Badge tone="bad">overdue</Badge> : formatRelative(row.original.dueAt)}</span></span>;
+        return <span className="adm-cell-main"><strong className="adm-num">{formatDate(row.original.dueAt)}</strong><span>{late ? <Badge tone="bad">overdue</Badge> : formatRelative(row.original.dueAt, new Date(nowMs))}</span></span>;
       },
     },
     {

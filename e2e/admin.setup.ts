@@ -33,7 +33,8 @@ setup("sign in as the e2e Super Admin and set up an authenticator", async ({ pag
   await expect(alert).toContainText("different key");
   await code.fill(totp(secret, Date.now() - 10 * 60_000));
   await submit.click();
-  await expect(alert).toContainText("clock is about 10 minutes behind");
+  // A new 30-second step may start before the server reads the code, which makes it 10½ minutes: "11".
+  await expect(alert).toContainText(/clock is about 1[01] minutes behind/);
 
   const right = totp(secret, Date.now());
   await code.fill(`${right.slice(0, 3)} ${right.slice(3)}`);
