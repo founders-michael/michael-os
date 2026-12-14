@@ -22,7 +22,7 @@ export async function latestConfig<T>(tx: Prisma.TransactionClient, scope: Confi
 
 /** Publishes `next` as a new version inside the caller's transaction, with its audit row. Refuses a publish that changes nothing. */
 export async function publishConfig(tx: Prisma.TransactionClient, input: {
-  scope: ConfigScope; current: { version: number; values: unknown }; next: object; actor: AdminSessionActor; reason: string; meta: RequestMeta; action: string; category: "config" | "ai" | "ops"; expectedVersion?: number;
+  scope: ConfigScope; current: { version: number; values: unknown }; next: object; actor: AdminSessionActor; reason: string; meta: RequestMeta; action: string; category: "config" | "ai" | "ops" | "features" | "notifications"; expectedVersion?: number;
 }): Promise<{ version: number; changes: ConfigChange[] }> {
   if (input.expectedVersion !== undefined && input.expectedVersion !== input.current.version) {
     throw adminRefusal.conflict("Someone else published while you were editing. Reload to see their changes, then try again.");

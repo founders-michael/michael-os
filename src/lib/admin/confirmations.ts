@@ -13,6 +13,7 @@ export const confirmPhrases = {
   bulkSuspend: (count: number) => `SUSPEND ${count} ${count === 1 ? "USER" : "USERS"}`,
   suspend: () => "SUSPEND",
   disableFeature: (key: string) => `DISABLE ${key.toUpperCase()}`,
+  deleteFlag: (key: string) => `DELETE ${key.toUpperCase()}`,
   disconnectIntegration: (name: string) => `DISCONNECT ${name.toUpperCase()}`,
   maintenance: (on: boolean) => (on ? "ENABLE MAINTENANCE" : "DISABLE MAINTENANCE"),
   readOnly: (on: boolean) => (on ? "ENABLE READ ONLY" : "DISABLE READ ONLY"),

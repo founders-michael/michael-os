@@ -9,7 +9,7 @@ import type { AdminPermission } from "@/lib/admin/permissions";
  */
 
 export type AdminNavIcon =
-  | "dashboard" | "health" | "users" | "support" | "engagement" | "features" | "config" | "notifications" | "templates"
+  | "dashboard" | "health" | "users" | "support" | "engagement" | "analytics" | "features" | "config" | "notifications" | "templates"
   | "ai" | "models" | "usage" | "memory" | "billing" | "referrals" | "jobs" | "integrations" | "infrastructure"
   | "incidents" | "security" | "roles" | "settings";
 
@@ -27,6 +27,9 @@ export type AdminNavGroup = { label: string; items: readonly AdminNavItem[] };
 /** Any one of these opens the screens that show how the platform is running. */
 export const OPS_PERMISSIONS: readonly AdminPermission[] = ["ops.jobs", "ops.incidents", "ops.integrations"];
 
+/** Any one of these opens Engagement and Analytics: aggregates only. The list of inactive accounts inside needs `users.read`. */
+export const ENGAGEMENT_PERMISSIONS: readonly AdminPermission[] = ["users.read", "ai.read", "billing.read"];
+
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Overview",
@@ -39,14 +42,15 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     label: "People",
     items: [
       { href: "/admin/users", label: "Users", icon: "users", anyOf: ["users.read"], description: "Accounts, access, suspension and data requests", ready: true },
-      { href: "/admin/support", label: "Customer Support", icon: "support", anyOf: ["users.read"], description: "Tickets, replies and internal notes", ready: false },
-      { href: "/admin/engagement", label: "Engagement", icon: "engagement", anyOf: ["users.read", "ai.read", "billing.read"], description: "Activity, retention cohorts, funnels and adoption", ready: false },
+      { href: "/admin/support", label: "Customer Support", icon: "support", anyOf: ["users.read"], description: "Tickets, replies and internal notes", ready: true },
+      { href: "/admin/engagement", label: "User Engagement", icon: "engagement", anyOf: ENGAGEMENT_PERMISSIONS, description: "Activity, segments, retention and feature adoption", ready: true },
+      { href: "/admin/analytics", label: "Analytics", icon: "analytics", anyOf: ENGAGEMENT_PERMISSIONS, description: "Registration, activation and upgrade funnels", ready: true },
     ],
   },
   {
     label: "Product",
     items: [
-      { href: "/admin/features", label: "Features & Entitlements", icon: "features", anyOf: ["features.manage", "config.manage"], description: "Flags, betas, rollout and product access", ready: false },
+      { href: "/admin/features", label: "Features & Entitlements", icon: "features", anyOf: ["features.manage", "config.manage"], description: "Feature switches, rollout, plan limits, flags and betas", ready: true },
       { href: "/admin/config", label: "Product Configuration", icon: "config", anyOf: ["config.manage"], description: "Versioned LifestyleOS defaults and limits", ready: false },
       { href: "/admin/notifications", label: "Notifications", icon: "notifications", anyOf: ["notify.send"], description: "Channels, opt-in and announcements", ready: false },
       { href: "/admin/templates", label: "Email Templates", icon: "templates", anyOf: ["templates.publish", "notify.send"], description: "Previews and test sends of every email", ready: false },
