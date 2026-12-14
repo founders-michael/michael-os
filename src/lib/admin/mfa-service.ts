@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { generateTotpSecret, otpauthUri, verifyTotp } from "@/lib/admin/totp";
 import { openSecret, sealSecret, secretBoxKey } from "@/lib/admin/secret-box";
 import { adminTransaction, writeAudit } from "@/lib/admin/audit-service";
-import { adminRefusal } from "@/lib/admin/admin-errors";
+import { adminRefusal, AdminError } from "@/lib/admin/admin-errors";
+import { SUPER_ADMIN } from "@/lib/admin/permissions";
 import type { AdminSessionActor } from "@/lib/admin/admin-context";
 import type { RequestMeta } from "@/lib/admin/request-meta";
 
@@ -88,8 +89,9 @@ export async function verifyAdminMfa(actor: AdminSessionActor, sessionExpiresAt:
 export async function resetAdminMfa(actor: AdminSessionActor, targetUserId: string, reason: string, meta: RequestMeta) {
   if (targetUserId === actor.userId) throw adminRefusal.conflict("You cannot reset your own authenticator. Ask another admin.");
   return adminTransaction(async (tx) => {
-    const target = await tx.adminAssignment.findUnique({ where: { userId: targetUserId }, select: { userId: true } });
+    const target = await tx.adminAssignment.findUnique({ where: { userId: targetUserId }, select: { role: { select: { key: true } } } });
     if (!target) throw adminRefusal.notFound("That admin");
+    if (target.role.key === SUPER_ADMIN) throw new AdminError(403, "ADMIN_SUPER_ADMIN_IMMUTABLE", "A Super Admin's authenticator is reset from the command line only.");
     await tx.adminMfaFactor.deleteMany({ where: { userId: targetUserId } });
     await tx.adminMfaSession.deleteMany({ where: { userId: targetUserId } });
     await writeAudit(tx, { actor: { userId: actor.userId, email: actor.email, roleKey: actor.roleKey }, action: "admin.mfa.reset", category: "security", result: "SUCCESS", targetType: "admin", targetId: targetUserId, reason, meta });

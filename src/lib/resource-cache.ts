@@ -22,6 +22,10 @@ export const cacheTtlSeconds = {
   taskPriorities: 60,
   /** Memories change only when a person saves or deletes one, and every such write invalidates them. */
   memories: 120,
+  /** Admin console aggregates (counts, rates, trends) per date range: minutes of staleness are fine for a dashboard. */
+  adminMetrics: 120,
+  /** Platform settings (maintenance mode, Michael's switch): read on every request, so short, and invalidated on publish. */
+  adminSettings: 30,
 } as const;
 
 export const resourceCacheTags = {
@@ -48,6 +52,17 @@ export const resourceCacheTags = {
   lifestyleAvailability: (userId: string) => scopedCacheTag("lifestyle", `user:${userId}:availability`),
   lifestyleMemories: (userId: string) => scopedCacheTag("lifestyle", `user:${userId}:memories`),
   workMemories: (organizationId: string) => scopedCacheTag("organization", `organization:${organizationId}:memories`),
+  /** Platform-wide, read only after the admin gate or by the app's own enforcement; never per tenant. */
+  adminMetrics: () => scopedCacheTag("admin", "metrics"),
+  adminSettings: () => scopedCacheTag("admin", "platform-settings"),
+  adminFlags: () => scopedCacheTag("admin", "feature-flags"),
+};
+
+export const adminInvalidationTags = {
+  settingsPublished: () => [resourceCacheTags.adminSettings()],
+  flagsChanged: () => [resourceCacheTags.adminFlags()],
+  /** A change that moves dashboard numbers (a suspension, a ticket, an incident). */
+  metricsChanged: () => [resourceCacheTags.adminMetrics()],
 };
 
 export const workInvalidationTags = {

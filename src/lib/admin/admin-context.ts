@@ -111,7 +111,8 @@ export async function requireAdminPage(options: { permission?: AdminPermission; 
 export type AdminApiContext = { actor: AdminSessionActor; meta: RequestMeta };
 
 type AdminApiOptions = {
-  permission: AdminPermission;
+  /** The permission the endpoint needs; null for what every admin may do (ask for access, read their own permissions). */
+  permission: AdminPermission | null;
   /** The audit action name for a refusal of this endpoint. */
   action: string;
   category: AuditCategory;
@@ -150,7 +151,7 @@ export async function withAdminApi(request: Request, options: AdminApiOptions, h
       await recordDenied(resolution, options.action, options.category, meta, { reason: "mfa" });
       throw adminRefusal.mfaRequired();
     }
-    if (!can(resolution.actor, options.permission)) {
+    if (options.permission && !can(resolution.actor, options.permission)) {
       await recordDenied(resolution, options.action, options.category, meta, { permission: options.permission });
       throw adminRefusal.permission(options.permission);
     }

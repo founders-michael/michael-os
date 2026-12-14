@@ -15,7 +15,7 @@ import { AUDIT_CATEGORIES, writeAudit, type AuditEntry } from "@/lib/admin/audit
  * the loser of a race fails, retries and links to the winner.
  */
 
-export { AUDIT_CATEGORIES, writeAudit, type AuditActor, type AuditCategory, type AuditDetails, type AuditEntry } from "@/lib/admin/audit-write";
+export { AUDIT_CATEGORIES, writeAudit, writeAuditMany, type AuditActor, type AuditCategory, type AuditDetails, type AuditEntry } from "@/lib/admin/audit-write";
 
 /** A lost race on the chain: a serialization conflict, or another writer took the same `prevHash`. */
 function isChainConflict(error: unknown) {
