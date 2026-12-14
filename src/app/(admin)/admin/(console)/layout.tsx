@@ -15,6 +15,6 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   return <AdminShell
     actor={{ name: actor.name, email: actor.email, roleKey: actor.roleKey, roleName: actor.roleName, permissions: actor.permissions }}
     inbox={inbox}
-    banners={{ maintenance: settings.maintenanceMode, michaelPaused: settings.michaelPaused, impersonation }}
+    banners={{ maintenance: settings.maintenanceMode, michaelPaused: settings.michaelPaused, readOnly: settings.readOnlyMode, impersonation }}
   >{children}</AdminShell>;
 }

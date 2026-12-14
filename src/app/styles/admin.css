@@ -483,3 +483,56 @@
 .adm-perm-list input { margin-top: 3px; accent-color: rgb(var(--adm-brand)); }
 .adm-perm-list input:disabled + span { opacity: .6; }
 .adm-dialog-wide { width: min(860px, calc(100vw - 32px)); }
+
+/* ---------- Settings rows, uptime, gauges, drawers ---------- */
+
+.adm-setting { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 16px; border-top: 1px solid rgb(var(--adm-line)); }
+.adm-setting:first-child { border-top: 0; }
+.adm-setting strong { font-weight: 500; margin-right: 8px; }
+.adm-setting p { margin: 2px 0 0; font-size: 12.5px; color: rgb(var(--adm-muted)); max-width: 68ch; }
+.adm-setting-control { flex: none; display: flex; align-items: center; gap: 8px; }
+.adm-setting-control .adm-input, .adm-setting-control .adm-select { width: 240px; }
+.adm-setting-control .adm-input[type="number"] { width: 96px; }
+.adm-savebar { position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: rgb(var(--adm-surface)); border: 1px solid rgb(var(--adm-brand) / .4); box-shadow: var(--adm-shadow-pop); }
+.adm-savebar > span { flex: 1; }
+
+.adm-uptime { display: flex; gap: 2px; height: 26px; min-width: 0; }
+.adm-uptime > span { flex: 1 1 0; min-width: 1px; border-radius: 2px; background: rgb(var(--adm-line)); }
+.adm-uptime > span[data-tone="ok"] { background: rgb(var(--adm-ok) / .8); }
+.adm-uptime > span[data-tone="warn"] { background: rgb(var(--adm-warn)); }
+.adm-uptime > span[data-tone="bad"] { background: rgb(var(--adm-bad)); }
+
+.adm-gauge { margin: 0; display: grid; justify-items: center; gap: 2px; text-align: center; }
+.adm-gauge svg { width: min(140px, 100%); }
+.adm-gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.adm-gauge > strong { margin-top: -26px; font-size: 20px; font-weight: 600; }
+.adm-gauge figcaption { margin-top: 4px; font-size: 12.5px; color: rgb(var(--adm-ink2)); display: grid; }
+.adm-gauge figcaption span { color: rgb(var(--adm-muted)); font-size: 12px; }
+
+.adm-drawer-wide { width: min(720px, 100vw); }
+.adm-drawer-foot { margin-top: auto; padding: 14px 20px; border-top: 1px solid rgb(var(--adm-line)); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.adm-section-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: rgb(var(--adm-muted)); }
+
+@media (max-width: 767px) {
+  .adm-setting { flex-direction: column; align-items: stretch; gap: 10px; }
+  .adm-setting-control { justify-content: flex-start; flex-wrap: wrap; }
+  .adm-uptime > span:nth-child(-n+60) { display: none; }
+}
+
+/* ---------- Operations ---------- */
+
+.adm-service .adm-list-main { flex: 0 1 300px; }
+.adm-service .adm-uptime { flex: 1 1 240px; }
+.adm-service-up { width: 96px; text-align: right; display: grid; line-height: 1.25; }
+.adm-service-up small { font-size: 11.5px; color: rgb(var(--adm-muted)); }
+.adm-service .adm-badge { min-width: 112px; justify-content: center; }
+@media (max-width: 1023px) {
+  .adm-list > .adm-service { flex-wrap: wrap; }
+  .adm-service .adm-list-main { flex: 1 1 60%; }
+  .adm-service .adm-uptime { order: 5; flex-basis: 100%; }
+}
+.adm-integration { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.adm-integration h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.adm-integration > p { margin: 0; font-size: 13px; }
+.adm-integration-actions { margin-top: auto; padding-top: 6px; }
+.adm-code { margin: 0; padding: 10px 12px; overflow: auto; border-radius: 8px; background: rgb(var(--adm-sunken)); color: rgb(var(--adm-ink2)); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12px; line-height: 1.6; }

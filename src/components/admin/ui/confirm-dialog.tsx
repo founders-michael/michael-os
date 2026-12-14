@@ -16,6 +16,10 @@ export type ConfirmDialogProps = {
   tone?: "primary" | "danger";
   /** A sensitive action needs a reason; it is sent to the server and stored in the audit row. */
   requireReason?: boolean;
+  /** When the required text is not a reason but part of the record (an incident's impact). */
+  reasonLabel?: string;
+  reasonHint?: string;
+  reasonPlaceholder?: string;
   /** A destructive action also needs this phrase typed exactly. */
   phrase?: string;
   /** Extra fields (a duration, a ticket id); rendered above the reason. */
@@ -46,7 +50,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   </Dialog.Root>;
 }
 
-function ConfirmForm({ onOpenChange, title, description, consequences, confirmLabel, tone, requireReason = true, phrase, children, onConfirm, busy, setBusy }: ConfirmDialogProps & { busy: boolean; setBusy: (busy: boolean) => void }) {
+function ConfirmForm({ onOpenChange, title, description, consequences, confirmLabel, tone, requireReason = true, reasonLabel, reasonHint, reasonPlaceholder, phrase, children, onConfirm, busy, setBusy }: ConfirmDialogProps & { busy: boolean; setBusy: (busy: boolean) => void }) {
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -85,9 +89,9 @@ function ConfirmForm({ onOpenChange, title, description, consequences, confirmLa
       </ul>}
       {children}
       {requireReason && <div className="adm-field">
-        <label htmlFor={reasonId}>Reason <span className="adm-muted">(recorded in the audit log)</span></label>
-        <textarea id={reasonId} className="adm-textarea" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required aria-invalid={reason.length > 0 && !reasonValid} placeholder="Why is this needed? Include a ticket number if there is one." />
-        <span className="adm-help">At least 8 characters. {reason.trim().length}/500</span>
+        <label htmlFor={reasonId}>{reasonLabel ?? "Reason"} {!reasonLabel && <span className="adm-muted">(recorded in the audit log)</span>}</label>
+        <textarea id={reasonId} className="adm-textarea" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required aria-invalid={reason.length > 0 && !reasonValid} placeholder={reasonPlaceholder ?? "Why is this needed? Include a ticket number if there is one."} />
+        <span className="adm-help">{reasonHint && `${reasonHint} `}At least 8 characters. {reason.trim().length}/500</span>
       </div>}
       {phrase && <div className="adm-field">
         <label htmlFor={phraseId}>Type <strong className="adm-mono">{phrase}</strong> to confirm</label>

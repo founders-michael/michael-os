@@ -151,3 +151,36 @@ export function CohortHeatmap({ rows, periods, label }: { rows: ReadonlyArray<{ 
 export function Avatar({ text }: { text: string }) {
   return <span className="adm-avatar" aria-hidden="true">{text}</span>;
 }
+
+/** One setting: what it is and what it does on the left, its control on the right. */
+export function SettingRow({ title, description, children, badge }: { title: string; description: ReactNode; children?: ReactNode; badge?: ReactNode }) {
+  return <div className="adm-setting">
+    <div><strong>{title}</strong>{badge}<p>{description}</p></div>
+    {children && <div className="adm-setting-control">{children}</div>}
+  </div>;
+}
+
+/** One cell per day; a day with no checks is grey, never green. */
+export function UptimeStrip({ cells, label }: { cells: ReadonlyArray<{ date: string; ratio: number | null }>; label: string }) {
+  const measured = cells.filter((cell) => cell.ratio !== null);
+  const bad = measured.filter((cell) => cell.ratio! < 0.999).length;
+  return <div className="adm-uptime" role="img" aria-label={`${label}: ${measured.length} of ${cells.length} days measured, ${bad} with failed checks`}>
+    {cells.map((cell) => <span key={cell.date} data-tone={cell.ratio === null ? "none" : cell.ratio >= 0.999 ? "ok" : cell.ratio >= 0.95 ? "warn" : "bad"}
+      title={`${cell.date}: ${cell.ratio === null ? "not measured" : `${formatPercent(cell.ratio, 2)} of checks passed`}`} />)}
+  </div>;
+}
+
+/** A half-circle gauge for a share of a whole. The number is printed, so the arc is never the only signal. */
+export function Gauge({ value, label, detail, tone }: { value: number | null; label: string; detail?: ReactNode; tone?: "ok" | "warn" | "bad" }) {
+  const ratio = value === null ? 0 : Math.max(0, Math.min(1, value));
+  const length = Math.PI * 40;
+  const colour = tone ? `var(--adm-${tone})` : "var(--adm-brand)";
+  return <figure className="adm-gauge" role="img" aria-label={`${label}: ${value === null ? "not available" : formatPercent(value, 0)}`}>
+    <svg viewBox="0 0 100 56" aria-hidden="true" focusable="false">
+      <path d="M10,50 A40,40 0 0 1 90,50" style={{ stroke: "rgb(var(--adm-sunken))" }} />
+      {ratio > 0 && <path d="M10,50 A40,40 0 0 1 90,50" style={{ stroke: `rgb(${colour})`, strokeDasharray: `${length * ratio} ${length}` }} />}
+    </svg>
+    <strong className="adm-num">{value === null ? "—" : formatPercent(value, 0)}</strong>
+    <figcaption>{label}{detail && <span>{detail}</span>}</figcaption>
+  </figure>;
+}

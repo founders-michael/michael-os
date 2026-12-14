@@ -48,6 +48,12 @@ function Legend({ series, colours }: { series: readonly Series[]; colours: reado
  * Every chart carries a text summary for screen readers (`summary`), because
  * a chart's meaning must not live only in its shapes.
  */
+/** Counts get whole-number ticks: "1, 1, 1, 0, 0" is what rounding half-steps looks like. */
+const wholeNumbers = (data: readonly Datum[], series: readonly Series[]) => data.every((row) => series.every((item) => row[item.key] === null || row[item.key] === undefined || Number.isInteger(row[item.key])));
+
+/** A point with no measured neighbour has no line to either side, so it is drawn as a dot or it would be invisible. */
+const isolated = (data: readonly Datum[], key: string, index: number) => typeof data[index]?.[key] === "number" && typeof data[index - 1]?.[key] !== "number" && typeof data[index + 1]?.[key] !== "number";
+
 type ChartProps = { data: Datum[]; xKey: string; series: readonly Series[]; height?: number; summary: string; format?: (value: number) => string };
 
 export function AreaTrend({ data, xKey, series, height = 240, summary, format = formatCompact, stacked = false }: ChartProps & { stacked?: boolean }) {
@@ -61,7 +67,7 @@ export function AreaTrend({ data, xKey, series, height = 240, summary, format = 
       </linearGradient>)}</defs>
       <CartesianGrid vertical={false} strokeDasharray="3 3" />
       <XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={24} />
-      <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(value: number) => format(value)} />
+      <YAxis tickLine={false} axisLine={false} width={60} allowDecimals={!wholeNumbers(data, series)} tickFormatter={(value: number) => format(value)} />
       <Tooltip content={(props) => <ChartTooltip {...(props as TooltipContentProps)} format={format} />} />
       {series.map((item, index) => <Area key={item.key} type="monotone" dataKey={item.key} name={item.label} stackId={stacked ? "a" : undefined}
         stroke={colours[index % colours.length]} strokeWidth={2} fill={`url(#adm-grad-${item.key})`} isAnimationActive={false} />)}
@@ -77,9 +83,11 @@ export function LineTrend({ data, xKey, series, height = 240, summary, format = 
     <LineChart responsive data={data} style={{ width: "100%", height }} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
       <CartesianGrid vertical={false} strokeDasharray="3 3" />
       <XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={24} />
-      <YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(value: number) => format(value)} />
+      <YAxis tickLine={false} axisLine={false} width={60} allowDecimals={!wholeNumbers(data, series)} tickFormatter={(value: number) => format(value)} />
       <Tooltip content={(props) => <ChartTooltip {...(props as TooltipContentProps)} format={format} />} />
-      {series.map((item, index) => <Line key={item.key} type="monotone" dataKey={item.key} name={item.label} stroke={colours[index % colours.length]} strokeWidth={2} dot={false} isAnimationActive={false} />)}
+      {series.map((item, index) => <Line key={item.key} type="monotone" dataKey={item.key} name={item.label}
+        dot={(dot: { cx?: number; cy?: number; index: number }) => isolated(data, item.key, dot.index) && dot.cy !== undefined ? <circle key={dot.index} cx={dot.cx} cy={dot.cy} r={3.5} fill={colours[index % colours.length]} /> : <g key={dot.index} />}
+        stroke={colours[index % colours.length]} strokeWidth={2} isAnimationActive={false} />)}
     </LineChart>
     <figcaption className="adm-sr">{summary}</figcaption>
   </figure>;
@@ -94,7 +102,7 @@ export function BarSeries({ data, xKey, series, height = 240, summary, format = 
       <CartesianGrid vertical={vertical} horizontal={!vertical} strokeDasharray="3 3" />
       {vertical
         ? <><XAxis type="number" tickLine={false} axisLine={false} tickFormatter={(value: number) => format(value)} /><YAxis type="category" dataKey={xKey} tickLine={false} axisLine={false} width={120} /></>
-        : <><XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={12} /><YAxis tickLine={false} axisLine={false} width={44} tickFormatter={(value: number) => format(value)} /></>}
+        : <><XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={12} /><YAxis tickLine={false} axisLine={false} width={60} allowDecimals={!wholeNumbers(data, series)} tickFormatter={(value: number) => format(value)} /></>}
       <Tooltip cursor={{ fill: "rgb(127 127 127 / .08)" }} content={(props) => <ChartTooltip {...(props as TooltipContentProps)} format={format} />} />
       {series.map((item, index) => <Bar key={item.key} dataKey={item.key} name={item.label} stackId={stacked ? "a" : undefined} fill={colours[index % colours.length]} radius={stacked ? 0 : [4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false} />)}
     </BarChart>

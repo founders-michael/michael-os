@@ -16,6 +16,7 @@ export type ShellActor = { name: string; email: string; roleKey: string; roleNam
 export type ShellBanners = {
   maintenance: boolean;
   michaelPaused: boolean;
+  readOnly: boolean;
   impersonation: { id: string; userLabel: string; expiresAt: string } | null;
 };
 
@@ -89,8 +90,9 @@ export function AdminShell({ actor, inbox, banners, children }: { actor: ShellAc
     <div className="adm-scrim" onClick={closeNav} aria-hidden="true" />
     <div className="adm-main">
       {banners.impersonation && <ImpersonationBanner session={banners.impersonation} />}
-      {banners.maintenance && <div className="adm-banner adm-banner-bad" role="status"><Wrench aria-hidden="true" /><span>Maintenance mode is on. Users see the maintenance page; the console stays available.</span><ScreenLink href="/admin/settings">Settings</ScreenLink></div>}
-      {banners.michaelPaused && <div className="adm-banner adm-banner-warn" role="status"><TriangleAlert aria-hidden="true" /><span>Michael is paused for every user. Chat answers “temporarily unavailable”.</span><ScreenLink href="/admin/ai">AI Control Center</ScreenLink></div>}
+      {banners.maintenance && <div className="adm-banner adm-banner-bad" role="status"><Wrench aria-hidden="true" /><span>Maintenance mode is on. Users see the maintenance page; the console stays available.</span><ScreenLink href="/admin/settings?tab=maintenance">Settings</ScreenLink></div>}
+      {banners.michaelPaused && <div className="adm-banner adm-banner-warn" role="status"><TriangleAlert aria-hidden="true" /><span>Michael is paused for every user. Chat says so; everything else keeps working.</span><ScreenLink href="/admin/settings?tab=michael">Settings</ScreenLink></div>}
+      {banners.readOnly && <div className="adm-banner adm-banner-warn" role="status"><TriangleAlert aria-hidden="true" /><span>Read-only mode is on. LifestyleOS opens, but every save is refused.</span><ScreenLink href="/admin/settings?tab=maintenance">Settings</ScreenLink></div>}
       <AdminHeader actor={actor} inbox={inbox} onOpenNav={() => setNavOpen(true)} navOpen={navOpen} />
       <main id="adm-main" className="adm-content" tabIndex={-1}>{children}</main>
     </div>
