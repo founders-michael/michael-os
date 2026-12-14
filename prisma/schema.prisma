@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
   previewFeatures = ["partialIndexes"]
 }
 
@@ -15,43 +15,43 @@ model AppMetadata {
 }
 
 model User {
-  id            String       @id
-  name          String
-  email         String
-  emailVerified Boolean      @default(false)
-  image         String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  profile       UserProfile?
-  tasks         Task[]
-  goals         Goal[]
-  habits        Habit[]
-  calendarEvents CalendarEvent[]
-  availabilityWindows AvailabilityWindow[]
-  organizationMemberships OrganizationMembership[]
-  productPermissionsReceived UserProductPermission[] @relation("ProductPermissionSubject")
-  productPermissionsGranted UserProductPermission[] @relation("ProductPermissionGrantor")
-  dailyReviews DailyReview[]
-  personalTaskPlanHistory PersonalTaskPlanHistory[]
-  aiConversations AiConversation[]
-  aiConsent       AiConsent?
-  aiReplyReports  AiReplyReport[]
-  context UserContext?
-  profileImage UserProfileImage?
+  id                         String                    @id
+  name                       String
+  email                      String
+  emailVerified              Boolean                   @default(false)
+  image                      String?
+  createdAt                  DateTime                  @default(now())
+  updatedAt                  DateTime                  @updatedAt
+  sessions                   Session[]
+  accounts                   Account[]
+  profile                    UserProfile?
+  tasks                      Task[]
+  goals                      Goal[]
+  habits                     Habit[]
+  calendarEvents             CalendarEvent[]
+  availabilityWindows        AvailabilityWindow[]
+  organizationMemberships    OrganizationMembership[]
+  productPermissionsReceived UserProductPermission[]   @relation("ProductPermissionSubject")
+  productPermissionsGranted  UserProductPermission[]   @relation("ProductPermissionGrantor")
+  dailyReviews               DailyReview[]
+  personalTaskPlanHistory    PersonalTaskPlanHistory[]
+  aiConversations            AiConversation[]
+  aiConsent                  AiConsent?
+  aiReplyReports             AiReplyReport[]
+  context                    UserContext?
+  profileImage               UserProfileImage?
 
-  classifications        EntityClassification[] @relation("EntityClassificationOwner")
-  classificationsCreated EntityClassification[] @relation("EntityClassificationCreatedBy")
-  relationships          EntityRelationship[]   @relation("EntityRelationshipOwner")
-  memories               MemoryItem[]           @relation("MemoryItemOwner")
-  memoriesCreated        MemoryItem[]           @relation("MemoryItemCreatedBy")
-  outcomes               OutcomeEvent[]         @relation("OutcomeEventOwner")
+  classifications        EntityClassification[]  @relation("EntityClassificationOwner")
+  classificationsCreated EntityClassification[]  @relation("EntityClassificationCreatedBy")
+  relationships          EntityRelationship[]    @relation("EntityRelationshipOwner")
+  memories               MemoryItem[]            @relation("MemoryItemOwner")
+  memoriesCreated        MemoryItem[]            @relation("MemoryItemCreatedBy")
+  outcomes               OutcomeEvent[]          @relation("OutcomeEventOwner")
   taskRecurrences        TaskRecurrence[]
   notifications          Notification[]
   notificationPreference NotificationPreference?
   digestSchedule         DigestSchedule?
-  outcomesActed          OutcomeEvent[]         @relation("OutcomeEventActor")
+  outcomesActed          OutcomeEvent[]          @relation("OutcomeEventActor")
   lifeAreas              LifeArea[]
   lifeProjects           LifeProject[]
   lifeProjectEvents      LifeProjectEvent[]
@@ -62,7 +62,16 @@ model User {
   focusSessions          FocusSession[]
   idempotencyRecords     IdempotencyRecord[]
   toolAuditEvents        AiToolAuditEvent[]
+  adminAssignment        AdminAssignment?        @relation("AdminAssignmentUser")
+  adminMfaFactor         AdminMfaFactor?         @relation("AdminMfaFactorUser")
+  adminImpersonations    AdminImpersonation[]    @relation("AdminImpersonationTarget")
+  suspension             UserSuspension?         @relation("UserSuspensionUser")
+  dataSubjectRequests    DataSubjectRequest[]    @relation("DataSubjectRequestUser")
+  supportTickets         SupportTicket[]         @relation("SupportTicketUser")
+
   @@unique([email])
+  /// Admin console: registrations per period (platform-wide, so time leads).
+  @@index([createdAt])
   @@map("user")
 }
 
@@ -160,58 +169,59 @@ enum WorkTaskActivityType {
 }
 
 model Organization {
-  id          String                   @id @default(cuid())
-  name        String                   @db.VarChar(120)
-  slug        String                   @unique @db.VarChar(80)
-  createdAt   DateTime                 @default(now())
-  updatedAt   DateTime                 @updatedAt
-  memberships OrganizationMembership[]
-  invitations OrganizationInvitation[]
-  policy      OrganizationPolicy?
-  teams       Team[]
-  projects    Project[]
-  auditEvents OrganizationAuditEvent[]
-  workTasks   WorkTask[]
-  projectMilestones ProjectMilestone[]
-  aiConversations AiConversation[]
-  workTaskAssignments WorkTaskAssignment[]
-  workTaskDependencies WorkTaskDependency[]
-  workTaskActivities WorkTaskActivity[]
-  teamCapacityPolicies TeamCapacityPolicy[]
-  memberAvailabilities MemberAvailability[]
+  id                           String                        @id @default(cuid())
+  name                         String                        @db.VarChar(120)
+  slug                         String                        @unique @db.VarChar(80)
+  createdAt                    DateTime                      @default(now())
+  updatedAt                    DateTime                      @updatedAt
+  memberships                  OrganizationMembership[]
+  invitations                  OrganizationInvitation[]
+  policy                       OrganizationPolicy?
+  teams                        Team[]
+  projects                     Project[]
+  auditEvents                  OrganizationAuditEvent[]
+  workTasks                    WorkTask[]
+  projectMilestones            ProjectMilestone[]
+  aiConversations              AiConversation[]
+  workTaskAssignments          WorkTaskAssignment[]
+  workTaskDependencies         WorkTaskDependency[]
+  workTaskActivities           WorkTaskActivity[]
+  teamCapacityPolicies         TeamCapacityPolicy[]
+  memberAvailabilities         MemberAvailability[]
   memberAvailabilityExceptions MemberAvailabilityException[]
 
   classifications EntityClassification[]
   memories        MemoryItem[]
   outcomes        OutcomeEvent[]
-  @@index([createdAt])
   toolAuditEvents AiToolAuditEvent[]
+
+  @@index([createdAt])
 }
 
 model OrganizationMembership {
-  id                   String                       @id @default(cuid())
-  organizationId       String
-  userId               String
-  role                 OrganizationRole             @default(MEMBER)
-  status               OrganizationMembershipStatus @default(ACTIVE)
-  joinedAt             DateTime                     @default(now())
-  createdAt            DateTime                     @default(now())
-  updatedAt            DateTime                     @updatedAt
-  organization         Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user                 User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  invitationsSent      OrganizationInvitation[]     @relation("InvitationInviter")
-  teamMemberships      TeamMembership[]
-  projectMemberships   ProjectMembership[]
-  teamsLed             Team[]                       @relation("TeamLead")
-  projectsOwned        Project[]                    @relation("ProjectOwner")
-  auditEvents          OrganizationAuditEvent[]     @relation("OrganizationAuditActor")
-  workTasksCreated     WorkTask[]                   @relation("WorkTaskCreator")
-  workTaskAssignments  WorkTaskAssignment[]         @relation("WorkTaskAssignee")
-  workTaskAssignmentsMade WorkTaskAssignment[]      @relation("WorkTaskAssigner")
-  workTaskDependenciesCreated WorkTaskDependency[]  @relation("WorkTaskDependencyCreator")
-  workTaskActivities   WorkTaskActivity[]           @relation("WorkTaskActivityActor")
-  projectMilestonesCreated ProjectMilestone[]       @relation("ProjectMilestoneCreator")
-  memberAvailability MemberAvailability?
+  id                          String                       @id @default(cuid())
+  organizationId              String
+  userId                      String
+  role                        OrganizationRole             @default(MEMBER)
+  status                      OrganizationMembershipStatus @default(ACTIVE)
+  joinedAt                    DateTime                     @default(now())
+  createdAt                   DateTime                     @default(now())
+  updatedAt                   DateTime                     @updatedAt
+  organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                        User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  invitationsSent             OrganizationInvitation[]     @relation("InvitationInviter")
+  teamMemberships             TeamMembership[]
+  projectMemberships          ProjectMembership[]
+  teamsLed                    Team[]                       @relation("TeamLead")
+  projectsOwned               Project[]                    @relation("ProjectOwner")
+  auditEvents                 OrganizationAuditEvent[]     @relation("OrganizationAuditActor")
+  workTasksCreated            WorkTask[]                   @relation("WorkTaskCreator")
+  workTaskAssignments         WorkTaskAssignment[]         @relation("WorkTaskAssignee")
+  workTaskAssignmentsMade     WorkTaskAssignment[]         @relation("WorkTaskAssigner")
+  workTaskDependenciesCreated WorkTaskDependency[]         @relation("WorkTaskDependencyCreator")
+  workTaskActivities          WorkTaskActivity[]           @relation("WorkTaskActivityActor")
+  projectMilestonesCreated    ProjectMilestone[]           @relation("ProjectMilestoneCreator")
+  memberAvailability          MemberAvailability?
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])
@@ -234,46 +244,46 @@ model OrganizationInvitation {
   createdAt             DateTime                   @default(now())
   updatedAt             DateTime                   @updatedAt
   organization          Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  invitedByMembership  OrganizationMembership     @relation("InvitationInviter", fields: [invitedByMembershipId], references: [id], onDelete: Cascade)
+  invitedByMembership   OrganizationMembership     @relation("InvitationInviter", fields: [invitedByMembershipId], references: [id], onDelete: Cascade)
 
+  @@unique([organizationId, email], where: raw("\"acceptedAt\" IS NULL AND \"revokedAt\" IS NULL AND \"declinedAt\" IS NULL"), map: "OrganizationInvitation_one_pending_per_org_email_key")
   @@index([organizationId, createdAt])
   @@index([organizationId, email])
   @@index([expiresAt])
-  @@unique([organizationId, email], where: raw("\"acceptedAt\" IS NULL AND \"revokedAt\" IS NULL AND \"declinedAt\" IS NULL"), map: "OrganizationInvitation_one_pending_per_org_email_key")
 }
 
 model OrganizationPolicy {
-  organizationId                         String             @id
-  managerDefaultScope                    ManagerDefaultScope @default(TEAM)
-  capacityWorkingDays                    Int[]              @default([1, 2, 3, 4, 5])
-  capacityDailyStartTime                 String             @default("09:00") @db.VarChar(5)
-  capacityDailyEndTime                   String             @default("17:00") @db.VarChar(5)
-  capacityTimeZone                       String             @default("UTC") @db.VarChar(100)
-  capacityWeeklyMinutes                  Int                @default(2400)
-  underCapacityPercent                   Int                @default(50)
-  nearCapacityPercent                    Int                @default(85)
-  overCapacityPercent                    Int                @default(100)
-  allowTeamCapacityOverrides             Boolean            @default(true)
-  managersCanManageTeamCapacity          Boolean            @default(false)
-  managersCanEditMemberAvailability      Boolean            @default(false)
-  membersCanManageOwnAvailability        Boolean            @default(true)
-  createdAt                              DateTime           @default(now())
-  updatedAt                              DateTime           @updatedAt
-  organization                           Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId                    String              @id
+  managerDefaultScope               ManagerDefaultScope @default(TEAM)
+  capacityWorkingDays               Int[]               @default([1, 2, 3, 4, 5])
+  capacityDailyStartTime            String              @default("09:00") @db.VarChar(5)
+  capacityDailyEndTime              String              @default("17:00") @db.VarChar(5)
+  capacityTimeZone                  String              @default("UTC") @db.VarChar(100)
+  capacityWeeklyMinutes             Int                 @default(2400)
+  underCapacityPercent              Int                 @default(50)
+  nearCapacityPercent               Int                 @default(85)
+  overCapacityPercent               Int                 @default(100)
+  allowTeamCapacityOverrides        Boolean             @default(true)
+  managersCanManageTeamCapacity     Boolean             @default(false)
+  managersCanEditMemberAvailability Boolean             @default(false)
+  membersCanManageOwnAvailability   Boolean             @default(true)
+  createdAt                         DateTime            @default(now())
+  updatedAt                         DateTime            @updatedAt
+  organization                      Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model Team {
-  id             String       @id @default(cuid())
+  id             String                  @id @default(cuid())
   organizationId String
-  name           String       @db.VarChar(120)
-  slug           String       @db.VarChar(80)
-  description    String?      @db.Text
+  name           String                  @db.VarChar(120)
+  slug           String                  @db.VarChar(80)
+  description    String?                 @db.Text
   teamLeadUserId String?
-  status         TeamStatus   @default(ACTIVE)
-  archivedAt     DateTime?    @db.Timestamptz(3)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         TeamStatus              @default(ACTIVE)
+  archivedAt     DateTime?               @db.Timestamptz(3)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   teamLead       OrganizationMembership? @relation("TeamLead", fields: [organizationId, teamLeadUserId], references: [organizationId, userId], onDelete: Restrict)
   memberships    TeamMembership[]
   projects       ProjectTeam[]
@@ -309,18 +319,18 @@ model TeamCapacityPolicy {
 /// Per-member overrides are optional and inherited field-by-field from the
 /// organization policy. Personal LifestyleOS availability remains separate.
 model MemberAvailability {
-  id                    String                 @id @default(cuid())
+  id                    String                        @id @default(cuid())
   organizationId        String
   userId                String
-  workingDays           Int[]        @default([])
-  dailyStartTime        String?                @db.VarChar(5)
-  dailyEndTime          String?                @db.VarChar(5)
-  timeZone              String?                @db.VarChar(100)
+  workingDays           Int[]                         @default([])
+  dailyStartTime        String?                       @db.VarChar(5)
+  dailyEndTime          String?                       @db.VarChar(5)
+  timeZone              String?                       @db.VarChar(100)
   weeklyCapacityMinutes Int?
-  createdAt             DateTime               @default(now())
-  updatedAt             DateTime               @updatedAt
-  organization          Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  membership            OrganizationMembership @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
+  createdAt             DateTime                      @default(now())
+  updatedAt             DateTime                      @updatedAt
+  organization          Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  membership            OrganizationMembership        @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
   exceptions            MemberAvailabilityException[]
 
   @@unique([organizationId, userId])
@@ -331,19 +341,19 @@ model MemberAvailability {
 /// Date ranges are local calendar dates in timeZone. Optional times represent
 /// a local partial-day interval; null times mean full-day unavailability.
 model MemberAvailabilityException {
-  id             String                 @id @default(cuid())
+  id             String             @id @default(cuid())
   availabilityId String
   organizationId String
   userId         String
-  startDate      DateTime               @db.Date
-  endDate        DateTime               @db.Date
-  startTime      String?                @db.VarChar(5)
-  endTime        String?                @db.VarChar(5)
-  timeZone       String                 @db.VarChar(100)
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
-  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  availability   MemberAvailability     @relation(fields: [availabilityId, organizationId, userId], references: [id, organizationId, userId], onDelete: Cascade)
+  startDate      DateTime           @db.Date
+  endDate        DateTime           @db.Date
+  startTime      String?            @db.VarChar(5)
+  endTime        String?            @db.VarChar(5)
+  timeZone       String             @db.VarChar(100)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  availability   MemberAvailability @relation(fields: [availabilityId, organizationId, userId], references: [id, organizationId, userId], onDelete: Cascade)
 
   @@index([organizationId, userId, startDate, endDate])
 }
@@ -366,20 +376,20 @@ model TeamMembership {
 }
 
 model Project {
-  id             String          @id @default(cuid())
+  id             String                  @id @default(cuid())
   organizationId String
-  name           String          @db.VarChar(160)
-  slug           String          @db.VarChar(80)
-  description    String?         @db.Text
+  name           String                  @db.VarChar(160)
+  slug           String                  @db.VarChar(80)
+  description    String?                 @db.Text
   ownerUserId    String?
-  status         ProjectStatus   @default(ACTIVE)
-  priority       ProjectPriority @default(MEDIUM)
-  startDate      DateTime?       @db.Date
-  targetEndDate  DateTime?       @db.Date
-  archivedAt     DateTime?       @db.Timestamptz(3)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status         ProjectStatus           @default(ACTIVE)
+  priority       ProjectPriority         @default(MEDIUM)
+  startDate      DateTime?               @db.Date
+  targetEndDate  DateTime?               @db.Date
+  archivedAt     DateTime?               @db.Timestamptz(3)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   owner          OrganizationMembership? @relation("ProjectOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: Restrict)
   memberships    ProjectMembership[]
   teams          ProjectTeam[]
@@ -387,6 +397,7 @@ model Project {
   milestones     ProjectMilestone[]
 
   classifications EntityClassification[]
+
   @@unique([organizationId, slug])
   @@unique([id, organizationId])
   @@index([organizationId, status, updatedAt])
@@ -482,35 +493,36 @@ model OrganizationAuditEvent {
 }
 
 model WorkTask {
-  id             String          @id @default(cuid())
-  organizationId String
-  projectId      String?
-  teamId         String?
+  id               String                 @id @default(cuid())
+  organizationId   String
+  projectId        String?
+  teamId           String?
   /// Optional milestone within the task's own project; at most one per task.
-  milestoneId    String?
-  title          String          @db.VarChar(200)
-  description    String?         @db.Text
-  status         WorkTaskStatus  @default(TODO)
-  priority       WorkTaskPriority @default(MEDIUM)
-  startDate      DateTime?       @db.Date
-  dueDate        DateTime?       @db.Date
+  milestoneId      String?
+  title            String                 @db.VarChar(200)
+  description      String?                @db.Text
+  status           WorkTaskStatus         @default(TODO)
+  priority         WorkTaskPriority       @default(MEDIUM)
+  startDate        DateTime?              @db.Date
+  dueDate          DateTime?              @db.Date
   estimatedMinutes Int?
-  createdById    String
-  archivedAt     DateTime?       @db.Timestamptz(3)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  project        Project?        @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  team           Team?           @relation(fields: [teamId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  createdById      String
+  archivedAt       DateTime?              @db.Timestamptz(3)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project          Project?               @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  team             Team?                  @relation(fields: [teamId, organizationId], references: [id, organizationId], onDelete: Restrict)
   /// Restrict, not SetNull: a composite SetNull would also clear organizationId.
-  milestone      ProjectMilestone? @relation(fields: [milestoneId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  createdBy      OrganizationMembership @relation("WorkTaskCreator", fields: [organizationId, createdById], references: [organizationId, userId], onDelete: Restrict)
-  assignments    WorkTaskAssignment[]
-  dependencies   WorkTaskDependency[] @relation("WorkTaskDependencies")
-  dependents     WorkTaskDependency[] @relation("WorkTaskDependents")
-  activities     WorkTaskActivity[]
+  milestone        ProjectMilestone?      @relation(fields: [milestoneId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  createdBy        OrganizationMembership @relation("WorkTaskCreator", fields: [organizationId, createdById], references: [organizationId, userId], onDelete: Restrict)
+  assignments      WorkTaskAssignment[]
+  dependencies     WorkTaskDependency[]   @relation("WorkTaskDependencies")
+  dependents       WorkTaskDependency[]   @relation("WorkTaskDependents")
+  activities       WorkTaskActivity[]
 
   classifications EntityClassification[]
+
   @@unique([id, organizationId])
   @@index([organizationId, status, priority, dueDate])
   @@index([organizationId, projectId, status])
@@ -522,17 +534,17 @@ model WorkTask {
 
 /// Assignment rows are retained after removal; only one active assignment per task/user is allowed.
 model WorkTaskAssignment {
-  id             String   @id @default(cuid())
+  id             String                 @id @default(cuid())
   organizationId String
   taskId         String
   userId         String
   assignedById   String
-  assignedAt     DateTime @default(now()) @db.Timestamptz(3)
-  removedAt      DateTime? @db.Timestamptz(3)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  task           WorkTask @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  assignedAt     DateTime               @default(now()) @db.Timestamptz(3)
+  removedAt      DateTime?              @db.Timestamptz(3)
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task           WorkTask               @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
   assignee       OrganizationMembership @relation("WorkTaskAssignee", fields: [organizationId, userId], references: [organizationId, userId], onDelete: Restrict)
   assignedBy     OrganizationMembership @relation("WorkTaskAssigner", fields: [organizationId, assignedById], references: [organizationId, userId], onDelete: Restrict)
 
@@ -542,16 +554,16 @@ model WorkTaskAssignment {
 }
 
 model WorkTaskDependency {
-  id                String   @id @default(cuid())
-  organizationId    String
-  taskId            String
-  dependsOnTaskId   String
-  createdById       String
-  createdAt         DateTime @default(now()) @db.Timestamptz(3)
-  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  task              WorkTask @relation("WorkTaskDependencies", fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  dependsOn         WorkTask @relation("WorkTaskDependents", fields: [dependsOnTaskId, organizationId], references: [id, organizationId], onDelete: Restrict)
-  createdBy         OrganizationMembership @relation("WorkTaskDependencyCreator", fields: [organizationId, createdById], references: [organizationId, userId], onDelete: Restrict)
+  id              String                 @id @default(cuid())
+  organizationId  String
+  taskId          String
+  dependsOnTaskId String
+  createdById     String
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task            WorkTask               @relation("WorkTaskDependencies", fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  dependsOn       WorkTask               @relation("WorkTaskDependents", fields: [dependsOnTaskId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  createdBy       OrganizationMembership @relation("WorkTaskDependencyCreator", fields: [organizationId, createdById], references: [organizationId, userId], onDelete: Restrict)
 
   @@unique([organizationId, taskId, dependsOnTaskId])
   @@index([organizationId, dependsOnTaskId])
@@ -559,15 +571,15 @@ model WorkTaskDependency {
 }
 
 model WorkTaskActivity {
-  id             String                 @id @default(cuid())
+  id             String                  @id @default(cuid())
   organizationId String
   taskId         String
   actorId        String?
   eventType      WorkTaskActivityType
-  metadata       Json                   @default("{}")
-  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
-  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  task           WorkTask               @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  metadata       Json                    @default("{}")
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  task           WorkTask                @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Restrict)
   actor          OrganizationMembership? @relation("WorkTaskActivityActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Restrict)
 
   @@index([organizationId, taskId, createdAt])
@@ -683,41 +695,42 @@ enum TaskPriority {
 }
 
 model Task {
-  id                       String       @id @default(cuid())
+  id                       String                    @id @default(cuid())
   userId                   String
-  title                    String       @db.VarChar(160)
-  description              String?      @db.Text
-  status                   TaskStatus   @default(TODO)
-  priority                 TaskPriority @default(MEDIUM)
+  title                    String                    @db.VarChar(160)
+  description              String?                   @db.Text
+  status                   TaskStatus                @default(TODO)
+  priority                 TaskPriority              @default(MEDIUM)
   estimatedDurationMinutes Int?
   /// Optional user-confirmed work remaining; planning requires this for IN_PROGRESS tasks.
   remainingDurationMinutes Int?
   /// Calendar due date without a time; interpreted as a local date using the owner's time zone.
-  dueDate                  DateTime?    @db.Date
+  dueDate                  DateTime?                 @db.Date
   completedAt              DateTime?
   /// The repeating series this task is one occurrence of; null for a one-off task.
   recurrenceId             String?
   /// "Remind me" instant, set from a local date and time on the owner's clock; null for no reminder.
-  remindAt                 DateTime?    @db.Timestamptz(3)
+  remindAt                 DateTime?                 @db.Timestamptz(3)
   /// When the reminder job claimed this reminder; cleared whenever `remindAt` changes. Never sent twice.
-  reminderSentAt           DateTime?    @db.Timestamptz(3)
+  reminderSentAt           DateTime?                 @db.Timestamptz(3)
   /// The Life Project this task belongs to, if any. Composite with userId: a task can only join its owner's project.
   projectId                String?
-  createdAt                DateTime     @default(now())
-  updatedAt                DateTime     @updatedAt
-  user                     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  user                     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Same owner as the series by construction: the composite key only matches the user's own series.
-  recurrence               TaskRecurrence? @relation(fields: [recurrenceId, userId], references: [id, userId], onDelete: NoAction)
-  project                  LifeProject? @relation(fields: [projectId, userId], references: [id, userId], onDelete: NoAction)
+  recurrence               TaskRecurrence?           @relation(fields: [recurrenceId, userId], references: [id, userId], onDelete: NoAction)
+  project                  LifeProject?              @relation(fields: [projectId, userId], references: [id, userId], onDelete: NoAction)
   calendarEvents           CalendarEvent[]
-  statusHistory             TaskStatusHistory[]
-  planningHistory           PersonalTaskPlanHistory[]
+  statusHistory            TaskStatusHistory[]
+  planningHistory          PersonalTaskPlanHistory[]
 
   classifications EntityClassification[]
-  goalLinks       EntityRelationship[] @relation("EntityRelationshipTask")
+  goalLinks       EntityRelationship[]   @relation("EntityRelationshipTask")
   focusSessions   FocusSession[]
   notifications   Notification[]
-  capture         CaptureItem?         @relation("CaptureTask")
+  capture         CaptureItem?           @relation("CaptureTask")
+
   @@unique([id, userId])
   /// One occurrence per series and date: completing twice at once cannot create two next occurrences.
   @@unique([recurrenceId, dueDate])
@@ -775,44 +788,44 @@ model Notification {
   user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   task      Task?            @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
 
+  @@unique([userId, dedupeKey], where: raw("\"dedupeKey\" IS NOT NULL"), map: "Notification_userId_dedupeKey_key")
   /// The bell lists a user's newest first and counts the unread.
   @@index([userId, createdAt])
   @@index([userId, readAt])
-  @@unique([userId, dedupeKey], where: raw("\"dedupeKey\" IS NOT NULL"), map: "Notification_userId_dedupeKey_key")
 }
 
 /// When a user's habit nudges and goal check-ins go out (src/lib/digest-schedule.ts), on their profile's clock.
 /// Created when onboarding completes. `next*At` is the next send instant: set by the reminder job and by a
 /// settings save, cleared when the time zone changes (the job then recomputes it). Null while off.
 model DigestSchedule {
-  userId            String              @id
-  habitsMode        HabitDigestMode     @default(MORNING)
-  habitsMorningTime String              @default("08:00") @db.VarChar(5)
-  habitsEveningTime String              @default("20:00") @db.VarChar(5)
-  goalsFrequency    GoalDigestFrequency @default(WEEKLY)
+  userId              String              @id
+  habitsMode          HabitDigestMode     @default(MORNING)
+  habitsMorningTime   String              @default("08:00") @db.VarChar(5)
+  habitsEveningTime   String              @default("20:00") @db.VarChar(5)
+  goalsFrequency      GoalDigestFrequency @default(WEEKLY)
   /// WEEKLY only: ISO weekday, 1 = Monday … 7 = Sunday.
-  goalsWeekday      Int                 @default(1) @db.SmallInt
-  goalsTime         String              @default("09:00") @db.VarChar(5)
-  nextHabitsAt      DateTime?           @db.Timestamptz(3)
-  nextGoalsAt       DateTime?           @db.Timestamptz(3)
+  goalsWeekday        Int                 @default(1) @db.SmallInt
+  goalsTime           String              @default("09:00") @db.VarChar(5)
+  nextHabitsAt        DateTime?           @db.Timestamptz(3)
+  nextGoalsAt         DateTime?           @db.Timestamptz(3)
   /// PR 3, Feature E: the accountability check-in. Off by default; the user chooses daily, weekly or both.
-  checkInMode       CheckInMode         @default(OFF)
-  checkInDailyTime  String              @default("20:30") @db.VarChar(5)
+  checkInMode         CheckInMode         @default(OFF)
+  checkInDailyTime    String              @default("20:30") @db.VarChar(5)
   /// ISO weekday of the weekly check-in, 1 = Monday … 7 = Sunday.
-  checkInWeekday    Int                 @default(7) @db.SmallInt
-  checkInWeeklyTime String              @default("18:00") @db.VarChar(5)
+  checkInWeekday      Int                 @default(7) @db.SmallInt
+  checkInWeeklyTime   String              @default("18:00") @db.VarChar(5)
   /// Check-ins are paused through this local date, inclusive; null when not paused.
-  checkInsPausedUntil DateTime?         @db.Date
-  nextCheckInAt     DateTime?           @db.Timestamptz(3)
+  checkInsPausedUntil DateTime?           @db.Date
+  nextCheckInAt       DateTime?           @db.Timestamptz(3)
   /// PR 3, Feature H: proactive alerts, evaluated once a day at alertsTime on the user's clock, never in their
   /// sleep hours (profile bedtime → wake-up). On by default; the user can turn them off or mute single triggers.
-  alertsEnabled     Boolean             @default(true)
-  alertsTime        String              @default("18:00") @db.VarChar(5)
+  alertsEnabled       Boolean             @default(true)
+  alertsTime          String              @default("18:00") @db.VarChar(5)
   /// Trigger keys the user muted (proactive-model.ts PROACTIVE_TRIGGERS).
-  alertsMuted       String[]            @default([])
-  nextAlertsAt      DateTime?           @db.Timestamptz(3)
-  updatedAt         DateTime            @updatedAt
-  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertsMuted         String[]            @default([])
+  nextAlertsAt        DateTime?           @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   /// The reminder job's reads: due sends by time, across users (a system job, not a tenant query).
   @@index([nextHabitsAt], where: raw("\"nextHabitsAt\" IS NOT NULL"), map: "DigestSchedule_due_habits_idx")
@@ -824,48 +837,50 @@ model DigestSchedule {
 /// Which reminders reach a user, per channel and category (src/lib/notification-preferences.ts). No row means
 /// all on. A channel's main switch is derived (on while any of its categories is), never stored.
 model NotificationPreference {
-  userId      String   @id
-  inAppTasks  Boolean  @default(true)
-  inAppGoals  Boolean  @default(true)
-  inAppHabits Boolean  @default(true)
-  emailTasks  Boolean  @default(true)
-  emailGoals  Boolean  @default(true)
-  emailHabits Boolean  @default(true)
+  userId        String   @id
+  inAppTasks    Boolean  @default(true)
+  inAppGoals    Boolean  @default(true)
+  inAppHabits   Boolean  @default(true)
+  emailTasks    Boolean  @default(true)
+  emailGoals    Boolean  @default(true)
+  emailHabits   Boolean  @default(true)
   /// PR 3: check-ins and proactive alerts arrive in the app only (no email for these categories yet).
-  inAppCheckIns Boolean @default(true)
-  inAppAlerts   Boolean @default(true)
-  updatedAt   DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inAppCheckIns Boolean  @default(true)
+  inAppAlerts   Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// Immutable personal task status transitions used to preserve daily and historical timeline state.
 model TaskStatusHistory {
-  id             String     @id @default(cuid())
+  id             String      @id @default(cuid())
   userId         String
   taskId         String
   previousStatus TaskStatus?
   status         TaskStatus
-  changedAt      DateTime   @default(now()) @db.Timestamptz(3)
-  task           Task       @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
+  changedAt      DateTime    @default(now()) @db.Timestamptz(3)
+  task           Task        @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
 
   @@index([userId, changedAt])
   @@index([taskId, changedAt])
+  /// Admin console: platform activity per period.
+  @@index([changedAt])
 }
 
 /// Private user-owned review notes and intentional skip decisions for a local calendar date.
 model DailyReview {
-  id                     String   @id @default(cuid())
-  userId                 String
-  reviewDate             DateTime @db.Date
-  wentWell               String?  @db.Text
-  challenges             String?  @db.Text
-  blockers               String?  @db.Text
-  lessonsLearned         String?  @db.Text
-  improvements           String?  @db.Text
+  id                          String   @id @default(cuid())
+  userId                      String
+  reviewDate                  DateTime @db.Date
+  wentWell                    String?  @db.Text
+  challenges                  String?  @db.Text
+  blockers                    String?  @db.Text
+  lessonsLearned              String?  @db.Text
+  improvements                String?  @db.Text
   intentionallySkippedTaskIds String[] @default([])
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
-  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+  user                        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, reviewDate])
   @@index([userId, reviewDate])
@@ -879,19 +894,19 @@ enum PersonalTaskPlanChangeType {
 
 /// Immutable snapshots required to reconstruct known due-date and scheduled-time changes.
 model PersonalTaskPlanHistory {
-  id             String                    @id @default(cuid())
-  userId         String
-  taskId         String
-  changeType     PersonalTaskPlanChangeType
-  taskDueDate    DateTime?                 @db.Date
+  id              String                     @id @default(cuid())
+  userId          String
+  taskId          String
+  changeType      PersonalTaskPlanChangeType
+  taskDueDate     DateTime?                  @db.Date
   calendarEventId String?
-  plannedStartAt DateTime?                 @db.Timestamptz(3)
-  plannedEndAt   DateTime?                 @db.Timestamptz(3)
-  timeZone       String?                   @db.VarChar(100)
-  title          String?                   @db.VarChar(160)
-  recordedAt     DateTime                  @default(now()) @db.Timestamptz(3)
-  user           User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  task           Task                      @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
+  plannedStartAt  DateTime?                  @db.Timestamptz(3)
+  plannedEndAt    DateTime?                  @db.Timestamptz(3)
+  timeZone        String?                    @db.VarChar(100)
+  title           String?                    @db.VarChar(160)
+  recordedAt      DateTime                   @default(now()) @db.Timestamptz(3)
+  user            User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task            Task                       @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
 
   @@index([userId, taskId, recordedAt])
   @@index([userId, taskDueDate, recordedAt])
@@ -914,20 +929,20 @@ enum AiMessageRole {
 /// is additionally readable only while the owner's organization membership is
 /// active, because org data is quoted inside its messages.
 model AiConversation {
-  id             String            @id @default(cuid())
+  id             String                  @id @default(cuid())
   userId         String
   product        AiProductContext
   /// Required for WORK, always null for LIFESTYLE. Enforced in the service.
   organizationId String?
   /// Derived from the first user message; never generated by a model.
-  title          String            @db.VarChar(120)
-  messageCount   Int               @default(0)
-  lastMessageAt  DateTime?         @db.Timestamptz(3)
-  archivedAt     DateTime?         @db.Timestamptz(3)
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization   Organization?     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String                  @db.VarChar(120)
+  messageCount   Int                     @default(0)
+  lastMessageAt  DateTime?               @db.Timestamptz(3)
+  archivedAt     DateTime?               @db.Timestamptz(3)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization?           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   messages       AiConversationMessage[]
 
   @@unique([id, userId])
@@ -990,6 +1005,8 @@ model AiConversationMessage {
 
   @@index([conversationId, createdAt])
   @@index([userId, createdAt])
+  /// Admin console: Michael turns per period.
+  @@index([createdAt])
 }
 
 /// Universal data foundation (CLAUDE.md §10.4, docs/architecture/michael-intelligence.md B.3).
@@ -1111,23 +1128,23 @@ enum RelationshipKind {
 /// migration requires, per kind, exactly its two records and the matching scope column. Only personal kinds
 /// exist; a work kind adds organizationId and widens the CHECK.
 model EntityRelationship {
-  id         String           @id @default(cuid())
-  userId     String?
-  kind       RelationshipKind
-  taskId     String?
-  goalId     String?
+  id               String           @id @default(cuid())
+  userId           String?
+  kind             RelationshipKind
+  taskId           String?
+  goalId           String?
   knowledgeEntryId String?
   lifeProjectId    String?
   lifeAreaId       String?
   /// USER_INPUT for every row today: Michael does not propose links yet.
-  source     DataSource
-  recordedAt DateTime         @default(now()) @db.Timestamptz(3)
-  user       User?            @relation("EntityRelationshipOwner", fields: [userId], references: [id], onDelete: Cascade)
-  task       Task?            @relation("EntityRelationshipTask", fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
-  goal       Goal?            @relation("EntityRelationshipGoal", fields: [goalId, userId], references: [id, userId], onDelete: Cascade)
-  knowledgeEntry KnowledgeEntry? @relation("EntityRelationshipKnowledge", fields: [knowledgeEntryId, userId], references: [id, userId], onDelete: Cascade)
-  lifeProject    LifeProject?    @relation("EntityRelationshipLifeProject", fields: [lifeProjectId, userId], references: [id, userId], onDelete: Cascade)
-  lifeArea       LifeArea?       @relation("EntityRelationshipLifeArea", fields: [lifeAreaId, userId], references: [id, userId], onDelete: Cascade)
+  source           DataSource
+  recordedAt       DateTime         @default(now()) @db.Timestamptz(3)
+  user             User?            @relation("EntityRelationshipOwner", fields: [userId], references: [id], onDelete: Cascade)
+  task             Task?            @relation("EntityRelationshipTask", fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
+  goal             Goal?            @relation("EntityRelationshipGoal", fields: [goalId, userId], references: [id, userId], onDelete: Cascade)
+  knowledgeEntry   KnowledgeEntry?  @relation("EntityRelationshipKnowledge", fields: [knowledgeEntryId, userId], references: [id, userId], onDelete: Cascade)
+  lifeProject      LifeProject?     @relation("EntityRelationshipLifeProject", fields: [lifeProjectId, userId], references: [id, userId], onDelete: Cascade)
+  lifeArea         LifeArea?        @relation("EntityRelationshipLifeArea", fields: [lifeAreaId, userId], references: [id, userId], onDelete: Cascade)
 
   /// Serves the task-side read ([userId, kind, taskId IN …]) as well as uniqueness.
   @@unique([userId, kind, taskId, goalId, source])
@@ -1281,8 +1298,8 @@ model Goal {
   projects    LifeProject[]
 
   classifications EntityClassification[]
-  taskLinks       EntityRelationship[] @relation("EntityRelationshipGoal")
-  capture         CaptureItem?         @relation("CaptureGoal")
+  taskLinks       EntityRelationship[]   @relation("EntityRelationshipGoal")
+  capture         CaptureItem?           @relation("CaptureGoal")
 
   /// Lets classifications reference (id, userId), so the owner is enforced by the database.
   @@unique([id, userId])
@@ -1318,16 +1335,16 @@ model GoalMilestone {
 
 /// A part of life the user chose to track (Career, Health, ...). User-defined and optional: never a fixed list.
 model LifeArea {
-  id         String        @id @default(cuid())
-  userId     String
-  name       String        @db.VarChar(60)
-  position   Int           @default(0)
-  archivedAt DateTime?     @db.Timestamptz(3)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goals      Goal[]
-  projects   LifeProject[]
+  id             String               @id @default(cuid())
+  userId         String
+  name           String               @db.VarChar(60)
+  position       Int                  @default(0)
+  archivedAt     DateTime?            @db.Timestamptz(3)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goals          Goal[]
+  projects       LifeProject[]
   knowledgeLinks EntityRelationship[] @relation("EntityRelationshipLifeArea")
 
   @@unique([id, userId])
@@ -1346,32 +1363,32 @@ enum LifeProjectStatus {
 /// A personal project between a goal and its tasks ("Prepare for senior frontend interviews"). Works with or
 /// without a goal. Progress is computed from its milestones and tasks, never stored.
 model LifeProject {
-  id               String             @id @default(cuid())
-  userId           String
-  name             String             @db.VarChar(160)
-  description      String?            @db.Text
-  notes            String?            @db.Text
-  status           LifeProjectStatus  @default(ACTIVE)
-  priority         TaskPriority       @default(MEDIUM)
-  startDate        DateTime?          @db.Date
-  targetDate       DateTime?          @db.Date
+  id                 String               @id @default(cuid())
+  userId             String
+  name               String               @db.VarChar(160)
+  description        String?              @db.Text
+  notes              String?              @db.Text
+  status             LifeProjectStatus    @default(ACTIVE)
+  priority           TaskPriority         @default(MEDIUM)
+  startDate          DateTime?            @db.Date
+  targetDate         DateTime?            @db.Date
   /// The user's estimate of the whole project's effort, used by monthly and weekly allocation.
-  estimatedMinutes Int?
-  goalId           String?
-  lifeAreaId       String?
-  completedAt      DateTime?          @db.Timestamptz(3)
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
-  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  goal             Goal?              @relation(fields: [goalId, userId], references: [id, userId], onDelete: NoAction)
-  lifeArea         LifeArea?          @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
-  tasks            Task[]
-  milestones       GoalMilestone[]
-  events           LifeProjectEvent[]
+  estimatedMinutes   Int?
+  goalId             String?
+  lifeAreaId         String?
+  completedAt        DateTime?            @db.Timestamptz(3)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal               Goal?                @relation(fields: [goalId, userId], references: [id, userId], onDelete: NoAction)
+  lifeArea           LifeArea?            @relation(fields: [lifeAreaId, userId], references: [id, userId], onDelete: NoAction)
+  tasks              Task[]
+  milestones         GoalMilestone[]
+  events             LifeProjectEvent[]
   monthlyAllocations MonthlyAllocation[]
   weeklyAllocations  WeeklyAllocation[]
-  capture          CaptureItem?       @relation("CaptureProject")
-  knowledgeLinks   EntityRelationship[] @relation("EntityRelationshipLifeProject")
+  capture            CaptureItem?         @relation("CaptureProject")
+  knowledgeLinks     EntityRelationship[] @relation("EntityRelationshipLifeProject")
 
   @@unique([id, userId])
   @@index([userId, status, targetDate])
@@ -1503,6 +1520,8 @@ model CaptureItem {
   @@unique([id, userId])
   @@index([userId, status, createdAt])
   @@index([userId, createdAt])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
 }
 
 enum HabitFrequency {
@@ -1613,21 +1632,27 @@ model HabitCheckIn {
 
   @@unique([habitId, localDate])
   @@index([habitId, localDate])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
 }
 
 model Session {
-  id        String   @id
+  id        String           @id
   expiresAt DateTime
   token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  adminMfa  AdminMfaSession?
 
   @@unique([token])
   @@index([userId])
+  /// Admin console: sign-ins and activity per period.
+  @@index([createdAt])
+  @@index([updatedAt])
   @@map("session")
 }
 
@@ -1681,25 +1706,25 @@ enum KnowledgeKind {
 /// for one question (knowledge-service.ts), ranked by the memory selector; SENSITIVE ("Private") never reaches a
 /// model, PERSONAL only a paid-tier or local provider, as for memories.
 model KnowledgeEntry {
-  id          String          @id @default(cuid())
+  id          String               @id @default(cuid())
   userId      String
-  kind        KnowledgeKind   @default(NOTE)
-  title       String          @db.VarChar(160)
+  kind        KnowledgeKind        @default(NOTE)
+  title       String               @db.VarChar(160)
   /// At most 20,000 characters (CHECK).
-  body        String          @db.Text
+  body        String               @db.Text
   /// Lower-case tags, at most 10 (CHECK), each at most 32 characters (validated).
-  tags        String[]        @default([])
+  tags        String[]             @default([])
   /// Where the information came from, as the user wrote it ("Book: Deep Work", a URL).
-  sourceLabel String?         @db.VarChar(160)
+  sourceLabel String?              @db.VarChar(160)
   /// http(s) only (CHECK).
-  sourceUrl   String?         @db.VarChar(500)
-  sensitivity DataSensitivity @default(STANDARD)
+  sourceUrl   String?              @db.VarChar(500)
+  sensitivity DataSensitivity      @default(STANDARD)
   /// USER_INPUT for every entry: a person wrote it.
-  source      DataSource      @default(USER_INPUT)
-  pinned      Boolean         @default(false)
-  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source      DataSource           @default(USER_INPUT)
+  pinned      Boolean              @default(false)
+  createdAt   DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @db.Timestamptz(3)
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   links       EntityRelationship[] @relation("EntityRelationshipKnowledge")
 
   @@unique([id, userId])
@@ -1758,6 +1783,8 @@ model FocusSession {
   @@unique([userId], where: raw("status = ANY (ARRAY['ACTIVE'::\"FocusSessionStatus\", 'PAUSED'::\"FocusSessionStatus\"])"), map: "FocusSession_one_open_per_user")
   @@index([userId, startedAt])
   @@index([userId, taskId])
+  /// Admin console: platform activity per period.
+  @@index([startedAt])
 }
 
 /// E7 (PR 3, Feature F): one retry-safe write. A client sends `Idempotency-Key` with a create; the first request
@@ -1808,4 +1835,381 @@ model AiToolAuditEvent {
 
   @@index([userId, recordedAt])
   @@index([organizationId, recordedAt])
+  /// Admin console: tool calls per period.
+  @@index([recordedAt])
+}
+
+// ---------------------------------------------------------------------------
+// LifestyleOS Admin Console (docs/admin-console-plan.md). Platform-scoped:
+// no tenant column. Actor ids are plain text without a foreign key so the
+// audit trail outlives the account that acted; subjects cascade or detach.
+// ---------------------------------------------------------------------------
+
+enum AdminAuditResult {
+  SUCCESS
+  DENIED
+  FAILED
+}
+
+enum AdminApprovalKind {
+  ROLE_PERMISSION_GRANT
+  CAMPAIGN_SEND
+  PLAN_CHANGE
+  REFUND
+  ADMIN_ASSIGNMENT
+}
+
+enum AdminApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// One role per admin. System roles are inserted by migration from ADMIN_ROLE_DEFAULTS.
+model AdminRole {
+  id          String                 @id @default(cuid())
+  key         String                 @unique @db.VarChar(60)
+  name        String                 @db.VarChar(60)
+  description String                 @db.VarChar(280)
+  permissions String[]               @default([])
+  system      Boolean                @default(false)
+  baseRoleKey String?                @db.VarChar(60)
+  createdById String?                @db.VarChar(64)
+  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime               @updatedAt @db.Timestamptz(3)
+  assignments AdminAssignment[]
+  approvals   AdminApprovalRequest[]
+}
+
+model AdminAssignment {
+  userId       String    @id
+  roleId       String
+  reason       String    @db.VarChar(500)
+  assignedById String?   @db.VarChar(64)
+  assignedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  user         User      @relation("AdminAssignmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  role         AdminRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@index([roleId])
+}
+
+/// A change one admin asks for and a different admin decides.
+model AdminApprovalRequest {
+  id            String              @id @default(cuid())
+  kind          AdminApprovalKind
+  status        AdminApprovalStatus @default(PENDING)
+  roleId        String?
+  permission    String?             @db.VarChar(60)
+  subjectId     String?             @db.VarChar(120)
+  summary       String              @db.VarChar(280)
+  reason        String              @db.VarChar(500)
+  requestedById String              @db.VarChar(64)
+  decidedById   String?             @db.VarChar(64)
+  decisionNote  String?             @db.VarChar(500)
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  decidedAt     DateTime?           @db.Timestamptz(3)
+  role          AdminRole?          @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([roleId, status])
+}
+
+/// Append-only (a trigger refuses UPDATE and DELETE) and hash-chained.
+model AdminAuditLog {
+  id         BigInt           @id @default(autoincrement())
+  occurredAt DateTime         @default(now()) @db.Timestamptz(3)
+  actorId    String?          @db.VarChar(64)
+  actorEmail String?          @db.VarChar(320)
+  actorRole  String?          @db.VarChar(60)
+  action     String           @db.VarChar(80)
+  category   String           @db.VarChar(40)
+  targetType String?          @db.VarChar(40)
+  targetId   String?          @db.VarChar(120)
+  result     AdminAuditResult
+  reason     String?          @db.VarChar(500)
+  details    Json?
+  ipAddress  String?          @db.VarChar(64)
+  userAgent  String?          @db.VarChar(400)
+  prevHash   String?          @db.Char(64)
+  hash       String           @db.Char(64)
+
+  // One successor per row: two writers racing for the same predecessor cannot both commit.
+  @@unique([prevHash])
+  @@index([occurredAt])
+  @@index([actorId, occurredAt])
+  @@index([category, occurredAt])
+  @@index([targetType, targetId, occurredAt])
+  @@index([result, occurredAt])
+  @@index([action, occurredAt])
+}
+
+/// The admin's TOTP secret, AES-256-GCM encrypted. Console step-up, not a sign-in factor.
+model AdminMfaFactor {
+  userId           String    @id
+  secretCiphertext String    @db.VarChar(400)
+  confirmedAt      DateTime? @db.Timestamptz(3)
+  lastUsedStep     BigInt?
+  failedAttempts   Int       @default(0)
+  lockedUntil      DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  user             User      @relation("AdminMfaFactorUser", fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// A better-auth session that has passed the console's TOTP step-up.
+model AdminMfaSession {
+  sessionId  String   @id
+  userId     String
+  verifiedAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime @db.Timestamptz(3)
+  session    Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+/// Read-only "view as": no session is ever minted for the target.
+model AdminImpersonation {
+  id           String    @id @default(cuid())
+  adminId      String    @db.VarChar(64)
+  targetUserId String
+  reason       String    @db.VarChar(500)
+  ticketId     String?   @db.VarChar(64)
+  startedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt    DateTime  @db.Timestamptz(3)
+  endedAt      DateTime? @db.Timestamptz(3)
+  target       User      @relation("AdminImpersonationTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, expiresAt])
+  @@index([targetUserId, startedAt])
+}
+
+model UserSuspension {
+  userId        String   @id
+  reason        String   @db.VarChar(500)
+  suspendedById String   @db.VarChar(64)
+  suspendedAt   DateTime @default(now()) @db.Timestamptz(3)
+  user          User     @relation("UserSuspensionUser", fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum DataSubjectRequestKind {
+  EXPORT
+  DELETION
+  RECTIFICATION
+}
+
+enum DataSubjectRequestStatus {
+  RECEIVED
+  VERIFIED
+  APPROVED
+  SCHEDULED
+  COMPLETED
+  REJECTED
+}
+
+enum DataSubjectRequestSource {
+  USER
+  ADMIN
+}
+
+/// DPDP Act 2023 / GDPR requests: verify, Security Admin approval, 30-day grace for deletion.
+model DataSubjectRequest {
+  id           String                   @id @default(cuid())
+  userId       String?
+  kind         DataSubjectRequestKind
+  status       DataSubjectRequestStatus @default(RECEIVED)
+  source       DataSubjectRequestSource
+  reason       String                   @db.VarChar(500)
+  requestedAt  DateTime                 @default(now()) @db.Timestamptz(3)
+  dueAt        DateTime                 @db.Timestamptz(3)
+  verifiedAt   DateTime?                @db.Timestamptz(3)
+  approvedById String?                  @db.VarChar(64)
+  approvedAt   DateTime?                @db.Timestamptz(3)
+  scheduledFor DateTime?                @db.Timestamptz(3)
+  completedAt  DateTime?                @db.Timestamptz(3)
+  createdById  String?                  @db.VarChar(64)
+  user         User?                    @relation("DataSubjectRequestUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, dueAt])
+  @@index([userId, requestedAt])
+}
+
+enum FeatureFlagKind {
+  FEATURE
+  FLAG
+  BETA
+}
+
+model FeatureFlag {
+  key            String          @id @db.VarChar(60)
+  kind           FeatureFlagKind
+  name           String          @db.VarChar(80)
+  description    String          @db.VarChar(280)
+  enabled        Boolean         @default(true)
+  rolloutPercent Int             @default(100)
+  environment    String          @default("production") @db.VarChar(20)
+  allowUserIds   String[]        @default([])
+  blockUserIds   String[]        @default([])
+  updatedById    String?         @db.VarChar(64)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@index([kind, key])
+}
+
+enum ConfigScope {
+  PRODUCT
+  PLATFORM
+}
+
+/// Published configuration. `values` is validated by the scope's zod schema on every read and write.
+model ConfigVersion {
+  id            String      @id @default(cuid())
+  scope         ConfigScope
+  version       Int
+  values        Json
+  reason        String      @db.VarChar(500)
+  publishedById String      @db.VarChar(64)
+  publishedAt   DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@unique([scope, version])
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING
+  RESOLVED
+  CLOSED
+}
+
+enum SupportTicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum SupportTicketCategory {
+  ACCOUNT
+  BILLING
+  BUG
+  FEATURE_REQUEST
+  AI
+  PRIVACY
+  OTHER
+}
+
+enum SupportMessageKind {
+  USER_MESSAGE
+  AGENT_REPLY
+  INTERNAL_NOTE
+}
+
+model SupportTicket {
+  id              String                 @id @default(cuid())
+  number          Int                    @unique @default(autoincrement())
+  userId          String?
+  requesterEmail  String                 @db.VarChar(320)
+  subject         String                 @db.VarChar(200)
+  category        SupportTicketCategory
+  priority        SupportTicketPriority  @default(MEDIUM)
+  status          SupportTicketStatus    @default(OPEN)
+  assigneeId      String?                @db.VarChar(64)
+  slaDueAt        DateTime               @db.Timestamptz(3)
+  firstResponseAt DateTime?              @db.Timestamptz(3)
+  resolvedAt      DateTime?              @db.Timestamptz(3)
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @db.Timestamptz(3)
+  user            User?                  @relation("SupportTicketUser", fields: [userId], references: [id], onDelete: SetNull)
+  messages        SupportTicketMessage[]
+
+  @@index([status, priority, createdAt])
+  @@index([assigneeId, status])
+  @@index([userId, createdAt])
+}
+
+model SupportTicketMessage {
+  id        String             @id @default(cuid())
+  ticketId  String
+  kind      SupportMessageKind
+  authorId  String?            @db.VarChar(64)
+  body      String             @db.VarChar(4000)
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+  ticket    SupportTicket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+enum JobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum JobRunTrigger {
+  SCHEDULE
+  MANUAL
+}
+
+/// One run of a background job (today: the reminder job behind CRON_SECRET).
+model JobRun {
+  id         String        @id @default(cuid())
+  job        String        @db.VarChar(60)
+  status     JobRunStatus
+  trigger    JobRunTrigger
+  startedAt  DateTime      @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime?     @db.Timestamptz(3)
+  durationMs Int?
+  processed  Int           @default(0)
+  failed     Int           @default(0)
+  error      String?       @db.VarChar(500)
+
+  @@index([startedAt])
+  @@index([job, startedAt])
+  @@index([status, startedAt])
+}
+
+enum IncidentSeverity {
+  SEV1
+  SEV2
+  SEV3
+  SEV4
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+model Incident {
+  id             String           @id @default(cuid())
+  title          String           @db.VarChar(160)
+  severity       IncidentSeverity
+  status         IncidentStatus   @default(INVESTIGATING)
+  service        String           @db.VarChar(60)
+  impact         String           @db.VarChar(500)
+  ownerId        String?          @db.VarChar(64)
+  declaredById   String           @db.VarChar(64)
+  startedAt      DateTime         @default(now()) @db.Timestamptz(3)
+  acknowledgedAt DateTime?        @db.Timestamptz(3)
+  resolvedAt     DateTime?        @db.Timestamptz(3)
+  resolution     String?          @db.VarChar(1000)
+  updates        IncidentUpdate[]
+
+  @@index([startedAt])
+  @@index([status, startedAt])
+}
+
+model IncidentUpdate {
+  id         String         @id @default(cuid())
+  incidentId String
+  status     IncidentStatus
+  note       String         @db.VarChar(1000)
+  authorId   String         @db.VarChar(64)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  incident   Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, createdAt])
 }

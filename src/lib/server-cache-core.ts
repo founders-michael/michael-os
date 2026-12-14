@@ -1,4 +1,4 @@
-export type CacheNamespace = "lifestyle" | "organization" | "team" | "project" | "task" | "capacity" | "user-settings";
+export type CacheNamespace = "lifestyle" | "organization" | "team" | "project" | "task" | "capacity" | "user-settings" | "admin";
 
 export type CacheRequest<T> = {
   namespace: CacheNamespace;

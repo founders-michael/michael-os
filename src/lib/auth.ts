@@ -152,6 +152,17 @@ export const auth = betterAuth({
         },
       },
     },
+    // A suspended account gets no new session, whichever way it signs in
+    // (password, Google, GitHub, a native token exchange). Suspending also
+    // deletes its existing sessions, so the two together sign it out everywhere.
+    session: {
+      create: {
+        before: async (session) => {
+          const suspended = await prisma.userSuspension.findUnique({ where: { userId: session.userId }, select: { userId: true } });
+          if (suspended) throw new APIError("FORBIDDEN", { message: "This account is suspended. Contact support to restore access." });
+        },
+      },
+    },
     account: {
       create: { after: async (account) => { await fillProviderImage(account); } },
       update: { after: async (account) => { await fillProviderImage(account); } },

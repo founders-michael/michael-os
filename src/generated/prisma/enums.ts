@@ -485,3 +485,160 @@ export const ToolAuditStatus = {
 } as const
 
 export type ToolAuditStatus = (typeof ToolAuditStatus)[keyof typeof ToolAuditStatus]
+
+
+export const AdminAuditResult = {
+  SUCCESS: 'SUCCESS',
+  DENIED: 'DENIED',
+  FAILED: 'FAILED'
+} as const
+
+export type AdminAuditResult = (typeof AdminAuditResult)[keyof typeof AdminAuditResult]
+
+
+export const AdminApprovalKind = {
+  ROLE_PERMISSION_GRANT: 'ROLE_PERMISSION_GRANT',
+  CAMPAIGN_SEND: 'CAMPAIGN_SEND',
+  PLAN_CHANGE: 'PLAN_CHANGE',
+  REFUND: 'REFUND',
+  ADMIN_ASSIGNMENT: 'ADMIN_ASSIGNMENT'
+} as const
+
+export type AdminApprovalKind = (typeof AdminApprovalKind)[keyof typeof AdminApprovalKind]
+
+
+export const AdminApprovalStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type AdminApprovalStatus = (typeof AdminApprovalStatus)[keyof typeof AdminApprovalStatus]
+
+
+export const DataSubjectRequestKind = {
+  EXPORT: 'EXPORT',
+  DELETION: 'DELETION',
+  RECTIFICATION: 'RECTIFICATION'
+} as const
+
+export type DataSubjectRequestKind = (typeof DataSubjectRequestKind)[keyof typeof DataSubjectRequestKind]
+
+
+export const DataSubjectRequestStatus = {
+  RECEIVED: 'RECEIVED',
+  VERIFIED: 'VERIFIED',
+  APPROVED: 'APPROVED',
+  SCHEDULED: 'SCHEDULED',
+  COMPLETED: 'COMPLETED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type DataSubjectRequestStatus = (typeof DataSubjectRequestStatus)[keyof typeof DataSubjectRequestStatus]
+
+
+export const DataSubjectRequestSource = {
+  USER: 'USER',
+  ADMIN: 'ADMIN'
+} as const
+
+export type DataSubjectRequestSource = (typeof DataSubjectRequestSource)[keyof typeof DataSubjectRequestSource]
+
+
+export const FeatureFlagKind = {
+  FEATURE: 'FEATURE',
+  FLAG: 'FLAG',
+  BETA: 'BETA'
+} as const
+
+export type FeatureFlagKind = (typeof FeatureFlagKind)[keyof typeof FeatureFlagKind]
+
+
+export const ConfigScope = {
+  PRODUCT: 'PRODUCT',
+  PLATFORM: 'PLATFORM'
+} as const
+
+export type ConfigScope = (typeof ConfigScope)[keyof typeof ConfigScope]
+
+
+export const SupportTicketStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  WAITING: 'WAITING',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED'
+} as const
+
+export type SupportTicketStatus = (typeof SupportTicketStatus)[keyof typeof SupportTicketStatus]
+
+
+export const SupportTicketPriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT'
+} as const
+
+export type SupportTicketPriority = (typeof SupportTicketPriority)[keyof typeof SupportTicketPriority]
+
+
+export const SupportTicketCategory = {
+  ACCOUNT: 'ACCOUNT',
+  BILLING: 'BILLING',
+  BUG: 'BUG',
+  FEATURE_REQUEST: 'FEATURE_REQUEST',
+  AI: 'AI',
+  PRIVACY: 'PRIVACY',
+  OTHER: 'OTHER'
+} as const
+
+export type SupportTicketCategory = (typeof SupportTicketCategory)[keyof typeof SupportTicketCategory]
+
+
+export const SupportMessageKind = {
+  USER_MESSAGE: 'USER_MESSAGE',
+  AGENT_REPLY: 'AGENT_REPLY',
+  INTERNAL_NOTE: 'INTERNAL_NOTE'
+} as const
+
+export type SupportMessageKind = (typeof SupportMessageKind)[keyof typeof SupportMessageKind]
+
+
+export const JobRunStatus = {
+  RUNNING: 'RUNNING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type JobRunStatus = (typeof JobRunStatus)[keyof typeof JobRunStatus]
+
+
+export const JobRunTrigger = {
+  SCHEDULE: 'SCHEDULE',
+  MANUAL: 'MANUAL'
+} as const
+
+export type JobRunTrigger = (typeof JobRunTrigger)[keyof typeof JobRunTrigger]
+
+
+export const IncidentSeverity = {
+  SEV1: 'SEV1',
+  SEV2: 'SEV2',
+  SEV3: 'SEV3',
+  SEV4: 'SEV4'
+} as const
+
+export type IncidentSeverity = (typeof IncidentSeverity)[keyof typeof IncidentSeverity]
+
+
+export const IncidentStatus = {
+  INVESTIGATING: 'INVESTIGATING',
+  IDENTIFIED: 'IDENTIFIED',
+  MONITORING: 'MONITORING',
+  RESOLVED: 'RESOLVED'
+} as const
+
+export type IncidentStatus = (typeof IncidentStatus)[keyof typeof IncidentStatus]

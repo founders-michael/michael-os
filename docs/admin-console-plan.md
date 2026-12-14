@@ -1,0 +1,80 @@
+# LifestyleOS Admin Console — plan
+
+Scope: LifestyleOS only. Nothing here reads or manages WorkOS, organisations, teams or projects.
+
+## Where it lives
+
+| Part | Location | Notes |
+| --- | --- | --- |
+| Routes | `src/app/(admin)/admin/**` | Own route group and layout, outside the workspace shell. One URL per screen; tabs sync to `?tab=`. |
+| Guard | `src/app/(admin)/admin/layout.tsx` → `requireAdminPage()` | Session → admin assignment → MFA step-up, all server-side, before any child renders. |
+| APIs | `src/app/api/admin/**` | Every handler: `requireAdminApi(permission)` → shared rate limit → zod → admin service → audit → `privateJson`. |
+| Services | `src/lib/admin/*` (`server-only`) | The only code that touches the database for the console. Wraps existing domain services, selects counts and operational metadata only, never content columns. |
+| Pure rules | `src/lib/admin/*-model.ts` | Permissions, role rules, formatting, metric arithmetic. Unit-tested with `node:test` like the rest of `src/lib`. |
+| UI kit | `src/components/admin/ui/*` | AppShell, Sidebar, Header, DataTable (TanStack Table, already a dependency), charts (Recharts), dialogs, etc. |
+| Screens | `src/components/admin/screens/*` | One client module per screen; data arrives from server components or React Query. |
+| Styles | `src/app/styles/admin.css`, imported by the admin layout only | `adm-` prefixed classes and tokens. Tokens are RGB triplets (`--adm-brand: 79 70 229`) so `rgb(var(--adm-brand) / .12)` works. |
+
+Conventions kept: the theme class stays the project's (`m-dark` / `m-light` on `<html>`, set before paint by `THEME_BOOT_SCRIPT`, persisted in `localStorage`, defaulting to the system preference), so the spec's `.dark` is `.m-dark` here. Plain CSS classes like the rest of the app (Tailwind is installed but the app styles with classes); no second component library. Icons are lucide-react, toasts sonner, tables TanStack Table, validation zod, data Prisma. New dependencies, approved: `recharts`, `@playwright/test`, `@testing-library/react` with `jsdom`.
+
+The console has its own palette (indigo/violet "Hybrid Premium", from the spec), defined once as `--adm-*` tokens. Console UI uses those tokens and never a hex value, the same rule `michael-theme.css` sets for the app.
+
+## Security model
+
+- **Admin identity.** A person is an admin only through an `AdminAssignment` row (one role each). The first Super Admin is created from the command line (`npm run admin:grant -- --email … --role SUPER_ADMIN`); the console cannot create, change or remove a Super Admin.
+- **MFA is a console step-up, not a sign-in setting.** better-auth's two-factor plugin only challenges email/password sign-in; a Google or GitHub sign-in skips it. So every admin session must pass a TOTP code before the console answers, whatever the sign-in path: `AdminMfaFactor` (secret encrypted with AES-256-GCM, last used time step kept to refuse replays) and `AdminMfaSession` (tied to the better-auth session id, 12 hours). Consumer sign-in and the mobile apps are unchanged.
+- **RBAC.** Seven built-in roles stored as `AdminRole` rows (inserted by migration from `ADMIN_ROLE_DEFAULTS`; a test keeps them equal). Permission keys are the spec's list. Every API handler checks its key on the server; the UI shows locked states from the same `can()` rule.
+- **No self-escalation.** Nobody edits their own role or their own assignment; Super Admin is immutable; adding a restricted permission to a role creates an `AdminApprovalRequest` that a different admin with `roles.manage` must approve.
+- **No private content.** Admin queries select ids, timestamps, statuses and counts. Titles, notes, descriptions, AI messages, memories and Personal Context are never selected; a test inspects the admin DTO builders for content fields.
+- **Secrets are write-only.** Keys come from the environment; the console shows presence and a mask (last four characters at most), never the value. "Rotate" records a request and tells the operator what to change, because env secrets cannot be changed at runtime.
+- **Audit.** `AdminAuditLog` is append-only (a trigger refuses UPDATE and DELETE) and hash-chained (each row's SHA-256 covers the previous hash; inserts take an advisory lock so the chain never forks). Every mutating or sensitive call writes one row — success, denied or failed — with actor, action, category, target, reason, IP and user agent. Denials are logged before the 403 is returned.
+- **Confirmation.** Sensitive actions require a reason (sent to the server and stored in the audit row); destructive ones also require typing a phrase, checked on the server too.
+- **Impersonation is "view as", never a session.** A time-limited (15 min), reasoned, audited `AdminImpersonation` grant opens a read-only diagnostic view of that account with a persistent banner. No session is minted for the user, so nothing the console cannot already see becomes visible.
+- **Suspension.** `UserSuspension` row; suspending deletes the user's sessions (cookie and bearer) and a better-auth `session.create` hook refuses new ones.
+- **Data requests (DPDP Act 2023 / GDPR).** `DataSubjectRequest`: received → verified → approved by a Security Admin → (deletion) scheduled 30 days later → completed. Export and rectification follow the same approval.
+- **Rate limits.** Admin APIs share a Redis-backed fixed-window limiter (per admin and per route), falling back to process memory when Redis is absent.
+
+## Data map
+
+R = real data from existing tables. N = real, from a table this work adds. S = labelled sample data (`/* MOCK: replace with real source */` service + a visible "Sample data" badge), with the backend each needs.
+
+| Screen | Real | Sample (and what it needs) |
+| --- | --- | --- |
+| Dashboard | R: registrations, DAU/WAU/MAU and D30 retention (from dated activity records: sessions, task history, habit check-ins, AI messages, focus sessions, captures), AI requests, onboarding funnel, feature adoption. N: admin activity, incidents | MRR, conversion, subscription mix (billing); service/infra metrics (monitoring source) |
+| Platform Health | R: live checks of Postgres, Redis, intelligence and planner services, email configuration. N: job runs, incidents | Uptime history, latency percentiles, RPM (monitoring/APM) |
+| Users | R: users, profile, verification, last active, product access, AI message counts. N: suspension, impersonation, DSR | Plan and subscription (billing) |
+| Features & Entitlements | R: product access grants. N: feature flags, beta cohorts | Per-plan limits enforcement (billing + app reads flags) |
+| Product Configuration | N: versioned config | The app reading the published config |
+| AI Control Center | R: AI turns, tool calls and outcomes (`AiToolAuditEvent`), reply reports, prompt set versions and tool registry (read-only from the repo) | Tokens, cost, latency, routing, prompt drafts (a per-turn usage table and a config store the engine reads) |
+| Models & Tools | R: configured provider, tool declarations, engine health | Model catalogue prices, key rotation |
+| AI Usage & Budgets | — | All (per-turn usage table) |
+| Memory & Context | R: memory counts, consent rate, retrieval contract values (`memory-selection.json`) | Pipeline status |
+| Notifications | R: in-app notifications, preference opt-in rates | Email/push delivery stats (Resend webhooks), campaigns |
+| Email Templates | R: the React Email templates, rendered with sample variables; send test to internal addresses | Edits used by the sender (they are stored as drafts) |
+| Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 10 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
+| Subscriptions & Billing, Referrals | — | All (no payment gateway or referral system exists) |
+| Background Jobs | N: `JobRun` rows written by the reminder job | Queue internals (there is no queue; jobs run from cron) |
+| Integrations | R: which integrations are configured, live test connections | Usage and failure rates |
+| Infrastructure | R: environment, region, commit | Utilisation, scaling, deployments (hosting API) |
+| Logs & Incidents | N: incidents | Log explorer (a log store) |
+| Security & Audit | N: audit log, admin sessions, MFA status, DSRs. R: sign-in history | Security incidents feed |
+| Customer Support | N: tickets, messages, notes | Inbound email channel |
+| Platform Settings | N: versioned settings; the Michael kill switch and maintenance mode are enforced | — |
+| Roles & Permissions | N: roles, assignments, approvals, history | — |
+
+## New tables
+
+`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `JobRun`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
+
+## Build order and delivery
+
+Each phase is a PR merged to `main` after `npm run verify`; nav items for screens not yet built stay hidden until their phase lands.
+
+1. Plan, dependencies, tokens, theme, shell, shared components.
+2. Schema and migrations; admin guard, MFA step-up and enrolment, RBAC, audit log, confirm-with-reason, impersonation, bootstrap script; tests.
+3. Dashboard, Users, Security & Audit, Roles & Permissions.
+4. AI Control Center, Models & Tools, AI Usage & Budgets, Subscriptions & Billing, Features & Entitlements.
+5. Platform Health, Background Jobs, Logs & Incidents, Customer Support.
+6. Notifications, Email Templates, Engagement/Analytics, Memory & Context, Product Configuration.
+7. Referrals, Integrations, Infrastructure, Platform Settings.
+8. Responsive, dark-mode and accessibility passes; Playwright smoke of every route in both themes; component tests; seed script.

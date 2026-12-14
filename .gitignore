@@ -64,3 +64,8 @@ services/intelligence/evals/reports/
 
 # Rendered email previews (npm run email:preview): local only.
 .email-previews/
+
+# Playwright (npm run test:e2e): signed-in state and run artefacts, local only.
+e2e/.auth/
+test-results/
+playwright-report/
