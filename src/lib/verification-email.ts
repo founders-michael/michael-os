@@ -32,15 +32,21 @@ function escapeHtml(value: string) {
 }
 
 /** First name only, trimmed and bounded: a greeting, not a place for a payload. */
-function greetingName(name: string) {
+export function greetingName(name: string) {
   const first = name.trim().split(/\s+/)[0] ?? "";
   return first.slice(0, 40);
 }
 
+/** "1 hour", "90 minutes": how long a link lasts, in words. */
+export function describeLifetime(seconds = EMAIL_VERIFICATION_EXPIRES_SECONDS) {
+  const minutes = Math.round(seconds / 60);
+  return minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} minutes`;
+}
+
+/** The plain version, used only when the branded one (`buildBrandedEmail("emailVerification")`) cannot be built: nobody may be locked out by a template. */
 export function buildVerificationEmail({ name, url, expiresInSeconds = EMAIL_VERIFICATION_EXPIRES_SECONDS }: { name: string; url: string; expiresInSeconds?: number }) {
   const first = greetingName(name);
-  const minutes = Math.round(expiresInSeconds / 60);
-  const lifetime = minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} minutes`;
+  const lifetime = describeLifetime(expiresInSeconds);
   const greeting = first ? `Hi ${first},` : "Hi,";
   const subject = "Verify your email for MichaelOS";
 

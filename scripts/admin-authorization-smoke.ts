@@ -17,7 +17,7 @@ import { join } from "node:path";
 import dotenv from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { OPS_PERMISSIONS } from "../src/lib/admin/admin-nav";
+import { OPS_PERMISSIONS, TEMPLATE_PERMISSIONS } from "../src/lib/admin/admin-nav";
 import { ADMIN_ROLE_DEFAULTS } from "../src/lib/admin/permissions";
 import { smokeSignUp } from "./smoke-auth";
 
@@ -28,6 +28,8 @@ const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString: pr
 
 const ROOT = join("src", "app", "api", "admin");
 const ANALYST: readonly string[] = ADMIN_ROLE_DEFAULTS.find((role) => role.key === "ANALYST")!.permissions;
+/** Permission lists a route may name instead of one key. */
+const NAMED: Record<string, readonly string[]> = { OPS_PERMISSIONS, TEMPLATE_PERMISSIONS };
 type Endpoint = { method: string; path: string; action: string; permissions: string[] | null };
 
 /** The exported handlers of one route file, each with the permission its own `withAdminApi` call names (null: any admin). */
@@ -35,9 +37,10 @@ function endpointsOf(file: string, folder: string): Endpoint[] {
   const source = readFileSync(file, "utf8");
   const path = `/api/admin${folder.replaceAll(/\[[^\]]+\]/g, "does-not-exist")}`;
   return [...source.matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\b([\s\S]*?)(?=export async function |$)/g)].map(([, method, body]) => {
-    const [, named, action] = /withAdminApi\(request, \{ permission: (null|"[^"]+"|OPS_PERMISSIONS), action: "([^"]+)"/.exec(body!) ?? [];
+    const [, named, action] = /withAdminApi\(request, \{ permission: (null|"[^"]+"|[A-Z]+_PERMISSIONS), action: "([^"]+)"/.exec(body!) ?? [];
     assert.ok(named && action, `${method} ${path} does not go through withAdminApi`);
-    const permissions = named === "null" ? null : named.startsWith("\"") ? [named.slice(1, -1)] : [...OPS_PERMISSIONS];
+    const permissions = named === "null" ? null : named.startsWith("\"") ? [named.slice(1, -1)] : [...(NAMED[named] ?? [])];
+    assert.ok(permissions === null || permissions.length > 0, `${method} ${path} names ${named}, which this smoke does not know`);
     return { method: method!, path, action, permissions };
   });
 }

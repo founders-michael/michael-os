@@ -30,6 +30,9 @@ export const OPS_PERMISSIONS: readonly AdminPermission[] = ["ops.jobs", "ops.inc
 /** Any one of these opens Engagement and Analytics: aggregates only. The list of inactive accounts inside needs `users.read`. */
 export const ENGAGEMENT_PERMISSIONS: readonly AdminPermission[] = ["users.read", "ai.read", "billing.read"];
 
+/** Either opens Email Templates: one edits the words, the other sends messages written with them. */
+export const TEMPLATE_PERMISSIONS: readonly AdminPermission[] = ["templates.publish", "notify.send"];
+
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Overview",
@@ -53,7 +56,7 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
       { href: "/admin/features", label: "Features & Entitlements", icon: "features", anyOf: ["features.manage", "config.manage"], description: "Feature switches, rollout, plan limits, flags and betas", ready: true },
       { href: "/admin/config", label: "Product Configuration", icon: "config", anyOf: ["config.manage"], description: "New-account defaults, limits and retention, in versions", ready: true },
       { href: "/admin/notifications", label: "Notifications", icon: "notifications", anyOf: ["notify.send"], description: "Channels, opt-in and announcements", ready: false },
-      { href: "/admin/templates", label: "Email Templates", icon: "templates", anyOf: ["templates.publish", "notify.send"], description: "Previews and test sends of every email", ready: false },
+      { href: "/admin/templates", label: "Email Templates", icon: "templates", anyOf: TEMPLATE_PERMISSIONS, description: "The words, preview and versions of every email", ready: true },
     ],
   },
   {
