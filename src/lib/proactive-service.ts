@@ -2,6 +2,8 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getNotificationSwitches } from "@/lib/notification-switches";
+import { sends } from "@/lib/notification-types";
 import { getProductConfig } from "@/lib/product-config";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { calendarRange, dateTimeInZone, localDateAt, shiftLocalDate } from "@/lib/calendar-date";
@@ -294,7 +296,9 @@ export async function runDueAlerts(now = new Date()): Promise<AlertRun> {
     return { userId, at: row ? rowNext(row, now) : null };
   }));
 
+  const paused = !sends(await getNotificationSwitches(), "proactiveAlert", "inApp");
   const due = claimed.flatMap(({ userId, dueAt }) => {
+    if (paused) return [];
     const row = rows.get(userId);
     if (!row || !row.alertsEnabled || row.user.productPermissionsReceived.length === 0) return [];
     if (now.getTime() - dueAt.getTime() > STALE_AFTER_MS || row.user.notificationPreference?.inAppAlerts === false) return [];

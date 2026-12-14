@@ -2,6 +2,8 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getNotificationSwitches } from "@/lib/notification-switches";
+import { sends } from "@/lib/notification-types";
 import { DomainError } from "@/lib/domain-error";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { calendarRange, localDateAt, shiftLocalDate } from "@/lib/calendar-date";
@@ -190,7 +192,9 @@ export async function runDueCheckIns(now = new Date()): Promise<CheckInRun> {
     return { userId, at: owner ? nextCheckIn(scheduleOf(owner), effectiveTimeZone(owner.user.profile?.timeZone), now)?.at ?? null : null };
   }));
 
+  const paused = !sends(await getNotificationSwitches(), "checkIn", "inApp");
   const due = claimed.flatMap(({ userId, dueAt }) => {
+    if (paused) return [];
     const owner = owners.get(userId);
     if (!owner || owner.user.productPermissionsReceived.length === 0 || owner.checkInMode === "OFF") return [];
     if (now.getTime() - dueAt.getTime() > STALE_AFTER_MS || owner.user.notificationPreference?.inAppCheckIns === false) return [];

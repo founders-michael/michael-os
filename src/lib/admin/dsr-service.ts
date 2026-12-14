@@ -7,7 +7,7 @@ import { adminRefusal, AdminError } from "@/lib/admin/admin-errors";
 import { confirmPhrases, phraseMatches, reasonSchema } from "@/lib/admin/confirmations";
 import { getPlatformSettings } from "@/lib/admin/platform-settings";
 import { nextDsrStatus, type DsrAction } from "@/lib/admin/dsr-model";
-import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers } from "@/lib/account-deletion";
+import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers, removeSupportAndFeatureTraces } from "@/lib/account-deletion";
 import type { AdminSessionActor } from "@/lib/admin/admin-context";
 import type { RequestMeta } from "@/lib/admin/request-meta";
 
@@ -105,6 +105,7 @@ export async function advanceDataRequest(actor: AdminSessionActor, requestId: st
   });
   if (deleting && request.user) {
     await removeAuthLeftovers({ id: request.userId!, email: request.user.email });
+    await removeSupportAndFeatureTraces({ id: request.userId!, email: request.user.email });
     await purgeDeletedAccountCache(request.userId!);
   }
   return { status: next.status };

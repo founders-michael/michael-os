@@ -9,6 +9,8 @@ import { buildEmail } from "@/lib/reminder-email";
 import { getApplicationOrigin } from "@/lib/organization-invitation-delivery";
 import { effectiveTimeZone } from "@/lib/time-zone";
 import { isUndeliverableTestAddress } from "@/lib/verification-email";
+import { getNotificationSwitches } from "@/lib/notification-switches";
+import { sends, type NotificationSwitches } from "@/lib/notification-types";
 import { localDateAt } from "@/lib/calendar-date";
 import { activeHabitsForUsers } from "@/lib/habit-service";
 import { activeGoalsForUsers } from "@/lib/goal-service";
@@ -129,7 +131,7 @@ export function goalTargetLabel(targetDate: string | null, today: string) {
 
 const PERIOD_LABELS = { DAILY: "Today", WEEKLY: "This week", MONTHLY: "This month" } as const;
 
-async function runHabits(now: Date, origin: string | null): Promise<DigestCounts> {
+async function runHabits(now: Date, origin: string | null, switches: NotificationSwitches): Promise<DigestCounts> {
   const claimed = await claim("nextHabitsAt", now);
   const counts: DigestCounts = { claimed: claimed.length, inApp: 0, emailed: 0, emailFailed: 0, skipped: 0 };
   if (claimed.length === 0) return counts;
@@ -152,8 +154,8 @@ async function runHabits(now: Date, origin: string | null): Promise<DigestCounts
     const prefs = fromColumns(owner.user.notificationPreference);
     const habits = listed.map((habit) => ({ title: habit.title, timeLabel: habit.startTime ? (habit.endTime ? `${habit.startTime}–${habit.endTime}` : habit.startTime) : null, currentStreak: habit.currentStreak, doneToday: habit.completedToday }));
     const title = habitDigestTitle({ slot, habits });
-    if (prefs.inApp.habits) notifications.push({ userId, kind: "HABIT_DIGEST", title, body: slot === "morning" ? "Your habits for today" : "Still open today", link: "/habits" });
-    if (prefs.email.habits && emailable(owner) && origin) emails.push(async () => {
+    if (prefs.inApp.habits && sends(switches, "habitDigest", "inApp")) notifications.push({ userId, kind: "HABIT_DIGEST", title, body: slot === "morning" ? "Your habits for today" : "Still open today", link: "/habits" });
+    if (prefs.email.habits && sends(switches, "habitDigest", "email") && emailable(owner) && origin) emails.push(async () => {
       const settingsUrl = `${origin}/settings/notifications`;
       const message = await buildEmail("habitDigest", { greetingName: greeting(owner), settingsUrl, habitsUrl: `${origin}/habits`, slot, dayLabel: dayLabel(zone, dueAt), habits, doneCount: today.length - listed.length });
       await sendEmail({ to: owner.user.email, ...message, headers: { "List-Unsubscribe": `<${settingsUrl}>` } });
@@ -165,7 +167,7 @@ async function runHabits(now: Date, origin: string | null): Promise<DigestCounts
   return counts;
 }
 
-async function runGoals(now: Date, origin: string | null): Promise<DigestCounts> {
+async function runGoals(now: Date, origin: string | null, switches: NotificationSwitches): Promise<DigestCounts> {
   const claimed = await claim("nextGoalsAt", now);
   const counts: DigestCounts = { claimed: claimed.length, inApp: 0, emailed: 0, emailFailed: 0, skipped: 0 };
   if (claimed.length === 0) return counts;
@@ -190,8 +192,8 @@ async function runGoals(now: Date, origin: string | null): Promise<DigestCounts>
     }));
     const prefs = fromColumns(owner.user.notificationPreference);
     const periodLabel = PERIOD_LABELS[owner.goalsFrequency];
-    if (prefs.inApp.goals) notifications.push({ userId, kind: "GOAL_DIGEST", title: goalDigestTitle({ goals }), body: `${periodLabel}'s check-in`, link: "/goals" });
-    if (prefs.email.goals && emailable(owner) && origin) emails.push(async () => {
+    if (prefs.inApp.goals && sends(switches, "goalDigest", "inApp")) notifications.push({ userId, kind: "GOAL_DIGEST", title: goalDigestTitle({ goals }), body: `${periodLabel}'s check-in`, link: "/goals" });
+    if (prefs.email.goals && sends(switches, "goalDigest", "email") && emailable(owner) && origin) emails.push(async () => {
       const settingsUrl = `${origin}/settings/notifications`;
       const message = await buildEmail("goalDigest", { greetingName: greeting(owner), settingsUrl, goalsUrl: `${origin}/goals`, periodLabel, goals });
       await sendEmail({ to: owner.user.email, ...message, headers: { "List-Unsubscribe": `<${settingsUrl}>` } });
@@ -206,8 +208,9 @@ async function runGoals(now: Date, origin: string | null): Promise<DigestCounts>
 export async function runDueDigests(now = new Date()): Promise<DigestRun> {
   const healed = await heal(now);
   const origin = getApplicationOrigin();
-  const habits = await runHabits(now, origin);
-  const goals = await runGoals(now, origin);
+  const switches = await getNotificationSwitches();
+  const habits = await runHabits(now, origin, switches);
+  const goals = await runGoals(now, origin, switches);
   const failed = habits.emailFailed + goals.emailFailed;
   if (failed) console.error(`[digests] ${failed} digest email(s) could not be sent.`);
   return { healed, habits, goals };

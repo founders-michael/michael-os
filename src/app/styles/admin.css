@@ -586,3 +586,11 @@
 .adm-mailframe iframe { display: block; width: 100%; border: 0; color-scheme: light; background: rgb(255 255 255); }
 .adm-mailframe[data-device="mobile"] iframe { width: 375px; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .adm-tile { transition: none; } }
+.adm-field-label { display: block; margin-bottom: 8px; padding: 0; font-size: 12.5px; font-weight: 500; color: rgb(var(--adm-ink2)); }
+.adm-bell { display: flex; align-items: flex-start; gap: 10px; max-width: 380px; padding: 12px 14px; border: 1px solid rgb(var(--adm-line)); border-radius: 12px; background: rgb(var(--adm-surface)); box-shadow: var(--adm-shadow); }
+.adm-bell svg { flex: none; margin-top: 2px; color: rgb(var(--adm-brand-ink)); }
+.adm-bell span { display: grid; gap: 2px; min-width: 0; }
+.adm-bell strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.adm-bell small { font-size: 12px; color: rgb(var(--adm-muted)); overflow-wrap: anywhere; }
+.adm-bars-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+.adm-bars-list li { display: flex; justify-content: space-between; gap: 12px; }

@@ -18,11 +18,12 @@ dotenv.config({ path: ".env.local" });
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not configured locally.");
 const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
-const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const base = (process.env.SMOKE_BASE_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const suffix = randomUUID();
 const emails = { a: `delete-a-${suffix}@example.test`, b: `delete-b-${suffix}@example.test`, o: `delete-o-${suffix}@example.test` };
 const password = `DeleteSmoke-${randomUUID()}-Aa9!`;
 const TIME_ZONE = "Asia/Kolkata";
+const betaKey = `deletion-smoke-${suffix.slice(0, 8)}`;
 
 function assert(condition: unknown, message: string): asserts condition { if (!condition) throw new Error(message); }
 function cookieFrom(response: Response) { return response.headers.getSetCookie().map((entry) => entry.split(";", 1)[0]).join("; "); }
@@ -123,6 +124,11 @@ async function main() {
     { id: tokenIds.b, identifier: `reset-password:${randomUUID()}`, value: b.id, expiresAt: inAnHour },
   ] });
 
+  // What admins hold about a person is not tied to the user row either: a support ticket and a place on a beta's list.
+  const ticket = (requesterEmail: string, userId: string) => prisma.supportTicket.create({ data: { requesterEmail, userId, subject: "Smoke ticket", category: "OTHER", slaDueAt: inAnHour, messages: { create: { kind: "USER_MESSAGE", body: "Words to delete" } } } });
+  const [ticketA, ticketB] = [await ticket(emails.a, a.id), await ticket(emails.b, b.id)];
+  await prisma.featureFlag.create({ data: { key: betaKey, kind: "BETA", name: "Deletion smoke", description: "Removed at the end of the run", allowUserIds: [a.id, b.id], blockUserIds: [a.id] } });
+
   // Without a password, only a fresh session may delete: an old one is refused and nothing is removed.
   await prisma.session.updateMany({ where: { userId: a.id }, data: { createdAt: new Date(Date.now() - 2 * 86_400_000) } });
   const stale = await call("/api/auth/delete-user", "POST", a.cookie, {});
@@ -139,6 +145,10 @@ async function main() {
   assert(await prisma.verification.count({ where: { id: { in: [tokenIds.aEmail, tokenIds.aValue] } } }) === 0, "A's pending sign-in tokens outlived the account.");
   assert(await prisma.verification.count({ where: { id: tokenIds.b } }) === 1, "Deleting A removed B's pending token.");
   await prisma.verification.deleteMany({ where: { id: tokenIds.b } });
+  assert(await prisma.supportTicket.count({ where: { id: ticketA.id } }) === 0 && await prisma.supportTicketMessage.count({ where: { ticketId: ticketA.id } }) === 0, "A's support ticket outlived the account.");
+  assert(await prisma.supportTicket.count({ where: { id: ticketB.id } }) === 1, "Deleting A removed B's support ticket.");
+  const beta = await prisma.featureFlag.findUniqueOrThrow({ where: { key: betaKey } });
+  assert(beta.allowUserIds.join() === b.id && beta.blockUserIds.length === 0, "A's id is still on a beta's list, or B's is gone.");
   const left = await ownedRows(a.id);
   assert(left === 0, `${left} of the deleted user's rows are still there.`);
   assert((await call("/api/tasks", "GET", a.cookie)).status === 401, "The deleted account's session still works.");
@@ -165,7 +175,7 @@ async function main() {
   const settingsO = await (await call("/settings", "GET", o.cookie)).text();
   assert(settingsO.includes("support@michaelos.com") && !settingsO.includes("Delete account…"), "Settings offered deletion to an organization member instead of explaining.");
 
-  console.log("Account deletion smoke passed: Settings offers deletion (and explains instead to an organization member), refusal (anonymous, wrong password, stale session without a password), full removal across every personal table, pending sign-in tokens removed (another user's kept), session end, isolation, fresh re-registration and the organization guard.");
+  console.log("Account deletion smoke passed: Settings offers deletion (and explains instead to an organization member), refusal (anonymous, wrong password, stale session without a password), full removal across every personal table, pending sign-in tokens, support tickets and beta membership removed (another user's kept), session end, isolation, fresh re-registration and the organization guard.");
 }
 
 main()
@@ -173,6 +183,8 @@ main()
   .finally(async () => {
     const owner = await prisma.user.findUnique({ where: { email: emails.o }, select: { id: true } });
     if (owner) await prisma.organization.deleteMany({ where: { memberships: { some: { userId: owner.id } } } });
+    await prisma.supportTicket.deleteMany({ where: { requesterEmail: { in: Object.values(emails) } } });
+    await prisma.featureFlag.deleteMany({ where: { key: betaKey } });
     await prisma.user.deleteMany({ where: { email: { in: Object.values(emails) } } });
     await prisma.$disconnect();
   });

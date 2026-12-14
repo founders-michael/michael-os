@@ -179,7 +179,7 @@ export async function previewTemplate(key: EmailTemplateKey, input: z.infer<type
   const message = isComposed(key)
     // Until someone publishes, these three are sent in their component's own words, so that is what is shown.
     ? await renderEmail(key, { ...emailSamples(SAMPLE_ORIGIN)[key], greetingName: SAMPLE_NAME, extras: undefined } as never, logo, published || !sameCopy(copy, defaults) ? copy : null)
-    : await renderBrandedEmail(key, { copy, greetingName: SAMPLE_NAME, values, url: `${SAMPLE_ORIGIN}${PREVIEW_PATH[key] ?? "/my-day"}`, showUrl: key in PREVIEW_PATH, settingsUrl: `${SAMPLE_ORIGIN}/settings/notifications` }, logo);
+    : await renderBrandedEmail(key, { copy, greetingName: SAMPLE_NAME, values, url: `${SAMPLE_ORIGIN}${PREVIEW_PATH[key] ?? "/"}`, showUrl: key in PREVIEW_PATH, settingsUrl: `${SAMPLE_ORIGIN}/settings/notifications` }, logo);
   return { subject: message.subject, preheader: fillCopy(copy, { ...values, firstName: SAMPLE_NAME }).preheader, html: message.html };
 }
 

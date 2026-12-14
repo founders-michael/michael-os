@@ -7,7 +7,7 @@ import { bearer } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { NEW_USER_PRODUCT_PERMISSIONS } from "@/lib/product-permission-policy";
-import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers } from "@/lib/account-deletion";
+import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers, removeSupportAndFeatureTraces } from "@/lib/account-deletion";
 import { sendEmail } from "@/lib/email-sender";
 import { buildBrandedEmail } from "@/lib/reminder-email";
 import { buildVerificationEmail, describeLifetime, EMAIL_VERIFICATION_EXPIRES_SECONDS, greetingName } from "@/lib/verification-email";
@@ -112,6 +112,7 @@ export const auth = betterAuth({
       beforeDelete: async (user) => { await assertAccountCanBeDeleted(user.id); },
       afterDelete: async (user) => {
         await removeAuthLeftovers(user);
+        await removeSupportAndFeatureTraces(user);
         await purgeDeletedAccountCache(user.id);
       },
     },

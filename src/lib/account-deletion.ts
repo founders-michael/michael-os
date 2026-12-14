@@ -45,6 +45,23 @@ export async function removeAuthLeftovers(user: { id: string; email: string }) {
   }
 }
 
+/**
+ * What an admin's work holds about the person outside the user row: their
+ * support conversation (kept by address, so somebody without an account can
+ * write too) and their place on a feature's or a beta's list. The audit log
+ * keeps that things happened, never what they wrote.
+ */
+export async function removeSupportAndFeatureTraces(user: { id: string; email: string }) {
+  try {
+    await Promise.all([
+      prisma.supportTicket.deleteMany({ where: { OR: [{ userId: user.id }, { requesterEmail: { in: [...new Set([user.email, user.email.toLowerCase()])] } }] } }),
+      prisma.$executeRaw`UPDATE "FeatureFlag" SET "allowUserIds" = array_remove("allowUserIds", ${user.id}), "blockUserIds" = array_remove("blockUserIds", ${user.id}) WHERE ${user.id} = ANY("allowUserIds") OR ${user.id} = ANY("blockUserIds")`,
+    ]);
+  } catch {
+    console.error("[account-deletion] Account deleted, but its support tickets or feature lists could not be cleared.");
+  }
+}
+
 /** Drops cached personal reads so nothing outlives the account. A cache failure never blocks the deletion. */
 export async function purgeDeletedAccountCache(userId: string) {
   const tags = new Set([
