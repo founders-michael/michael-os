@@ -9,6 +9,14 @@ import { ADMIN_RATE_LIMITS } from "@/lib/admin/rate-limit-core";
 
 const bodySchema = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 
+/** What to fix when a set-up code is refused: the phone's clock, or the key the app was given. */
+function setupMismatchMessage(driftSeconds: number | null) {
+  if (driftSeconds === null) return "That code is from a different key. In your authenticator app, delete the MichaelOS Admin entry, scan the QR code again, then enter the new code.";
+  const minutes = Math.max(1, Math.round(Math.abs(driftSeconds) / 60));
+  const amount = minutes >= 120 ? `${Math.round(minutes / 60)} hours` : `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  return `Your key is right, but your phone's clock is about ${amount} ${driftSeconds < 0 ? "behind" : "ahead"}. Turn on automatic date and time on the phone, then enter the new code.`;
+}
+
 /** Confirms an authenticator code for this sign-in session (enrolment or challenge). */
 export async function POST(request: Request) {
   const meta = requestMetaFrom(request.headers);
@@ -31,6 +39,7 @@ export async function POST(request: Request) {
   try {
     const result = await verifyAdminMfa(resolution.actor, new Date(session.session.expiresAt), parsed.data.code, meta);
     if (result.ok) return privateJson({ ok: true, expiresAt: result.expiresAt.toISOString() });
+    if (result.code === "SETUP_MISMATCH") return Response.json({ error: setupMismatchMessage(result.driftSeconds), code: "ADMIN_MFA_SETUP_MISMATCH" }, { status: 400 });
     if (result.code === "LOCKED") return Response.json({ error: "Too many wrong codes. The console is locked for 15 minutes for this account.", code: "ADMIN_MFA_LOCKED" }, { status: 423 });
     if (result.code === "NOT_ENROLLED") return Response.json({ error: "Reload the page to set up your authenticator.", code: "ADMIN_MFA_NOT_ENROLLED" }, { status: 409 });
     return Response.json({ error: "That code did not work. Check the time on your phone and try the newest code.", code: "ADMIN_MFA_INVALID" }, { status: 400 });

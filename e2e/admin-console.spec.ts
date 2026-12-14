@@ -27,6 +27,8 @@ function watchErrors(page: Page) {
 }
 
 test.describe.configure({ mode: "serial" });
+// One test walks about twenty pages, so the budget is per page; a page that hangs still fails by itself.
+const PAGE_BUDGET_MS = 30_000;
 
 for (const theme of ["light", "dark"] as const) {
   test(`every admin route renders in ${theme} without console errors`, async ({ page, request }) => {
@@ -35,14 +37,19 @@ for (const theme of ["light", "dark"] as const) {
     const { rows } = await users.json() as { rows: Array<{ id: string }> };
     expect(rows.length).toBeGreaterThan(0);
 
+    const all = routes(rows[0]!.id);
+    test.setTimeout(all.length * PAGE_BUDGET_MS);
+    page.setDefaultNavigationTimeout(PAGE_BUDGET_MS);
     await page.addInitScript((value) => localStorage.setItem("michael-theme", value), theme);
-    for (const route of routes(rows[0]!.id)) {
+    for (const route of all) {
       await test.step(route, async () => {
         const errors = watchErrors(page);
+        const started = Date.now();
         await page.goto(route);
         await expect(page.locator("h1").first(), route).toBeVisible();
         await expect(page.locator("html"), route).toHaveClass(new RegExp(`m-${theme}`));
         await page.waitForLoadState("networkidle");
+        if (process.env.E2E_TIMINGS) console.log(`${String(Date.now() - started).padStart(6)} ms  ${theme}  ${route.replace(/[0-9a-f-]{36}/, ":id")}`);
         if (process.env.E2E_SCREENSHOTS) {
           const name = route.replace(/^\/admin\/?/, "").replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "") || "dashboard";
           await page.screenshot({ path: `test-results/screens/${theme}-${name}.png`, fullPage: true });

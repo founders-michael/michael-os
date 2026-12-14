@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { base32Decode, base32Encode, generateTotpSecret, hotp, otpauthUri, totp, totpStep, verifyTotp } from "@/lib/admin/totp";
+import { base32Decode, base32Encode, generateTotpSecret, hotp, otpauthUri, totp, totpDriftSeconds, totpStep, verifyTotp } from "@/lib/admin/totp";
 
 // RFC 6238 Appendix B, SHA-1: the ASCII secret "12345678901234567890", eight digits.
 const RFC_SECRET = Buffer.from("12345678901234567890", "ascii");
@@ -57,5 +57,22 @@ test("otpauth URI names the issuer and account", () => {
   const uri = otpauthUri({ secret: "ABC", account: "admin@example.test", issuer: "MichaelOS Admin" });
   assert.match(uri, /^otpauth:\/\/totp\/MichaelOS%20Admin%3Aadmin%40example\.test\?/);
   assert.match(uri, /secret=ABC/);
-  assert.match(uri, /issuer=MichaelOS\+Admin/);
+  assert.match(uri, /issuer=MichaelOS%20Admin/);
+});
+
+test("the otpauth URI spells spaces as %20, so apps do not show a plus in the issuer", () => {
+  const uri = otpauthUri({ secret: "ABC", account: "admin@example.test", issuer: "MichaelOS Admin" });
+  assert.ok(uri.includes("issuer=MichaelOS%20Admin"));
+  assert.ok(!uri.includes("+"));
+  assert.equal(new URL(uri).searchParams.get("secret"), "ABC");
+});
+
+test("drift names how far a right code's clock is off, and is null for another key's code", () => {
+  const secret = base32Encode(RFC_SECRET);
+  const now = 1_700_000_000_000;
+  assert.equal(totpDriftSeconds(secret, totp(secret, now - 600_000), now), -600);
+  assert.equal(totpDriftSeconds(secret, totp(secret, now + 5.5 * 3_600_000), now), 5.5 * 3600);
+  assert.equal(totpDriftSeconds(secret, totp(base32Encode(Buffer.from("another-secret-bytes")), now), now), null);
+  assert.equal(totpDriftSeconds(secret, "12345", now), null);
+  assert.equal(verifyTotp(secret, totp(secret, now - 600_000), now).ok, false, "explaining a code never admits it");
 });

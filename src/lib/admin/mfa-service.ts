@@ -1,7 +1,8 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { generateTotpSecret, otpauthUri, verifyTotp } from "@/lib/admin/totp";
+import { generateTotpSecret, otpauthUri, totpDriftSeconds, verifyTotp } from "@/lib/admin/totp";
+import { qrPath } from "@/lib/admin/qr";
 import { openSecret, sealSecret, secretBoxKey } from "@/lib/admin/secret-box";
 import { adminTransaction, writeAudit } from "@/lib/admin/audit-service";
 import { adminRefusal, AdminError } from "@/lib/admin/admin-errors";
@@ -37,15 +38,21 @@ export async function enrolmentFor(actor: Pick<AdminSessionActor, "userId" | "em
     update: {},
   });
   const secret = openSecret(stored.secretCiphertext, key);
-  return { secret, uri: otpauthUri({ secret, account: actor.email, issuer: ISSUER }) };
+  const uri = otpauthUri({ secret, account: actor.email, issuer: ISSUER });
+  return { secret, uri, qr: qrPath(uri) };
 }
 
-export type MfaVerification = { ok: true; expiresAt: Date } | { ok: false; code: "INVALID_CODE" | "LOCKED" | "NOT_ENROLLED"; lockedUntil?: Date };
+export type MfaVerification = { ok: true; expiresAt: Date } | { ok: false; code: "INVALID_CODE" | "LOCKED" | "NOT_ENROLLED"; lockedUntil?: Date } | { ok: false; code: "SETUP_MISMATCH"; driftSeconds: number | null };
 
 /**
  * Checks a code for the current sign-in session. A used step never works
  * again; five wrong codes lock the factor for fifteen minutes. Success, failure
  * and lockout are each audited inside the transaction that records them.
+ *
+ * While the factor is not confirmed, wrong codes are audited and rate limited
+ * but do not lock it: the secret is on that person's screen, so there is
+ * nothing to guess, and a lock only punishes a mistyped key. The refusal then
+ * says whether the key or the phone's clock is what is wrong.
  */
 export async function verifyAdminMfa(actor: AdminSessionActor, sessionExpiresAt: Date, code: string, meta: RequestMeta, now = new Date()): Promise<MfaVerification> {
   const key = secretBoxKey();
@@ -58,6 +65,11 @@ export async function verifyAdminMfa(actor: AdminSessionActor, sessionExpiresAt:
       return { ok: false, code: "LOCKED", lockedUntil: factor.lockedUntil } as const;
     }
     const check = verifyTotp(openSecret(factor.secretCiphertext, key), code, now.getTime(), factor.lastUsedStep);
+    if (!check.ok && !factor.confirmedAt) {
+      const driftSeconds = totpDriftSeconds(openSecret(factor.secretCiphertext, key), code, now.getTime());
+      await writeAudit(tx, { actor: auditActor, action: "admin.mfa.enrol", category: "security", result: "DENIED", details: { reason: driftSeconds === null ? "wrong_key" : "clock" }, meta });
+      return { ok: false, code: "SETUP_MISMATCH", driftSeconds } as const;
+    }
     if (!check.ok) {
       const failedAttempts = factor.failedAttempts + 1;
       const lockedUntil = failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date(now.getTime() + LOCKOUT_MINUTES * 60_000) : null;

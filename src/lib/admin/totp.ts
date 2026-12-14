@@ -85,8 +85,32 @@ export function verifyTotp(secretBase32: string, code: string, timeMs: number, l
   return { ok: false };
 }
 
+const MAX_DRIFT_STEPS = (12 * 3600) / TOTP_PERIOD_SECONDS;
+
+/**
+ * How far off the code's clock is, in seconds (negative: behind), when the
+ * code is right for this secret but for another time within twelve hours;
+ * null when it belongs to no such time. Only for explaining a refusal during
+ * enrolment, where the person already sees the secret: it never admits anyone.
+ */
+export function totpDriftSeconds(secretBase32: string, code: string, timeMs: number): number | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  const secret = base32Decode(secretBase32);
+  const current = totpStep(timeMs);
+  for (let distance = 2; distance <= MAX_DRIFT_STEPS; distance++) {
+    for (const delta of [-distance, distance]) {
+      const step = current + BigInt(delta);
+      if (step >= BigInt(0) && hotp(secret, step) === code) return delta * TOTP_PERIOD_SECONDS;
+    }
+  }
+  return null;
+}
+
+/**
+ * The link authenticator apps read. Spaces are %20, not the "+" that
+ * URLSearchParams writes: apps show the issuer as it is spelled here.
+ */
 export function otpauthUri({ secret, account, issuer }: { secret: string; account: string; issuer: string }) {
   const label = encodeURIComponent(`${issuer}:${account}`);
-  const params = new URLSearchParams({ secret, issuer, algorithm: "SHA1", digits: String(TOTP_DIGITS), period: String(TOTP_PERIOD_SECONDS) });
-  return `otpauth://totp/${label}?${params.toString()}`;
+  return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=${TOTP_DIGITS}&period=${TOTP_PERIOD_SECONDS}`;
 }

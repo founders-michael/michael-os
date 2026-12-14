@@ -1,12 +1,12 @@
 /**
  * The e2e suite's admin, made fresh for each run and removed after it.
  *
- *     npx tsx scripts/e2e-admin.ts setup      # prints {"email","password","totpSecret"} as JSON
+ *     npx tsx scripts/e2e-admin.ts setup      # prints {"email","password"} as JSON
  *     npx tsx scripts/e2e-admin.ts teardown
  *
  * Setup makes (or resets) one @example.test account with a random password,
- * a verified address, Super Admin, and a confirmed authenticator whose secret
- * is random too. Nothing is stored: the password and secret exist only in the
+ * a verified address, Super Admin, and no authenticator: the run enrols one
+ * through the real screen. The password is not stored; it exists only in the
  * output for the run that asked. The grant and the removal are audited with
  * no actor and `via: e2e`, as the CLI does; audit rows are never deleted.
  */
@@ -16,8 +16,6 @@ import { PrismaNeon } from "@prisma/adapter-neon";
 import { hashPassword } from "better-auth/crypto";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 import { writeAudit } from "../src/lib/admin/audit-write";
-import { generateTotpSecret } from "../src/lib/admin/totp";
-import { sealSecret, secretBoxKey } from "../src/lib/admin/secret-box";
 
 dotenv.config({ path: ".env.local", quiet: true });
 const connectionString = process.env.DATABASE_URL;
@@ -31,9 +29,7 @@ const serializable = { isolationLevel: Prisma.TransactionIsolationLevel.Serializ
 
 async function setup() {
   const password = randomBytes(24).toString("base64url");
-  const totpSecret = generateTotpSecret();
   const passwordHash = await hashPassword(password);
-  const sealed = sealSecret(totpSecret, secretBoxKey());
   await prisma.$transaction(async (tx) => {
     const role = await tx.adminRole.findUniqueOrThrow({ where: { key: "SUPER_ADMIN" }, select: { id: true } });
     const existing = await tx.user.findUnique({ where: { email: E2E_ADMIN_EMAIL }, select: { id: true } });
@@ -47,14 +43,10 @@ async function setup() {
       create: { userId, roleId: role.id, reason: "End-to-end test run", assignedById: null },
       update: { roleId: role.id, reason: "End-to-end test run", assignedById: null, assignedAt: new Date() },
     });
-    await tx.adminMfaFactor.upsert({
-      where: { userId },
-      create: { userId, secretCiphertext: sealed, confirmedAt: new Date() },
-      update: { secretCiphertext: sealed, confirmedAt: new Date(), lastUsedStep: null, failedAttempts: 0, lockedUntil: null },
-    });
+    await tx.adminMfaFactor.deleteMany({ where: { userId } });
     await writeAudit(tx, { actor: null, action: "admin.role.assign", category: "roles", result: "SUCCESS", targetType: "admin", targetId: userId, reason: "End-to-end test run", details: { via: "e2e", role: "SUPER_ADMIN" }, meta });
   }, serializable);
-  process.stdout.write(JSON.stringify({ email: E2E_ADMIN_EMAIL, password, totpSecret }));
+  process.stdout.write(JSON.stringify({ email: E2E_ADMIN_EMAIL, password }));
 }
 
 async function teardown() {
