@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAIConfiguration } from "@/lib/ai/config";
+import { getProductConfig } from "@/lib/product-config";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { TaskIntelligenceUnavailableError } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
@@ -25,7 +26,7 @@ export async function suggestionTermsFor(userId: string, dataUseAcknowledged: bo
   if (config.dataTier === "unpaid" && !dataUseAcknowledged) {
     return { response: Response.json({ error: "Confirm that you understand this task may be processed under Gemini's unpaid-tier data terms.", code: "DATA_USE_ACKNOWLEDGEMENT_REQUIRED" }, { status: 400 }) };
   }
-  const limit = checkAIRateLimit(userId);
+  const limit = checkAIRateLimit(userId, Date.now(), (await getProductConfig()).michaelPerMinute);
   if (!limit.allowed) {
     return { response: Response.json({ error: "Michael needs a moment. Try again shortly.", code: "RATE_LIMITED" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }) };
   }

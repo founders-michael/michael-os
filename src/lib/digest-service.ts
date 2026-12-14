@@ -2,6 +2,8 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getProductConfig } from "@/lib/product-config";
+import { scheduleDefaults } from "@/lib/product-config-model";
 import { sendEmail } from "@/lib/email-sender";
 import { buildEmail } from "@/lib/reminder-email";
 import { getApplicationOrigin } from "@/lib/organization-invitation-delivery";
@@ -228,9 +230,9 @@ export async function setDigestSchedule(userId: string, schedule: DigestSchedule
   return scheduleOf(row);
 }
 
-/** Onboarding finished: the default schedule, first send times computed by the next job run. */
+/** Onboarding finished: the published default schedule, first send times computed by the next job run. */
 export async function ensureDigestSchedule(userId: string) {
-  await prisma.digestSchedule.upsert({ where: { userId }, create: { userId }, update: {} });
+  await prisma.digestSchedule.upsert({ where: { userId }, create: { userId, ...scheduleDefaults(await getProductConfig()) }, update: {} });
 }
 
 /**

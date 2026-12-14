@@ -2,8 +2,10 @@ import "server-only";
 
 import type { ConfigScope, Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { writeAudit } from "@/lib/admin/audit-service";
-import { adminRefusal } from "@/lib/admin/admin-errors";
+import { invalidateCacheTags } from "@/lib/server-cache";
+import { adminTransaction, writeAudit } from "@/lib/admin/audit-service";
+import { AdminError, adminRefusal } from "@/lib/admin/admin-errors";
+import { confirmPhrases, phraseMatches } from "@/lib/admin/confirmations";
 import { diffConfig, type ConfigChange } from "@/lib/admin/config-diff";
 import type { AdminSessionActor } from "@/lib/admin/admin-context";
 import type { RequestMeta } from "@/lib/admin/request-meta";
@@ -37,6 +39,31 @@ export async function publishConfig(tx: Prisma.TransactionClient, input: {
     details: { version, changed: changes.slice(0, 20).map((change) => `${change.key}: ${change.before} → ${change.after}`.slice(0, 160)) }, meta: input.meta,
   });
   return { version, changes };
+}
+
+type ScopeConfig<T> = { scope: ConfigScope; read: Read<T>; category: Parameters<typeof publishConfig>[1]["category"]; invalidate: () => string[] };
+type Who = { actor: AdminSessionActor; meta: RequestMeta; action: string };
+
+/** Publishes a change to one scope as a new version, then drops its cache so the app reads the new values. */
+export async function publishScope<T extends object>(config: ScopeConfig<T>, change: (current: T) => T, input: { reason: string; expectedVersion?: number }, who: Who) {
+  const result = await adminTransaction(async (tx) => {
+    const current = await latestConfig(tx, config.scope, config.read);
+    return publishConfig(tx, { scope: config.scope, current, next: change(current.values), ...who, reason: input.reason, category: config.category, expectedVersion: input.expectedVersion });
+  });
+  await invalidateCacheTags(config.invalidate());
+  return result;
+}
+
+/** Publishes an earlier version's values as a new version. Needs the typed phrase. */
+export async function rollbackScope<T extends object>(config: ScopeConfig<T>, input: { version: number; reason: string; confirmation: string }, who: Who) {
+  const phrase = confirmPhrases.rollback(input.version);
+  if (!phraseMatches(input.confirmation, phrase)) throw new AdminError(400, "ADMIN_CONFIRMATION_REQUIRED", `Type ${phrase} to confirm.`);
+  const result = await adminTransaction(async (tx) => {
+    const [current, stored] = [await latestConfig(tx, config.scope, config.read), await configVersionValues(tx, config.scope, input.version)];
+    return publishConfig(tx, { scope: config.scope, current, next: config.read(stored), ...who, reason: input.reason, category: config.category });
+  });
+  await invalidateCacheTags(config.invalidate());
+  return result;
 }
 
 const HISTORY = 25;

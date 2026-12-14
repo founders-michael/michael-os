@@ -11,7 +11,7 @@ import { ENTITLEMENT_DEFAULTS, entitlementsSchema, readEntitlements } from "@/li
 import { adminTransaction, writeAudit } from "@/lib/admin/audit-service";
 import { AdminError, adminRefusal } from "@/lib/admin/admin-errors";
 import { confirmPhrases, phraseMatches, reasonSchema } from "@/lib/admin/confirmations";
-import { configHistory, configVersionValues, latestConfig, publishConfig } from "@/lib/admin/config-service";
+import { configHistory, latestConfig, publishScope, rollbackScope } from "@/lib/admin/config-service";
 import { getAdoption } from "@/lib/admin/engagement-service";
 import { featureAdoption } from "@/lib/admin/metrics-sql";
 import { getCached } from "@/lib/server-cache";
@@ -167,22 +167,10 @@ export const entitlementsChangeSchema = z.object({ plans: entitlementsSchema, re
 export const getPlans = () => latestConfig(prisma, "ENTITLEMENTS", readEntitlements);
 export const plansHistory = () => configHistory("ENTITLEMENTS", readEntitlements, ENTITLEMENT_DEFAULTS);
 
-export async function publishPlans(actor: AdminSessionActor, input: z.infer<typeof entitlementsChangeSchema>, meta: RequestMeta) {
-  const result = await adminTransaction(async (tx) => publishConfig(tx, {
-    scope: "ENTITLEMENTS", current: await latestConfig(tx, "ENTITLEMENTS", readEntitlements), next: readEntitlements(input.plans), actor, reason: input.reason, meta, action: "features.entitlements.publish", category: "features", expectedVersion: input.expectedVersion,
-  }));
-  await invalidateCacheTags(adminInvalidationTags.productPublished());
-  return result;
-}
-
-export async function rollbackPlans(actor: AdminSessionActor, input: z.infer<typeof rollbackSchema>, meta: RequestMeta) {
-  if (!phraseMatches(input.confirmation, confirmPhrases.rollback(input.version))) throw new AdminError(400, "ADMIN_CONFIRMATION_REQUIRED", `Type ${confirmPhrases.rollback(input.version)} to confirm.`);
-  const result = await adminTransaction(async (tx) => {
-    const [current, stored] = await Promise.all([latestConfig(tx, "ENTITLEMENTS", readEntitlements), configVersionValues(tx, "ENTITLEMENTS", input.version)]);
-    return publishConfig(tx, { scope: "ENTITLEMENTS", current, next: readEntitlements(stored), actor, reason: input.reason, meta, action: "features.entitlements.rollback", category: "features" });
-  });
-  await invalidateCacheTags(adminInvalidationTags.productPublished());
-  return result;
-}
+const PLAN_SCOPE = { scope: "ENTITLEMENTS" as const, read: readEntitlements, category: "features" as const, invalidate: adminInvalidationTags.productPublished };
+export const publishPlans = (actor: AdminSessionActor, input: z.infer<typeof entitlementsChangeSchema>, meta: RequestMeta) =>
+  publishScope(PLAN_SCOPE, () => readEntitlements(input.plans), input, { actor, meta, action: "features.entitlements.publish" });
+export const rollbackPlans = (actor: AdminSessionActor, input: z.infer<typeof rollbackSchema>, meta: RequestMeta) =>
+  rollbackScope(PLAN_SCOPE, input, { actor, meta, action: "features.entitlements.rollback" });
 
 export const runningEnvironment = currentEnvironment;

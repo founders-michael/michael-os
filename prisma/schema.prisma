@@ -797,6 +797,9 @@ model Notification {
   /// The bell lists a user's newest first and counts the unread.
   @@index([userId, createdAt])
   @@index([userId, readAt])
+  /// Admin console: volume per period, and the retention clean-up of read ones.
+  @@index([createdAt])
+  @@index([readAt])
 }
 
 /// When a user's habit nudges and goal check-ins go out (src/lib/digest-schedule.ts), on their profile's clock.

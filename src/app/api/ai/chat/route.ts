@@ -18,6 +18,7 @@ import { runIntelligenceTurn } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 import { privateJson } from "@/lib/private-api-response";
 import { featureRefusal } from "@/lib/feature-access";
+import { getProductConfig } from "@/lib/product-config";
 import { michaelDailyRefusal } from "@/lib/plan-service";
 import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
 
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
   } else {
     history = historyForContext(input.history.map((entry) => ({ role: entry.role === "user" ? "USER" as const : "ASSISTANT" as const, content: entry.content.trim() })), config.maxHistoryChars);
   }
-  const limit = checkAIRateLimit(session.user.id);
+  const limit = checkAIRateLimit(session.user.id, Date.now(), (await getProductConfig()).michaelPerMinute);
   if (!limit.allowed) return error(429, "RATE_LIMITED", "Too many assistant requests. Wait a moment and try again.", { "Retry-After": String(limit.retryAfterSeconds) });
 
   let context: AIAgentContext;

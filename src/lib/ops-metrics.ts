@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getProductConfig } from "@/lib/product-config";
 
 export type OpsSample = { kind: "JOB" | "SERVICE"; name: string; ok: boolean; ms: number; processed?: number };
 
@@ -30,12 +31,19 @@ export async function recordOpsSamples(samples: readonly OpsSample[], now = new 
 
 const DAY = 86_400_000;
 
-/** Drops operations records past their retention: hourly totals 100 days, job runs 90, server errors 30. */
+/**
+ * Drops records past the retention an admin published (product-config-model.ts).
+ * Hourly totals are fixed at 100 days, because Platform Health shows 90.
+ * Notifications people have read go only when a period is set, 5,000 a run.
+ */
 export async function pruneOpsRecords(now = new Date()) {
-  const [metrics, runs, errors] = await Promise.all([
+  const keep = await getProductConfig();
+  const readBefore = new Date(now.getTime() - keep.readNotificationDays * DAY);
+  const [metrics, runs, errors, notifications] = await Promise.all([
     prisma.opsMetricHour.deleteMany({ where: { hour: { lt: new Date(now.getTime() - 100 * DAY) } } }),
-    prisma.jobRun.deleteMany({ where: { startedAt: { lt: new Date(now.getTime() - 90 * DAY) } } }),
-    prisma.serverErrorEvent.deleteMany({ where: { occurredAt: { lt: new Date(now.getTime() - 30 * DAY) } } }),
+    prisma.jobRun.deleteMany({ where: { startedAt: { lt: new Date(now.getTime() - keep.jobRunDays * DAY) } } }),
+    prisma.serverErrorEvent.deleteMany({ where: { occurredAt: { lt: new Date(now.getTime() - keep.serverErrorDays * DAY) } } }),
+    keep.readNotificationDays ? prisma.$executeRaw(Prisma.sql`DELETE FROM "Notification" WHERE "id" IN (SELECT "id" FROM "Notification" WHERE "readAt" < ${readBefore} ORDER BY "readAt" LIMIT 5000)`) : 0,
   ]);
-  return metrics.count + runs.count + errors.count;
+  return metrics.count + runs.count + errors.count + notifications;
 }
