@@ -450,3 +450,20 @@ export type Incident = Prisma.IncidentModel
  * 
  */
 export type IncidentUpdate = Prisma.IncidentUpdateModel
+/**
+ * Model OpsMetricHour
+ * One hour of background-job runs or service checks. The scheduler adds to the current hour; rows older than
+ * 100 days are pruned, so the table stays near 30,000 rows.
+ */
+export type OpsMetricHour = Prisma.OpsMetricHourModel
+/**
+ * Model JobControl
+ * Where each scheduled job stands: its last run, and whether an admin paused it.
+ */
+export type JobControl = Prisma.JobControlModel
+/**
+ * Model ServerErrorEvent
+ * A server error Next.js reported. Route pattern, error name and stack frames only: never the message or the URL,
+ * which can hold what a user typed.
+ */
+export type ServerErrorEvent = Prisma.ServerErrorEventModel

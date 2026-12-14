@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CacheCoordinator, resolveRedisConfiguration, stableStringify, type CacheBackend } from "@/lib/server-cache-core";
+import { CacheCoordinator, isPrerenderAbort, resolveRedisConfiguration, stableStringify, type CacheBackend } from "@/lib/server-cache-core";
 
 class MemoryBackend implements CacheBackend {
   values = new Map<string, string>();
@@ -24,6 +24,19 @@ test("auto-enables with both Upstash variables and honors explicit disable", () 
   assert.equal(resolveRedisConfiguration({ ...env, REDIS_ENABLED: "false" }).enabled, false);
   assert.equal(resolveRedisConfiguration({ UPSTASH_REDIS_REST_URL: env.UPSTASH_REDIS_REST_URL, REDIS_ENABLED: "true" }).missing, true);
   assert.equal(resolveRedisConfiguration({ ...env, UPSTASH_REDIS_REST_URL: "http://insecure.example" }).invalidUrl, true);
+});
+
+test("a prerender that ends while a read is pending falls back to the database without counting as an outage", async () => {
+  const aborted = Object.assign(new Error("During prerendering, fetch() rejects when the prerender is complete."), { digest: "HANGING_PROMISE_REJECTION" });
+  const backend = new MemoryBackend();
+  backend.getVersions = async () => { throw aborted; };
+  const reported: string[] = [];
+  const coordinator = new CacheCoordinator(backend, (value) => value, (operation) => reported.push(operation));
+  assert.deepEqual(await coordinator.getOrCompute(request(async () => ({ value: 7 }))), { value: 7 });
+  assert.equal(coordinator.getMetrics().errors, 0);
+  assert.deepEqual(reported, []);
+  assert.equal(isPrerenderAbort(aborted), true);
+  assert.equal(isPrerenderAbort(new Error("offline")), false);
 });
 
 test("normalizes object key order and scopes cache key by user and organization", async () => {

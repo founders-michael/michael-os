@@ -1,5 +1,7 @@
 import "server-only";
 
+import { isIntegrationDisconnected } from "@/lib/admin/platform-settings";
+import { recordOpsSamples } from "@/lib/ops-metrics";
 import { isUndeliverableTestAddress } from "@/lib/verification-email";
 
 /**
@@ -33,11 +35,14 @@ export async function sendEmail(message: OutgoingEmail) {
     return;
   }
   if (!apiKey) throw new EmailDeliveryError("Email delivery is not configured.");
+  if (await isIntegrationDisconnected("resend")) throw new EmailDeliveryError("Email is switched off by an administrator.");
 
   const from = process.env.EMAIL_FROM ?? (production ? undefined : DEVELOPMENT_FROM);
   if (!from) throw new EmailDeliveryError("EMAIL_FROM must be set to send email.");
 
   let response: Response;
+  const started = performance.now();
+  const measure = (ok: boolean) => recordOpsSamples([{ kind: "SERVICE", name: "email", ok, ms: performance.now() - started }]);
   try {
     response = await fetch(RESEND_ENDPOINT, {
       method: "POST",
@@ -51,8 +56,10 @@ export async function sendEmail(message: OutgoingEmail) {
     });
   } catch {
     console.error("[email] Resend request failed before a response.");
+    await measure(false);
     throw new EmailDeliveryError("We couldn't send the email.");
   }
+  await measure(response.ok);
   if (!response.ok) {
     console.error(`[email] Resend rejected the message (${response.status}).`);
     throw new EmailDeliveryError("We couldn't send the email.");

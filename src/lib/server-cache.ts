@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { CacheCoordinator, resolveRedisConfiguration, type CacheBackend, type CacheNamespace, type CacheRequest, type CacheMetrics } from "@/lib/server-cache-core";
+import { CacheCoordinator, isPrerenderAbort, resolveRedisConfiguration, type CacheBackend, type CacheNamespace, type CacheRequest, type CacheMetrics } from "@/lib/server-cache-core";
 
 class RedisRestBackend implements CacheBackend {
   private readonly baseUrl: string;
@@ -36,6 +36,8 @@ class RedisRestBackend implements CacheBackend {
       this.unavailableUntil = 0;
       return results.map((item) => item && typeof item === "object" && "result" in item ? (item as { result: unknown }).result : null);
     } catch (error) {
+      // A prerender that ended with this call pending is not an outage: opening the circuit for it switched the cache off for every user.
+      if (isPrerenderAbort(error)) throw error;
       if (!(error instanceof Error && error.message === "CACHE_AUTHENTICATION_ERROR")) this.unavailableUntil = Date.now() + 5000;
       throw error;
     }

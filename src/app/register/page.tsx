@@ -4,7 +4,7 @@ import AuthForm from "@/components/auth-form";
 import { auth } from "@/lib/auth";
 import { safeInvitationReturnTo } from "@/lib/auth-return-to";
 import { privatePageMetadata } from "@/lib/page-metadata";
-import { enabledSocialProviders } from "@/lib/social-providers";
+import { availableSocialProviders } from "@/lib/available-social-providers";
 
 export const metadata = privatePageMetadata("Create an account");
 
@@ -17,5 +17,5 @@ export default async function RegisterPage({ searchParams }: PageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) redirect(returnTo ?? "/");
   if (!returnTo) redirect("/");
-  return <AuthForm mode="register" product="work" returnTo={returnTo} authError={params.error} socialProviders={enabledSocialProviders(process.env)} />;
+  return <AuthForm mode="register" product="work" returnTo={returnTo} authError={params.error} socialProviders={await availableSocialProviders()} />;
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { privateJson } from "@/lib/private-api-response";
@@ -91,8 +92,12 @@ export async function recordDenied(resolution: AdminResolution, action: string, 
  * existence is not confirmed to non-admins); no MFA this session → the MFA step.
  * With a permission, returns whether the actor holds it so the page can render
  * its locked state; the refusal is audited.
+ *
+ * A prefetched link stops at connection(): only a screen someone opened runs
+ * its queries and service checks, or records a refusal.
  */
-export async function requireAdminPage(options: { permission?: AdminPermission; screen?: string; allowMfaPending?: false } = {}) {
+export async function requireAdminPage(options: { permission?: PermissionNeed; screen?: string } = {}) {
+  await connection();
   const resolution = await resolveAdmin();
   if (resolution.state === "unauthenticated") redirect("/lifestyle/login");
   if (resolution.state === "not_admin") {
@@ -101,18 +106,23 @@ export async function requireAdminPage(options: { permission?: AdminPermission; 
   }
   if (resolution.state === "mfa_required") redirect("/admin/mfa");
   const actor = resolution.actor;
-  const allowed = options.permission ? can(actor, options.permission) : true;
+  const allowed = options.permission ? canAny(actor, options.permission) : true;
   if (!allowed && options.permission) {
-    await recordDenied(resolution, `admin.screen.${options.screen ?? "open"}`, "access", await currentRequestMeta(), { permission: options.permission });
+    await recordDenied(resolution, `admin.screen.${options.screen ?? "open"}`, "access", await currentRequestMeta(), { permission: needLabel(options.permission) });
   }
   return { actor, allowed };
 }
+
+/** One permission, or any one of several. */
+export type PermissionNeed = AdminPermission | readonly AdminPermission[];
+const needLabel = (need: PermissionNeed) => (typeof need === "string" ? need : need.join(" or "));
+const canAny = (actor: AdminActor, need: PermissionNeed) => (typeof need === "string" ? can(actor, need) : need.some((permission) => can(actor, permission)));
 
 export type AdminApiContext = { actor: AdminSessionActor; meta: RequestMeta };
 
 type AdminApiOptions = {
   /** The permission the endpoint needs; null for what every admin may do (ask for access, read their own permissions). */
-  permission: AdminPermission | null;
+  permission: PermissionNeed | null;
   /** The audit action name for a refusal of this endpoint. */
   action: string;
   category: AuditCategory;
@@ -151,9 +161,9 @@ export async function withAdminApi(request: Request, options: AdminApiOptions, h
       await recordDenied(resolution, options.action, options.category, meta, { reason: "mfa" });
       throw adminRefusal.mfaRequired();
     }
-    if (options.permission && !can(resolution.actor, options.permission)) {
-      await recordDenied(resolution, options.action, options.category, meta, { permission: options.permission });
-      throw adminRefusal.permission(options.permission);
+    if (options.permission && !canAny(resolution.actor, options.permission)) {
+      await recordDenied(resolution, options.action, options.category, meta, { permission: needLabel(options.permission) });
+      throw adminRefusal.permission(needLabel(options.permission));
     }
     return await handler({ actor: resolution.actor, meta });
   } catch (error) {

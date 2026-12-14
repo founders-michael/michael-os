@@ -28,7 +28,16 @@ export type AuditEntry = {
   meta: RequestMeta;
 };
 
-const AUDIT_LOCK = Prisma.sql`SELECT pg_advisory_xact_lock(7321904118)`;
+/**
+ * Takes the chain's turn. Run it first in the transaction: a Serializable
+ * transaction's view is fixed by its first query, and LOCK TABLE is not one,
+ * so a writer that waited here reads the row the one before it committed.
+ * (An advisory lock is taken by a SELECT, which fixes the view before the wait;
+ * and waiters then lost the race.) Reads of the log are not blocked.
+ */
+export async function lockAuditChain(tx: Prisma.TransactionClient) {
+  await tx.$executeRaw(Prisma.sql`LOCK TABLE "AdminAuditLog" IN SHARE ROW EXCLUSIVE MODE`);
+}
 
 export async function writeAudit(tx: Prisma.TransactionClient, entry: AuditEntry) {
   await writeAuditMany(tx, [entry]);
@@ -41,7 +50,7 @@ export async function writeAudit(tx: Prisma.TransactionClient, entry: AuditEntry
  */
 export async function writeAuditMany(tx: Prisma.TransactionClient, entries: readonly AuditEntry[]) {
   if (entries.length === 0) return;
-  await tx.$executeRaw(AUDIT_LOCK);
+  await lockAuditChain(tx);
   const previous = await tx.adminAuditLog.findFirst({ orderBy: { id: "desc" }, select: { hash: true } });
   let prevHash = previous?.hash ?? null;
   const occurredAt = new Date();

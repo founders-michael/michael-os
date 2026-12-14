@@ -15,7 +15,7 @@ import dotenv from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { hashPassword } from "better-auth/crypto";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
-import { writeAudit } from "../src/lib/admin/audit-write";
+import { lockAuditChain, writeAudit } from "../src/lib/admin/audit-write";
 
 dotenv.config({ path: ".env.local", quiet: true });
 const connectionString = process.env.DATABASE_URL;
@@ -31,6 +31,7 @@ async function setup() {
   const password = randomBytes(24).toString("base64url");
   const passwordHash = await hashPassword(password);
   await prisma.$transaction(async (tx) => {
+    await lockAuditChain(tx);
     const role = await tx.adminRole.findUniqueOrThrow({ where: { key: "SUPER_ADMIN" }, select: { id: true } });
     const existing = await tx.user.findUnique({ where: { email: E2E_ADMIN_EMAIL }, select: { id: true } });
     const userId = existing?.id ?? randomUUID();
@@ -53,6 +54,11 @@ async function teardown() {
   const user = await prisma.user.findUnique({ where: { email: E2E_ADMIN_EMAIL }, select: { id: true } });
   if (!user) return;
   await prisma.$transaction(async (tx) => {
+    await lockAuditChain(tx);
+    // What the run made. Settings versions go too: a run always ends on the values it began with.
+    await tx.incident.deleteMany({ where: { declaredById: user.id } });
+    await tx.configVersion.deleteMany({ where: { publishedById: user.id } });
+    await tx.jobControl.updateMany({ where: { pausedById: user.id }, data: { pausedAt: null, pausedById: null, pauseReason: null } });
     // Sessions, accounts, the assignment and the authenticator go with the user (cascade).
     await tx.user.delete({ where: { id: user.id } });
     await tx.verification.deleteMany({ where: { identifier: { contains: E2E_ADMIN_EMAIL } } });

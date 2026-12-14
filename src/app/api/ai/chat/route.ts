@@ -17,6 +17,7 @@ import { historyForContext } from "@/lib/ai-conversation-model";
 import { runIntelligenceTurn } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 import { privateJson } from "@/lib/private-api-response";
+import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
 
 function error(status: number, code: string, message: string, headers?: HeadersInit) {
   return Response.json({ error: message, code }, { status, headers });
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
     return error(503, "AI_CONFIGURATION_ERROR", "The AI service is not configured correctly.");
   }
   if (!config.enabled) return error(503, "AI_DISABLED", "The assistant is currently disabled.");
+  if (await isMichaelPaused()) return error(503, "AI_DISABLED", MICHAEL_PAUSED_MESSAGE);
   let consented;
   try { consented = await hasAiConsent(session.user.id, config.provider); }
   catch {

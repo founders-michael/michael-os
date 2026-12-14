@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { safeInvitationReturnTo } from "@/lib/auth-return-to";
 import { getProfileForUser } from "@/lib/profile-service";
 import { hasProductPermission } from "@/lib/product-authorization";
-import { enabledSocialProviders } from "@/lib/social-providers";
+import { availableSocialProviders } from "@/lib/available-social-providers";
 import {
   productAuthDestination,
   signedInProductDestination,
@@ -44,6 +44,6 @@ export default async function ProductAuthPage({
     returnTo={returnTo}
     defaultDestination={productAuthDestination(product, mode)}
     authError={authError}
-    socialProviders={enabledSocialProviders(process.env)}
+    socialProviders={await availableSocialProviders()}
   />;
 }

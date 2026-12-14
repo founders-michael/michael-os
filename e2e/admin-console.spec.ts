@@ -11,6 +11,9 @@ const TABS: Record<string, readonly string[]> = {
   "/admin/users": ["active", "suspended", "unverified"],
   "/admin/security": ["sessions", "signins", "privacy"],
   "/admin/roles": ["admins", "approvals", "mine"],
+  "/admin/jobs": ["failed", "history"],
+  "/admin/incidents": ["logs"],
+  "/admin/settings": ["michael", "maintenance", "email", "privacy", "versions"],
 };
 
 function routes(userId: string) {

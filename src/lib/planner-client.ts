@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { isIntegrationDisconnected } from "@/lib/admin/platform-settings";
 import type { PlannerConstraintInput, PlannerProposal } from "./calendar-planner-contract";
 
 const instant = z.string().datetime({ offset: true });
@@ -35,6 +36,7 @@ export async function generatePlannerProposal(input: PlannerConstraintInput): Pr
   const baseUrl = process.env.PLANNER_SERVICE_URL?.trim();
   const token = process.env.PLANNER_SERVICE_TOKEN;
   if (!baseUrl || !token) throw new PlannerClientError("NOT_CONFIGURED", "The planning service is not configured.");
+  if (await isIntegrationDisconnected("planner")) throw new PlannerClientError("SERVICE_UNAVAILABLE", "Planning is switched off for maintenance. Please try again later.");
 
   let endpoint: URL;
   try {

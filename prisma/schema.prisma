@@ -2213,3 +2213,50 @@ model IncidentUpdate {
 
   @@index([incidentId, createdAt])
 }
+
+enum OpsMetricKind {
+  JOB
+  SERVICE
+}
+
+/// One hour of background-job runs or service checks. The scheduler adds to the current hour; rows older than
+/// 100 days are pruned, so the table stays near 30,000 rows.
+model OpsMetricHour {
+  kind      OpsMetricKind
+  name      String        @db.VarChar(40)
+  hour      DateTime      @db.Timestamptz(3)
+  runs      Int           @default(0)
+  failures  Int           @default(0)
+  processed Int           @default(0)
+  totalMs   Int           @default(0)
+  maxMs     Int           @default(0)
+
+  @@id([kind, name, hour])
+  @@index([hour])
+}
+
+/// Where each scheduled job stands: its last run, and whether an admin paused it.
+model JobControl {
+  job            String        @id @db.VarChar(40)
+  lastStartedAt  DateTime?     @db.Timestamptz(3)
+  lastFinishedAt DateTime?     @db.Timestamptz(3)
+  lastStatus     JobRunStatus?
+  pausedAt       DateTime?     @db.Timestamptz(3)
+  pausedById     String?       @db.VarChar(64)
+  pauseReason    String?       @db.VarChar(500)
+}
+
+/// A server error Next.js reported. Route pattern, error name and stack frames only: never the message or the URL,
+/// which can hold what a user typed.
+model ServerErrorEvent {
+  id         String   @id @default(cuid())
+  occurredAt DateTime @default(now()) @db.Timestamptz(3)
+  route      String   @db.VarChar(200)
+  method     String   @db.VarChar(10)
+  kind       String   @db.VarChar(20)
+  errorName  String   @db.VarChar(80)
+  digest     String?  @db.VarChar(64)
+  frames     String[] @default([])
+
+  @@index([occurredAt])
+}

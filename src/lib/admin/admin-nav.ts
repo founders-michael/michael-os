@@ -24,14 +24,15 @@ export type AdminNavItem = {
 
 export type AdminNavGroup = { label: string; items: readonly AdminNavItem[] };
 
-const OPS: readonly AdminPermission[] = ["ops.jobs", "ops.incidents", "ops.integrations"];
+/** Any one of these opens the screens that show how the platform is running. */
+export const OPS_PERMISSIONS: readonly AdminPermission[] = ["ops.jobs", "ops.incidents", "ops.integrations"];
 
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Overview",
     items: [
       { href: "/admin", label: "Dashboard", icon: "dashboard", anyOf: null, description: "Growth, engagement, Michael and operations at a glance", ready: true },
-      { href: "/admin/health", label: "Platform Health", icon: "health", anyOf: OPS, description: "Live service checks, jobs and open incidents", ready: false },
+      { href: "/admin/health", label: "Platform Health", icon: "health", anyOf: OPS_PERMISSIONS, description: "Live service checks, jobs and open incidents", ready: true },
     ],
   },
   {
@@ -70,10 +71,10 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Operations",
     items: [
-      { href: "/admin/jobs", label: "Background Jobs", icon: "jobs", anyOf: ["ops.jobs"], description: "Scheduled runs, failures and manual runs", ready: false },
-      { href: "/admin/integrations", label: "Integrations", icon: "integrations", anyOf: ["ops.integrations"], description: "Email, sign-in, cache and AI providers", ready: false },
-      { href: "/admin/infrastructure", label: "Infrastructure", icon: "infrastructure", anyOf: OPS, description: "Environment, services and deployment", ready: false },
-      { href: "/admin/incidents", label: "Logs & Incidents", icon: "incidents", anyOf: ["ops.incidents"], description: "Incidents, updates and error logs", ready: false },
+      { href: "/admin/jobs", label: "Background Jobs", icon: "jobs", anyOf: ["ops.jobs"], description: "Scheduled runs, failures and manual runs", ready: true },
+      { href: "/admin/integrations", label: "Integrations", icon: "integrations", anyOf: ["ops.integrations"], description: "Email, sign-in, cache and AI providers", ready: true },
+      { href: "/admin/infrastructure", label: "Infrastructure", icon: "infrastructure", anyOf: OPS_PERMISSIONS, description: "Environment, services and deployment", ready: true },
+      { href: "/admin/incidents", label: "Logs & Incidents", icon: "incidents", anyOf: ["ops.incidents"], description: "Incidents, updates and error logs", ready: true },
     ],
   },
   {
@@ -81,7 +82,7 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
     items: [
       { href: "/admin/security", label: "Security & Audit", icon: "security", anyOf: ["audit.read", "privacy.requests"], description: "Audit log, admin sessions, sign-ins and data requests", ready: true },
       { href: "/admin/roles", label: "Roles & Permissions", icon: "roles", anyOf: null, description: "Roles, administrators and approvals", ready: true },
-      { href: "/admin/settings", label: "Platform Settings", icon: "settings", anyOf: ["config.manage"], description: "Maintenance mode, Michael switch and policies", ready: false },
+      { href: "/admin/settings", label: "Platform Settings", icon: "settings", anyOf: ["config.manage"], description: "Maintenance mode, Michael switch and policies", ready: true },
     ],
   },
 ];

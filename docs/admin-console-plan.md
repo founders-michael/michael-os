@@ -27,7 +27,7 @@ The console has its own palette (indigo/violet "Hybrid Premium", from the spec),
 - **No self-escalation.** Nobody edits their own role or their own assignment; Super Admin is immutable; adding a restricted permission to a role creates an `AdminApprovalRequest` that a different admin with `roles.manage` must approve.
 - **No private content.** Admin queries select ids, timestamps, statuses and counts. Titles, notes, descriptions, AI messages, memories and Personal Context are never selected; a test inspects the admin DTO builders for content fields.
 - **Secrets are write-only.** Keys come from the environment; the console shows presence and a mask (last four characters at most), never the value. "Rotate" records a request and tells the operator what to change, because env secrets cannot be changed at runtime.
-- **Audit.** `AdminAuditLog` is append-only (a trigger refuses UPDATE and DELETE) and hash-chained (each row's SHA-256 covers the previous hash; inserts take an advisory lock so the chain never forks). Every mutating or sensitive call writes one row — success, denied or failed — with actor, action, category, target, reason, IP and user agent. Denials are logged before the 403 is returned.
+- **Audit.** `AdminAuditLog` is append-only (a trigger refuses UPDATE and DELETE) and hash-chained (each row's SHA-256 covers the previous hash; each writer takes a table lock as its first statement, so admin writes queue and the chain never forks). Every mutating or sensitive call writes one row — success, denied or failed — with actor, action, category, target, reason, IP and user agent. Denials are logged before the 403 is returned.
 - **Confirmation.** Sensitive actions require a reason (sent to the server and stored in the audit row); destructive ones also require typing a phrase, checked on the server too.
 - **Impersonation is "view as", never a session.** A time-limited (15 min), reasoned, audited `AdminImpersonation` grant opens a read-only diagnostic view of that account with a persistent banner. No session is minted for the user, so nothing the console cannot already see becomes visible.
 - **Suspension.** `UserSuspension` row; suspending deletes the user's sessions (cookie and bearer) and a better-auth `session.create` hook refuses new ones.
@@ -41,7 +41,7 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Screen | Real | Sample (and what it needs) |
 | --- | --- | --- |
 | Dashboard | R: registrations, DAU/WAU/MAU and D30 retention (from dated activity records: sessions, task history, habit check-ins, AI messages, focus sessions, captures), AI requests, onboarding funnel, feature adoption. N: admin activity, incidents | MRR, conversion, subscription mix (billing); service/infra metrics (monitoring source) |
-| Platform Health | R: live checks of Postgres, Redis, intelligence and planner services, email configuration. N: job runs, incidents | Uptime history, latency percentiles, RPM (monitoring/APM) |
+| Platform Health | R: live checks of Postgres, Redis, the engine and the planner; email judged by real sends. N: 90-day uptime and hourly answer times (`OpsMetricHour`, one sample per scheduler call), caught server errors, job states, incidents | API p95 and request rate (request metrics from the host or an APM) |
 | Users | R: users, profile, verification, last active, product access, AI message counts. N: suspension, impersonation, DSR | Plan and subscription (billing) |
 | Features & Entitlements | R: product access grants. N: feature flags, beta cohorts | Per-plan limits enforcement (billing + app reads flags) |
 | Product Configuration | N: versioned config | The app reading the published config |
@@ -51,30 +51,39 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Memory & Context | R: memory counts, consent rate, retrieval contract values (`memory-selection.json`) | Pipeline status |
 | Notifications | R: in-app notifications, preference opt-in rates | Email/push delivery stats (Resend webhooks), campaigns |
 | Email Templates | R: the React Email templates, rendered with sample variables; send test to internal addresses | Edits used by the sender (they are stored as drafts) |
-| Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 10 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
+| Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 50 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
 | Subscriptions & Billing, Referrals | — | All (no payment gateway or referral system exists) |
-| Background Jobs | N: `JobRun` rows written by the reminder job | Queue internals (there is no queue; jobs run from cron) |
-| Integrations | R: which integrations are configured, live test connections | Usage and failure rates |
-| Infrastructure | R: environment, region, commit | Utilisation, scaling, deployments (hosting API) |
-| Logs & Incidents | N: incidents | Log explorer (a log store) |
+| Background Jobs | N: runs, failures, throughput, pause and run-now for the six scheduled jobs | — (there is no queue, so no queue depth or cancel) |
+| Integrations | R: what is configured, a live test of each, linked sign-in accounts. N: emails sent and refused, recorded rotations, disconnect (Resend, planner, Google, GitHub) | — (payments, push, SMS and monitoring are listed as not connected) |
+| Infrastructure | R: this server (CPU, memory, runtime, commit), PostgreSQL statistics, largest tables, applied migrations, cache hit rate, server errors | API latency and deployments (the host's API). No rollback or scale button until one exists |
+| Logs & Incidents | N: incidents with timeline, time to acknowledge and resolve. R: one log of caught server errors, job runs, service checks, Michael's tool calls and refused or failed admin actions | — (raw server output needs a log store and is not shown) |
 | Security & Audit | N: audit log, admin sessions, MFA status, DSRs. R: sign-in history | Security incidents feed |
 | Customer Support | N: tickets, messages, notes | Inbound email channel |
-| Platform Settings | N: versioned settings; the Michael kill switch and maintenance mode are enforced | — |
+| Platform Settings | N: versioned settings, each enforced: maintenance and read-only (`src/proxy.ts`), Michael's switch, sign-ups, view-as minutes, deletion grace. R: live SPF, DKIM and DMARC lookup | — |
 | Roles & Permissions | N: roles, assignments, approvals, history | — |
 
 ## New tables
 
-`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `JobRun`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
+`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `JobRun`, `JobControl`, `OpsMetricHour`, `ServerErrorEvent`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
+
+## Operations (how the six screens get their data)
+
+- **Scheduler.** `src/lib/scheduled-jobs.ts` runs the six jobs; every run adds to `OpsMetricHour` and updates `JobControl`. The scheduler is late after ten minutes without a run (cron may call every 1 to 5 minutes).
+- **Server errors.** `onRequestError` (`src/instrumentation.ts`) stores route pattern, method, error name, digest and stack frames. Never the message or the URL: both can hold what a person typed. At most 30 a minute per process, kept 30 days.
+- **Maintenance and read-only.** `src/proxy.ts` applies `platform-gate.ts` to the signed-in pages and their APIs. The console, sign-in, the landing pages and the job endpoint are never gated, or nobody could switch it off again. APIs answer 503 with the admin's message; pages show `/maintenance`. A change reaches the publishing server within 10 seconds and others within 30.
+- **Switches.** Each one is a setting in a `ConfigVersion`, published alone with its own typed phrase, and enforced where the work happens: sign-up in `auth.ts`, email in `email-sender.ts`, the planner in `planner-client.ts`, Michael in the chat route and the suggestion gate (503 `AI_DISABLED`, the code the apps already handle).
+- **Prefetching.** `requireAdminPage` waits for `connection()`, so a prefetched link runs no query or service check and records no refusal.
 
 ## Build order and delivery
 
-Each phase is a PR merged to `main` after `npm run verify`; nav items for screens not yet built stay hidden until their phase lands.
+Each group is one branch cut from `main`, merged by PR after `npm run verify`, a production build and the end-to-end suite. Nav items for screens not yet built stay hidden until their group lands.
 
-1. Plan, dependencies, tokens, theme, shell, shared components.
-2. Schema and migrations; admin guard, MFA step-up and enrolment, RBAC, audit log, confirm-with-reason, impersonation, bootstrap script; tests.
-3. Dashboard, Users, Security & Audit, Roles & Permissions.
-4. AI Control Center, Models & Tools, AI Usage & Budgets, Subscriptions & Billing, Features & Entitlements.
-5. Platform Health, Background Jobs, Logs & Incidents, Customer Support.
-6. Notifications, Email Templates, Engagement/Analytics, Memory & Context, Product Configuration.
-7. Referrals, Integrations, Infrastructure, Platform Settings.
-8. Responsive, dark-mode and accessibility passes; Playwright smoke of every route in both themes; component tests; seed script.
+1. Done: shell, shared components, admin guard, authenticator, RBAC, audit log, impersonation; Dashboard, Users, Security & Audit, Roles & Permissions.
+2. Done, operations: Platform Health, Background Jobs, Integrations, Infrastructure, Logs & Incidents, Platform Settings.
+3. People and product: Customer Support, Engagement/Analytics, Features & Entitlements, Product Configuration, Notifications, Email Templates.
+4. Michael and revenue: AI Control Center, Models & Tools, AI Usage & Budgets, Memory & Context, Subscriptions & Billing, Referrals & Rewards.
+5. Seed script, component tests, responsive and accessibility passes, final report.
+
+## Tests
+
+`npm run test:e2e` walks every built screen and tab in both themes and drives the operations screens through their buttons. It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.
