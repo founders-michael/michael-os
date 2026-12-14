@@ -475,7 +475,11 @@ export const ModelName = {
   IncidentUpdate: 'IncidentUpdate',
   OpsMetricHour: 'OpsMetricHour',
   JobControl: 'JobControl',
-  ServerErrorEvent: 'ServerErrorEvent'
+  ServerErrorEvent: 'ServerErrorEvent',
+  Campaign: 'Campaign',
+  CampaignDelivery: 'CampaignDelivery',
+  EmailTemplateVersion: 'EmailTemplateVersion',
+  EmailTemplateDraft: 'EmailTemplateDraft'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -491,7 +495,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate" | "opsMetricHour" | "jobControl" | "serverErrorEvent"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate" | "opsMetricHour" | "jobControl" | "serverErrorEvent" | "campaign" | "campaignDelivery" | "emailTemplateVersion" | "emailTemplateDraft"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6341,6 +6345,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Campaign: {
+      payload: Prisma.$CampaignPayload<ExtArgs>
+      fields: Prisma.CampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.CampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        findMany: {
+          args: Prisma.CampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>[]
+        }
+        create: {
+          args: Prisma.CampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        createMany: {
+          args: Prisma.CampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CampaignCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>[]
+        }
+        delete: {
+          args: Prisma.CampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        update: {
+          args: Prisma.CampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.CampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CampaignUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>[]
+        }
+        upsert: {
+          args: Prisma.CampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.CampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCampaign>
+        }
+        groupBy: {
+          args: Prisma.CampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    CampaignDelivery: {
+      payload: Prisma.$CampaignDeliveryPayload<ExtArgs>
+      fields: Prisma.CampaignDeliveryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CampaignDeliveryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CampaignDeliveryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        findFirst: {
+          args: Prisma.CampaignDeliveryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CampaignDeliveryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        findMany: {
+          args: Prisma.CampaignDeliveryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>[]
+        }
+        create: {
+          args: Prisma.CampaignDeliveryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        createMany: {
+          args: Prisma.CampaignDeliveryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CampaignDeliveryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>[]
+        }
+        delete: {
+          args: Prisma.CampaignDeliveryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        update: {
+          args: Prisma.CampaignDeliveryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        deleteMany: {
+          args: Prisma.CampaignDeliveryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CampaignDeliveryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CampaignDeliveryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>[]
+        }
+        upsert: {
+          args: Prisma.CampaignDeliveryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CampaignDeliveryPayload>
+        }
+        aggregate: {
+          args: Prisma.CampaignDeliveryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCampaignDelivery>
+        }
+        groupBy: {
+          args: Prisma.CampaignDeliveryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignDeliveryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CampaignDeliveryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CampaignDeliveryCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmailTemplateVersion: {
+      payload: Prisma.$EmailTemplateVersionPayload<ExtArgs>
+      fields: Prisma.EmailTemplateVersionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailTemplateVersionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailTemplateVersionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailTemplateVersionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailTemplateVersionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        findMany: {
+          args: Prisma.EmailTemplateVersionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>[]
+        }
+        create: {
+          args: Prisma.EmailTemplateVersionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        createMany: {
+          args: Prisma.EmailTemplateVersionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmailTemplateVersionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>[]
+        }
+        delete: {
+          args: Prisma.EmailTemplateVersionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        update: {
+          args: Prisma.EmailTemplateVersionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailTemplateVersionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailTemplateVersionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmailTemplateVersionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmailTemplateVersionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateVersionPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailTemplateVersionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailTemplateVersion>
+        }
+        groupBy: {
+          args: Prisma.EmailTemplateVersionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailTemplateVersionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailTemplateVersionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailTemplateVersionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmailTemplateDraft: {
+      payload: Prisma.$EmailTemplateDraftPayload<ExtArgs>
+      fields: Prisma.EmailTemplateDraftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailTemplateDraftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailTemplateDraftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailTemplateDraftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailTemplateDraftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        findMany: {
+          args: Prisma.EmailTemplateDraftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>[]
+        }
+        create: {
+          args: Prisma.EmailTemplateDraftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        createMany: {
+          args: Prisma.EmailTemplateDraftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmailTemplateDraftCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>[]
+        }
+        delete: {
+          args: Prisma.EmailTemplateDraftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        update: {
+          args: Prisma.EmailTemplateDraftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailTemplateDraftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailTemplateDraftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmailTemplateDraftUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmailTemplateDraftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailTemplateDraftPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailTemplateDraftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailTemplateDraft>
+        }
+        groupBy: {
+          args: Prisma.EmailTemplateDraftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailTemplateDraftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailTemplateDraftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailTemplateDraftCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -6835,6 +7135,8 @@ export const NotificationPreferenceScalarFieldEnum = {
   emailHabits: 'emailHabits',
   inAppCheckIns: 'inAppCheckIns',
   inAppAlerts: 'inAppAlerts',
+  inAppNews: 'inAppNews',
+  emailNews: 'emailNews',
   updatedAt: 'updatedAt'
 } as const
 
@@ -7487,9 +7789,12 @@ export const FeatureFlagScalarFieldEnum = {
   enabled: 'enabled',
   rolloutPercent: 'rolloutPercent',
   environment: 'environment',
+  beta: 'beta',
   allowUserIds: 'allowUserIds',
   blockUserIds: 'blockUserIds',
+  opensFeatures: 'opensFeatures',
   updatedById: 'updatedById',
+  createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -7522,6 +7827,8 @@ export const SupportTicketScalarFieldEnum = {
   slaDueAt: 'slaDueAt',
   firstResponseAt: 'firstResponseAt',
   resolvedAt: 'resolvedAt',
+  waitingSince: 'waitingSince',
+  resolution: 'resolution',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -7535,6 +7842,7 @@ export const SupportTicketMessageScalarFieldEnum = {
   kind: 'kind',
   authorId: 'authorId',
   body: 'body',
+  delivery: 'delivery',
   createdAt: 'createdAt'
 } as const
 
@@ -7626,6 +7934,76 @@ export const ServerErrorEventScalarFieldEnum = {
 } as const
 
 export type ServerErrorEventScalarFieldEnum = (typeof ServerErrorEventScalarFieldEnum)[keyof typeof ServerErrorEventScalarFieldEnum]
+
+
+export const CampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  inApp: 'inApp',
+  email: 'email',
+  title: 'title',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  link: 'link',
+  audience: 'audience',
+  audienceKey: 'audienceKey',
+  status: 'status',
+  reason: 'reason',
+  recipientEstimate: 'recipientEstimate',
+  scheduledFor: 'scheduledFor',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  cancelledById: 'cancelledById',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
+
+
+export const CampaignDeliveryScalarFieldEnum = {
+  campaignId: 'campaignId',
+  userId: 'userId',
+  channel: 'channel',
+  status: 'status',
+  failure: 'failure',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignDeliveryScalarFieldEnum = (typeof CampaignDeliveryScalarFieldEnum)[keyof typeof CampaignDeliveryScalarFieldEnum]
+
+
+export const EmailTemplateVersionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  version: 'version',
+  subject: 'subject',
+  preheader: 'preheader',
+  heading: 'heading',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  reason: 'reason',
+  publishedById: 'publishedById',
+  publishedAt: 'publishedAt'
+} as const
+
+export type EmailTemplateVersionScalarFieldEnum = (typeof EmailTemplateVersionScalarFieldEnum)[keyof typeof EmailTemplateVersionScalarFieldEnum]
+
+
+export const EmailTemplateDraftScalarFieldEnum = {
+  key: 'key',
+  subject: 'subject',
+  preheader: 'preheader',
+  heading: 'heading',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailTemplateDraftScalarFieldEnum = (typeof EmailTemplateDraftScalarFieldEnum)[keyof typeof EmailTemplateDraftScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -8628,6 +9006,20 @@ export type ListEnumSupportMessageKindFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'SupportReplyDelivery'
+ */
+export type EnumSupportReplyDeliveryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportReplyDelivery'>
+    
+
+
+/**
+ * Reference to a field of type 'SupportReplyDelivery[]'
+ */
+export type ListEnumSupportReplyDeliveryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupportReplyDelivery[]'>
+    
+
+
+/**
  * Reference to a field of type 'JobRunStatus'
  */
 export type EnumJobRunStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JobRunStatus'>
@@ -8694,6 +9086,48 @@ export type EnumOpsMetricKindFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'OpsMetricKind[]'
  */
 export type ListEnumOpsMetricKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpsMetricKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CampaignStatus'
+ */
+export type EnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CampaignStatus[]'
+ */
+export type ListEnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryChannel'
+ */
+export type EnumDeliveryChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryChannel'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryChannel[]'
+ */
+export type ListEnumDeliveryChannelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryChannel[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryStatus'
+ */
+export type EnumDeliveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryStatus[]'
+ */
+export type ListEnumDeliveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryStatus[]'>
     
 
 
@@ -8940,6 +9374,10 @@ export type GlobalOmitConfig = {
   opsMetricHour?: Prisma.OpsMetricHourOmit
   jobControl?: Prisma.JobControlOmit
   serverErrorEvent?: Prisma.ServerErrorEventOmit
+  campaign?: Prisma.CampaignOmit
+  campaignDelivery?: Prisma.CampaignDeliveryOmit
+  emailTemplateVersion?: Prisma.EmailTemplateVersionOmit
+  emailTemplateDraft?: Prisma.EmailTemplateDraftOmit
 }
 
 /* Types for Logging */

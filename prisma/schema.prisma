@@ -68,6 +68,7 @@ model User {
   suspension             UserSuspension?         @relation("UserSuspensionUser")
   dataSubjectRequests    DataSubjectRequest[]    @relation("DataSubjectRequestUser")
   supportTickets         SupportTicket[]         @relation("SupportTicketUser")
+  campaignDeliveries     CampaignDelivery[]      @relation("CampaignDeliveryUser")
 
   @@unique([email])
   /// Admin console: registrations per period (platform-wide, so time leads).
@@ -658,6 +659,8 @@ enum NotificationKind {
   CHECK_IN
   /// PR 3, Feature H: a deterministic proactive trigger fired (proactive-model.ts).
   PROACTIVE_ALERT
+  /// A message an admin sent to many people (Campaign).
+  ANNOUNCEMENT
 }
 
 /// When the accountability check-in goes out (PR 3, Feature E). Off until the user turns it on.
@@ -739,6 +742,8 @@ model Task {
   @@index([userId, status, dueDate])
   @@index([userId, dueDate])
   @@index([userId, createdAt])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
   @@index([userId, projectId, status])
 }
 
@@ -847,6 +852,9 @@ model NotificationPreference {
   /// PR 3: check-ins and proactive alerts arrive in the app only (no email for these categories yet).
   inAppCheckIns Boolean  @default(true)
   inAppAlerts   Boolean  @default(true)
+  /// Announcements about MichaelOS itself. Email is opt-in: nobody gets product news by email without asking for it.
+  inAppNews     Boolean  @default(true)
+  emailNews     Boolean  @default(false)
   updatedAt     DateTime @updatedAt
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -884,6 +892,8 @@ model DailyReview {
 
   @@unique([userId, reviewDate])
   @@index([userId, reviewDate])
+  /// Admin console: platform activity per period.
+  @@index([updatedAt])
 }
 
 enum PersonalTaskPlanChangeType {
@@ -1306,6 +1316,8 @@ model Goal {
   @@index([userId, status])
   @@index([userId, targetDate])
   @@index([userId, createdAt])
+  /// Admin console: platform activity per period.
+  @@index([updatedAt])
   @@index([userId, lifeAreaId])
 }
 
@@ -1438,6 +1450,8 @@ model MonthlyAllocation {
 
   @@unique([userId, month, projectId])
   @@index([userId, projectId])
+  /// Admin console: platform activity per period.
+  @@index([updatedAt])
 }
 
 /// A week's time for one of the user's projects (Feature F): derived from the month's allocation and confirmed by
@@ -1456,6 +1470,8 @@ model WeeklyAllocation {
 
   @@unique([userId, weekStart, projectId])
   @@index([userId, projectId])
+  /// Admin console: platform activity per period.
+  @@index([updatedAt])
 }
 
 enum CaptureStatus {
@@ -1575,6 +1591,8 @@ model CalendarEvent {
   @@index([userId, endAt])
   @@index([userId, startAt, endAt])
   @@index([taskId])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
 }
 
 /// Weekly availability using ISO weekdays (Monday = 1 through Sunday = 7).
@@ -2046,10 +2064,16 @@ model FeatureFlag {
   description    String          @db.VarChar(280)
   enabled        Boolean         @default(true)
   rolloutPercent Int             @default(100)
-  environment    String          @default("production") @db.VarChar(20)
+  /// "all", or the one environment it applies in; elsewhere a feature is on and a flag is off.
+  environment    String          @default("all") @db.VarChar(20)
+  /// Shown with a Beta label in the app's navigation.
+  beta           Boolean         @default(false)
   allowUserIds   String[]        @default([])
   blockUserIds   String[]        @default([])
+  /// BETA only: the features (features.ts keys) this programme's members get early.
+  opensFeatures  String[]        @default([])
   updatedById    String?         @db.VarChar(64)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
 
   @@index([kind, key])
@@ -2058,6 +2082,10 @@ model FeatureFlag {
 enum ConfigScope {
   PRODUCT
   PLATFORM
+  /// What each plan includes (plan-limits-model.ts).
+  ENTITLEMENTS
+  /// Which notification types are paused, per channel (notification-types.ts).
+  NOTIFICATIONS
 }
 
 /// Published configuration. `values` is validated by the scope's zod schema on every read and write.
@@ -2117,24 +2145,39 @@ model SupportTicket {
   slaDueAt        DateTime               @db.Timestamptz(3)
   firstResponseAt DateTime?              @db.Timestamptz(3)
   resolvedAt      DateTime?              @db.Timestamptz(3)
+  /// Set while the ticket waits on the person; the SLA clock is stopped and moves on by this long when they answer.
+  waitingSince    DateTime?              @db.Timestamptz(3)
+  resolution      String?                @db.VarChar(1000)
   createdAt       DateTime               @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime               @updatedAt @db.Timestamptz(3)
   user            User?                  @relation("SupportTicketUser", fields: [userId], references: [id], onDelete: SetNull)
   messages        SupportTicketMessage[]
 
   @@index([status, priority, createdAt])
+  @@index([status, slaDueAt])
+  @@index([createdAt])
   @@index([assigneeId, status])
   @@index([userId, createdAt])
+  @@index([requesterEmail])
+}
+
+/// Whether the email carrying an agent's reply left: never "delivered", which only the mail provider knows.
+enum SupportReplyDelivery {
+  SENDING
+  SENT
+  FAILED
 }
 
 model SupportTicketMessage {
-  id        String             @id @default(cuid())
+  id        String                @id @default(cuid())
   ticketId  String
   kind      SupportMessageKind
-  authorId  String?            @db.VarChar(64)
-  body      String             @db.VarChar(4000)
-  createdAt DateTime           @default(now()) @db.Timestamptz(3)
-  ticket    SupportTicket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String?               @db.VarChar(64)
+  body      String                @db.VarChar(4000)
+  /// Agent replies only.
+  delivery  SupportReplyDelivery?
+  createdAt DateTime              @default(now()) @db.Timestamptz(3)
+  ticket    SupportTicket         @relation(fields: [ticketId], references: [id], onDelete: Cascade)
 
   @@index([ticketId, createdAt])
 }
@@ -2259,4 +2302,106 @@ model ServerErrorEvent {
   frames     String[] @default([])
 
   @@index([occurredAt])
+}
+
+enum CampaignStatus {
+  /// More than 10,000 recipients: a second admin decides.
+  PENDING_APPROVAL
+  SCHEDULED
+  SENDING
+  SENT
+  CANCELLED
+}
+
+/// An announcement to many people. The scheduled job sends it: one CampaignDelivery per person and channel.
+model Campaign {
+  id                String             @id @default(cuid())
+  name              String             @db.VarChar(120)
+  inApp             Boolean
+  email             Boolean
+  title             String             @db.VarChar(120)
+  body              String             @db.VarChar(1000)
+  ctaLabel          String?            @db.VarChar(40)
+  /// An in-app path (CHECK: starts with "/"), never an external URL.
+  link              String?            @db.VarChar(300)
+  /// campaign-model.ts AUDIENCES.
+  audience          String             @db.VarChar(40)
+  /// The beta programme's key, for that audience.
+  audienceKey       String?            @db.VarChar(60)
+  status            CampaignStatus
+  reason            String             @db.VarChar(500)
+  /// People counted when it was written. The audience is counted again when it is sent.
+  recipientEstimate Int
+  scheduledFor      DateTime           @db.Timestamptz(3)
+  createdById       String             @db.VarChar(64)
+  approvedById      String?            @db.VarChar(64)
+  approvedAt        DateTime?          @db.Timestamptz(3)
+  cancelledById     String?            @db.VarChar(64)
+  startedAt         DateTime?          @db.Timestamptz(3)
+  finishedAt        DateTime?          @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  deliveries        CampaignDelivery[]
+
+  @@index([status, scheduledFor])
+  @@index([scheduledFor])
+}
+
+enum DeliveryChannel {
+  IN_APP
+  EMAIL
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+/// One person, one channel, one announcement. Unique, so a rerun of the job never sends twice.
+model CampaignDelivery {
+  campaignId String
+  userId     String
+  channel    DeliveryChannel
+  status     DeliveryStatus  @default(PENDING)
+  /// Why it failed, in our words; never the provider's message.
+  failure    String?         @db.VarChar(120)
+  updatedAt  DateTime        @default(now()) @db.Timestamptz(3)
+  campaign   Campaign        @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user       User            @relation("CampaignDeliveryUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, userId, channel])
+  @@index([campaignId, status])
+  @@index([status, updatedAt])
+  @@index([updatedAt])
+  @@index([userId])
+}
+
+/// The copy of one email, as published. Append-only: a restore publishes the old copy as a new version.
+model EmailTemplateVersion {
+  id            String   @id @default(cuid())
+  key           String   @db.VarChar(40)
+  version       Int
+  subject       String   @db.VarChar(200)
+  preheader     String   @db.VarChar(200)
+  heading       String   @db.VarChar(200)
+  body          String   @db.VarChar(4000)
+  ctaLabel      String   @db.VarChar(60)
+  reason        String   @db.VarChar(500)
+  publishedById String   @db.VarChar(64)
+  publishedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([key, version])
+}
+
+/// Unpublished copy, one per email, shared by every admin who may edit templates.
+model EmailTemplateDraft {
+  key         String   @id @db.VarChar(40)
+  subject     String   @db.VarChar(200)
+  preheader   String   @db.VarChar(200)
+  heading     String   @db.VarChar(200)
+  body        String   @db.VarChar(4000)
+  ctaLabel    String   @db.VarChar(60)
+  updatedById String   @db.VarChar(64)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 }

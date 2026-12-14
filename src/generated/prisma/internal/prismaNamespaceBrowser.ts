@@ -129,7 +129,11 @@ export const ModelName = {
   IncidentUpdate: 'IncidentUpdate',
   OpsMetricHour: 'OpsMetricHour',
   JobControl: 'JobControl',
-  ServerErrorEvent: 'ServerErrorEvent'
+  ServerErrorEvent: 'ServerErrorEvent',
+  Campaign: 'Campaign',
+  CampaignDelivery: 'CampaignDelivery',
+  EmailTemplateVersion: 'EmailTemplateVersion',
+  EmailTemplateDraft: 'EmailTemplateDraft'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -603,6 +607,8 @@ export const NotificationPreferenceScalarFieldEnum = {
   emailHabits: 'emailHabits',
   inAppCheckIns: 'inAppCheckIns',
   inAppAlerts: 'inAppAlerts',
+  inAppNews: 'inAppNews',
+  emailNews: 'emailNews',
   updatedAt: 'updatedAt'
 } as const
 
@@ -1255,9 +1261,12 @@ export const FeatureFlagScalarFieldEnum = {
   enabled: 'enabled',
   rolloutPercent: 'rolloutPercent',
   environment: 'environment',
+  beta: 'beta',
   allowUserIds: 'allowUserIds',
   blockUserIds: 'blockUserIds',
+  opensFeatures: 'opensFeatures',
   updatedById: 'updatedById',
+  createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
@@ -1290,6 +1299,8 @@ export const SupportTicketScalarFieldEnum = {
   slaDueAt: 'slaDueAt',
   firstResponseAt: 'firstResponseAt',
   resolvedAt: 'resolvedAt',
+  waitingSince: 'waitingSince',
+  resolution: 'resolution',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1303,6 +1314,7 @@ export const SupportTicketMessageScalarFieldEnum = {
   kind: 'kind',
   authorId: 'authorId',
   body: 'body',
+  delivery: 'delivery',
   createdAt: 'createdAt'
 } as const
 
@@ -1394,6 +1406,76 @@ export const ServerErrorEventScalarFieldEnum = {
 } as const
 
 export type ServerErrorEventScalarFieldEnum = (typeof ServerErrorEventScalarFieldEnum)[keyof typeof ServerErrorEventScalarFieldEnum]
+
+
+export const CampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  inApp: 'inApp',
+  email: 'email',
+  title: 'title',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  link: 'link',
+  audience: 'audience',
+  audienceKey: 'audienceKey',
+  status: 'status',
+  reason: 'reason',
+  recipientEstimate: 'recipientEstimate',
+  scheduledFor: 'scheduledFor',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  cancelledById: 'cancelledById',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CampaignScalarFieldEnum = (typeof CampaignScalarFieldEnum)[keyof typeof CampaignScalarFieldEnum]
+
+
+export const CampaignDeliveryScalarFieldEnum = {
+  campaignId: 'campaignId',
+  userId: 'userId',
+  channel: 'channel',
+  status: 'status',
+  failure: 'failure',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CampaignDeliveryScalarFieldEnum = (typeof CampaignDeliveryScalarFieldEnum)[keyof typeof CampaignDeliveryScalarFieldEnum]
+
+
+export const EmailTemplateVersionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  version: 'version',
+  subject: 'subject',
+  preheader: 'preheader',
+  heading: 'heading',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  reason: 'reason',
+  publishedById: 'publishedById',
+  publishedAt: 'publishedAt'
+} as const
+
+export type EmailTemplateVersionScalarFieldEnum = (typeof EmailTemplateVersionScalarFieldEnum)[keyof typeof EmailTemplateVersionScalarFieldEnum]
+
+
+export const EmailTemplateDraftScalarFieldEnum = {
+  key: 'key',
+  subject: 'subject',
+  preheader: 'preheader',
+  heading: 'heading',
+  body: 'body',
+  ctaLabel: 'ctaLabel',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailTemplateDraftScalarFieldEnum = (typeof EmailTemplateDraftScalarFieldEnum)[keyof typeof EmailTemplateDraftScalarFieldEnum]
 
 
 export const SortOrder = {

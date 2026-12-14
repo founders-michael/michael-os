@@ -158,7 +158,8 @@ export const NotificationKind = {
   HABIT_DIGEST: 'HABIT_DIGEST',
   GOAL_DIGEST: 'GOAL_DIGEST',
   CHECK_IN: 'CHECK_IN',
-  PROACTIVE_ALERT: 'PROACTIVE_ALERT'
+  PROACTIVE_ALERT: 'PROACTIVE_ALERT',
+  ANNOUNCEMENT: 'ANNOUNCEMENT'
 } as const
 
 export type NotificationKind = (typeof NotificationKind)[keyof typeof NotificationKind]
@@ -557,7 +558,9 @@ export type FeatureFlagKind = (typeof FeatureFlagKind)[keyof typeof FeatureFlagK
 
 export const ConfigScope = {
   PRODUCT: 'PRODUCT',
-  PLATFORM: 'PLATFORM'
+  PLATFORM: 'PLATFORM',
+  ENTITLEMENTS: 'ENTITLEMENTS',
+  NOTIFICATIONS: 'NOTIFICATIONS'
 } as const
 
 export type ConfigScope = (typeof ConfigScope)[keyof typeof ConfigScope]
@@ -606,6 +609,15 @@ export const SupportMessageKind = {
 export type SupportMessageKind = (typeof SupportMessageKind)[keyof typeof SupportMessageKind]
 
 
+export const SupportReplyDelivery = {
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED'
+} as const
+
+export type SupportReplyDelivery = (typeof SupportReplyDelivery)[keyof typeof SupportReplyDelivery]
+
+
 export const JobRunStatus = {
   RUNNING: 'RUNNING',
   SUCCEEDED: 'SUCCEEDED',
@@ -650,3 +662,32 @@ export const OpsMetricKind = {
 } as const
 
 export type OpsMetricKind = (typeof OpsMetricKind)[keyof typeof OpsMetricKind]
+
+
+export const CampaignStatus = {
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
+  SCHEDULED: 'SCHEDULED',
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type CampaignStatus = (typeof CampaignStatus)[keyof typeof CampaignStatus]
+
+
+export const DeliveryChannel = {
+  IN_APP: 'IN_APP',
+  EMAIL: 'EMAIL'
+} as const
+
+export type DeliveryChannel = (typeof DeliveryChannel)[keyof typeof DeliveryChannel]
+
+
+export const DeliveryStatus = {
+  PENDING: 'PENDING',
+  SENDING: 'SENDING',
+  SENT: 'SENT',
+  FAILED: 'FAILED'
+} as const
+
+export type DeliveryStatus = (typeof DeliveryStatus)[keyof typeof DeliveryStatus]
