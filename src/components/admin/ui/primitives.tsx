@@ -117,7 +117,7 @@ export function Funnel({ steps, label }: { steps: ReadonlyArray<{ label: string;
       const previous = index > 0 ? steps[index - 1]!.value : null;
       return <div className="adm-funnel-row" role="listitem" key={step.label}>
         <span>{step.label}</span>
-        <div className="adm-funnel-bar" aria-hidden="true"><span style={{ width: `${Math.max(share * 100, 1)}%` }}>{share >= 0.18 ? formatPercent(share, 0) : ""}</span></div>
+        <div className="adm-funnel-bar" aria-hidden="true"><span style={{ width: `${share > 0 ? Math.max(share * 100, 1) : 0}%`, minWidth: share > 0 ? undefined : 0, padding: share >= 0.18 ? undefined : 0 }}>{share >= 0.18 ? formatPercent(share, 0) : ""}</span></div>
         <span className="adm-num adm-right" style={{ textAlign: "right" }}>{step.value.toLocaleString("en-IN")}
           <span className="adm-sr">{previous ? `, ${formatPercent(previous > 0 ? step.value / previous : 0)} of the step before` : ""}</span>
         </span>

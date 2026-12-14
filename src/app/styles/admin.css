@@ -81,7 +81,8 @@
 .adm-root a { color: inherit; text-decoration: none; }
 .adm-root ::selection { background: rgb(var(--adm-brand) / .22); }
 .adm-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12.5px; }
-.adm-num { font-variant-numeric: tabular-nums; }
+.adm-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm-nowrap { white-space: nowrap; }
 .adm-muted { color: rgb(var(--adm-muted)); }
 .adm-ink2 { color: rgb(var(--adm-ink2)); }
 .adm-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -182,8 +183,8 @@
 .adm-card-body { padding: 14px 16px 16px; }
 .adm-card-body.flush { padding: 10px 0 0; }
 .adm-card > .adm-card-body.flush:first-child { padding-top: 0; }
-.adm-card > .adm-card-body.flush:first-child .adm-table th:first-child { border-top-left-radius: var(--adm-radius-card); }
-.adm-card > .adm-card-body.flush:first-child .adm-table th:last-child { border-top-right-radius: var(--adm-radius-card); }
+.adm-card > .adm-card-body.flush:first-child:not(:has(.adm-toolbar)) .adm-table th:first-child { border-top-left-radius: var(--adm-radius-card); }
+.adm-card > .adm-card-body.flush:first-child:not(:has(.adm-toolbar)) .adm-table th:last-child { border-top-right-radius: var(--adm-radius-card); }
 .adm-card-foot { padding: 10px 16px; border-top: 1px solid rgb(var(--adm-line)); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: rgb(var(--adm-muted)); }
 
 .adm-grid { display: grid; gap: 16px; }
@@ -241,6 +242,9 @@
 
 .adm-input, .adm-select, .adm-textarea { width: 100%; height: 34px; padding: 0 10px; border-radius: var(--adm-radius-ctl); border: 1px solid rgb(var(--adm-line)); background: rgb(var(--adm-surface)); color: rgb(var(--adm-ink)); font: inherit; font-size: 13.5px; }
 .adm-textarea { height: auto; min-height: 84px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+/* The app's typography-scale sets every input to 16px and 42px tall at a higher specificity; the console's controls are denser. */
+:is(.adm-root, .adm-layer) :is(input, select).adm-input.adm-input, :is(.adm-root, .adm-layer) select.adm-select.adm-select { min-height: 34px; font-size: 13.5px; }
+:is(.adm-root, .adm-layer) textarea.adm-textarea.adm-textarea { min-height: 84px; font-size: 13.5px; }
 .adm-select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, rgb(var(--adm-muted)) 50%), linear-gradient(135deg, rgb(var(--adm-muted)) 50%, transparent 50%); background-position: calc(100% - 14px) 15px, calc(100% - 10px) 15px; background-size: 4px 4px; background-repeat: no-repeat; }
 .adm-input::placeholder, .adm-textarea::placeholder { color: rgb(var(--adm-muted)); }
 .adm-input:focus, .adm-select:focus, .adm-textarea:focus { outline: none; border-color: rgb(var(--adm-brand) / .6); box-shadow: 0 0 0 3px rgb(var(--adm-brand) / .16); }
@@ -249,7 +253,7 @@
 .adm-field > label, .adm-label { font-size: 12.5px; font-weight: 500; color: rgb(var(--adm-ink2)); }
 .adm-help { font-size: 12px; color: rgb(var(--adm-muted)); }
 .adm-error-text { font-size: 12px; color: rgb(var(--adm-bad-ink)); }
-.adm-search { position: relative; min-width: 220px; flex: 1; max-width: 340px; }
+.adm-search { position: relative; min-width: 180px; flex: 1; max-width: 340px; }
 .adm-search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 15px; height: 15px; color: rgb(var(--adm-muted)); pointer-events: none; }
 .adm-search .adm-input { padding-left: 32px; }
 .adm-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid rgb(var(--adm-line)); }
@@ -368,6 +372,8 @@
 .adm-palette-input { display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid rgb(var(--adm-line)); }
 .adm-palette-input svg { width: 16px; height: 16px; color: rgb(var(--adm-muted)); }
 .adm-palette-input input { flex: 1; height: 48px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 14.5px; outline: none; }
+/* The palette is the only control in its dialog and the caret shows focus; the app's global input ring would box it in. */
+.adm-palette.adm-palette .adm-palette-input input:is(:focus, :focus-visible) { outline: none; box-shadow: none; border: 0; min-height: 0; }
 .adm-palette-list { max-height: 52vh; overflow-y: auto; padding: 6px; margin: 0; list-style: none; }
 .adm-palette-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13.5px; }
 .adm-palette-item svg { width: 16px; height: 16px; color: rgb(var(--adm-muted)); }
@@ -389,8 +395,10 @@
 .adm-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .adm-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 .adm-funnel { display: grid; gap: 10px; }
-.adm-funnel-row { display: grid; grid-template-columns: minmax(120px, 180px) 1fr 64px; align-items: center; gap: 10px; font-size: 13px; }
-.adm-funnel-bar { height: 26px; border-radius: 6px; background: rgb(var(--adm-sunken)); overflow: hidden; }
+/* Label and count on one line, the bar full width below: it reads the same in a narrow card and a wide one. */
+.adm-funnel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; font-size: 13px; }
+.adm-funnel-row > .adm-funnel-bar { grid-column: 1 / -1; grid-row: 2; }
+.adm-funnel-bar { height: 20px; border-radius: 6px; background: rgb(var(--adm-sunken)); overflow: hidden; }
 .adm-funnel-bar span { display: flex; align-items: center; height: 100%; padding-left: 8px; font-size: 12px; font-weight: 600; color: rgb(255 255 255); border-radius: inherit; background: linear-gradient(90deg, rgb(var(--adm-brand)), rgb(var(--adm-brand2))); min-width: 2px; }
 .m-dark .adm-funnel-bar span { color: rgb(var(--adm-on-brand)); }
 .adm-heat { display: grid; gap: 3px; font-size: 12px; }
@@ -438,8 +446,8 @@
   .adm-spark { display: none; }
   .adm-hide-sm { display: none !important; }
   .adm-page-head { align-items: flex-start; }
-  .adm-funnel-row { grid-template-columns: 1fr 56px; }
-  .adm-funnel-row > :first-child { grid-column: 1 / -1; }
+  /* 16px stops iOS zooming the page when a field is focused. */
+  :is(.adm-root, .adm-layer) :is(input, select).adm-input.adm-input, :is(.adm-root, .adm-layer) select.adm-select.adm-select, :is(.adm-root, .adm-layer) textarea.adm-textarea.adm-textarea { font-size: 16px; }
   .adm-kv { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
   .adm-kv dd { margin-bottom: 8px; }
 }
@@ -457,7 +465,7 @@
 .adm-details summary:focus-visible { box-shadow: var(--adm-focus); border-radius: 4px; outline: none; }
 .adm-details pre { margin: 6px 0 0; padding: 8px 10px; max-width: 46ch; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; border-radius: 8px; background: rgb(var(--adm-sunken)); color: rgb(var(--adm-ink2)); }
 
-.adm-matrix-wrap { overflow: auto; max-height: min(70vh, 760px); }
+.adm-matrix-wrap { overflow: auto; max-height: min(70vh, 760px); border-radius: 0 0 var(--adm-radius-card) var(--adm-radius-card); }
 .adm-matrix { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 .adm-matrix th, .adm-matrix td { padding: 8px 10px; border-bottom: 1px solid rgb(var(--adm-line)); text-align: center; white-space: nowrap; }
 .adm-matrix thead th { position: sticky; top: 0; z-index: 2; background: rgb(var(--adm-sunken)); font-size: 12px; font-weight: 600; color: rgb(var(--adm-ink2)); vertical-align: bottom; }

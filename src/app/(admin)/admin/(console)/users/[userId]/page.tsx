@@ -4,7 +4,7 @@ import { requireAdminPage } from "@/lib/admin/admin-context";
 import { can } from "@/lib/admin/permissions";
 import { getUserDetail } from "@/lib/admin/users-service";
 import { formatDate, formatDateTime, formatNumber, formatRelative, initials } from "@/lib/admin/format";
-import { PageHeader, Tabs, activeTab } from "@/components/admin/ui/page-header";
+import { PageHeader, ScreenLink, Tabs, activeTab } from "@/components/admin/ui/page-header";
 import { Avatar, Badge, Callout, Card, EmptyState, KeyValue } from "@/components/admin/ui/primitives";
 import { LockedScreen } from "@/components/admin/ui/locked";
 import { RevokeSessionButton, UserActions } from "@/components/admin/screens/user-actions";
@@ -88,7 +88,7 @@ export default async function AdminUserPage({ params, searchParams }: PageProps)
     </Card>}
 
     {tab === "support" && <div className="adm-grid adm-grid-2">
-      <Card title="Support tickets" flush actions={<Link className="adm-btn adm-btn-sm" href={`/admin/support?q=${encodeURIComponent(user.email)}`}>Support</Link>}>
+      <Card title="Support tickets" flush actions={<ScreenLink href="/admin/support">Support</ScreenLink>}>
         {user.tickets.length === 0 ? <EmptyState title="No tickets" /> : <ul className="adm-list">{user.tickets.map((ticket) => <li key={ticket.id}>
           <Link className="adm-list-main" href={`/admin/support?ticket=${ticket.id}`}><strong style={{ fontWeight: 500 }}>#{ticket.number} · {ticket.subject}</strong><span>{ticket.priority.toLowerCase()} · {formatRelative(ticket.createdAt)}</span></Link>
           <Badge>{ticket.status.toLowerCase().replace("_", " ")}</Badge>

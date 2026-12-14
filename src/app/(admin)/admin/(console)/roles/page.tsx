@@ -57,7 +57,7 @@ export default async function AdminRolesPage({ searchParams }: PageProps) {
             <td className="adm-hide-sm">{role.system ? <Badge>system</Badge> : <Badge tone="info">custom{role.baseRoleKey ? ` · from ${roles.find((item) => item.key === role.baseRoleKey)?.name ?? role.baseRoleKey}` : ""}</Badge>}</td>
             <td className="adm-right adm-num">{role.members}</td>
             <td className="adm-right adm-num">{role.permissions.length} / {ADMIN_PERMISSIONS.length}</td>
-            <td className="adm-hide-sm adm-muted">{formatDate(role.updatedAt)}</td>
+            <td className="adm-hide-sm adm-muted adm-nowrap">{formatDate(role.updatedAt)}</td>
             <td className="adm-right"><EditRoleButton role={role} allowed={manage} ownRole={role.key === actor.roleKey} /></td>
           </tr>)}</tbody>
         </table></div>
@@ -96,7 +96,7 @@ export default async function AdminRolesPage({ searchParams }: PageProps) {
             <td><Badge tone={admin.roleKey === SUPER_ADMIN ? "brand" : "neutral"}>{admin.roleName}</Badge></td>
             <td><Badge tone={MFA_TONE[admin.mfa]} dot>{admin.mfa === "pending" ? "not set up" : admin.mfa}</Badge></td>
             <td className="adm-hide-sm">{admin.lastVerifiedAt ? <span title={formatDateTime(admin.lastVerifiedAt)}>{formatRelative(admin.lastVerifiedAt)}</span> : <span className="adm-muted">never</span>}</td>
-            <td className="adm-hide-sm adm-muted">{formatDate(admin.assignedAt)}{admin.viaCli ? " · CLI" : ""}</td>
+            <td className="adm-hide-sm adm-muted adm-nowrap">{formatDate(admin.assignedAt)}{admin.viaCli ? " · CLI" : ""}</td>
             <td className="adm-right"><AdminRowActions admin={admin} roles={roles} allowed={manage} self={admin.userId === actor.userId} /></td>
           </tr>)}</tbody>
         </table></div>}

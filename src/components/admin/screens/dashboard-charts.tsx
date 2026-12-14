@@ -25,5 +25,5 @@ export function PlanMix({ data, summary }: { data: Array<{ label: string; value:
 
 export function LatencyChart({ values, labels, summary }: { values: number[]; labels: string[]; summary: string }) {
   const data = values.map((value, index) => ({ label: labels[index] ?? String(index + 1), p95: value }));
-  return <LineTrend data={data} xKey="label" series={[{ key: "p95", label: "p95 latency (ms)" }]} summary={summary} height={140} format={(value) => `${Math.round(value)} ms`} />;
+  return <LineTrend data={data} xKey="label" series={[{ key: "p95", label: "p95 latency (ms)" }]} summary={summary} height={140} format={(value) => String(Math.round(value))} />;
 }

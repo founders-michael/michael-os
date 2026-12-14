@@ -37,7 +37,7 @@ export function UsersTable({ rows, pagination, sort, canSuspend, canExport }: {
     { id: "signIn", header: "Sign-in", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted">{row.original.signInMethods.map((method) => PROVIDER_LABEL[method] ?? method).join(", ") || "—"}</span> },
     { id: "onboarded", header: "Onboarding", meta: { hideSm: true }, cell: ({ row }) => row.original.onboarded ? <Badge tone="ok">done</Badge> : <Badge>pending</Badge> },
     { id: "joined", header: "Joined", meta: { sortKey: "joined" }, cell: ({ row }) => <span className="adm-num">{formatDate(row.original.joinedAt)}</span> },
-    { id: "lastActive", header: "Last active", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted">{row.original.lastActiveAt ? formatRelative(row.original.lastActiveAt) : "never"}</span> },
+    { id: "lastActive", header: "Last active", meta: { hideSm: true }, cell: ({ row }) => <span className="adm-muted adm-nowrap">{row.original.lastActiveAt ? formatRelative(row.original.lastActiveAt) : "never"}</span> },
     { id: "role", header: "Admin", meta: { hideSm: true }, cell: ({ row }) => row.original.adminRole ? <Badge tone="brand">{row.original.adminRole}</Badge> : null },
   ], []);
 

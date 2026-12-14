@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { screenReady } from "@/lib/admin/admin-nav";
 
 export function PageHeader({ title, description, actions, crumbs }: {
   title: string; description?: ReactNode; actions?: ReactNode; crumbs?: ReadonlyArray<{ href: string; label: string }>;
@@ -15,6 +16,11 @@ export function PageHeader({ title, description, actions, crumbs }: {
     </div>
     {actions && <div className="adm-page-actions">{actions}</div>}
   </header>;
+}
+
+/** A small button to another admin screen; nothing while that screen is not built, so no button leads to a 404. */
+export function ScreenLink({ href, children }: { href: string; children: ReactNode }) {
+  return screenReady(href) ? <Link className="adm-btn adm-btn-sm" href={href}>{children}</Link> : null;
 }
 
 export type TabSpec = { key: string; label: string; count?: number };

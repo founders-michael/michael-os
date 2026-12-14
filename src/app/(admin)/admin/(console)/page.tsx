@@ -4,7 +4,7 @@ import { requireAdminPage } from "@/lib/admin/admin-context";
 import { getDashboard } from "@/lib/admin/dashboard-service";
 import { resolveDateRange, rangeQuery } from "@/lib/admin/date-range";
 import { changeRatio, formatCompact, formatDateTime, formatInrCompact, formatNumber, formatPercent, formatRelative } from "@/lib/admin/format";
-import { PageHeader } from "@/components/admin/ui/page-header";
+import { PageHeader, ScreenLink } from "@/components/admin/ui/page-header";
 import { Badge, Card, Delta, EmptyState, Funnel, Kpi, Progress, SampleBadge, StatusDot } from "@/components/admin/ui/primitives";
 import { GrowthChart, LatencyChart, MichaelChart, MrrChart, PlanMix } from "@/components/admin/screens/dashboard-charts";
 
@@ -66,7 +66,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
 
     <div className="adm-grid adm-grid-main">
       <Card title="Michael" description="LifestyleOS messages and tool calls"
-        actions={<Link className="adm-btn adm-btn-sm" href="/admin/ai">AI Control Center</Link>}>
+        actions={<ScreenLink href="/admin/ai">AI Control Center</ScreenLink>}>
         <MichaelChart series={metrics.series} summary={`${formatNumber(metrics.michael.turns)} messages and ${formatNumber(metrics.michael.toolCalls)} tool calls in the period.`} />
       </Card>
       <Card title="Feature adoption" description={`Share of all ${formatNumber(metrics.adoption.users)} accounts that have ever used each`}>
@@ -81,7 +81,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
 
     <div className="adm-grid adm-grid-3">
       <Card title={<>Service health <SampleBadge source="an APM or uptime monitor" /></>} description="Latency, errors and uptime"
-        actions={<Link className="adm-btn adm-btn-sm" href="/admin/health">Health</Link>}>
+        actions={<ScreenLink href="/admin/health">Health</ScreenLink>}>
         <div className="adm-grid adm-grid-3" style={{ gap: 8, marginBottom: 8 }}>
           <div><div className="adm-muted" style={{ fontSize: 12 }}>Uptime 30 d</div><strong className="adm-num">{formatPercent(data.service.uptime30d, 2)}</strong></div>
           <div><div className="adm-muted" style={{ fontSize: 12 }}>p95</div><strong className="adm-num">{data.service.p95Ms} ms</strong></div>
@@ -89,7 +89,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
         </div>
         <LatencyChart values={data.service.latencySeries} labels={labels} summary="Sample p95 latency trend; not production data." />
       </Card>
-      <Card title="Open incidents" actions={<Link className="adm-btn adm-btn-sm" href="/admin/incidents">Incidents</Link>} flush>
+      <Card title="Open incidents" actions={<ScreenLink href="/admin/incidents">Incidents</ScreenLink>} flush>
         {data.incidents === null ? <EmptyState title="Needs ops.incidents" icon={<ShieldAlert aria-hidden="true" />}>Incidents are visible to operations roles.</EmptyState>
           : data.incidents.length === 0 ? <EmptyState title="No open incidents">Everything declared has been resolved.</EmptyState>
             : <ul className="adm-list">{data.incidents.map((incident) => <li key={incident.id}>
@@ -110,7 +110,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
     </div>
 
     {data.revenue && <div className="adm-grid adm-grid-2">
-      <Card title={<>Revenue <SampleBadge source="a payment gateway" /></>} description="Monthly recurring revenue" actions={<Link className="adm-btn adm-btn-sm" href="/admin/billing">Billing</Link>}>
+      <Card title={<>Revenue <SampleBadge source="a payment gateway" /></>} description="Monthly recurring revenue" actions={<ScreenLink href="/admin/billing">Billing</ScreenLink>}>
         <div className="adm-row" style={{ gap: 16, marginBottom: 8 }}>
           <strong className="adm-num" style={{ fontSize: 22 }}>{formatInrCompact(data.revenue.mrrInr)}</strong>
           <Delta ratio={data.revenue.mrrChange} />

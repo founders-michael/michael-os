@@ -94,6 +94,13 @@ export function canOpen(item: Pick<AdminNavItem, "anyOf">, permissions: readonly
   return item.anyOf === null || item.anyOf.some((permission) => permissions.includes(permission));
 }
 
+/** Whether a link may be shown: its screen is built. The unbuilt ones stay out of the sidebar, buttons and notifications alike. */
+export function screenReady(href: string, groups: readonly AdminNavGroup[] = ADMIN_NAV) {
+  const path = href.split("?")[0]!;
+  const owner = activeNavHref(path, groups.flatMap((group) => group.items));
+  return owner !== null && adminNavItems(groups).some((item) => item.href === owner);
+}
+
 /** The item a path belongs to: the longest matching href, so /admin/ai/models is not "AI Control Center". */
 export function activeNavHref(pathname: string, items: readonly Pick<AdminNavItem, "href">[] = adminNavItems()) {
   let best: string | null = null;

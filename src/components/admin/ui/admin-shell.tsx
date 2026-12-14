@@ -7,6 +7,7 @@ import { Eye, Lock, PanelLeftClose, PanelLeftOpen, TriangleAlert, Wrench } from 
 import { NAV_ICONS } from "@/components/admin/ui/nav-icons";
 import { ADMIN_NAV, activeNavHref, adminNavItems, canOpen } from "@/lib/admin/admin-nav";
 import { AdminHeader, type AdminInbox } from "@/components/admin/ui/admin-header";
+import { ScreenLink } from "@/components/admin/ui/page-header";
 import { formatRelative } from "@/lib/admin/format";
 import { useAdminAction } from "@/components/admin/ui/use-admin-action";
 
@@ -88,8 +89,8 @@ export function AdminShell({ actor, inbox, banners, children }: { actor: ShellAc
     <div className="adm-scrim" onClick={closeNav} aria-hidden="true" />
     <div className="adm-main">
       {banners.impersonation && <ImpersonationBanner session={banners.impersonation} />}
-      {banners.maintenance && <div className="adm-banner adm-banner-bad" role="status"><Wrench aria-hidden="true" /><span>Maintenance mode is on. Users see the maintenance page; the console stays available.</span><Link className="adm-btn adm-btn-sm" href="/admin/settings">Settings</Link></div>}
-      {banners.michaelPaused && <div className="adm-banner adm-banner-warn" role="status"><TriangleAlert aria-hidden="true" /><span>Michael is paused for every user. Chat answers “temporarily unavailable”.</span><Link className="adm-btn adm-btn-sm" href="/admin/ai">AI Control Center</Link></div>}
+      {banners.maintenance && <div className="adm-banner adm-banner-bad" role="status"><Wrench aria-hidden="true" /><span>Maintenance mode is on. Users see the maintenance page; the console stays available.</span><ScreenLink href="/admin/settings">Settings</ScreenLink></div>}
+      {banners.michaelPaused && <div className="adm-banner adm-banner-warn" role="status"><TriangleAlert aria-hidden="true" /><span>Michael is paused for every user. Chat answers “temporarily unavailable”.</span><ScreenLink href="/admin/ai">AI Control Center</ScreenLink></div>}
       <AdminHeader actor={actor} inbox={inbox} onOpenNav={() => setNavOpen(true)} navOpen={navOpen} />
       <main id="adm-main" className="adm-content" tabIndex={-1}>{children}</main>
     </div>

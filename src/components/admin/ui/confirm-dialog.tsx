@@ -80,7 +80,7 @@ function ConfirmForm({ onOpenChange, title, description, consequences, confirmLa
       <Dialog.Close asChild><button type="button" className="adm-btn adm-btn-ghost adm-btn-sm adm-btn-icon" aria-label="Close" disabled={busy}><X aria-hidden="true" /></button></Dialog.Close>
     </div>
     <div className="adm-dialog-body">
-      {consequences && consequences.length > 0 && <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4, fontSize: 13 }} className="adm-ink2">
+      {consequences && consequences.length > 0 && <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 4, fontSize: 13, listStyle: "disc" }} className="adm-ink2">
         {consequences.map((line) => <li key={line}>{line}</li>)}
       </ul>}
       {children}
