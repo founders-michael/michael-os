@@ -4,13 +4,15 @@ import logging
 from datetime import date
 from typing import Any, Callable
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 from app.api.models import CaptureInterpretRequest, ClassifyRequest, MemorySelectRequest, PrioritizeRequest, ProposalsRequest, StepRequest, ScenarioInterpretRequest
 from app.config import ConfigurationError, limits, provider_settings, service_token
 from app.orchestration import agent
+from app.orchestration.routing import model_for
 from app.providers.base import Provider, ProviderError
 from app.providers.factory import create_provider
+from app.providers.metered import USAGE_HEADER, MeteredProvider
 from app.security.authentication import MIN_TOKEN_LENGTH, require_service_token
 from app.security.state_seal import StateError, seal, unseal
 from app.capture.interpret import interpret_capture
@@ -86,7 +88,8 @@ async def step(request: StepRequest) -> dict[str, Any]:
                 state = agent.new_state(
                     product=start.product, time_zone=start.timeZone, display_name=start.displayName,
                     allowed_tools=start.allowedTools, messages=[m.model_dump() for m in start.messages],
-                    correlation_id=request.correlationId, ctx=ctx)
+                    correlation_id=request.correlationId, ctx=ctx,
+                    models=start.routing.model_dump() if start.routing else None)
             except CatalogError as error:
                 raise HTTPException(status_code=400, detail={"error": "TOOL_SCOPE_INVALID", "message": "A requested tool is outside this product."}) from error
             return _sealed(await agent.start(state, ctx))
@@ -134,11 +137,11 @@ def feedback_proposals(request: ProposalsRequest) -> dict[str, Any]:
 
 
 @router.post("/v1/tasks/classify", dependencies=[Depends(require_service_token)])
-async def classify_task(request: ClassifyRequest) -> dict[str, Any]:
+async def classify_task(request: ClassifyRequest, response: Response) -> dict[str, Any]:
     """One category suggestion for one task, chosen only from the registry."""
     try:
         settings = provider_settings()
-        provider = provider_factory(settings)
+        provider = MeteredProvider(provider_factory(settings))
     except ConfigurationError as error:
         return _error("configuration", error.code)
     except ProviderError as error:
@@ -148,14 +151,17 @@ async def classify_task(request: ClassifyRequest) -> dict[str, Any]:
         return _error("configuration", "AI_PROVIDER_MISMATCH")
     if settings.data_tier == "unpaid" and not request.dataUseAcknowledged:
         return _error("configuration", "DATA_USE_ACKNOWLEDGEMENT_REQUIRED")
+    model = model_for(settings.provider, settings.model, request.model)
     try:
         suggestion = await suggest_category(
-            provider=provider, provider_name=settings.provider, model=settings.model, product=request.product,
+            provider=provider, provider_name=settings.provider, model=model, product=request.product,
             title=request.record.title, description=request.record.description,
             timeout_s=limits(settings.provider).timeout_ms / 1000,
         )
     except ProviderError as error:
         return _error("provider", error.code)
+    finally:
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
     return {
         "action": "suggestion",
         "categoryKey": suggestion.category_key,
@@ -165,7 +171,7 @@ async def classify_task(request: ClassifyRequest) -> dict[str, Any]:
 
 
 @router.post("/v1/capture/interpret", dependencies=[Depends(require_service_token)])
-async def interpret_capture_route(request: CaptureInterpretRequest) -> dict[str, Any]:
+async def interpret_capture_route(request: CaptureInterpretRequest, response: Response) -> dict[str, Any]:
     """One capture, interpreted: by the model when the person allows it, else by the deterministic rules."""
     try:
         today = date.fromisoformat(request.today)
@@ -176,7 +182,7 @@ async def interpret_capture_route(request: CaptureInterpretRequest) -> dict[str,
     if request.useModel:
         try:
             settings = provider_settings()
-            provider = provider_factory(settings)
+            provider = MeteredProvider(provider_factory(settings))
         except (ConfigurationError, ProviderError):
             provider = None
         if settings is not None and provider is not None:
@@ -185,27 +191,30 @@ async def interpret_capture_route(request: CaptureInterpretRequest) -> dict[str,
                 return _error("configuration", "AI_PROVIDER_MISMATCH")
             if settings.data_tier == "unpaid" and not request.dataUseAcknowledged:
                 return _error("configuration", "DATA_USE_ACKNOWLEDGEMENT_REQUIRED")
+    model = model_for(settings.provider, settings.model, request.model) if settings and provider else None
     goals = [candidate.model_dump() for candidate in request.goals]
     projects = [candidate.model_dump() for candidate in request.projects]
     result = await interpret_capture(
         text=request.text, today=today, goals=goals, projects=projects,
-        provider=provider, model=settings.model if settings and provider else None,
+        provider=provider, model=model,
         timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
     )
+    if settings and provider and model:
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
     if request.useModel and provider is None:
         result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
     return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": CAPTURE.version}
 
 
 @router.post("/v1/scenario/interpret", dependencies=[Depends(require_service_token)])
-async def interpret_scenario_route(request: ScenarioInterpretRequest) -> dict[str, Any]:
+async def interpret_scenario_route(request: ScenarioInterpretRequest, response: Response) -> dict[str, Any]:
     """A what-if question as structured assumptions, for the person to confirm before any simulation."""
     provider = None
     settings = None
     if request.useModel:
         try:
             settings = provider_settings()
-            provider = provider_factory(settings)
+            provider = MeteredProvider(provider_factory(settings))
         except (ConfigurationError, ProviderError):
             provider = None
         if settings is not None and provider is not None:
@@ -213,10 +222,13 @@ async def interpret_scenario_route(request: ScenarioInterpretRequest) -> dict[st
                 return _error("configuration", "AI_PROVIDER_MISMATCH")
             if settings.data_tier == "unpaid" and not request.dataUseAcknowledged:
                 return _error("configuration", "DATA_USE_ACKNOWLEDGEMENT_REQUIRED")
+    model = model_for(settings.provider, settings.model, request.model) if settings and provider else None
     result = await interpret_scenario(
-        text=request.text, provider=provider, model=settings.model if settings and provider else None,
+        text=request.text, provider=provider, model=model,
         timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
     )
+    if settings and provider and model:
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
     if request.useModel and provider is None:
         result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
     return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": SCENARIO.version}

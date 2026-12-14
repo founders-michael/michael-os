@@ -28,7 +28,6 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
-from datetime import date
 from typing import Any, Callable
 
 from app.config import Limits, ProviderSettings
@@ -37,9 +36,9 @@ from app.guards.figure_containment import check_figure_containment
 from app.guards.time_containment import check_time_containment
 from app.guards.write_claims import review_write_claims
 from app.orchestration import instruction as inst
-from app.orchestration import intents
+from app.orchestration import intents, routing
 from app.orchestration.text import bounded_tool_result, safe_text, utf16_slice
-from app.prompts.registry import trace_fields
+from app.prompts.registry import PromptSet, trace_fields
 from app.providers.base import Provider, ProviderError, ProviderResponse, ToolResult
 from app.tools.catalog import ToolDeclaration, arguments_have_valid_shape, catalog, tools_for
 
@@ -82,6 +81,8 @@ class StepContext:
     settings: ProviderSettings
     limits: Limits
     now_ms: Callable[[], int] = lambda: int(time.time() * 1000)
+    # The instruction in use. Only an evaluation of a draft passes another (app/admin/console.py).
+    prompt: PromptSet = inst.PROMPT
 
 
 def _new_turn() -> dict[str, Any]:
@@ -98,8 +99,14 @@ def _declarations(state: dict[str, Any]) -> list[ToolDeclaration]:
     return [known[name] for name in state["allowedTools"]]
 
 
-def _system(state: dict[str, Any]) -> str:
-    return inst.system_instruction(state["product"], state["today"], state.get("timeZone"), state.get("displayName"))
+def _system(state: dict[str, Any], ctx: StepContext) -> str:
+    return inst.system_instruction(state["product"], state["today"], state.get("timeZone"), state.get("displayName"), ctx.prompt)
+
+
+def _options(state: dict[str, Any]) -> dict[str, Any]:
+    """The model in use's own generation settings, when the published routing gives it some."""
+    options = (state.get("options") or {}).get(state["model"])
+    return {"options": options} if options else {}
 
 
 def _remaining_s(state: dict[str, Any], ctx: StepContext) -> float:
@@ -140,6 +147,9 @@ def _final(state: dict[str, Any], message: str, activity: list[dict[str, str]], 
         **trace_fields(inst.PROMPT), "provider": state["provider"], "model": state["model"],
         "attempts": state["attempt"], "modelCalls": trace["modelCalls"], "modelMs": trace["modelMs"], "reply": reply,
     }
+    # Only for a turn that asked for a routing, so a server from before routing never meets a field it refuses.
+    if state.get("route"):
+        response["trace"].update(route=state["route"], failover=bool(state.get("failedOver")))
     return response
 
 
@@ -163,6 +173,26 @@ async def _call_model(state: dict[str, Any], ctx: StepContext, call: Callable[[f
     return response
 
 
+async def _generate(state: dict[str, Any], ctx: StepContext, messages: list[dict[str, str]]) -> ProviderResponse:
+    """One attempt's first call, with the turn's model. If that model is down, limited or gone and the published
+    routing names another, the attempt starts once more on it. Only here: a later call continues one model's own
+    tool exchange, which another model cannot pick up."""
+    async def call(timeout: float) -> ProviderResponse:
+        return await ctx.provider.generate(
+            model=state["model"], system_instruction=_system(state, ctx), messages=messages,
+            tools=[d.for_model() for d in _declarations(state)], timeout_s=timeout, **_options(state))
+
+    try:
+        return await _call_model(state, ctx, call)
+    except ProviderError as error:
+        fallback = state.get("fallbackModel")
+        if error.code not in routing.FAILOVER_CODES or not fallback or fallback == state["model"] or state.get("failedOver"):
+            raise
+        log.warning("[ai-agent] The model answered %s; trying the fallback model (%s).", error.code, state["correlationId"])
+        state["model"], state["failedOver"] = fallback, True
+        return await _call_model(state, ctx, call)
+
+
 def _latest_user_message(state: dict[str, Any]) -> str:
     return next((m["content"] for m in reversed(state["messages"]) if m["role"] == "user"), "")
 
@@ -183,7 +213,7 @@ def _seed_prefetched(state: dict[str, Any]) -> None:
     state["turn"]["proposals"] += state.get("prefetchedProposals", 0)
 
 
-def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
+def prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     """What the engine looks up before the model runs: memories always; the ranking when the question asks for an
     order; the PersonalContext for planning, review, advice and "about me" questions; the planner for a request to
     plan the user's time; the daily overview with its briefing for "how does my day look?" (intents.py)."""
@@ -202,7 +232,7 @@ def _prefetch_queue(state: dict[str, Any]) -> list[dict[str, Any]]:
     # "What should I do first?" also reads as advice; the ranking is its answer, so no context is added to it.
     if intent == "advice" and ranking:
         intent = None
-    dates = intents.plan_dates(message, date.fromisoformat(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
+    dates = intents.plan_dates(message, inst.date_of(state["today"])) if PROPOSAL_TOOL in state["allowedTools"] else None
     # When the planner answers a planning request, its proposal covers tasks, calendar, availability and habits.
     if dates and intent == "plan":
         intent = "schedule"
@@ -230,7 +260,7 @@ def _execute_next_prefetch(state: dict[str, Any], ctx: StepContext) -> dict[str,
 
 async def start(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
     """Begin attempt 1. `state` was built by `new_state`. Runs the engine's own lookups first, then the model."""
-    state["prefetchQueue"] = _prefetch_queue(state)
+    state["prefetchQueue"] = prefetch_queue(state)
     state["contextNotes"] = []
     state["prefetchedSources"] = []
     # Facts the engine itself tells the model (the planner's 7-day limit) are sources too, like a tool result.
@@ -311,21 +341,31 @@ async def record_prefetch(state: dict[str, Any], outcome: dict[str, Any], ctx: S
 async def _first_model_call(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
     _seed_prefetched(state)
     first = _with_note(_memory_messages(state), inst.FRESH_DATA_NOTE, user_only=True)
-    response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
-        model=ctx.settings.model, system_instruction=_system(state), messages=first,
-        tools=[d.for_model() for d in _declarations(state)], timeout_s=timeout))
-    return await _advance(state, response, ctx)
+    return await _advance(state, await _generate(state, ctx, first), ctx)
 
 
-def new_state(*, product: str, time_zone: str | None, display_name: str | None, allowed_tools: list[str], messages: list[dict[str, str]], correlation_id: str, ctx: StepContext) -> dict[str, Any]:
+def new_state(*, product: str, time_zone: str | None, display_name: str | None, allowed_tools: list[str], messages: list[dict[str, str]], correlation_id: str, ctx: StepContext, models: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`models` is the published routing (orchestration/routing.py): a model per kind of message, a fallback and a time limit."""
     tools_for(product, allowed_tools)  # refuses a name outside the product
     started = ctx.now_ms()
+    timeout_ms = ctx.limits.timeout_ms
+    provider, configured = ctx.settings.provider, ctx.settings.model
+    routed: dict[str, Any] = {}
+    chosen = configured
+    if models is not None:
+        route = routing.route_for(next((m["content"] for m in reversed(messages) if m["role"] == "user"), ""))
+        chosen = routing.model_for(provider, configured, models.get(route))
+        fallback = models.get("fallback")
+        routed = {"route": route, "fallbackModel": fallback if routing.fits(provider, fallback) else None, "options": models.get("options") or {}}
+        # A local model keeps the longer limit its own configuration gives it.
+        if models.get("timeoutMs"):
+            timeout_ms = max(models["timeoutMs"], timeout_ms) if provider == "ollama" else models["timeoutMs"]
     return {
-        "v": 1, "correlationId": correlation_id, "provider": ctx.settings.provider, "model": ctx.settings.model,
+        "v": 1, "correlationId": correlation_id, "provider": provider, "model": chosen, "configuredModel": configured, **routed,
         "product": product, "timeZone": time_zone, "displayName": display_name,
         "today": inst.local_today(time_zone), "allowedTools": list(dict.fromkeys(allowed_tools)),
-        "limits": {"maxToolCalls": ctx.limits.max_tool_calls, "maxIterations": ctx.limits.max_iterations, "maxOutputChars": ctx.limits.max_output_chars, "timeoutMs": ctx.limits.timeout_ms},
-        "startedAt": started, "deadline": started + ctx.limits.timeout_ms,
+        "limits": {"maxToolCalls": ctx.limits.max_tool_calls, "maxIterations": ctx.limits.max_iterations, "maxOutputChars": ctx.limits.max_output_chars, "timeoutMs": timeout_ms},
+        "startedAt": started, "deadline": started + timeout_ms,
         "messages": messages,
         # What the user said may be repeated back; Michael's own earlier replies may not.
         "userStated": [m["content"] for m in messages if m["role"] == "user"],
@@ -437,8 +477,8 @@ async def compose(state: dict[str, Any], ctx: StepContext) -> dict[str, Any]:
     results = [ToolResult(r["callId"], r["name"], r["result"], r.get("isError", False)) for r in turn["results"]]
     turn["iteration"] += 1
     response = await _call_model(state, ctx, lambda timeout: ctx.provider.continue_with_tools(
-        model=ctx.settings.model, system_instruction=_system(state), tools=[d.for_model() for d in _declarations(state)],
-        continuation=turn["continuation"], results=results, timeout_s=timeout))
+        model=state["model"], system_instruction=_system(state, ctx), tools=[d.for_model() for d in _declarations(state)],
+        continuation=turn["continuation"], results=results, timeout_s=timeout, **_options(state)))
     state["phase"] = "model"
     return await _advance(state, response, ctx)
 
@@ -480,10 +520,7 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
         # A made-up time cannot be fixed by another lookup: that retry asks for honesty instead.
         retry_note = inst.GROUNDING_RETRY_NOTE if times.contained else inst.TIME_RETRY_NOTE
         retry = _with_note(_memory_messages(state), retry_note, user_only=False)
-        response = await _call_model(state, ctx, lambda timeout: ctx.provider.generate(
-            model=ctx.settings.model, system_instruction=_system(state), messages=retry,
-            tools=[d.for_model() for d in _declarations(state)], timeout_s=timeout))
-        return await _advance(state, response, ctx)
+        return await _advance(state, await _generate(state, ctx, retry), ctx)
     # The retry turn has finished.
     if _expired(state, ctx):
         raise AgentError("REQUEST_TIMEOUT")
@@ -500,7 +537,8 @@ async def _finish_turn(state: dict[str, Any], raw_text: str, ctx: StepContext, *
 
 async def run_step(state: dict[str, Any], ctx: StepContext, outcome: dict[str, Any] | None) -> dict[str, Any]:
     """Dispatch one resumed step. Provider failures surface as ProviderError, agent ones as AgentError."""
-    if state["provider"] != ctx.settings.provider or state["model"] != ctx.settings.model:
+    # Against the configured model, not the one in use: a routed turn may run on another (pre-routing states name one).
+    if state["provider"] != ctx.settings.provider or state.get("configuredModel", state["model"]) != ctx.settings.model:
         raise AgentError("INVALID_STATE")
     if state["phase"] == "prefetch":
         if outcome is None:
@@ -517,4 +555,4 @@ async def run_step(state: dict[str, Any], ctx: StepContext, outcome: dict[str, A
     raise AgentError("INVALID_STATE")
 
 
-__all__ = ["AgentError", "ProviderError", "StepContext", "new_state", "start", "run_step"]
+__all__ = ["AgentError", "ProviderError", "StepContext", "new_state", "prefetch_queue", "start", "run_step"]

@@ -53,7 +53,15 @@ answers 503 `AI_UNAVAILABLE`. Bind to loopback or a private network only; it has
 - `GET /health` — process is up.
 - `GET /ready` — token configured, tool catalog loaded, provider configuration valid (no secrets returned).
 - `POST /v1/agent/step` — bearer-authenticated; the contract is `app/api/models.py`, mirrored in
-  `src/lib/intelligence-protocol.ts`.
+  `src/lib/intelligence-protocol.ts`. A turn may carry the routing published in the admin console (a model per
+  kind of message, a fallback, a time limit; `app/orchestration/routing.py`). Without one, every message uses the
+  configured model.
+- `GET /v1/admin/about`, `POST /v1/admin/{preview,try,evaluate}` — for the admin console only (`app/api/admin.py`,
+  `app/admin/console.py`): what is running, how a message would be handled, a drafted section tried on a made-up
+  message, and the evaluation cases. They read no one's data and change nothing.
+
+The category, capture and what-if endpoints report what the model call used in an `X-Michael-Usage` response header
+(names and counts only).
 
 ## Test
 

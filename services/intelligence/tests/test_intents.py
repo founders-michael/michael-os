@@ -106,14 +106,14 @@ def test_a_failed_briefing_never_blocks_the_answer(client, scripted):
 def test_a_planning_request_runs_the_planner_not_the_briefing():
     state = {"product": "lifestyle", "today": "2026-11-17", "allowedTools": [*TOOLS, "prepare_schedule_proposal", "get_my_context"],
              "messages": [{"role": "user", "content": "Plan my day, what's on today?"}]}
-    names = [item["name"] for item in agent._prefetch_queue(state)]
+    names = [item["name"] for item in agent.prefetch_queue(state)]
     assert "prepare_schedule_proposal" in names and "get_daily_overview" not in names
 
 
 def test_workos_has_no_briefing_prefetch():
     state = {"product": "work", "today": "2026-11-17", "allowedTools": ["get_organization_memories", "get_work_task_priorities"],
              "messages": [{"role": "user", "content": "Brief me"}]}
-    assert [item["name"] for item in agent._prefetch_queue(state)] == ["get_organization_memories"]
+    assert [item["name"] for item in agent.prefetch_queue(state)] == ["get_organization_memories"]
 
 
 def test_a_failed_ranking_never_blocks_the_answer(client, scripted):
