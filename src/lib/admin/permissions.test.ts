@@ -7,9 +7,11 @@ const security: AdminActor = { userId: "u-sec", roleKey: "SECURITY_ADMIN", permi
 const support: AdminActor = { userId: "u-sup", roleKey: "SUPPORT_ADMIN", permissions: effectivePermissions(ADMIN_ROLE_DEFAULTS.find((role) => role.key === "SUPPORT_ADMIN")!) };
 const superAdmin: AdminActor = { userId: "u-super", roleKey: SUPER_ADMIN, permissions: effectivePermissions({ key: SUPER_ADMIN, permissions: [] }) };
 
-test("the spec's 23 permission keys, each once", () => {
-  assert.equal(ADMIN_PERMISSION_KEYS.length, 23);
-  assert.equal(new Set(ADMIN_PERMISSION_KEYS).size, 23);
+test("the spec's 23 permission keys and support.manage, each once", () => {
+  // The spec has a Customer Support screen but no key for answering it, so one was added.
+  const spec = ADMIN_PERMISSION_KEYS.filter((key) => key !== "support.manage");
+  assert.equal(spec.length, 23);
+  assert.equal(new Set(ADMIN_PERMISSION_KEYS).size, 24);
   for (const key of ["users.read", "users.impersonate", "roles.manage", "privacy.requests", "sessions.revoke"]) assert.ok(ADMIN_PERMISSION_KEYS.includes(key as never));
 });
 

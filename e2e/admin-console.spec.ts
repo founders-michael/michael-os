@@ -9,6 +9,12 @@ import { adminNavItems } from "../src/lib/admin/admin-nav";
 
 const TABS: Record<string, readonly string[]> = {
   "/admin/users": ["active", "suspended", "unverified"],
+  "/admin/support": ["waiting", "mine", "done", "all"],
+  "/admin/engagement": ["funnels", "retention", "adoption", "segments"],
+  "/admin/analytics": ["retention"],
+  "/admin/features": ["plans", "flags", "beta"],
+  "/admin/config": ["notifications", "region", "limits", "retention", "versions"],
+  "/admin/notifications": ["scheduled", "log", "preferences"],
   "/admin/security": ["sessions", "signins", "privacy"],
   "/admin/roles": ["admins", "approvals", "mine"],
   "/admin/jobs": ["failed", "history"],
@@ -19,7 +25,7 @@ const TABS: Record<string, readonly string[]> = {
 function routes(userId: string) {
   const ready = adminNavItems().filter((item) => item.ready).map((item) => item.href);
   const tabbed = Object.entries(TABS).flatMap(([href, tabs]) => (ready.includes(href) ? tabs.map((tab) => `${href}?tab=${tab}`) : []));
-  return [...ready, ...tabbed, `/admin/users/${userId}`, `/admin/users/${userId}?tab=sessions`, `/admin/users/${userId}?tab=support`, `/admin/users/${userId}?tab=history`];
+  return [...ready, ...tabbed, "/admin/templates/taskReminder", "/admin/notifications?channel=push", "/admin/notifications?type=habitDigest", "/admin/notifications?compose=new&audience=inactive", `/admin/users/${userId}`, `/admin/users/${userId}?tab=sessions`, `/admin/users/${userId}?tab=support`, `/admin/users/${userId}?tab=history`];
 }
 
 function watchErrors(page: Page) {
@@ -43,7 +49,8 @@ for (const theme of ["light", "dark"] as const) {
     const all = routes(rows[0]!.id);
     test.setTimeout(all.length * PAGE_BUDGET_MS);
     page.setDefaultNavigationTimeout(PAGE_BUDGET_MS);
-    await page.addInitScript((value) => localStorage.setItem("michael-theme", value), theme);
+    // The top page only: an email preview is a sandboxed frame, where storage is refused.
+    await page.addInitScript((value) => { if (window === window.top) localStorage.setItem("michael-theme", value); }, theme);
     for (const route of all) {
       await test.step(route, async () => {
         const errors = watchErrors(page);

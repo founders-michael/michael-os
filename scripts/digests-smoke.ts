@@ -28,7 +28,7 @@ if (!connectionString) throw new Error("DATABASE_URL is not configured locally."
 const secret = process.env.CRON_SECRET;
 if (!secret) throw new Error("CRON_SECRET is not configured locally.");
 const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
-const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+const base = (process.env.SMOKE_BASE_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const suffix = randomUUID();
 const emails = { a: `digest-a-${suffix}@example.test`, b: `digest-b-${suffix}@example.test`, c: `digest-c-${suffix}@example.test` };
 const password = `DigestSmoke-${randomUUID()}-Aa9!`;

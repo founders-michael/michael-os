@@ -22,6 +22,8 @@ const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL is not configured locally.");
 
 export const E2E_ADMIN_EMAIL = "admin-e2e@example.test";
+/** Who the support test hears from (e2e/admin-people-product.spec.ts). */
+const E2E_CUSTOMER_EMAIL = "customer-e2e@example.test";
 const command = process.argv[2];
 const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 const meta = { ipAddress: null, userAgent: "e2e-admin-script" };
@@ -45,6 +47,8 @@ async function setup() {
       update: { roleId: role.id, reason: "End-to-end test run", assignedById: null, assignedAt: new Date() },
     });
     await tx.adminMfaFactor.deleteMany({ where: { userId } });
+    // LifestyleOS access, so an announcement test has somebody to reach: this account and nobody else.
+    await tx.userProductPermission.upsert({ where: { userId_permission: { userId, permission: "LIFESTYLE_OS_ACCESS" } }, create: { userId, permission: "LIFESTYLE_OS_ACCESS" }, update: {} });
     await writeAudit(tx, { actor: null, action: "admin.role.assign", category: "roles", result: "SUCCESS", targetType: "admin", targetId: userId, reason: "End-to-end test run", details: { via: "e2e", role: "SUPER_ADMIN" }, meta });
   }, serializable);
   process.stdout.write(JSON.stringify({ email: E2E_ADMIN_EMAIL, password }));
@@ -58,6 +62,11 @@ async function teardown() {
     // What the run made. Settings versions go too: a run always ends on the values it began with.
     await tx.incident.deleteMany({ where: { declaredById: user.id } });
     await tx.configVersion.deleteMany({ where: { publishedById: user.id } });
+    await tx.supportTicket.deleteMany({ where: { requesterEmail: E2E_CUSTOMER_EMAIL } });
+    await tx.campaign.deleteMany({ where: { createdById: user.id } });
+    await tx.emailTemplateVersion.deleteMany({ where: { publishedById: user.id } });
+    await tx.emailTemplateDraft.deleteMany({ where: { updatedById: user.id } });
+    await tx.featureFlag.deleteMany({ where: { key: { startsWith: "e2e-" } } });
     await tx.jobControl.updateMany({ where: { pausedById: user.id }, data: { pausedAt: null, pausedById: null, pauseReason: null } });
     // Sessions, accounts, the assignment and the authenticator go with the user (cascade).
     await tx.user.delete({ where: { id: user.id } });
