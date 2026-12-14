@@ -275,7 +275,8 @@ Reuse before writing. Already present:
   elsewhere.
 - **Reminders and notifications** — `reminder-service.ts` is the only task-reminder sender,
   `digest-service.ts` the only habit-nudge and goal-check-in sender, `check-in-service.ts` the only
-  accountability-check-in sender and `proactive-service.ts` the only alert sender (all claim due sends atomically,
+  accountability-check-in sender, `proactive-service.ts` the only alert sender and `admin/campaigns-service.ts` the only
+  announcement sender (all claim due sends atomically,
   then notify per `NotificationPreference`; check-ins and alerts carry a dedupe key); `digest-schedule.ts` is the one definition of when a digest is next due; `notification-service.ts` owns the bell and the settings, and `notification-preferences.ts` the per-channel,
   per-category rules (a channel's main switch is derived, never stored); the
   React Email templates live in `src/emails/` (one theme, one layout with the logo, a template per kind,
@@ -388,6 +389,16 @@ Reuse before writing. Already present:
 - **Platform switches** — `getPlatformSettings` (`src/lib/admin/platform-settings.ts`) is the only reader of the
   published settings and `config-service.ts` the only writer (append-only versions). `src/proxy.ts` applies maintenance
   and read-only to the app; never gate a route by hand.
+- **Features, flags and plan limits** — `features.ts` is the one list of switchable LifestyleOS features and the rule for
+  who has one; `feature-access.ts` reads the published state (`src/proxy.ts` gates pages and APIs with it, the sidebar
+  hides links with it), `isFlagOn` answers a custom flag, and `assertPlanRoom` / `michaelDailyRefusal`
+  (`plan-service.ts`) apply plan limits inside the creating transaction. A new section of the app is an entry in
+  `FEATURES`, never its own check.
+- **Product configuration** — `getProductConfig` (`product-config.ts`, keys and bounds in `product-config-model.ts`) is
+  the only reader of the published defaults, limits and retention. A default applies to new accounts only.
+- **Email words and notification switches** — `email-copy-service.ts` supplies the published words of every email
+  (`buildBrandedEmail` uses them; built-in words otherwise); `notification-types.ts` lists every type and
+  `getNotificationSwitches` says which an admin paused. A new sender asks both, and adds its type to the list.
 - **Scheduled jobs** — `scheduled-jobs.ts` runs every job and records it; a new job is an entry in
   `scheduled-jobs-model.ts` and in its `JOBS` map, never a second cron endpoint.
 - **Primitives** — `summarizeDailyTasks` and `statusAtDate` (`src/lib/my-day-model.ts`) are the only correct way
