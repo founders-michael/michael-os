@@ -1,14 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
-import { runDueReminders } from "@/lib/reminder-service";
-import { runDueDigests } from "@/lib/digest-service";
-import { runDueCheckIns } from "@/lib/check-in-service";
-import { runDueAlerts } from "@/lib/proactive-service";
-import { pruneIdempotencyRecords } from "@/lib/idempotency";
+import { runScheduledJobs } from "@/lib/scheduled-jobs";
 
 export const instant = false;
 
 /**
- * Sends due task reminders, then due habit nudges and goal check-ins, then accountability check-ins and proactive alerts (PR 3). Called by a scheduler, never by a browser: in
+ * Runs the scheduled jobs (`scheduled-jobs.ts`): due task reminders, habit nudges and goal check-ins, accountability
+ * check-ins, proactive alerts and upkeep. A job an admin paused is skipped. Called by a scheduler, never by a browser: in
  * production the host's cron (Vercel Cron sends `Authorization: Bearer
  * $CRON_SECRET` with a GET), locally `npm run reminders:run`.
  *
@@ -35,14 +32,17 @@ async function run(request: Request) {
   }
   if (access === "refused") return Response.json({ error: "Not allowed." }, { status: 401 });
   try {
-    // Task reminders first (exact times), then habit nudges and goal check-ins (scheduled digests).
-    const reminders = await runDueReminders();
-    const digests = await runDueDigests();
-    const checkIns = await runDueCheckIns();
-    const alerts = await runDueAlerts();
-    // E7: retry keys past their retention (idempotency.ts), a bounded batch per run.
-    const idempotencyPruned = await pruneIdempotencyRecords();
-    return Response.json({ ...reminders, digests, checkIns, alerts, idempotencyPruned }, { headers: { "Cache-Control": "no-store" } });
+    // Every job of this minute (scheduled-jobs.ts): task reminders first, then digests, check-ins, alerts and upkeep.
+    const { outcomes, paused, results } = await runScheduledJobs();
+    const failed = outcomes.filter((outcome) => outcome.status === "FAILED").map((outcome) => outcome.job);
+    const reminders = results["task-reminders"];
+    const body = {
+      ...(reminders && typeof reminders === "object" ? reminders : {}),
+      digests: results.digests ?? null, checkIns: results["check-ins"] ?? null, alerts: results["proactive-alerts"] ?? null,
+      idempotencyPruned: results["retry-key-cleanup"] ?? 0, paused, failed,
+    };
+    if (failed.length) return Response.json({ error: "Part of the run failed.", ...body }, { status: 500, headers: { "Cache-Control": "no-store" } });
+    return Response.json(body, { headers: { "Cache-Control": "no-store" } });
   } catch {
     console.error("[reminders] The reminder run failed.");
     return Response.json({ error: "The reminder run failed." }, { status: 500 });

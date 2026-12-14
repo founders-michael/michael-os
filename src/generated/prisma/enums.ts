@@ -642,3 +642,11 @@ export const IncidentStatus = {
 } as const
 
 export type IncidentStatus = (typeof IncidentStatus)[keyof typeof IncidentStatus]
+
+
+export const OpsMetricKind = {
+  JOB: 'JOB',
+  SERVICE: 'SERVICE'
+} as const
+
+export type OpsMetricKind = (typeof OpsMetricKind)[keyof typeof OpsMetricKind]

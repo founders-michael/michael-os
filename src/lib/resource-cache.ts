@@ -26,6 +26,10 @@ export const cacheTtlSeconds = {
   adminMetrics: 120,
   /** Platform settings (maintenance mode, Michael's switch): read on every request, so short, and invalidated on publish. */
   adminSettings: 30,
+  /** Live service checks: many admins opening Platform Health share one probe. */
+  adminHealth: 20,
+  /** A domain's email records change when someone edits DNS. */
+  adminDns: 600,
 } as const;
 
 export const resourceCacheTags = {
@@ -55,11 +59,14 @@ export const resourceCacheTags = {
   /** Platform-wide, read only after the admin gate or by the app's own enforcement; never per tenant. */
   adminMetrics: () => scopedCacheTag("admin", "metrics"),
   adminSettings: () => scopedCacheTag("admin", "platform-settings"),
+  adminHealth: () => scopedCacheTag("admin", "health"),
   adminFlags: () => scopedCacheTag("admin", "feature-flags"),
 };
 
 export const adminInvalidationTags = {
   settingsPublished: () => [resourceCacheTags.adminSettings()],
+  /** "Run checks now", or an integration that was tested or switched. */
+  healthRechecked: () => [resourceCacheTags.adminHealth()],
   flagsChanged: () => [resourceCacheTags.adminFlags()],
   /** A change that moves dashboard numbers (a suspension, a ticket, an incident). */
   metricsChanged: () => [resourceCacheTags.adminMetrics()],

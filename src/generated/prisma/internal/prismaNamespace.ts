@@ -472,7 +472,10 @@ export const ModelName = {
   SupportTicketMessage: 'SupportTicketMessage',
   JobRun: 'JobRun',
   Incident: 'Incident',
-  IncidentUpdate: 'IncidentUpdate'
+  IncidentUpdate: 'IncidentUpdate',
+  OpsMetricHour: 'OpsMetricHour',
+  JobControl: 'JobControl',
+  ServerErrorEvent: 'ServerErrorEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -488,7 +491,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate" | "opsMetricHour" | "jobControl" | "serverErrorEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6116,6 +6119,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OpsMetricHour: {
+      payload: Prisma.$OpsMetricHourPayload<ExtArgs>
+      fields: Prisma.OpsMetricHourFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OpsMetricHourFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OpsMetricHourFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        findFirst: {
+          args: Prisma.OpsMetricHourFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OpsMetricHourFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        findMany: {
+          args: Prisma.OpsMetricHourFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>[]
+        }
+        create: {
+          args: Prisma.OpsMetricHourCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        createMany: {
+          args: Prisma.OpsMetricHourCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OpsMetricHourCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>[]
+        }
+        delete: {
+          args: Prisma.OpsMetricHourDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        update: {
+          args: Prisma.OpsMetricHourUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        deleteMany: {
+          args: Prisma.OpsMetricHourDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OpsMetricHourUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OpsMetricHourUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>[]
+        }
+        upsert: {
+          args: Prisma.OpsMetricHourUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpsMetricHourPayload>
+        }
+        aggregate: {
+          args: Prisma.OpsMetricHourAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOpsMetricHour>
+        }
+        groupBy: {
+          args: Prisma.OpsMetricHourGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpsMetricHourGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OpsMetricHourCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpsMetricHourCountAggregateOutputType> | number
+        }
+      }
+    }
+    JobControl: {
+      payload: Prisma.$JobControlPayload<ExtArgs>
+      fields: Prisma.JobControlFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JobControlFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JobControlFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        findFirst: {
+          args: Prisma.JobControlFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JobControlFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        findMany: {
+          args: Prisma.JobControlFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>[]
+        }
+        create: {
+          args: Prisma.JobControlCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        createMany: {
+          args: Prisma.JobControlCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JobControlCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>[]
+        }
+        delete: {
+          args: Prisma.JobControlDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        update: {
+          args: Prisma.JobControlUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        deleteMany: {
+          args: Prisma.JobControlDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JobControlUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JobControlUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>[]
+        }
+        upsert: {
+          args: Prisma.JobControlUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobControlPayload>
+        }
+        aggregate: {
+          args: Prisma.JobControlAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJobControl>
+        }
+        groupBy: {
+          args: Prisma.JobControlGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobControlGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JobControlCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobControlCountAggregateOutputType> | number
+        }
+      }
+    }
+    ServerErrorEvent: {
+      payload: Prisma.$ServerErrorEventPayload<ExtArgs>
+      fields: Prisma.ServerErrorEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ServerErrorEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ServerErrorEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        findFirst: {
+          args: Prisma.ServerErrorEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ServerErrorEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        findMany: {
+          args: Prisma.ServerErrorEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>[]
+        }
+        create: {
+          args: Prisma.ServerErrorEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        createMany: {
+          args: Prisma.ServerErrorEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ServerErrorEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>[]
+        }
+        delete: {
+          args: Prisma.ServerErrorEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        update: {
+          args: Prisma.ServerErrorEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.ServerErrorEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ServerErrorEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ServerErrorEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.ServerErrorEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ServerErrorEventPayload>
+        }
+        aggregate: {
+          args: Prisma.ServerErrorEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateServerErrorEvent>
+        }
+        groupBy: {
+          args: Prisma.ServerErrorEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServerErrorEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ServerErrorEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ServerErrorEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -7362,6 +7587,47 @@ export const IncidentUpdateScalarFieldEnum = {
 export type IncidentUpdateScalarFieldEnum = (typeof IncidentUpdateScalarFieldEnum)[keyof typeof IncidentUpdateScalarFieldEnum]
 
 
+export const OpsMetricHourScalarFieldEnum = {
+  kind: 'kind',
+  name: 'name',
+  hour: 'hour',
+  runs: 'runs',
+  failures: 'failures',
+  processed: 'processed',
+  totalMs: 'totalMs',
+  maxMs: 'maxMs'
+} as const
+
+export type OpsMetricHourScalarFieldEnum = (typeof OpsMetricHourScalarFieldEnum)[keyof typeof OpsMetricHourScalarFieldEnum]
+
+
+export const JobControlScalarFieldEnum = {
+  job: 'job',
+  lastStartedAt: 'lastStartedAt',
+  lastFinishedAt: 'lastFinishedAt',
+  lastStatus: 'lastStatus',
+  pausedAt: 'pausedAt',
+  pausedById: 'pausedById',
+  pauseReason: 'pauseReason'
+} as const
+
+export type JobControlScalarFieldEnum = (typeof JobControlScalarFieldEnum)[keyof typeof JobControlScalarFieldEnum]
+
+
+export const ServerErrorEventScalarFieldEnum = {
+  id: 'id',
+  occurredAt: 'occurredAt',
+  route: 'route',
+  method: 'method',
+  kind: 'kind',
+  errorName: 'errorName',
+  digest: 'digest',
+  frames: 'frames'
+} as const
+
+export type ServerErrorEventScalarFieldEnum = (typeof ServerErrorEventScalarFieldEnum)[keyof typeof ServerErrorEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -8418,6 +8684,20 @@ export type ListEnumIncidentStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'OpsMetricKind'
+ */
+export type EnumOpsMetricKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpsMetricKind'>
+    
+
+
+/**
+ * Reference to a field of type 'OpsMetricKind[]'
+ */
+export type ListEnumOpsMetricKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpsMetricKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -8657,6 +8937,9 @@ export type GlobalOmitConfig = {
   jobRun?: Prisma.JobRunOmit
   incident?: Prisma.IncidentOmit
   incidentUpdate?: Prisma.IncidentUpdateOmit
+  opsMetricHour?: Prisma.OpsMetricHourOmit
+  jobControl?: Prisma.JobControlOmit
+  serverErrorEvent?: Prisma.ServerErrorEventOmit
 }
 
 /* Types for Logging */

@@ -1473,6 +1473,40 @@ export type EnumIncidentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumIncidentStatusFilter<$PrismaModel>
 }
 
+export type EnumOpsMetricKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.OpsMetricKind | Prisma.EnumOpsMetricKindFieldRefInput<$PrismaModel>
+  in?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel> | $Enums.OpsMetricKind
+}
+
+export type EnumOpsMetricKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OpsMetricKind | Prisma.EnumOpsMetricKindFieldRefInput<$PrismaModel>
+  in?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOpsMetricKindWithAggregatesFilter<$PrismaModel> | $Enums.OpsMetricKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
+}
+
+export type EnumJobRunStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.JobRunStatus | Prisma.EnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel> | $Enums.JobRunStatus | null
+}
+
+export type EnumJobRunStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JobRunStatus | Prisma.EnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJobRunStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.JobRunStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -2889,6 +2923,40 @@ export type NestedEnumIncidentStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumIncidentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumIncidentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumOpsMetricKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.OpsMetricKind | Prisma.EnumOpsMetricKindFieldRefInput<$PrismaModel>
+  in?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel> | $Enums.OpsMetricKind
+}
+
+export type NestedEnumOpsMetricKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OpsMetricKind | Prisma.EnumOpsMetricKindFieldRefInput<$PrismaModel>
+  in?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OpsMetricKind[] | Prisma.ListEnumOpsMetricKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOpsMetricKindWithAggregatesFilter<$PrismaModel> | $Enums.OpsMetricKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
+}
+
+export type NestedEnumJobRunStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.JobRunStatus | Prisma.EnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel> | $Enums.JobRunStatus | null
+}
+
+export type NestedEnumJobRunStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.JobRunStatus | Prisma.EnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumJobRunStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.JobRunStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumJobRunStatusNullableFilter<$PrismaModel>
 }
 
 

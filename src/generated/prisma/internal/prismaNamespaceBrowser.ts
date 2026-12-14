@@ -126,7 +126,10 @@ export const ModelName = {
   SupportTicketMessage: 'SupportTicketMessage',
   JobRun: 'JobRun',
   Incident: 'Incident',
-  IncidentUpdate: 'IncidentUpdate'
+  IncidentUpdate: 'IncidentUpdate',
+  OpsMetricHour: 'OpsMetricHour',
+  JobControl: 'JobControl',
+  ServerErrorEvent: 'ServerErrorEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1350,6 +1353,47 @@ export const IncidentUpdateScalarFieldEnum = {
 } as const
 
 export type IncidentUpdateScalarFieldEnum = (typeof IncidentUpdateScalarFieldEnum)[keyof typeof IncidentUpdateScalarFieldEnum]
+
+
+export const OpsMetricHourScalarFieldEnum = {
+  kind: 'kind',
+  name: 'name',
+  hour: 'hour',
+  runs: 'runs',
+  failures: 'failures',
+  processed: 'processed',
+  totalMs: 'totalMs',
+  maxMs: 'maxMs'
+} as const
+
+export type OpsMetricHourScalarFieldEnum = (typeof OpsMetricHourScalarFieldEnum)[keyof typeof OpsMetricHourScalarFieldEnum]
+
+
+export const JobControlScalarFieldEnum = {
+  job: 'job',
+  lastStartedAt: 'lastStartedAt',
+  lastFinishedAt: 'lastFinishedAt',
+  lastStatus: 'lastStatus',
+  pausedAt: 'pausedAt',
+  pausedById: 'pausedById',
+  pauseReason: 'pauseReason'
+} as const
+
+export type JobControlScalarFieldEnum = (typeof JobControlScalarFieldEnum)[keyof typeof JobControlScalarFieldEnum]
+
+
+export const ServerErrorEventScalarFieldEnum = {
+  id: 'id',
+  occurredAt: 'occurredAt',
+  route: 'route',
+  method: 'method',
+  kind: 'kind',
+  errorName: 'errorName',
+  digest: 'digest',
+  frames: 'frames'
+} as const
+
+export type ServerErrorEventScalarFieldEnum = (typeof ServerErrorEventScalarFieldEnum)[keyof typeof ServerErrorEventScalarFieldEnum]
 
 
 export const SortOrder = {

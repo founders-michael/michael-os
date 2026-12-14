@@ -12,3 +12,10 @@ export async function register() {
   const { startDevReminderLoop } = await import("./lib/dev-reminder-loop");
   startDevReminderLoop();
 }
+
+/** Next.js calls this for every error it catches on the server; the console's log keeps the route, name and stack frames, never the message. */
+export async function onRequestError(error: unknown, request: { method: string }, context: { routePath: string; routeType: string }) {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { recordServerError } = await import("./lib/server-error-log");
+  await recordServerError(error, request, context);
+}
