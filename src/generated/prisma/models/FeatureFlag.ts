@@ -42,7 +42,9 @@ export type FeatureFlagMinAggregateOutputType = {
   enabled: boolean | null
   rolloutPercent: number | null
   environment: string | null
+  beta: boolean | null
   updatedById: string | null
+  createdAt: Date | null
   updatedAt: Date | null
 }
 
@@ -54,7 +56,9 @@ export type FeatureFlagMaxAggregateOutputType = {
   enabled: boolean | null
   rolloutPercent: number | null
   environment: string | null
+  beta: boolean | null
   updatedById: string | null
+  createdAt: Date | null
   updatedAt: Date | null
 }
 
@@ -66,9 +70,12 @@ export type FeatureFlagCountAggregateOutputType = {
   enabled: number
   rolloutPercent: number
   environment: number
+  beta: number
   allowUserIds: number
   blockUserIds: number
+  opensFeatures: number
   updatedById: number
+  createdAt: number
   updatedAt: number
   _all: number
 }
@@ -90,7 +97,9 @@ export type FeatureFlagMinAggregateInputType = {
   enabled?: true
   rolloutPercent?: true
   environment?: true
+  beta?: true
   updatedById?: true
+  createdAt?: true
   updatedAt?: true
 }
 
@@ -102,7 +111,9 @@ export type FeatureFlagMaxAggregateInputType = {
   enabled?: true
   rolloutPercent?: true
   environment?: true
+  beta?: true
   updatedById?: true
+  createdAt?: true
   updatedAt?: true
 }
 
@@ -114,9 +125,12 @@ export type FeatureFlagCountAggregateInputType = {
   enabled?: true
   rolloutPercent?: true
   environment?: true
+  beta?: true
   allowUserIds?: true
   blockUserIds?: true
+  opensFeatures?: true
   updatedById?: true
+  createdAt?: true
   updatedAt?: true
   _all?: true
 }
@@ -215,9 +229,12 @@ export type FeatureFlagGroupByOutputType = {
   enabled: boolean
   rolloutPercent: number
   environment: string
+  beta: boolean
   allowUserIds: string[]
   blockUserIds: string[]
+  opensFeatures: string[]
   updatedById: string | null
+  createdAt: Date
   updatedAt: Date
   _count: FeatureFlagCountAggregateOutputType | null
   _avg: FeatureFlagAvgAggregateOutputType | null
@@ -252,9 +269,12 @@ export type FeatureFlagWhereInput = {
   enabled?: Prisma.BoolFilter<"FeatureFlag"> | boolean
   rolloutPercent?: Prisma.IntFilter<"FeatureFlag"> | number
   environment?: Prisma.StringFilter<"FeatureFlag"> | string
+  beta?: Prisma.BoolFilter<"FeatureFlag"> | boolean
   allowUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
   blockUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
+  opensFeatures?: Prisma.StringNullableListFilter<"FeatureFlag">
   updatedById?: Prisma.StringNullableFilter<"FeatureFlag"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
 }
 
@@ -266,9 +286,12 @@ export type FeatureFlagOrderByWithRelationInput = {
   enabled?: Prisma.SortOrder
   rolloutPercent?: Prisma.SortOrder
   environment?: Prisma.SortOrder
+  beta?: Prisma.SortOrder
   allowUserIds?: Prisma.SortOrder
   blockUserIds?: Prisma.SortOrder
+  opensFeatures?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -283,9 +306,12 @@ export type FeatureFlagWhereUniqueInput = Prisma.AtLeast<{
   enabled?: Prisma.BoolFilter<"FeatureFlag"> | boolean
   rolloutPercent?: Prisma.IntFilter<"FeatureFlag"> | number
   environment?: Prisma.StringFilter<"FeatureFlag"> | string
+  beta?: Prisma.BoolFilter<"FeatureFlag"> | boolean
   allowUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
   blockUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
+  opensFeatures?: Prisma.StringNullableListFilter<"FeatureFlag">
   updatedById?: Prisma.StringNullableFilter<"FeatureFlag"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
 }, "key">
 
@@ -297,9 +323,12 @@ export type FeatureFlagOrderByWithAggregationInput = {
   enabled?: Prisma.SortOrder
   rolloutPercent?: Prisma.SortOrder
   environment?: Prisma.SortOrder
+  beta?: Prisma.SortOrder
   allowUserIds?: Prisma.SortOrder
   blockUserIds?: Prisma.SortOrder
+  opensFeatures?: Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FeatureFlagCountOrderByAggregateInput
   _avg?: Prisma.FeatureFlagAvgOrderByAggregateInput
@@ -319,9 +348,12 @@ export type FeatureFlagScalarWhereWithAggregatesInput = {
   enabled?: Prisma.BoolWithAggregatesFilter<"FeatureFlag"> | boolean
   rolloutPercent?: Prisma.IntWithAggregatesFilter<"FeatureFlag"> | number
   environment?: Prisma.StringWithAggregatesFilter<"FeatureFlag"> | string
+  beta?: Prisma.BoolWithAggregatesFilter<"FeatureFlag"> | boolean
   allowUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
   blockUserIds?: Prisma.StringNullableListFilter<"FeatureFlag">
+  opensFeatures?: Prisma.StringNullableListFilter<"FeatureFlag">
   updatedById?: Prisma.StringNullableWithAggregatesFilter<"FeatureFlag"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"FeatureFlag"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"FeatureFlag"> | Date | string
 }
 
@@ -333,9 +365,12 @@ export type FeatureFlagCreateInput = {
   enabled?: boolean
   rolloutPercent?: number
   environment?: string
+  beta?: boolean
   allowUserIds?: Prisma.FeatureFlagCreateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagCreateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagCreateopensFeaturesInput | string[]
   updatedById?: string | null
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -347,9 +382,12 @@ export type FeatureFlagUncheckedCreateInput = {
   enabled?: boolean
   rolloutPercent?: number
   environment?: string
+  beta?: boolean
   allowUserIds?: Prisma.FeatureFlagCreateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagCreateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagCreateopensFeaturesInput | string[]
   updatedById?: string | null
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -361,9 +399,12 @@ export type FeatureFlagUpdateInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rolloutPercent?: Prisma.IntFieldUpdateOperationsInput | number
   environment?: Prisma.StringFieldUpdateOperationsInput | string
+  beta?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowUserIds?: Prisma.FeatureFlagUpdateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagUpdateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagUpdateopensFeaturesInput | string[]
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -375,9 +416,12 @@ export type FeatureFlagUncheckedUpdateInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rolloutPercent?: Prisma.IntFieldUpdateOperationsInput | number
   environment?: Prisma.StringFieldUpdateOperationsInput | string
+  beta?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowUserIds?: Prisma.FeatureFlagUpdateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagUpdateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagUpdateopensFeaturesInput | string[]
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -389,9 +433,12 @@ export type FeatureFlagCreateManyInput = {
   enabled?: boolean
   rolloutPercent?: number
   environment?: string
+  beta?: boolean
   allowUserIds?: Prisma.FeatureFlagCreateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagCreateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagCreateopensFeaturesInput | string[]
   updatedById?: string | null
+  createdAt?: Date | string
   updatedAt?: Date | string
 }
 
@@ -403,9 +450,12 @@ export type FeatureFlagUpdateManyMutationInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rolloutPercent?: Prisma.IntFieldUpdateOperationsInput | number
   environment?: Prisma.StringFieldUpdateOperationsInput | string
+  beta?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowUserIds?: Prisma.FeatureFlagUpdateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagUpdateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagUpdateopensFeaturesInput | string[]
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -417,9 +467,12 @@ export type FeatureFlagUncheckedUpdateManyInput = {
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   rolloutPercent?: Prisma.IntFieldUpdateOperationsInput | number
   environment?: Prisma.StringFieldUpdateOperationsInput | string
+  beta?: Prisma.BoolFieldUpdateOperationsInput | boolean
   allowUserIds?: Prisma.FeatureFlagUpdateallowUserIdsInput | string[]
   blockUserIds?: Prisma.FeatureFlagUpdateblockUserIdsInput | string[]
+  opensFeatures?: Prisma.FeatureFlagUpdateopensFeaturesInput | string[]
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -431,9 +484,12 @@ export type FeatureFlagCountOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   rolloutPercent?: Prisma.SortOrder
   environment?: Prisma.SortOrder
+  beta?: Prisma.SortOrder
   allowUserIds?: Prisma.SortOrder
   blockUserIds?: Prisma.SortOrder
+  opensFeatures?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -449,7 +505,9 @@ export type FeatureFlagMaxOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   rolloutPercent?: Prisma.SortOrder
   environment?: Prisma.SortOrder
+  beta?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -461,7 +519,9 @@ export type FeatureFlagMinOrderByAggregateInput = {
   enabled?: Prisma.SortOrder
   rolloutPercent?: Prisma.SortOrder
   environment?: Prisma.SortOrder
+  beta?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -474,6 +534,10 @@ export type FeatureFlagCreateallowUserIdsInput = {
 }
 
 export type FeatureFlagCreateblockUserIdsInput = {
+  set: string[]
+}
+
+export type FeatureFlagCreateopensFeaturesInput = {
   set: string[]
 }
 
@@ -491,6 +555,11 @@ export type FeatureFlagUpdateblockUserIdsInput = {
   push?: string | string[]
 }
 
+export type FeatureFlagUpdateopensFeaturesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 
 
 export type FeatureFlagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -501,9 +570,12 @@ export type FeatureFlagSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   enabled?: boolean
   rolloutPercent?: boolean
   environment?: boolean
+  beta?: boolean
   allowUserIds?: boolean
   blockUserIds?: boolean
+  opensFeatures?: boolean
   updatedById?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["featureFlag"]>
 
@@ -515,9 +587,12 @@ export type FeatureFlagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   enabled?: boolean
   rolloutPercent?: boolean
   environment?: boolean
+  beta?: boolean
   allowUserIds?: boolean
   blockUserIds?: boolean
+  opensFeatures?: boolean
   updatedById?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["featureFlag"]>
 
@@ -529,9 +604,12 @@ export type FeatureFlagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   enabled?: boolean
   rolloutPercent?: boolean
   environment?: boolean
+  beta?: boolean
   allowUserIds?: boolean
   blockUserIds?: boolean
+  opensFeatures?: boolean
   updatedById?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["featureFlag"]>
 
@@ -543,13 +621,16 @@ export type FeatureFlagSelectScalar = {
   enabled?: boolean
   rolloutPercent?: boolean
   environment?: boolean
+  beta?: boolean
   allowUserIds?: boolean
   blockUserIds?: boolean
+  opensFeatures?: boolean
   updatedById?: boolean
+  createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FeatureFlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "kind" | "name" | "description" | "enabled" | "rolloutPercent" | "environment" | "allowUserIds" | "blockUserIds" | "updatedById" | "updatedAt", ExtArgs["result"]["featureFlag"]>
+export type FeatureFlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "kind" | "name" | "description" | "enabled" | "rolloutPercent" | "environment" | "beta" | "allowUserIds" | "blockUserIds" | "opensFeatures" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["featureFlag"]>
 
 export type $FeatureFlagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FeatureFlag"
@@ -561,10 +642,22 @@ export type $FeatureFlagPayload<ExtArgs extends runtime.Types.Extensions.Interna
     description: string
     enabled: boolean
     rolloutPercent: number
+    /**
+     * "all", or the one environment it applies in; elsewhere a feature is on and a flag is off.
+     */
     environment: string
+    /**
+     * Shown with a Beta label in the app's navigation.
+     */
+    beta: boolean
     allowUserIds: string[]
     blockUserIds: string[]
+    /**
+     * BETA only: the features (features.ts keys) this programme's members get early.
+     */
+    opensFeatures: string[]
     updatedById: string | null
+    createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["featureFlag"]>
   composites: {}
@@ -996,9 +1089,12 @@ export interface FeatureFlagFieldRefs {
   readonly enabled: Prisma.FieldRef<"FeatureFlag", 'Boolean'>
   readonly rolloutPercent: Prisma.FieldRef<"FeatureFlag", 'Int'>
   readonly environment: Prisma.FieldRef<"FeatureFlag", 'String'>
+  readonly beta: Prisma.FieldRef<"FeatureFlag", 'Boolean'>
   readonly allowUserIds: Prisma.FieldRef<"FeatureFlag", 'String[]'>
   readonly blockUserIds: Prisma.FieldRef<"FeatureFlag", 'String[]'>
+  readonly opensFeatures: Prisma.FieldRef<"FeatureFlag", 'String[]'>
   readonly updatedById: Prisma.FieldRef<"FeatureFlag", 'String'>
+  readonly createdAt: Prisma.FieldRef<"FeatureFlag", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"FeatureFlag", 'DateTime'>
 }
     

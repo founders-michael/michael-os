@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Prisma, type GoalMilestoneStatus, type GoalStatus } from "@/generated/prisma/client";
+import { assertPlanRoom } from "@/lib/plan-service";
 import { prisma } from "@/lib/prisma";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { localDateAt } from "@/lib/task-service";
@@ -109,6 +110,7 @@ export async function getGoal(userId: string, goalId: string) {
 
 /** Creates a goal inside the caller's transaction (capture conversion); createGoal wraps it. */
 export async function createGoalWithin(tx: Prisma.TransactionClient, userId: string, input: GoalCreateInput) {
+  await assertPlanRoom(tx, userId, "goals");
   await assertOwnLifeArea(tx, userId, input.lifeAreaId);
   return tx.goal.create({
     data: { userId, title: input.title, description: input.description ?? null, category: input.category || null, targetDate: dateOnly(input.targetDate), progress: input.progress, lifeAreaId: input.lifeAreaId ?? null },

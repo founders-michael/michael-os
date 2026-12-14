@@ -4,6 +4,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email-sender";
 import { buildEmail } from "@/lib/reminder-email";
+import { getNotificationSwitches } from "@/lib/notification-switches";
+import { sends } from "@/lib/notification-types";
 import { describeRule } from "@/lib/recurrence";
 import { ruleOf } from "@/lib/task-dto";
 import { getApplicationOrigin } from "@/lib/organization-invitation-delivery";
@@ -76,8 +78,9 @@ export async function runDueReminders(now = new Date(), limit = REMINDER_BATCH_L
     && now.getTime() - task.remindAt.getTime() <= STALE_AFTER_MS && task.user.productPermissionsReceived.length > 0);
   run.skipped = tasks.length - deliverable.length;
 
-  // Task reminders follow the Tasks switch of each channel; no saved row means on.
-  const inApp = deliverable.filter((task) => task.user.notificationPreference?.inAppTasks ?? true);
+  // An admin can pause a channel for everybody; then each owner's Tasks switch of that channel, where no saved row means on.
+  const switches = await getNotificationSwitches();
+  const inApp = sends(switches, "taskReminder", "inApp") ? deliverable.filter((task) => task.user.notificationPreference?.inAppTasks ?? true) : [];
   if (inApp.length) {
     const { count } = await prisma.notification.createMany({
       data: inApp.map((task) => ({ userId: task.userId, kind: "TASK_REMINDER" as const, taskId: task.id, title: task.title.slice(0, 200), body: "Reminder", link: "/tasks" })),
@@ -86,7 +89,7 @@ export async function runDueReminders(now = new Date(), limit = REMINDER_BATCH_L
   }
 
   const origin = getApplicationOrigin();
-  const emails = deliverable.filter((task) => (task.user.notificationPreference?.emailTasks ?? true) && task.user.emailVerified && !isUndeliverableTestAddress(task.user.email));
+  const emails = !sends(switches, "taskReminder", "email") ? [] : deliverable.filter((task) => (task.user.notificationPreference?.emailTasks ?? true) && task.user.emailVerified && !isUndeliverableTestAddress(task.user.email));
   if (emails.length && !origin) console.error("[reminders] BETTER_AUTH_URL is not set, so reminder emails cannot link back; none sent.");
   for (const task of origin ? emails : []) {
     const timeZone = effectiveTimeZone(task.user.profile?.timeZone);

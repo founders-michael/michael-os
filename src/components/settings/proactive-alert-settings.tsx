@@ -12,18 +12,18 @@ import { useCallback, useId, useState } from "react";
 import { BellRing, LoaderCircle, RefreshCw } from "lucide-react";
 import { requestJson } from "@/lib/request-json";
 import { notify } from "@/lib/notifications";
-import { inQuietHours, MAX_ALERTS_PER_DAY, PROACTIVE_TRIGGER_LABELS, PROACTIVE_TRIGGERS, type AlertSettings, type ProactiveAlert, type ProactiveTrigger, type SleepHours } from "@/lib/proactive-model";
+import { inQuietHours, PROACTIVE_TRIGGER_LABELS, PROACTIVE_TRIGGERS, type AlertSettings, type ProactiveAlert, type ProactiveTrigger, type SleepHours } from "@/lib/proactive-model";
 
 type SettingsResponse = { settings: AlertSettings; sleep: SleepHours; timeZone: string; next: string | null };
 type PreviewAlert = ProactiveAlert & { status: "muted" | "sent" | "would_send" | "over_limit" };
-type PreviewResponse = SettingsResponse & { alerts: PreviewAlert[]; sentToday: number };
+type PreviewResponse = SettingsResponse & { alerts: PreviewAlert[]; sentToday: number; maxPerDay: number };
 
-const STATUS_WORDS: Record<PreviewAlert["status"], string> = {
+const statusWords = (maxPerDay: number): Record<PreviewAlert["status"], string> => ({
   muted: "Muted — won't be sent",
   sent: "Already sent",
   would_send: "Will be sent at the next check",
-  over_limit: `Held back: at most ${MAX_ALERTS_PER_DAY} alerts a day`,
-};
+  over_limit: `Held back: at most ${maxPerDay} ${maxPerDay === 1 ? "alert" : "alerts"} a day`,
+});
 
 function nextWords(next: string | null, timeZone: string) {
   if (!next) return "No alert checks are scheduled.";
@@ -68,7 +68,7 @@ export default function ProactiveAlertSettings({ initial }: { initial: PreviewRe
       <span className="settings-section-icon"><BellRing size={17} aria-hidden="true" /></span>
       <div>
         <h2 id={`${id}-heading`}>Alerts</h2>
-        <p>Heads-ups worked out from your own tasks, calendar, habits and goals: once a day, at most {MAX_ALERTS_PER_DAY}, never between {sleep.bedtime} and {sleep.wakeUpTime} (your sleep hours in your profile). In the app only. Times are in {timeZone}.</p>
+        <p>Heads-ups worked out from your own tasks, calendar, habits and goals: once a day, at most {initial.maxPerDay}, never between {sleep.bedtime} and {sleep.wakeUpTime} (your sleep hours in your profile). In the app only. Times are in {timeZone}.</p>
       </div>
     </div>
 
@@ -117,7 +117,7 @@ export default function ProactiveAlertSettings({ initial }: { initial: PreviewRe
           </dl>
           <div className="m-alert-foot">
             <Link className="m-btn m-btn-g" href={alert.action.href}>{alert.action.label}</Link>
-            <small className="m-muted">{STATUS_WORDS[alert.status]}</small>
+            <small className="m-muted">{statusWords(initial.maxPerDay)[alert.status]}</small>
           </div>
         </li>)}
       </ul>}

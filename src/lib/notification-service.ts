@@ -24,7 +24,7 @@ export const markReadSchema = z.union([
 ]);
 
 
-export type NotificationDto = { id: string; kind: "TASK_REMINDER" | "HABIT_DIGEST" | "GOAL_DIGEST" | "CHECK_IN" | "PROACTIVE_ALERT"; title: string; body: string | null; link: string | null; read: boolean; createdAt: string };
+export type NotificationDto = { id: string; kind: "TASK_REMINDER" | "HABIT_DIGEST" | "GOAL_DIGEST" | "CHECK_IN" | "PROACTIVE_ALERT" | "ANNOUNCEMENT"; title: string; body: string | null; link: string | null; read: boolean; createdAt: string };
 
 export async function listNotifications(userId: string, query: z.infer<typeof notificationListSchema>) {
   const [rows, total, unreadCount] = await Promise.all([
@@ -62,4 +62,20 @@ export async function getNotificationPreferences(userId: string): Promise<Notifi
 export async function setNotificationPreferences(userId: string, input: NotificationPreferences): Promise<NotificationPreferences> {
   const data = toColumns(input);
   return fromColumns(await prisma.notificationPreference.upsert({ where: { userId }, create: { userId, ...data }, update: data, select: columns }));
+}
+
+/** Announcements about MichaelOS itself, apart from the reminders above: on in the app, off by email, until the person decides. */
+export const newsPreferenceSchema = z.object({ inApp: z.boolean(), email: z.boolean() }).strict();
+export type NewsPreference = z.infer<typeof newsPreferenceSchema>;
+const newsColumns = { inAppNews: true, emailNews: true } as const;
+
+export async function getNewsPreference(userId: string): Promise<NewsPreference> {
+  const row = await prisma.notificationPreference.findUnique({ where: { userId }, select: newsColumns });
+  return { inApp: row?.inAppNews ?? true, email: row?.emailNews ?? false };
+}
+
+export async function setNewsPreference(userId: string, input: NewsPreference): Promise<NewsPreference> {
+  const data = { inAppNews: input.inApp, emailNews: input.email };
+  const row = await prisma.notificationPreference.upsert({ where: { userId }, create: { userId, ...data }, update: data, select: newsColumns });
+  return { inApp: row.inAppNews, email: row.emailNews };
 }

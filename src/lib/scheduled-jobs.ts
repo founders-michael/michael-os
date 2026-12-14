@@ -6,6 +6,7 @@ import { runDueReminders } from "@/lib/reminder-service";
 import { runDueDigests } from "@/lib/digest-service";
 import { runDueCheckIns } from "@/lib/check-in-service";
 import { runDueAlerts } from "@/lib/proactive-service";
+import { runDueCampaigns } from "@/lib/admin/campaigns-service";
 import { pruneIdempotencyRecords } from "@/lib/idempotency";
 import { pruneOpsRecords, recordOpsSamples } from "@/lib/ops-metrics";
 import { sampleServices } from "@/lib/service-checks";
@@ -18,6 +19,7 @@ const JOBS: Record<ScheduledJobKey, (now: Date, trigger: "SCHEDULE" | "MANUAL") 
   digests: async (now) => { const run = await runDueDigests(now); return { processed: run.habits.claimed + run.goals.claimed, failed: run.habits.emailFailed + run.goals.emailFailed, result: run }; },
   "check-ins": async (now) => { const run = await runDueCheckIns(now); return { processed: run.claimed, failed: 0, result: run }; },
   "proactive-alerts": async (now) => { const run = await runDueAlerts(now); return { processed: run.claimed, failed: 0, result: run }; },
+  announcements: async (now) => { const run = await runDueCampaigns(now); return { processed: run.inApp + run.emailed + run.emailFailed, failed: run.emailFailed, result: run }; },
   "retry-key-cleanup": async (now) => { const count = await pruneIdempotencyRecords(now); return { processed: count, failed: 0, result: count }; },
   "ops-upkeep": async (now, trigger) => {
     await sampleServices(now);

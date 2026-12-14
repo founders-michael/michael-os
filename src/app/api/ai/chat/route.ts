@@ -17,6 +17,9 @@ import { historyForContext } from "@/lib/ai-conversation-model";
 import { runIntelligenceTurn } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 import { privateJson } from "@/lib/private-api-response";
+import { featureRefusal } from "@/lib/feature-access";
+import { getProductConfig } from "@/lib/product-config";
+import { michaelDailyRefusal } from "@/lib/plan-service";
 import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
 
 function error(status: number, code: string, message: string, headers?: HeadersInit) {
@@ -55,6 +58,12 @@ export async function POST(request: Request) {
   const productPermission = input.product === "lifestyle" ? "LIFESTYLE_OS_ACCESS" : "WORK_OS_ACCESS";
   if (!(await hasProductPermission(session.user.id, productPermission))) return error(403, "PRODUCT_ACCESS_REQUIRED", "You do not have access to this product.");
 
+  // /api/ai serves both products, so the request gate (proxy.ts) cannot judge it by path.
+  if (input.product === "lifestyle") {
+    const refusal = await featureRefusal("michael", session.user.id);
+    if (refusal) return error(503, "FEATURE_UNAVAILABLE", refusal);
+  }
+
   let config;
   try { config = getAIConfiguration(); }
   catch (cause) {
@@ -90,7 +99,7 @@ export async function POST(request: Request) {
   } else {
     history = historyForContext(input.history.map((entry) => ({ role: entry.role === "user" ? "USER" as const : "ASSISTANT" as const, content: entry.content.trim() })), config.maxHistoryChars);
   }
-  const limit = checkAIRateLimit(session.user.id);
+  const limit = checkAIRateLimit(session.user.id, Date.now(), (await getProductConfig()).michaelPerMinute);
   if (!limit.allowed) return error(429, "RATE_LIMITED", "Too many assistant requests. Wait a moment and try again.", { "Retry-After": String(limit.retryAfterSeconds) });
 
   let context: AIAgentContext;
@@ -102,6 +111,8 @@ export async function POST(request: Request) {
       return error(503, "AI_CONTEXT_UNAVAILABLE", "Personal context is temporarily unavailable.");
     }
     if (!profile?.onboardingCompleted) return error(403, "LIFESTYLE_SETUP_REQUIRED", "Complete LifestyleOS setup before asking Michael about your personal information.");
+    const spent = await michaelDailyRefusal(session.user.id, effectiveTimeZone(profile.timeZone));
+    if (spent) return error(403, "PLAN_LIMIT_REACHED", spent);
     // The name only — never the email or anything else from the session.
     const name = displayNameFor({ preferredName: profile.preferredName, fullName: session.user.name });
     context = { product: "lifestyle", userId: session.user.id, timeZone: effectiveTimeZone(profile.timeZone), ...(name.source === "generic" ? {} : { displayName: name.name }) };

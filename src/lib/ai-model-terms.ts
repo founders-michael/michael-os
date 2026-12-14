@@ -2,6 +2,7 @@ import "server-only";
 
 import { getAIConfiguration } from "@/lib/ai/config";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
+import { getProductConfig } from "@/lib/product-config";
 import { hasAiConsent } from "@/lib/ai-consent-service";
 import { isMichaelPaused } from "@/lib/admin/platform-settings";
 
@@ -23,6 +24,6 @@ export async function modelTerms(userId: string, dataUseAcknowledged: boolean): 
   try { consented = await hasAiConsent(userId, config.provider); } catch { consented = false; }
   if (!consented) return { useModel: false, fallback: null };
   if (config.dataTier === "unpaid" && !dataUseAcknowledged) return { useModel: false, fallback: "PROVIDER_TERMS" };
-  if (!checkAIRateLimit(userId).allowed) return { useModel: false, fallback: "RATE_LIMITED" };
+  if (!checkAIRateLimit(userId, Date.now(), (await getProductConfig()).michaelPerMinute).allowed) return { useModel: false, fallback: "RATE_LIMITED" };
   return { useModel: true, provider: config.provider, dataUseAcknowledged };
 }

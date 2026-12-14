@@ -17,7 +17,7 @@ const globalForPrisma = globalThis as unknown as {
 // Regenerating Prisma after a schema change does not replace the client
 // instance held on globalThis during Next dev HMR. Bump this revision when a
 // schema change adds/removes models or enum values so stale instances are not reused.
-const prismaClientSchemaRevision = "20261214-admin-operations";
+const prismaClientSchemaRevision = "20261214-admin-notification-indexes";
 
 if (
   process.env.NODE_ENV !== "production" &&

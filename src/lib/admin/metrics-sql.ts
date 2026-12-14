@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { MIN_SEGMENT_SIZE } from "@/lib/admin/segment-size";
 import type { DateRange } from "@/lib/admin/date-range";
 
 /**
@@ -17,10 +18,11 @@ import type { DateRange } from "@/lib/admin/date-range";
 
 const BUCKETS = { hour: "hour", day: "day", week: "week", month: "month" } as const;
 const bucketSql = (bucket: DateRange["bucket"]) => Prisma.raw(`'${BUCKETS[bucket]}'`);
-const bucketKey = (bucket: DateRange["bucket"], column: Prisma.Sql) =>
+export const bucketKey = (bucket: DateRange["bucket"], column: Prisma.Sql) =>
   Prisma.sql`to_char(date_trunc(${bucketSql(bucket)}, ${column} AT TIME ZONE 'Asia/Kolkata'), 'YYYY-MM-DD"T"HH24')`;
 
-function activityEvents(from: Date, to: Date) {
+/** Every dated action that makes an account "active", as (uid, at). Both bounds are required: each table is read by its time index. */
+export function activityEvents(from: Date, to: Date) {
   return Prisma.sql`
     SELECT "userId" AS uid, "createdAt" AS at FROM "session" WHERE "createdAt" >= ${from} AND "createdAt" < ${to}
     UNION ALL SELECT "userId", "updatedAt" FROM "session" WHERE "updatedAt" >= ${from} AND "updatedAt" < ${to}
@@ -31,9 +33,9 @@ function activityEvents(from: Date, to: Date) {
     UNION ALL SELECT "userId", "createdAt" FROM "CaptureItem" WHERE "createdAt" >= ${from} AND "createdAt" < ${to}`;
 }
 
-const num = (value: unknown) => (typeof value === "bigint" ? Number(value) : typeof value === "number" ? value : Number(value ?? 0));
-type BucketRow = { bucket: string; value: bigint | number };
-const rowsOf = (rows: BucketRow[]) => rows.map((row) => ({ bucket: row.bucket, value: num(row.value) }));
+export const num = (value: unknown) => (typeof value === "bigint" ? Number(value) : typeof value === "number" ? value : Number(value ?? 0));
+export type BucketRow = { bucket: string; value: bigint | number };
+export const rowsOf = (rows: BucketRow[]) => rows.map((row) => ({ bucket: row.bucket, value: num(row.value) }));
 
 /** Distinct active accounts per bucket. */
 export async function activeUsersSeries(range: Pick<DateRange, "from" | "to" | "bucket">) {
@@ -163,12 +165,6 @@ export async function thirtyDayRetention(now = new Date()) {
   const cohort = num(row?.cohort);
   return { cohort, retained: num(row?.retained), rate: cohort ? num(row?.retained) / cohort : null };
 }
-
-/**
- * The smallest segment an analytics screen shows. Below it a rate describes a
- * handful of identifiable people, so the cell is suppressed (shown as "—").
- */
-export const MIN_SEGMENT_SIZE = 50;
 
 /**
  * Weekly signup cohorts and the share active in each following week, for the

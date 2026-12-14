@@ -20,8 +20,12 @@ export type EmailExtras = {
 /** Where the logo comes from: an inline attachment when sent, a data URI in previews, a URL once hosted. */
 export type LogoSource = { kind: "cid"; contentId: string } | { kind: "src"; src: string };
 
+/** The published words, variables already filled in (template-copy.ts); without them the template uses its own. */
+export type FilledCopy = { preheader: string; heading: string; body: string; ctaLabel: string };
+
 /** What every template needs besides its own content. */
 export type EmailBase = {
+  copy?: FilledCopy;
   greetingName: string | null;
   /** Settings → Notifications, for the footer's "turn these off" link. */
   settingsUrl: string;

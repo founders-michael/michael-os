@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, ViewTransition } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock3, LoaderCircle, MessageCircle, Sparkles, Target, Timer, X } from "lucide-react";
 import HabitWidget from "@/components/habit-widget";
+import { useFeatureOn } from "@/components/feature-access";
 import { useWorkspaceSummary } from "@/components/authenticated-app-shell";
 import { notify } from "@/lib/notifications";
 import { queryKeys } from "@/lib/query-keys";
@@ -312,6 +313,10 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
   now: string;
 }) {
   const router = useRouter();
+  const timelineOn = useFeatureOn("timeline");
+  const planningOn = useFeatureOn("dailyPlanning");
+  const goalsOn = useFeatureOn("goals");
+  const habitsOn = useFeatureOn("habits");
   const [refreshing, startRefresh] = useTransition();
   const [selection, setSelection] = useState<DetailSelection | null>(null);
   const [localHabitSummary, setLocalHabitSummary] = useState<{ source: HabitSummary | null; value: HabitSummary | null }>({ source: habitSummary, value: habitSummary });
@@ -372,9 +377,9 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
 
     <div className="m-myday-row">
       <div className="m-myday-main">
-        <DailyTimeline items={timeline} dailyTasks={dailyTasks} dailySummary={dailySummary} timeZone={timeZone} locationLabel={locationLabel} selectedDate={selectedDate} actualToday={actualToday} onOpen={openEvent} onOpenTask={openDailyTask} />
+        {timelineOn && <DailyTimeline items={timeline} dailyTasks={dailyTasks} dailySummary={dailySummary} timeZone={timeZone} locationLabel={locationLabel} selectedDate={selectedDate} actualToday={actualToday} onOpen={openEvent} onOpenTask={openDailyTask} />}
         <PriorityList tasks={priorityTasks} actualToday={actualToday} onOpen={openTask} unavailable={taskSections === null} onRetry={() => router.refresh()} />
-        {selectedDate === actualToday && <ReplanCard missedSessions={todayBriefing?.missedSessions ?? 0} timeZone={timeZone} />}
+        {planningOn && selectedDate === actualToday && <ReplanCard missedSessions={todayBriefing?.missedSessions ?? 0} timeZone={timeZone} />}
       </div>
       <div className="m-myday-side">
         {todayBriefing && <TodayBriefing briefing={todayBriefing} />}
@@ -388,10 +393,10 @@ export default function Dashboard({ greetingName, locationLabel, priorities, tim
         <div className="my-day-card-heading"><div><span className="my-day-eyebrow">WHEN YOU HAVE SPACE</span><h2 id="my-day-unscheduled-title">Unscheduled tasks</h2><p>These tasks have no time assigned. Add them to your plan when it feels right.</p></div><span className="m-chip">{taskSections && calendarEvents ? unscheduledTasks.length : "—"}</span></div>
         {taskSections === null || calendarEvents === null ? <div className="my-day-data-error" role="alert"><span>Task schedule details could not be loaded.</span><button type="button" onClick={() => router.refresh()}>Try again</button></div> : unscheduledTasks.length ? <ul className="my-day-unscheduled-list"><AnimatedList>{unscheduledTasks.map((task) => <AnimatedItem as="li" key={task.id}><button type="button" onClick={() => openTask(task)}><span className={`my-day-priority-badge priority-${task.priority.toLowerCase()}`}>{task.priority.toLowerCase()}</span><strong>{task.title}</strong>{task.dueDate && <small>{task.dueDate < actualToday ? "Overdue" : `Due ${dateLabel(task.dueDate, actualToday)}`}</small>}<ChevronRight size={16} /></button></AnimatedItem>)}</AnimatedList></ul> : <div className="my-day-small-empty"><CheckCircle2 size={16} /><span>No unscheduled tasks in today’s view.</span></div>}
       </section>
-      <div className="m-myday-habits">
+      {habitsOn && <div className="m-myday-habits">
         {initialHabits && currentHabitSummary ? <HabitWidget key={initialHabits.map((habit) => `${habit.id}:${habit.completedToday}`).join("|")} initialHabits={initialHabits} initialSummary={currentHabitSummary} onSummaryChange={onHabitSummaryChange} onRefreshNeeded={() => router.refresh()} /> : <section className="my-day-card m-myday-card"><span className="my-day-eyebrow">YOUR ROUTINE</span><h2>Habits</h2><div className="my-day-data-error" role="alert"><span>Habit information could not be loaded.</span><Link href="/habits">Open habits <ArrowRight size={14} /></Link></div></section>}
-      </div>
-      <GoalsSummary goals={initialGoals} summary={goalSummary} actualToday={actualToday} />
+      </div>}
+      {goalsOn && <GoalsSummary goals={initialGoals} summary={goalSummary} actualToday={actualToday} />}
     </div>
 
     {priorities.length > 0 && <section className="m-myday-priorities" aria-label="Your saved priorities"><span className="m-eyebrow m-myday-priorities-label"><HeartToggle label="what matters to you" />What matters to you</span><p>{priorities.slice(0, 3).join(" · ")}</p></section>}

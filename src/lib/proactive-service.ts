@@ -2,6 +2,9 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getNotificationSwitches } from "@/lib/notification-switches";
+import { sends } from "@/lib/notification-types";
+import { getProductConfig } from "@/lib/product-config";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { calendarRange, dateTimeInZone, localDateAt, shiftLocalDate } from "@/lib/calendar-date";
 import { effectiveTimeZone } from "@/lib/time-zone";
@@ -238,13 +241,14 @@ export async function previewAlerts(userId: string, now = new Date()) {
   const dayStart = new Date(calendarRange(localDateAt(current.timeZone, now), "day", current.timeZone).from);
   const { sentToday, sentKeys } = await sentState([{ userId, timeZone: current.timeZone, dayStart }], alerts.map(({ key }) => key));
   const keys = sentKeys.get(userId) ?? new Set<string>();
-  const { deliver } = selectAlerts(alerts, { muted: current.settings.muted, sentKeys: keys, sentToday: sentToday.get(userId) ?? 0 });
+  const max = (await getProductConfig()).maxAlertsPerDay;
+  const { deliver } = selectAlerts(alerts, { muted: current.settings.muted, sentKeys: keys, sentToday: sentToday.get(userId) ?? 0, max });
   const delivering = new Set(deliver.map(({ key }) => key));
   const preview: AlertPreview[] = alerts.map((alert) => ({
     ...alert,
     status: current.settings.muted.includes(alert.trigger) ? "muted" : keys.has(alert.key) ? "sent" : delivering.has(alert.key) ? "would_send" : "over_limit",
   }));
-  return { ...current, alerts: preview, sentToday: sentToday.get(userId) ?? 0 };
+  return { ...current, alerts: preview, sentToday: sentToday.get(userId) ?? 0, maxPerDay: max };
 }
 
 // ---------------------------------------------------------------- the job
@@ -292,7 +296,9 @@ export async function runDueAlerts(now = new Date()): Promise<AlertRun> {
     return { userId, at: row ? rowNext(row, now) : null };
   }));
 
+  const paused = !sends(await getNotificationSwitches(), "proactiveAlert", "inApp");
   const due = claimed.flatMap(({ userId, dueAt }) => {
+    if (paused) return [];
     const row = rows.get(userId);
     if (!row || !row.alertsEnabled || row.user.productPermissionsReceived.length === 0) return [];
     if (now.getTime() - dueAt.getTime() > STALE_AFTER_MS || row.user.notificationPreference?.inAppAlerts === false) return [];
@@ -308,8 +314,9 @@ export async function runDueAlerts(now = new Date()): Promise<AlertRun> {
   run.evaluated = evaluated.length;
   const { sentToday, sentKeys } = await sentState(due, [...new Set(evaluated.flatMap(({ alerts }) => alerts.map(({ key }) => key)))]);
 
+  const max = (await getProductConfig()).maxAlertsPerDay;
   const data: Prisma.NotificationCreateManyInput[] = evaluated.flatMap(({ owner, alerts }) => selectAlerts(alerts, {
-    muted: owner.muted, sentKeys: sentKeys.get(owner.userId) ?? new Set(), sentToday: sentToday.get(owner.userId) ?? 0,
+    muted: owner.muted, sentKeys: sentKeys.get(owner.userId) ?? new Set(), sentToday: sentToday.get(owner.userId) ?? 0, max,
   }).deliver.map((alert) => ({
     userId: owner.userId, kind: "PROACTIVE_ALERT" as const,
     title: alert.title.slice(0, 200), body: alert.body.slice(0, 500), link: alert.action.href, dedupeKey: alert.key,

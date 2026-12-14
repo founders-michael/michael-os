@@ -7,9 +7,10 @@ import { bearer } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 import { meetsPasswordPolicy } from "@/lib/password-policy";
 import { NEW_USER_PRODUCT_PERMISSIONS } from "@/lib/product-permission-policy";
-import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers } from "@/lib/account-deletion";
+import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers, removeSupportAndFeatureTraces } from "@/lib/account-deletion";
 import { sendEmail } from "@/lib/email-sender";
-import { buildVerificationEmail, EMAIL_VERIFICATION_EXPIRES_SECONDS } from "@/lib/verification-email";
+import { buildBrandedEmail } from "@/lib/reminder-email";
+import { buildVerificationEmail, describeLifetime, EMAIL_VERIFICATION_EXPIRES_SECONDS, greetingName } from "@/lib/verification-email";
 import { googleNativeClientIds, SOCIAL_PROVIDERS, socialProviderCredentials } from "@/lib/social-providers";
 import { githubAvatarFromProfile, pictureFromGoogleIdToken } from "@/lib/provider-avatar";
 import { getPlatformSettings } from "@/lib/admin/platform-settings";
@@ -111,6 +112,7 @@ export const auth = betterAuth({
       beforeDelete: async (user) => { await assertAccountCanBeDeleted(user.id); },
       afterDelete: async (user) => {
         await removeAuthLeftovers(user);
+        await removeSupportAndFeatureTraces(user);
         await purgeDeletedAccountCache(user.id);
       },
     },
@@ -121,7 +123,10 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: EMAIL_VERIFICATION_EXPIRES_SECONDS,
     sendVerificationEmail: async ({ user, url }) => {
-      const message = buildVerificationEmail({ name: user.name, url });
+      // In the words an admin published (Admin → Email Templates). A template that cannot be built never stops a sign-up.
+      const message = await buildBrandedEmail("emailVerification", {
+        greetingName: greetingName(user.name) || null, values: { expiresIn: describeLifetime() }, url, showUrl: true, settingsUrl: `${baseURL}/settings/notifications`,
+      }).catch(() => buildVerificationEmail({ name: user.name, url }));
       await sendEmail({ to: user.email, ...message, devLink: url });
     },
   },

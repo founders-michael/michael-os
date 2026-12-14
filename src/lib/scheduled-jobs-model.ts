@@ -9,6 +9,7 @@ export const SCHEDULED_JOBS = [
   { key: "digests", name: "Habit nudges and goal check-ins", critical: false, description: "Sends each person's habit nudge and goal check-in at the time they chose.", whenLate: "A digest more than 6 hours late is skipped; the next one is sent on time." },
   { key: "check-ins", name: "Accountability check-ins", critical: false, description: "Tells people their evening or weekly check-in is ready.", whenLate: "A check-in more than 6 hours late is skipped." },
   { key: "proactive-alerts", name: "Proactive alerts", critical: false, description: "Evaluates the seven alert triggers for people whose time has come.", whenLate: "An alert more than 6 hours late is skipped." },
+  { key: "announcements", name: "Announcements", critical: false, description: "Sends the announcements admins scheduled: in the app all at once, by email 50 at a time.", whenLate: "Nothing is lost; they go out on the next run." },
   { key: "retry-key-cleanup", name: "Retry-key clean-up", critical: false, description: "Deletes save keys past their retention.", whenLate: "Nothing is lost; old keys stay a little longer." },
   { key: "ops-upkeep", name: "Service checks and log pruning", critical: true, description: "Checks each service on every scheduler call and prunes old operations records.", whenLate: "Uptime has a gap for the minutes that were missed." },
 ] as const;

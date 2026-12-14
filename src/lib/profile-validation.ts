@@ -66,9 +66,9 @@ export type ProfileProgressInput = z.infer<typeof profileProgressSchema>;
 
 export type ProfileFormData = Omit<ProfileProgressInput, "onboardingStep">;
 
-export const defaultProfileFormData = (preferredName: string, timeZone = DEFAULT_TIME_ZONE): ProfileFormData => ({
-  preferredName,
-  timeZone,
+/** A new account's setup. `defaults` is what an admin published (product-config-model.ts); the person changes any of it. */
+export const defaultProfileFormData = (preferredName: string, defaults: Partial<ProfileFormData> = {}): ProfileFormData => ({
+  timeZone: DEFAULT_TIME_ZONE,
   locationLabel: null,
   wakeUpTime: "07:00",
   bedtime: "22:30",
@@ -79,4 +79,6 @@ export const defaultProfileFormData = (preferredName: string, timeZone = DEFAULT
   focusSessionMinutes: 50,
   breakDurationMinutes: 10,
   planningStyle: "BALANCED",
+  ...defaults,
+  preferredName,
 });

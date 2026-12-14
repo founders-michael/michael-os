@@ -35,6 +35,8 @@ export type NotificationPreferenceMinAggregateOutputType = {
   emailHabits: boolean | null
   inAppCheckIns: boolean | null
   inAppAlerts: boolean | null
+  inAppNews: boolean | null
+  emailNews: boolean | null
   updatedAt: Date | null
 }
 
@@ -48,6 +50,8 @@ export type NotificationPreferenceMaxAggregateOutputType = {
   emailHabits: boolean | null
   inAppCheckIns: boolean | null
   inAppAlerts: boolean | null
+  inAppNews: boolean | null
+  emailNews: boolean | null
   updatedAt: Date | null
 }
 
@@ -61,6 +65,8 @@ export type NotificationPreferenceCountAggregateOutputType = {
   emailHabits: number
   inAppCheckIns: number
   inAppAlerts: number
+  inAppNews: number
+  emailNews: number
   updatedAt: number
   _all: number
 }
@@ -76,6 +82,8 @@ export type NotificationPreferenceMinAggregateInputType = {
   emailHabits?: true
   inAppCheckIns?: true
   inAppAlerts?: true
+  inAppNews?: true
+  emailNews?: true
   updatedAt?: true
 }
 
@@ -89,6 +97,8 @@ export type NotificationPreferenceMaxAggregateInputType = {
   emailHabits?: true
   inAppCheckIns?: true
   inAppAlerts?: true
+  inAppNews?: true
+  emailNews?: true
   updatedAt?: true
 }
 
@@ -102,6 +112,8 @@ export type NotificationPreferenceCountAggregateInputType = {
   emailHabits?: true
   inAppCheckIns?: true
   inAppAlerts?: true
+  inAppNews?: true
+  emailNews?: true
   updatedAt?: true
   _all?: true
 }
@@ -188,6 +200,8 @@ export type NotificationPreferenceGroupByOutputType = {
   emailHabits: boolean
   inAppCheckIns: boolean
   inAppAlerts: boolean
+  inAppNews: boolean
+  emailNews: boolean
   updatedAt: Date
   _count: NotificationPreferenceCountAggregateOutputType | null
   _min: NotificationPreferenceMinAggregateOutputType | null
@@ -222,6 +236,8 @@ export type NotificationPreferenceWhereInput = {
   emailHabits?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   inAppCheckIns?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   inAppAlerts?: Prisma.BoolFilter<"NotificationPreference"> | boolean
+  inAppNews?: Prisma.BoolFilter<"NotificationPreference"> | boolean
+  emailNews?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"NotificationPreference"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -236,6 +252,8 @@ export type NotificationPreferenceOrderByWithRelationInput = {
   emailHabits?: Prisma.SortOrder
   inAppCheckIns?: Prisma.SortOrder
   inAppAlerts?: Prisma.SortOrder
+  inAppNews?: Prisma.SortOrder
+  emailNews?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -253,6 +271,8 @@ export type NotificationPreferenceWhereUniqueInput = Prisma.AtLeast<{
   emailHabits?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   inAppCheckIns?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   inAppAlerts?: Prisma.BoolFilter<"NotificationPreference"> | boolean
+  inAppNews?: Prisma.BoolFilter<"NotificationPreference"> | boolean
+  emailNews?: Prisma.BoolFilter<"NotificationPreference"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"NotificationPreference"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "userId">
@@ -267,6 +287,8 @@ export type NotificationPreferenceOrderByWithAggregationInput = {
   emailHabits?: Prisma.SortOrder
   inAppCheckIns?: Prisma.SortOrder
   inAppAlerts?: Prisma.SortOrder
+  inAppNews?: Prisma.SortOrder
+  emailNews?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.NotificationPreferenceCountOrderByAggregateInput
   _max?: Prisma.NotificationPreferenceMaxOrderByAggregateInput
@@ -286,6 +308,8 @@ export type NotificationPreferenceScalarWhereWithAggregatesInput = {
   emailHabits?: Prisma.BoolWithAggregatesFilter<"NotificationPreference"> | boolean
   inAppCheckIns?: Prisma.BoolWithAggregatesFilter<"NotificationPreference"> | boolean
   inAppAlerts?: Prisma.BoolWithAggregatesFilter<"NotificationPreference"> | boolean
+  inAppNews?: Prisma.BoolWithAggregatesFilter<"NotificationPreference"> | boolean
+  emailNews?: Prisma.BoolWithAggregatesFilter<"NotificationPreference"> | boolean
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"NotificationPreference"> | Date | string
 }
 
@@ -298,6 +322,8 @@ export type NotificationPreferenceCreateInput = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutNotificationPreferenceInput
 }
@@ -312,6 +338,8 @@ export type NotificationPreferenceUncheckedCreateInput = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: Date | string
 }
 
@@ -324,6 +352,8 @@ export type NotificationPreferenceUpdateInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutNotificationPreferenceNestedInput
 }
@@ -338,6 +368,8 @@ export type NotificationPreferenceUncheckedUpdateInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -351,6 +383,8 @@ export type NotificationPreferenceCreateManyInput = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: Date | string
 }
 
@@ -363,6 +397,8 @@ export type NotificationPreferenceUpdateManyMutationInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -376,6 +412,8 @@ export type NotificationPreferenceUncheckedUpdateManyInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -394,6 +432,8 @@ export type NotificationPreferenceCountOrderByAggregateInput = {
   emailHabits?: Prisma.SortOrder
   inAppCheckIns?: Prisma.SortOrder
   inAppAlerts?: Prisma.SortOrder
+  inAppNews?: Prisma.SortOrder
+  emailNews?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -407,6 +447,8 @@ export type NotificationPreferenceMaxOrderByAggregateInput = {
   emailHabits?: Prisma.SortOrder
   inAppCheckIns?: Prisma.SortOrder
   inAppAlerts?: Prisma.SortOrder
+  inAppNews?: Prisma.SortOrder
+  emailNews?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -420,6 +462,8 @@ export type NotificationPreferenceMinOrderByAggregateInput = {
   emailHabits?: Prisma.SortOrder
   inAppCheckIns?: Prisma.SortOrder
   inAppAlerts?: Prisma.SortOrder
+  inAppNews?: Prisma.SortOrder
+  emailNews?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -464,6 +508,8 @@ export type NotificationPreferenceCreateWithoutUserInput = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: Date | string
 }
 
@@ -476,6 +522,8 @@ export type NotificationPreferenceUncheckedCreateWithoutUserInput = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: Date | string
 }
 
@@ -504,6 +552,8 @@ export type NotificationPreferenceUpdateWithoutUserInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -516,6 +566,8 @@ export type NotificationPreferenceUncheckedUpdateWithoutUserInput = {
   emailHabits?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppCheckIns?: Prisma.BoolFieldUpdateOperationsInput | boolean
   inAppAlerts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  inAppNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailNews?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -531,6 +583,8 @@ export type NotificationPreferenceSelect<ExtArgs extends runtime.Types.Extension
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationPreference"]>
@@ -545,6 +599,8 @@ export type NotificationPreferenceSelectCreateManyAndReturn<ExtArgs extends runt
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationPreference"]>
@@ -559,6 +615,8 @@ export type NotificationPreferenceSelectUpdateManyAndReturn<ExtArgs extends runt
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notificationPreference"]>
@@ -573,10 +631,12 @@ export type NotificationPreferenceSelectScalar = {
   emailHabits?: boolean
   inAppCheckIns?: boolean
   inAppAlerts?: boolean
+  inAppNews?: boolean
+  emailNews?: boolean
   updatedAt?: boolean
 }
 
-export type NotificationPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "inAppTasks" | "inAppGoals" | "inAppHabits" | "emailTasks" | "emailGoals" | "emailHabits" | "inAppCheckIns" | "inAppAlerts" | "updatedAt", ExtArgs["result"]["notificationPreference"]>
+export type NotificationPreferenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "inAppTasks" | "inAppGoals" | "inAppHabits" | "emailTasks" | "emailGoals" | "emailHabits" | "inAppCheckIns" | "inAppAlerts" | "inAppNews" | "emailNews" | "updatedAt", ExtArgs["result"]["notificationPreference"]>
 export type NotificationPreferenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -605,6 +665,11 @@ export type $NotificationPreferencePayload<ExtArgs extends runtime.Types.Extensi
      */
     inAppCheckIns: boolean
     inAppAlerts: boolean
+    /**
+     * Announcements about MichaelOS itself. Email is opt-in: nobody gets product news by email without asking for it.
+     */
+    inAppNews: boolean
+    emailNews: boolean
     updatedAt: Date
   }, ExtArgs["result"]["notificationPreference"]>
   composites: {}
@@ -1039,6 +1104,8 @@ export interface NotificationPreferenceFieldRefs {
   readonly emailHabits: Prisma.FieldRef<"NotificationPreference", 'Boolean'>
   readonly inAppCheckIns: Prisma.FieldRef<"NotificationPreference", 'Boolean'>
   readonly inAppAlerts: Prisma.FieldRef<"NotificationPreference", 'Boolean'>
+  readonly inAppNews: Prisma.FieldRef<"NotificationPreference", 'Boolean'>
+  readonly emailNews: Prisma.FieldRef<"NotificationPreference", 'Boolean'>
   readonly updatedAt: Prisma.FieldRef<"NotificationPreference", 'DateTime'>
 }
     

@@ -23,7 +23,7 @@ The console has its own palette (indigo/violet "Hybrid Premium", from the spec),
 
 - **Admin identity.** A person is an admin only through an `AdminAssignment` row (one role each). The first Super Admin is created from the command line (`npm run admin:grant -- --email … --role SUPER_ADMIN`); the console cannot create, change or remove a Super Admin.
 - **MFA is a console step-up, not a sign-in setting.** better-auth's two-factor plugin only challenges email/password sign-in; a Google or GitHub sign-in skips it. So every admin session must pass a TOTP code before the console answers, whatever the sign-in path: `AdminMfaFactor` (secret encrypted with AES-256-GCM, last used time step kept to refuse replays) and `AdminMfaSession` (tied to the better-auth session id, 12 hours). Consumer sign-in and the mobile apps are unchanged.
-- **RBAC.** Seven built-in roles stored as `AdminRole` rows (inserted by migration from `ADMIN_ROLE_DEFAULTS`; a test keeps them equal). Permission keys are the spec's list. Every API handler checks its key on the server; the UI shows locked states from the same `can()` rule.
+- **RBAC.** Seven built-in roles stored as `AdminRole` rows (inserted by migration from `ADMIN_ROLE_DEFAULTS`; a test keeps them equal). Permission keys are the spec's list plus `support.manage` (the spec has a support screen but no key for answering it). Every API handler checks its key on the server; the UI shows locked states from the same `can()` rule.
 - **No self-escalation.** Nobody edits their own role or their own assignment; Super Admin is immutable; adding a restricted permission to a role creates an `AdminApprovalRequest` that a different admin with `roles.manage` must approve.
 - **No private content.** Admin queries select ids, timestamps, statuses and counts. Titles, notes, descriptions, AI messages, memories and Personal Context are never selected; a test inspects the admin DTO builders for content fields.
 - **Secrets are write-only.** Keys come from the environment; the console shows presence and a mask (last four characters at most), never the value. "Rotate" records a request and tells the operator what to change, because env secrets cannot be changed at runtime.
@@ -43,17 +43,17 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Dashboard | R: registrations, DAU/WAU/MAU and D30 retention (from dated activity records: sessions, task history, habit check-ins, AI messages, focus sessions, captures), AI requests, onboarding funnel, feature adoption. N: admin activity, incidents | MRR, conversion, subscription mix (billing); service/infra metrics (monitoring source) |
 | Platform Health | R: live checks of Postgres, Redis, the engine and the planner; email judged by real sends. N: 90-day uptime and hourly answer times (`OpsMetricHour`, one sample per scheduler call), caught server errors, job states, incidents | API p95 and request rate (request metrics from the host or an APM) |
 | Users | R: users, profile, verification, last active, product access, AI message counts. N: suspension, impersonation, DSR | Plan and subscription (billing) |
-| Features & Entitlements | R: product access grants. N: feature flags, beta cohorts | Per-plan limits enforcement (billing + app reads flags) |
-| Product Configuration | N: versioned config | The app reading the published config |
+| Features & Entitlements | N: 18 feature switches with rollout and beta label, plan limits, flags, beta programmes. All enforced in the app | Plans other than Free have nobody on them until billing exists |
+| Product Configuration | N: versioned defaults for new accounts, notifications, region, limits and retention, read by the app | — |
 | AI Control Center | R: AI turns, tool calls and outcomes (`AiToolAuditEvent`), reply reports, prompt set versions and tool registry (read-only from the repo) | Tokens, cost, latency, routing, prompt drafts (a per-turn usage table and a config store the engine reads) |
 | Models & Tools | R: configured provider, tool declarations, engine health | Model catalogue prices, key rotation |
 | AI Usage & Budgets | — | All (per-turn usage table) |
 | Memory & Context | R: memory counts, consent rate, retrieval contract values (`memory-selection.json`) | Pipeline status |
-| Notifications | R: in-app notifications, preference opt-in rates | Email/push delivery stats (Resend webhooks), campaigns |
-| Email Templates | R: the React Email templates, rendered with sample variables; send test to internal addresses | Edits used by the sender (they are stored as drafts) |
+| Notifications | R: in-app volume and reads, opt-in rates, emails accepted and failed. N: a switch per type and channel, announcements and their delivery log | Emails opened, clicked and bounced (a Resend webhook). Push and SMS are not connected |
+| Email Templates | N: the words of every email as drafts and versions, used by the sender; live preview; tests to admins only | — |
 | Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 50 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
 | Subscriptions & Billing, Referrals | — | All (no payment gateway or referral system exists) |
-| Background Jobs | N: runs, failures, throughput, pause and run-now for the six scheduled jobs | — (there is no queue, so no queue depth or cancel) |
+| Background Jobs | N: runs, failures, throughput, pause and run-now for the seven scheduled jobs | — (there is no queue, so no queue depth or cancel) |
 | Integrations | R: what is configured, a live test of each, linked sign-in accounts. N: emails sent and refused, recorded rotations, disconnect (Resend, planner, Google, GitHub) | — (payments, push, SMS and monitoring are listed as not connected) |
 | Infrastructure | R: this server (CPU, memory, runtime, commit), PostgreSQL statistics, largest tables, applied migrations, cache hit rate, server errors | API latency and deployments (the host's API). No rollback or scale button until one exists |
 | Logs & Incidents | N: incidents with timeline, time to acknowledge and resolve. R: one log of caught server errors, job runs, service checks, Michael's tool calls and refused or failed admin actions | — (raw server output needs a log store and is not shown) |
@@ -64,15 +64,25 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 
 ## New tables
 
-`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `JobRun`, `JobControl`, `OpsMetricHour`, `ServerErrorEvent`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
+`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `EmailTemplateDraft`, `EmailTemplateVersion`, `Campaign`, `CampaignDelivery`, `JobRun`, `JobControl`, `OpsMetricHour`, `ServerErrorEvent`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
 
 ## Operations (how the six screens get their data)
 
-- **Scheduler.** `src/lib/scheduled-jobs.ts` runs the six jobs; every run adds to `OpsMetricHour` and updates `JobControl`. The scheduler is late after ten minutes without a run (cron may call every 1 to 5 minutes).
+- **Scheduler.** `src/lib/scheduled-jobs.ts` runs the seven jobs; every run adds to `OpsMetricHour` and updates `JobControl`. The scheduler is late after ten minutes without a run (cron may call every 1 to 5 minutes).
 - **Server errors.** `onRequestError` (`src/instrumentation.ts`) stores route pattern, method, error name, digest and stack frames. Never the message or the URL: both can hold what a person typed. At most 30 a minute per process, kept 30 days.
 - **Maintenance and read-only.** `src/proxy.ts` applies `platform-gate.ts` to the signed-in pages and their APIs. The console, sign-in, the landing pages and the job endpoint are never gated, or nobody could switch it off again. APIs answer 503 with the admin's message; pages show `/maintenance`. A change reaches the publishing server within 10 seconds and others within 30.
 - **Switches.** Each one is a setting in a `ConfigVersion`, published alone with its own typed phrase, and enforced where the work happens: sign-up in `auth.ts`, email in `email-sender.ts`, the planner in `planner-client.ts`, Michael in the chat route and the suggestion gate (503 `AI_DISABLED`, the code the apps already handle).
 - **Prefetching.** `requireAdminPage` waits for `connection()`, so a prefetched link runs no query or service check and records no refusal.
+
+## People and product (how the six screens take effect)
+
+- **Support.** Tickets are written down by an admin; nothing arrives by itself until an inbound address exists. An answer goes out by email, and says "Not emailed" when it could not. Deleting an account deletes its tickets.
+- **Engagement and Analytics.** Counts of dated activity, never titles. A group, cohort or rate under 50 people (`MIN_SEGMENT_SIZE`) is hidden; whole-platform totals are not.
+- **Features.** `src/lib/features.ts` defines the 18 features; `feature-access.ts` answers whether one is on for a person, and `src/proxy.ts`, the sidebar and the chat route ask it. A feature that is off can still be read and deleted from, not added to. Plan limits are checked where the record is created (`plan-service.ts`).
+- **Configuration.** `product-config.ts` is what the app reads. A default changes new accounts only, never a setting somebody already has.
+- **Emails.** `email-copy-service.ts` gives the sender the published words, or the built-in ones when there are none. A draft can use only the variables that email has, and a draft with a problem cannot be published.
+- **Announcements.** Written in the console, sent by the `announcements` job (`campaigns-service.ts`), once per person and channel. Above 10,000 people a second admin approves. In the app product news is on until somebody turns it off; by email it is off until they ask for it. A link can open only a page of the app.
+- **Pausing a type.** `notification-switches.ts` is read by every sender. What happens to one that falls due while paused is said on the screen (`whilePaused` in `notification-types.ts`). Email verification cannot be paused.
 
 ## Build order and delivery
 
@@ -80,10 +90,10 @@ Each group is one branch cut from `main`, merged by PR after `npm run verify`, a
 
 1. Done: shell, shared components, admin guard, authenticator, RBAC, audit log, impersonation; Dashboard, Users, Security & Audit, Roles & Permissions.
 2. Done, operations: Platform Health, Background Jobs, Integrations, Infrastructure, Logs & Incidents, Platform Settings.
-3. People and product: Customer Support, Engagement/Analytics, Features & Entitlements, Product Configuration, Notifications, Email Templates.
+3. Done, people and product: Customer Support, Engagement/Analytics, Features & Entitlements, Product Configuration, Notifications, Email Templates.
 4. Michael and revenue: AI Control Center, Models & Tools, AI Usage & Budgets, Memory & Context, Subscriptions & Billing, Referrals & Rewards.
 5. Seed script, component tests, responsive and accessibility passes, final report.
 
 ## Tests
 
-`npm run test:e2e` walks every built screen and tab in both themes and drives the operations screens through their buttons. It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.
+`npm run test:e2e` walks every built screen and tab in both themes and drives the operations and the people and product screens through their buttons. It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.

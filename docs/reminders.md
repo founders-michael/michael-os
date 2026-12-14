@@ -64,6 +64,18 @@ availability is set), and a goal whose forecast says its pace won't reach the da
 - Existing users got the default schedule on the first run after the migration; on the shared dev database that
   includes real dev accounts.
 
+## Announcements
+
+Product news an admin writes in the console (Notifications → Announcements), sent by the `announcements` job
+(`src/lib/admin/campaigns-service.ts`). In the app it is on until the user turns it off; by email it is off until
+they ask for it (Settings → Notifications → Product news). Each person gets one at most: one delivery row per
+channel, and one bell notification per announcement (`campaign:<id>`, the same partial unique index as check-ins).
+
+## Pausing a type
+
+An admin can pause a type on a channel for everybody (`src/lib/notification-switches.ts`, published as product
+configuration). Every sender reads it. Pausing one never changes what a user chose in their own settings.
+
 ## How a reminder is sent
 
 `/api/internal/reminders/run` (`src/lib/reminder-service.ts`) sends every due reminder. It is called by a
@@ -79,7 +91,7 @@ scheduler, never by a browser:
 The endpoint refuses every caller when `CRON_SECRET` is unset or shorter than 32 characters.
 
 One call runs every job in order (`src/lib/scheduled-jobs.ts`; names and rules in `scheduled-jobs-model.ts`): task
-reminders, digests, check-ins, alerts, retry-key clean-up, then service checks and log pruning. A job that fails does
+reminders, digests, check-ins, alerts, announcements, retry-key clean-up, then service checks and log pruning. A job that fails does
 not stop the ones after it, but the call answers 500 and names it in `failed`. An admin can pause a job that is not
 critical or run one now from Background Jobs; a paused job is skipped and named in `paused`. Each run adds to the
 hourly totals (`OpsMetricHour`); only a run that sent something, failed or was started by hand gets its own `JobRun` row.
@@ -123,5 +135,7 @@ reserved test domains never are.
 on the job, exactly-once delivery under overlapping runs, settings, isolation, re-arming, the not-delivered
 cases, repeating tasks, and the database rules. The job processes every due reminder in the database it runs
 against, so on the shared dev database it may also deliver a real dev user's due reminder.
+`npm run test:announcements` covers the product-news setting and delivery: once per person under overlapping runs,
+opt-outs, suspension, approval and schedule.
 `npm run test:advanced-intelligence` covers check-in and alert delivery: once per key under reruns, the bell
 switch, sleep hours, muting, off, and isolation between users.

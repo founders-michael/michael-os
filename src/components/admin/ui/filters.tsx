@@ -18,13 +18,18 @@ function useUrlParam(param: string) {
   return [params.get(param) ?? "", set] as const;
 }
 
-/** A search box whose value lives in the URL, applied 300 ms after typing stops. */
+/**
+ * A search box whose value lives in the URL, applied 300 ms after typing stops, or at once when focus leaves it: a
+ * search still waiting would otherwise replace the page a result was just clicked to open.
+ */
 export function UrlSearch({ param = "q", label, placeholder }: { param?: string; label: string; placeholder?: string }) {
   const [current, setParam] = useUrlParam(param);
   const [value, setValue] = useState(current);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const cancel = () => { if (timer.current) clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => cancel, []);
+  const apply = (next: string) => { cancel(); setParam(next.trim() || null); };
   return <div className="adm-search">
     <label htmlFor={id} className="adm-sr">{label}</label>
     <Search aria-hidden="true" />
@@ -32,9 +37,10 @@ export function UrlSearch({ param = "q", label, placeholder }: { param?: string;
       onChange={(event) => {
         const next = event.target.value;
         setValue(next);
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => setParam(next.trim() || null), 300);
-      }} />
+        cancel();
+        timer.current = setTimeout(() => apply(next), 300);
+      }}
+      onBlur={() => { if (timer.current) apply(value); }} />
   </div>;
 }
 

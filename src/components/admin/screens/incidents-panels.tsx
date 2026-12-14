@@ -9,6 +9,7 @@ import { DataTable, type DataTablePagination } from "@/components/admin/ui/data-
 import { Badge, KeyValue, type Tone } from "@/components/admin/ui/primitives";
 import { ConfirmDialog } from "@/components/admin/ui/confirm-dialog";
 import { Drawer, UrlDrawer } from "@/components/admin/ui/drawer";
+import { SelectField } from "@/components/admin/ui/fields";
 import { Guarded } from "@/components/admin/ui/locked";
 import { UrlSearch, UrlSelect } from "@/components/admin/ui/filters";
 import { useAdminAction } from "@/components/admin/ui/use-admin-action";
@@ -20,13 +21,6 @@ import type { IncidentDetail, IncidentRow } from "@/lib/admin/incidents-service"
 const severityTone = (severity: string): Tone => (severity === "SEV1" || severity === "SEV2" ? "bad" : severity === "SEV3" ? "warn" : "neutral");
 const STATUS_TONE: Record<IncidentStatus, Tone> = { INVESTIGATING: "bad", IDENTIFIED: "warn", MONITORING: "info", RESOLVED: "ok" };
 type Owner = { id: string; email: string };
-
-function Select({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: ReadonlyArray<{ value: string; label: string }> }) {
-  const id = useId();
-  return <div className="adm-field"><label htmlFor={id}>{label}</label>
-    <select id={id} className="adm-select" value={value} onChange={(event) => onChange(event.target.value)}>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
-  </div>;
-}
 
 export function DeclareIncidentButton({ allowed, owners }: { allowed: boolean; owners: Owner[] }) {
   const router = useRouter();
@@ -51,9 +45,9 @@ export function DeclareIncidentButton({ allowed, owners }: { allowed: boolean; o
       }}>
       <div className="adm-field"><label htmlFor={titleId}>Title</label><input id={titleId} className="adm-input" value={form.title} maxLength={160} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Reminder emails are delayed" /></div>
       <div className="adm-grid adm-grid-3" style={{ gap: 12 }}>
-        <Select label="Severity" value={form.severity} onChange={(value) => setForm({ ...form, severity: value as Severity })} options={SEVERITIES.map((value) => ({ value, label: value }))} />
-        <Select label="Service" value={form.service} onChange={(value) => setForm({ ...form, service: value })} options={INCIDENT_SERVICES.map((value) => ({ value, label: value }))} />
-        <Select label="Owner" value={form.ownerId} onChange={(value) => setForm({ ...form, ownerId: value })} options={[{ value: "", label: "Not assigned" }, ...owners.map((owner) => ({ value: owner.id, label: owner.email }))]} />
+        <SelectField label="Severity" value={form.severity} onChange={(value) => setForm({ ...form, severity: value as Severity })} options={SEVERITIES.map((value) => ({ value, label: value }))} />
+        <SelectField label="Service" value={form.service} onChange={(value) => setForm({ ...form, service: value })} options={INCIDENT_SERVICES.map((value) => ({ value, label: value }))} />
+        <SelectField label="Owner" value={form.ownerId} onChange={(value) => setForm({ ...form, ownerId: value })} options={[{ value: "", label: "Not assigned" }, ...owners.map((owner) => ({ value: owner.id, label: owner.email }))]} />
       </div>
       <p className="adm-help" style={{ margin: 0 }}>{form.severity}: {SEVERITY_HELP[form.severity]}.</p>
     </ConfirmDialog>
@@ -110,9 +104,9 @@ export function IncidentDrawer({ incident, owners, canManage, now }: { incident:
     }}>
       <h3 className="adm-section-title" style={{ marginBottom: -4 }}>Post an update</h3>
       <div className="adm-grid adm-grid-3" style={{ gap: 12 }}>
-        <Select label="Status" value={form.status} onChange={(value) => setEdit({ ...edit, status: value as IncidentStatus })} options={INCIDENT_STATUSES.map((value) => ({ value, label: INCIDENT_STATUS_LABEL[value] }))} />
-        <Select label="Severity" value={form.severity} onChange={(value) => setEdit({ ...edit, severity: value as Severity })} options={SEVERITIES.map((value) => ({ value, label: value }))} />
-        <Select label="Owner" value={form.ownerId} onChange={(value) => setEdit({ ...edit, ownerId: value })} options={[{ value: "", label: "Not assigned" }, ...owners.map((owner) => ({ value: owner.id, label: owner.email }))]} />
+        <SelectField label="Status" value={form.status} onChange={(value) => setEdit({ ...edit, status: value as IncidentStatus })} options={INCIDENT_STATUSES.map((value) => ({ value, label: INCIDENT_STATUS_LABEL[value] }))} />
+        <SelectField label="Severity" value={form.severity} onChange={(value) => setEdit({ ...edit, severity: value as Severity })} options={SEVERITIES.map((value) => ({ value, label: value }))} />
+        <SelectField label="Owner" value={form.ownerId} onChange={(value) => setEdit({ ...edit, ownerId: value })} options={[{ value: "", label: "Not assigned" }, ...owners.map((owner) => ({ value: owner.id, label: owner.email }))]} />
       </div>
       <div className="adm-field"><label htmlFor={noteId}>What changed</label><textarea id={noteId} className="adm-textarea" value={form.note} maxLength={1000} onChange={(event) => setEdit({ ...edit, note: event.target.value })} placeholder="What was found or done. No user names or content." /></div>
       {resolving && <div className="adm-field"><label htmlFor={resolutionId}>Resolution</label><textarea id={resolutionId} className="adm-textarea" value={form.resolution} maxLength={1000} onChange={(event) => setEdit({ ...edit, resolution: event.target.value })} placeholder="What fixed it, and what stops it happening again." /></div>}

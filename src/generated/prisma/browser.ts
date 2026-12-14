@@ -467,3 +467,23 @@ export type JobControl = Prisma.JobControlModel
  * which can hold what a user typed.
  */
 export type ServerErrorEvent = Prisma.ServerErrorEventModel
+/**
+ * Model Campaign
+ * An announcement to many people. The scheduled job sends it: one CampaignDelivery per person and channel.
+ */
+export type Campaign = Prisma.CampaignModel
+/**
+ * Model CampaignDelivery
+ * One person, one channel, one announcement. Unique, so a rerun of the job never sends twice.
+ */
+export type CampaignDelivery = Prisma.CampaignDeliveryModel
+/**
+ * Model EmailTemplateVersion
+ * The copy of one email, as published. Append-only: a restore publishes the old copy as a new version.
+ */
+export type EmailTemplateVersion = Prisma.EmailTemplateVersionModel
+/**
+ * Model EmailTemplateDraft
+ * Unpublished copy, one per email, shared by every admin who may edit templates.
+ */
+export type EmailTemplateDraft = Prisma.EmailTemplateDraftModel

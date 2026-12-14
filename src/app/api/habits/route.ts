@@ -1,6 +1,7 @@
 import { authenticatedHabitUser, readHabitJson } from "@/lib/habit-api";
 import { createHabit, getHabit, listHabits } from "@/lib/habit-service";
 import { habitCreateSchema, habitListQuerySchema } from "@/lib/habit-validation";
+import { PlanLimitError } from "@/lib/plan-service";
 import { privateJson } from "@/lib/private-api-response";
 import { withIdempotency } from "@/lib/idempotency";
 
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
       const created = await createHabit(user.id, parsed.data);
       const habit = await getHabit(user.id, created.id, user.timeZone);
       return Response.json({ habit }, { status: 201 });
-    } catch { console.error("[habits] Could not create a habit."); return Response.json({ error: "We couldn't create that habit. Please try again." }, { status: 500 }); }
+    } catch (error) {
+      if (error instanceof PlanLimitError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
+      console.error("[habits] Could not create a habit."); return Response.json({ error: "We couldn't create that habit. Please try again." }, { status: 500 });
+    }
   });
 }

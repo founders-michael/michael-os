@@ -35,3 +35,16 @@ export function sampleRevenue(seed: string, points: number) {
     ],
   };
 }
+
+/* MOCK: replace with real source — "started a trial" and "paid" need a subscription table and payment webhooks. */
+export function sampleUpgradeFunnel(seed: string) {
+  const random = seeded(`upgrade:${seed}`);
+  const viewed = Math.round(3_200 + random() * 900);
+  const trial = Math.round(viewed * (0.28 + random() * 0.05));
+  const paid = Math.round(trial * (0.19 + random() * 0.04));
+  return {
+    sample: true as const,
+    rate: paid / viewed,
+    steps: [{ label: "Saw the plans", value: viewed }, { label: "Started a trial", value: trial }, { label: "Paid for a plan", value: paid }, { label: "Renewed once", value: Math.round(paid * 0.86) }],
+  };
+}

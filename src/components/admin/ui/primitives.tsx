@@ -130,7 +130,7 @@ export function Funnel({ steps, label }: { steps: ReadonlyArray<{ label: string;
  * A retention grid: rows are cohorts, columns periods. Cells are tinted by
  * value with the number printed, so colour is never the only signal.
  */
-export function CohortHeatmap({ rows, periods, label }: { rows: ReadonlyArray<{ cohort: string; size: number; values: ReadonlyArray<number | null> }>; periods: readonly string[]; label: string }) {
+export function CohortHeatmap({ rows, periods, label }: { rows: ReadonlyArray<{ cohort: string; size: number; values: ReadonlyArray<number | null>; hidden?: boolean }>; periods: readonly string[]; label: string }) {
   const columns = `minmax(110px, 1.2fr) 64px repeat(${periods.length}, minmax(44px, 1fr))`;
   return <div className="adm-table-wrap"><div className="adm-heat" role="table" aria-label={label} style={{ minWidth: 120 + 64 + periods.length * 48 }}>
     <div className="adm-heat-row adm-muted" role="row" style={{ gridTemplateColumns: columns }}>
@@ -139,7 +139,7 @@ export function CohortHeatmap({ rows, periods, label }: { rows: ReadonlyArray<{ 
     </div>
     {rows.map((row) => <div className="adm-heat-row" role="row" key={row.cohort} style={{ gridTemplateColumns: columns }}>
       <span role="rowheader">{row.cohort}</span>
-      <span role="cell" className="adm-num">{row.size.toLocaleString("en-IN")}</span>
+      <span role="cell" className="adm-num" title={row.hidden ? "Too few people to show" : undefined}>{row.hidden ? "too few" : row.size.toLocaleString("en-IN")}</span>
       {row.values.map((value, index) => <span role="cell" key={index} className="adm-heat-cell adm-num" style={value === null ? { background: "rgb(var(--adm-sunken))" } : {
         // Capped at 55% so the ink text keeps AA contrast on the darkest cell in both themes.
         background: `rgb(var(--adm-brand) / ${(0.06 + Math.min(1, value) * 0.49).toFixed(2)})`,

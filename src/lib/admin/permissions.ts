@@ -13,6 +13,7 @@ export const ADMIN_PERMISSIONS = [
   { key: "users.suspend", category: "People", label: "Suspend and reactivate users", restricted: false },
   { key: "users.impersonate", category: "People", label: "Read-only view as a user", restricted: true },
   { key: "users.export", category: "People", label: "Export user lists", restricted: true },
+  { key: "support.manage", category: "People", label: "Answer and manage support tickets", restricted: false },
   { key: "features.manage", category: "Product", label: "Manage features and entitlements", restricted: false },
   { key: "config.manage", category: "Product", label: "Publish product and platform configuration", restricted: true },
   { key: "ai.read", category: "Michael Intelligence", label: "View AI operations", restricted: false },
@@ -61,13 +62,13 @@ export const ADMIN_ROLE_DEFAULTS = [
     key: "PLATFORM_ADMIN",
     name: "Platform Admin",
     description: "Runs the product: users, features, configuration, operations and messaging.",
-    permissions: ["users.read", "users.suspend", "features.manage", "config.manage", "ai.read", "billing.read", "notify.send", "templates.publish", "ops.jobs", "ops.integrations", "ops.incidents", "audit.read"],
+    permissions: ["users.read", "users.suspend", "support.manage", "features.manage", "config.manage", "ai.read", "billing.read", "notify.send", "templates.publish", "ops.jobs", "ops.integrations", "ops.incidents", "audit.read"],
   },
   {
     key: "SUPPORT_ADMIN",
     name: "Support Admin",
     description: "Helps users: account lookups, suspensions and read-only view-as tied to a ticket.",
-    permissions: ["users.read", "users.suspend", "users.impersonate", "billing.read", "notify.send"],
+    permissions: ["users.read", "users.suspend", "users.impersonate", "support.manage", "billing.read", "notify.send"],
   },
   {
     key: "FINANCE_ADMIN",

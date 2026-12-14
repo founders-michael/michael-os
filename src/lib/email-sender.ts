@@ -22,9 +22,10 @@ export class EmailDeliveryError extends Error {}
 
 /** An inline image: referenced from the HTML as `cid:<contentId>` (the email logo). */
 export type InlineAttachment = { filename: string; content: string; contentId: string };
-export type OutgoingEmail = { to: string; subject: string; html: string; text: string; devLink?: string; headers?: Record<string, string>; inline?: InlineAttachment[] };
+export type OutgoingEmail = { to: string; subject: string; html: string; text: string; devLink?: string; headers?: Record<string, string>; inline?: InlineAttachment[]; replyTo?: string };
 
-export async function sendEmail(message: OutgoingEmail) {
+/** Resolves to whether the provider took it: false when the address can never receive mail, or development has no key. */
+export async function sendEmail(message: OutgoingEmail): Promise<{ accepted: boolean }> {
   const apiKey = process.env.RESEND_API_KEY;
   const production = process.env.NODE_ENV === "production";
 
@@ -32,7 +33,7 @@ export async function sendEmail(message: OutgoingEmail) {
     // Neither the address nor the subject is logged (rule 5): a subject can carry a task or goal title.
     // Only that a message was suppressed, and in development the verification link the developer needs.
     console.info(`[email] Not sent (${apiKey ? "reserved test address" : "RESEND_API_KEY not set"})${message.devLink && !production ? `: ${message.devLink}` : "."}`);
-    return;
+    return { accepted: false };
   }
   if (!apiKey) throw new EmailDeliveryError("Email delivery is not configured.");
   if (await isIntegrationDisconnected("resend")) throw new EmailDeliveryError("Email is switched off by an administrator.");
@@ -50,6 +51,7 @@ export async function sendEmail(message: OutgoingEmail) {
       body: JSON.stringify({
         from, to: [message.to], subject: message.subject, html: message.html, text: message.text,
         ...(message.headers ? { headers: message.headers } : {}),
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
         ...(message.inline?.length ? { attachments: message.inline.map(({ filename, content, contentId }) => ({ filename, content, content_id: contentId })) } : {}),
       }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
@@ -64,4 +66,5 @@ export async function sendEmail(message: OutgoingEmail) {
     console.error(`[email] Resend rejected the message (${response.status}).`);
     throw new EmailDeliveryError("We couldn't send the email.");
   }
+  return { accepted: true };
 }

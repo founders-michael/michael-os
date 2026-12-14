@@ -243,6 +243,7 @@ export type UserWhereInput = {
   suspension?: Prisma.XOR<Prisma.UserSuspensionNullableScalarRelationFilter, Prisma.UserSuspensionWhereInput> | null
   dataSubjectRequests?: Prisma.DataSubjectRequestListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
+  campaignDeliveries?: Prisma.CampaignDeliveryListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -298,6 +299,7 @@ export type UserOrderByWithRelationInput = {
   suspension?: Prisma.UserSuspensionOrderByWithRelationInput
   dataSubjectRequests?: Prisma.DataSubjectRequestOrderByRelationAggregateInput
   supportTickets?: Prisma.SupportTicketOrderByRelationAggregateInput
+  campaignDeliveries?: Prisma.CampaignDeliveryOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -356,6 +358,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   suspension?: Prisma.XOR<Prisma.UserSuspensionNullableScalarRelationFilter, Prisma.UserSuspensionWhereInput> | null
   dataSubjectRequests?: Prisma.DataSubjectRequestListRelationFilter
   supportTickets?: Prisma.SupportTicketListRelationFilter
+  campaignDeliveries?: Prisma.CampaignDeliveryListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -437,6 +440,7 @@ export type UserCreateInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -492,6 +496,7 @@ export type UserUncheckedCreateInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -547,6 +552,7 @@ export type UserUpdateInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -602,6 +608,7 @@ export type UserUncheckedUpdateInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1332,6 +1339,20 @@ export type UserUpdateOneWithoutSupportTicketsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSupportTicketsInput, Prisma.UserUpdateWithoutSupportTicketsInput>, Prisma.UserUncheckedUpdateWithoutSupportTicketsInput>
 }
 
+export type UserCreateNestedOneWithoutCampaignDeliveriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedCreateWithoutCampaignDeliveriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampaignDeliveriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCampaignDeliveriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedCreateWithoutCampaignDeliveriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCampaignDeliveriesInput
+  upsert?: Prisma.UserUpsertWithoutCampaignDeliveriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCampaignDeliveriesInput, Prisma.UserUpdateWithoutCampaignDeliveriesInput>, Prisma.UserUncheckedUpdateWithoutCampaignDeliveriesInput>
+}
+
 export type UserCreateWithoutProductPermissionsReceivedInput = {
   id: string
   name: string
@@ -1384,6 +1405,7 @@ export type UserCreateWithoutProductPermissionsReceivedInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
@@ -1438,6 +1460,7 @@ export type UserUncheckedCreateWithoutProductPermissionsReceivedInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProductPermissionsReceivedInput = {
@@ -1497,6 +1520,7 @@ export type UserCreateWithoutProductPermissionsGrantedInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
@@ -1551,6 +1575,7 @@ export type UserUncheckedCreateWithoutProductPermissionsGrantedInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProductPermissionsGrantedInput = {
@@ -1621,6 +1646,7 @@ export type UserUpdateWithoutProductPermissionsReceivedInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
@@ -1675,6 +1701,7 @@ export type UserUncheckedUpdateWithoutProductPermissionsReceivedInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutProductPermissionsGrantedInput = {
@@ -1740,6 +1767,7 @@ export type UserUpdateWithoutProductPermissionsGrantedInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
@@ -1794,6 +1822,7 @@ export type UserUncheckedUpdateWithoutProductPermissionsGrantedInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrganizationMembershipsInput = {
@@ -1848,6 +1877,7 @@ export type UserCreateWithoutOrganizationMembershipsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
@@ -1902,6 +1932,7 @@ export type UserUncheckedCreateWithoutOrganizationMembershipsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrganizationMembershipsInput = {
@@ -1972,6 +2003,7 @@ export type UserUpdateWithoutOrganizationMembershipsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
@@ -2026,6 +2058,7 @@ export type UserUncheckedUpdateWithoutOrganizationMembershipsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileInput = {
@@ -2080,6 +2113,7 @@ export type UserCreateWithoutProfileInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileInput = {
@@ -2134,6 +2168,7 @@ export type UserUncheckedCreateWithoutProfileInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileInput = {
@@ -2204,6 +2239,7 @@ export type UserUpdateWithoutProfileInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileInput = {
@@ -2258,6 +2294,7 @@ export type UserUncheckedUpdateWithoutProfileInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutContextInput = {
@@ -2312,6 +2349,7 @@ export type UserCreateWithoutContextInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutContextInput = {
@@ -2366,6 +2404,7 @@ export type UserUncheckedCreateWithoutContextInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutContextInput = {
@@ -2436,6 +2475,7 @@ export type UserUpdateWithoutContextInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutContextInput = {
@@ -2490,6 +2530,7 @@ export type UserUncheckedUpdateWithoutContextInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProfileImageInput = {
@@ -2544,6 +2585,7 @@ export type UserCreateWithoutProfileImageInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProfileImageInput = {
@@ -2598,6 +2640,7 @@ export type UserUncheckedCreateWithoutProfileImageInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProfileImageInput = {
@@ -2668,6 +2711,7 @@ export type UserUpdateWithoutProfileImageInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProfileImageInput = {
@@ -2722,6 +2766,7 @@ export type UserUncheckedUpdateWithoutProfileImageInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTasksInput = {
@@ -2776,6 +2821,7 @@ export type UserCreateWithoutTasksInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTasksInput = {
@@ -2830,6 +2876,7 @@ export type UserUncheckedCreateWithoutTasksInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTasksInput = {
@@ -2900,6 +2947,7 @@ export type UserUpdateWithoutTasksInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTasksInput = {
@@ -2954,6 +3002,7 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTaskRecurrencesInput = {
@@ -3008,6 +3057,7 @@ export type UserCreateWithoutTaskRecurrencesInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
@@ -3062,6 +3112,7 @@ export type UserUncheckedCreateWithoutTaskRecurrencesInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTaskRecurrencesInput = {
@@ -3132,6 +3183,7 @@ export type UserUpdateWithoutTaskRecurrencesInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
@@ -3186,6 +3238,7 @@ export type UserUncheckedUpdateWithoutTaskRecurrencesInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -3240,6 +3293,7 @@ export type UserCreateWithoutNotificationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -3294,6 +3348,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -3364,6 +3419,7 @@ export type UserUpdateWithoutNotificationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -3418,6 +3474,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDigestScheduleInput = {
@@ -3472,6 +3529,7 @@ export type UserCreateWithoutDigestScheduleInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDigestScheduleInput = {
@@ -3526,6 +3584,7 @@ export type UserUncheckedCreateWithoutDigestScheduleInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDigestScheduleInput = {
@@ -3596,6 +3655,7 @@ export type UserUpdateWithoutDigestScheduleInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDigestScheduleInput = {
@@ -3650,6 +3710,7 @@ export type UserUncheckedUpdateWithoutDigestScheduleInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationPreferenceInput = {
@@ -3704,6 +3765,7 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -3758,6 +3820,7 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -3828,6 +3891,7 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -3882,6 +3946,7 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDailyReviewsInput = {
@@ -3936,6 +4001,7 @@ export type UserCreateWithoutDailyReviewsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDailyReviewsInput = {
@@ -3990,6 +4056,7 @@ export type UserUncheckedCreateWithoutDailyReviewsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDailyReviewsInput = {
@@ -4060,6 +4127,7 @@ export type UserUpdateWithoutDailyReviewsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyReviewsInput = {
@@ -4114,6 +4182,7 @@ export type UserUncheckedUpdateWithoutDailyReviewsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
@@ -4168,6 +4237,7 @@ export type UserCreateWithoutPersonalTaskPlanHistoryInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
@@ -4222,6 +4292,7 @@ export type UserUncheckedCreateWithoutPersonalTaskPlanHistoryInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPersonalTaskPlanHistoryInput = {
@@ -4292,6 +4363,7 @@ export type UserUpdateWithoutPersonalTaskPlanHistoryInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
@@ -4346,6 +4418,7 @@ export type UserUncheckedUpdateWithoutPersonalTaskPlanHistoryInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiConversationsInput = {
@@ -4400,6 +4473,7 @@ export type UserCreateWithoutAiConversationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiConversationsInput = {
@@ -4454,6 +4528,7 @@ export type UserUncheckedCreateWithoutAiConversationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiConversationsInput = {
@@ -4524,6 +4599,7 @@ export type UserUpdateWithoutAiConversationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiConversationsInput = {
@@ -4578,6 +4654,7 @@ export type UserUncheckedUpdateWithoutAiConversationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiConsentInput = {
@@ -4632,6 +4709,7 @@ export type UserCreateWithoutAiConsentInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiConsentInput = {
@@ -4686,6 +4764,7 @@ export type UserUncheckedCreateWithoutAiConsentInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiConsentInput = {
@@ -4756,6 +4835,7 @@ export type UserUpdateWithoutAiConsentInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiConsentInput = {
@@ -4810,6 +4890,7 @@ export type UserUncheckedUpdateWithoutAiConsentInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiReplyReportsInput = {
@@ -4864,6 +4945,7 @@ export type UserCreateWithoutAiReplyReportsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiReplyReportsInput = {
@@ -4918,6 +5000,7 @@ export type UserUncheckedCreateWithoutAiReplyReportsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiReplyReportsInput = {
@@ -4988,6 +5071,7 @@ export type UserUpdateWithoutAiReplyReportsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiReplyReportsInput = {
@@ -5042,6 +5126,7 @@ export type UserUncheckedUpdateWithoutAiReplyReportsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRelationshipsInput = {
@@ -5096,6 +5181,7 @@ export type UserCreateWithoutRelationshipsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRelationshipsInput = {
@@ -5150,6 +5236,7 @@ export type UserUncheckedCreateWithoutRelationshipsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRelationshipsInput = {
@@ -5220,6 +5307,7 @@ export type UserUpdateWithoutRelationshipsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationshipsInput = {
@@ -5274,6 +5362,7 @@ export type UserUncheckedUpdateWithoutRelationshipsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutClassificationsInput = {
@@ -5328,6 +5417,7 @@ export type UserCreateWithoutClassificationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClassificationsInput = {
@@ -5382,6 +5472,7 @@ export type UserUncheckedCreateWithoutClassificationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClassificationsInput = {
@@ -5441,6 +5532,7 @@ export type UserCreateWithoutClassificationsCreatedInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
@@ -5495,6 +5587,7 @@ export type UserUncheckedCreateWithoutClassificationsCreatedInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClassificationsCreatedInput = {
@@ -5565,6 +5658,7 @@ export type UserUpdateWithoutClassificationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassificationsInput = {
@@ -5619,6 +5713,7 @@ export type UserUncheckedUpdateWithoutClassificationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutClassificationsCreatedInput = {
@@ -5684,6 +5779,7 @@ export type UserUpdateWithoutClassificationsCreatedInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
@@ -5738,6 +5834,7 @@ export type UserUncheckedUpdateWithoutClassificationsCreatedInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMemoriesInput = {
@@ -5792,6 +5889,7 @@ export type UserCreateWithoutMemoriesInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesInput = {
@@ -5846,6 +5944,7 @@ export type UserUncheckedCreateWithoutMemoriesInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesInput = {
@@ -5905,6 +6004,7 @@ export type UserCreateWithoutMemoriesCreatedInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
@@ -5959,6 +6059,7 @@ export type UserUncheckedCreateWithoutMemoriesCreatedInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMemoriesCreatedInput = {
@@ -6029,6 +6130,7 @@ export type UserUpdateWithoutMemoriesInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesInput = {
@@ -6083,6 +6185,7 @@ export type UserUncheckedUpdateWithoutMemoriesInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutMemoriesCreatedInput = {
@@ -6148,6 +6251,7 @@ export type UserUpdateWithoutMemoriesCreatedInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
@@ -6202,6 +6306,7 @@ export type UserUncheckedUpdateWithoutMemoriesCreatedInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOutcomesInput = {
@@ -6256,6 +6361,7 @@ export type UserCreateWithoutOutcomesInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOutcomesInput = {
@@ -6310,6 +6416,7 @@ export type UserUncheckedCreateWithoutOutcomesInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOutcomesInput = {
@@ -6369,6 +6476,7 @@ export type UserCreateWithoutOutcomesActedInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOutcomesActedInput = {
@@ -6423,6 +6531,7 @@ export type UserUncheckedCreateWithoutOutcomesActedInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOutcomesActedInput = {
@@ -6493,6 +6602,7 @@ export type UserUpdateWithoutOutcomesInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutcomesInput = {
@@ -6547,6 +6657,7 @@ export type UserUncheckedUpdateWithoutOutcomesInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutOutcomesActedInput = {
@@ -6612,6 +6723,7 @@ export type UserUpdateWithoutOutcomesActedInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOutcomesActedInput = {
@@ -6666,6 +6778,7 @@ export type UserUncheckedUpdateWithoutOutcomesActedInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalsInput = {
@@ -6720,6 +6833,7 @@ export type UserCreateWithoutGoalsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalsInput = {
@@ -6774,6 +6888,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalsInput = {
@@ -6844,6 +6959,7 @@ export type UserUpdateWithoutGoalsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalsInput = {
@@ -6898,6 +7014,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeAreasInput = {
@@ -6952,6 +7069,7 @@ export type UserCreateWithoutLifeAreasInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeAreasInput = {
@@ -7006,6 +7124,7 @@ export type UserUncheckedCreateWithoutLifeAreasInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeAreasInput = {
@@ -7076,6 +7195,7 @@ export type UserUpdateWithoutLifeAreasInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeAreasInput = {
@@ -7130,6 +7250,7 @@ export type UserUncheckedUpdateWithoutLifeAreasInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeProjectsInput = {
@@ -7184,6 +7305,7 @@ export type UserCreateWithoutLifeProjectsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeProjectsInput = {
@@ -7238,6 +7360,7 @@ export type UserUncheckedCreateWithoutLifeProjectsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeProjectsInput = {
@@ -7308,6 +7431,7 @@ export type UserUpdateWithoutLifeProjectsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeProjectsInput = {
@@ -7362,6 +7486,7 @@ export type UserUncheckedUpdateWithoutLifeProjectsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLifeProjectEventsInput = {
@@ -7416,6 +7541,7 @@ export type UserCreateWithoutLifeProjectEventsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLifeProjectEventsInput = {
@@ -7470,6 +7596,7 @@ export type UserUncheckedCreateWithoutLifeProjectEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLifeProjectEventsInput = {
@@ -7540,6 +7667,7 @@ export type UserUpdateWithoutLifeProjectEventsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeProjectEventsInput = {
@@ -7594,6 +7722,7 @@ export type UserUncheckedUpdateWithoutLifeProjectEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMonthlyAllocationsInput = {
@@ -7648,6 +7777,7 @@ export type UserCreateWithoutMonthlyAllocationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMonthlyAllocationsInput = {
@@ -7702,6 +7832,7 @@ export type UserUncheckedCreateWithoutMonthlyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMonthlyAllocationsInput = {
@@ -7772,6 +7903,7 @@ export type UserUpdateWithoutMonthlyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonthlyAllocationsInput = {
@@ -7826,6 +7958,7 @@ export type UserUncheckedUpdateWithoutMonthlyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWeeklyAllocationsInput = {
@@ -7880,6 +8013,7 @@ export type UserCreateWithoutWeeklyAllocationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWeeklyAllocationsInput = {
@@ -7934,6 +8068,7 @@ export type UserUncheckedCreateWithoutWeeklyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWeeklyAllocationsInput = {
@@ -8004,6 +8139,7 @@ export type UserUpdateWithoutWeeklyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWeeklyAllocationsInput = {
@@ -8058,6 +8194,7 @@ export type UserUncheckedUpdateWithoutWeeklyAllocationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCapturesInput = {
@@ -8112,6 +8249,7 @@ export type UserCreateWithoutCapturesInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCapturesInput = {
@@ -8166,6 +8304,7 @@ export type UserUncheckedCreateWithoutCapturesInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCapturesInput = {
@@ -8236,6 +8375,7 @@ export type UserUpdateWithoutCapturesInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCapturesInput = {
@@ -8290,6 +8430,7 @@ export type UserUncheckedUpdateWithoutCapturesInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCalendarEventsInput = {
@@ -8344,6 +8485,7 @@ export type UserCreateWithoutCalendarEventsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCalendarEventsInput = {
@@ -8398,6 +8540,7 @@ export type UserUncheckedCreateWithoutCalendarEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCalendarEventsInput = {
@@ -8468,6 +8611,7 @@ export type UserUpdateWithoutCalendarEventsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCalendarEventsInput = {
@@ -8522,6 +8666,7 @@ export type UserUncheckedUpdateWithoutCalendarEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAvailabilityWindowsInput = {
@@ -8576,6 +8721,7 @@ export type UserCreateWithoutAvailabilityWindowsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
@@ -8630,6 +8776,7 @@ export type UserUncheckedCreateWithoutAvailabilityWindowsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAvailabilityWindowsInput = {
@@ -8700,6 +8847,7 @@ export type UserUpdateWithoutAvailabilityWindowsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
@@ -8754,6 +8902,7 @@ export type UserUncheckedUpdateWithoutAvailabilityWindowsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHabitsInput = {
@@ -8808,6 +8957,7 @@ export type UserCreateWithoutHabitsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHabitsInput = {
@@ -8862,6 +9012,7 @@ export type UserUncheckedCreateWithoutHabitsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHabitsInput = {
@@ -8932,6 +9083,7 @@ export type UserUpdateWithoutHabitsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHabitsInput = {
@@ -8986,6 +9138,7 @@ export type UserUncheckedUpdateWithoutHabitsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -9040,6 +9193,7 @@ export type UserCreateWithoutSessionsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -9094,6 +9248,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -9164,6 +9319,7 @@ export type UserUpdateWithoutSessionsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -9218,6 +9374,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -9272,6 +9429,7 @@ export type UserCreateWithoutAccountsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -9326,6 +9484,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -9396,6 +9555,7 @@ export type UserUpdateWithoutAccountsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -9450,6 +9610,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutKnowledgeEntriesInput = {
@@ -9504,6 +9665,7 @@ export type UserCreateWithoutKnowledgeEntriesInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutKnowledgeEntriesInput = {
@@ -9558,6 +9720,7 @@ export type UserUncheckedCreateWithoutKnowledgeEntriesInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutKnowledgeEntriesInput = {
@@ -9628,6 +9791,7 @@ export type UserUpdateWithoutKnowledgeEntriesInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKnowledgeEntriesInput = {
@@ -9682,6 +9846,7 @@ export type UserUncheckedUpdateWithoutKnowledgeEntriesInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFocusSessionsInput = {
@@ -9736,6 +9901,7 @@ export type UserCreateWithoutFocusSessionsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFocusSessionsInput = {
@@ -9790,6 +9956,7 @@ export type UserUncheckedCreateWithoutFocusSessionsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFocusSessionsInput = {
@@ -9860,6 +10027,7 @@ export type UserUpdateWithoutFocusSessionsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFocusSessionsInput = {
@@ -9914,6 +10082,7 @@ export type UserUncheckedUpdateWithoutFocusSessionsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIdempotencyRecordsInput = {
@@ -9968,6 +10137,7 @@ export type UserCreateWithoutIdempotencyRecordsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIdempotencyRecordsInput = {
@@ -10022,6 +10192,7 @@ export type UserUncheckedCreateWithoutIdempotencyRecordsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIdempotencyRecordsInput = {
@@ -10092,6 +10263,7 @@ export type UserUpdateWithoutIdempotencyRecordsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdempotencyRecordsInput = {
@@ -10146,6 +10318,7 @@ export type UserUncheckedUpdateWithoutIdempotencyRecordsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutToolAuditEventsInput = {
@@ -10200,6 +10373,7 @@ export type UserCreateWithoutToolAuditEventsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutToolAuditEventsInput = {
@@ -10254,6 +10428,7 @@ export type UserUncheckedCreateWithoutToolAuditEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutToolAuditEventsInput = {
@@ -10324,6 +10499,7 @@ export type UserUpdateWithoutToolAuditEventsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutToolAuditEventsInput = {
@@ -10378,6 +10554,7 @@ export type UserUncheckedUpdateWithoutToolAuditEventsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminAssignmentInput = {
@@ -10432,6 +10609,7 @@ export type UserCreateWithoutAdminAssignmentInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminAssignmentInput = {
@@ -10486,6 +10664,7 @@ export type UserUncheckedCreateWithoutAdminAssignmentInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminAssignmentInput = {
@@ -10556,6 +10735,7 @@ export type UserUpdateWithoutAdminAssignmentInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminAssignmentInput = {
@@ -10610,6 +10790,7 @@ export type UserUncheckedUpdateWithoutAdminAssignmentInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminMfaFactorInput = {
@@ -10664,6 +10845,7 @@ export type UserCreateWithoutAdminMfaFactorInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminMfaFactorInput = {
@@ -10718,6 +10900,7 @@ export type UserUncheckedCreateWithoutAdminMfaFactorInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminMfaFactorInput = {
@@ -10788,6 +10971,7 @@ export type UserUpdateWithoutAdminMfaFactorInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminMfaFactorInput = {
@@ -10842,6 +11026,7 @@ export type UserUncheckedUpdateWithoutAdminMfaFactorInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminImpersonationsInput = {
@@ -10896,6 +11081,7 @@ export type UserCreateWithoutAdminImpersonationsInput = {
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminImpersonationsInput = {
@@ -10950,6 +11136,7 @@ export type UserUncheckedCreateWithoutAdminImpersonationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminImpersonationsInput = {
@@ -11020,6 +11207,7 @@ export type UserUpdateWithoutAdminImpersonationsInput = {
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminImpersonationsInput = {
@@ -11074,6 +11262,7 @@ export type UserUncheckedUpdateWithoutAdminImpersonationsInput = {
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSuspensionInput = {
@@ -11128,6 +11317,7 @@ export type UserCreateWithoutSuspensionInput = {
   adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSuspensionInput = {
@@ -11182,6 +11372,7 @@ export type UserUncheckedCreateWithoutSuspensionInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSuspensionInput = {
@@ -11252,6 +11443,7 @@ export type UserUpdateWithoutSuspensionInput = {
   adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSuspensionInput = {
@@ -11306,6 +11498,7 @@ export type UserUncheckedUpdateWithoutSuspensionInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDataSubjectRequestsInput = {
@@ -11360,6 +11553,7 @@ export type UserCreateWithoutDataSubjectRequestsInput = {
   adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDataSubjectRequestsInput = {
@@ -11414,6 +11608,7 @@ export type UserUncheckedCreateWithoutDataSubjectRequestsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDataSubjectRequestsInput = {
@@ -11484,6 +11679,7 @@ export type UserUpdateWithoutDataSubjectRequestsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDataSubjectRequestsInput = {
@@ -11538,6 +11734,7 @@ export type UserUncheckedUpdateWithoutDataSubjectRequestsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSupportTicketsInput = {
@@ -11592,6 +11789,7 @@ export type UserCreateWithoutSupportTicketsInput = {
   adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
   suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSupportTicketsInput = {
@@ -11646,6 +11844,7 @@ export type UserUncheckedCreateWithoutSupportTicketsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
   suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSupportTicketsInput = {
@@ -11716,6 +11915,7 @@ export type UserUpdateWithoutSupportTicketsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
   suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSupportTicketsInput = {
@@ -11770,6 +11970,243 @@ export type UserUncheckedUpdateWithoutSupportTicketsInput = {
   adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
   suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
   dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  campaignDeliveries?: Prisma.CampaignDeliveryUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCampaignDeliveriesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCampaignDeliveriesInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutUserInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedCreateNestedManyWithoutUserInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutUserInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedCreateNestedManyWithoutGrantorInput
+  dailyReviews?: Prisma.DailyReviewUncheckedCreateNestedManyWithoutUserInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedCreateNestedManyWithoutUserInput
+  aiConversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  aiConsent?: Prisma.AiConsentUncheckedCreateNestedOneWithoutUserInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedCreateNestedManyWithoutUserInput
+  context?: Prisma.UserContextUncheckedCreateNestedOneWithoutUserInput
+  profileImage?: Prisma.UserProfileImageUncheckedCreateNestedOneWithoutUserInput
+  classifications?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutUserInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedCreateNestedManyWithoutCreatedByInput
+  relationships?: Prisma.EntityRelationshipUncheckedCreateNestedManyWithoutUserInput
+  memories?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutUserInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedCreateNestedManyWithoutCreatedByInput
+  outcomes?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutUserInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedCreateNestedManyWithoutUserInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedCreateNestedOneWithoutUserInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedCreateNestedManyWithoutActorInput
+  lifeAreas?: Prisma.LifeAreaUncheckedCreateNestedManyWithoutUserInput
+  lifeProjects?: Prisma.LifeProjectUncheckedCreateNestedManyWithoutUserInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedCreateNestedManyWithoutUserInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedCreateNestedManyWithoutUserInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedCreateNestedManyWithoutUserInput
+  captures?: Prisma.CaptureItemUncheckedCreateNestedManyWithoutUserInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedCreateNestedManyWithoutUserInput
+  focusSessions?: Prisma.FocusSessionUncheckedCreateNestedManyWithoutUserInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedCreateNestedManyWithoutUserInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedCreateNestedManyWithoutUserInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedCreateNestedOneWithoutUserInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedCreateNestedOneWithoutUserInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedCreateNestedManyWithoutTargetInput
+  suspension?: Prisma.UserSuspensionUncheckedCreateNestedOneWithoutUserInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedCreateNestedManyWithoutUserInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCampaignDeliveriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedCreateWithoutCampaignDeliveriesInput>
+}
+
+export type UserUpsertWithoutCampaignDeliveriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedUpdateWithoutCampaignDeliveriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedCreateWithoutCampaignDeliveriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCampaignDeliveriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCampaignDeliveriesInput, Prisma.UserUncheckedUpdateWithoutCampaignDeliveriesInput>
+}
+
+export type UserUpdateWithoutCampaignDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCampaignDeliveriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutUserNestedInput
+  availabilityWindows?: Prisma.AvailabilityWindowUncheckedUpdateManyWithoutUserNestedInput
+  organizationMemberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsReceived?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutUserNestedInput
+  productPermissionsGranted?: Prisma.UserProductPermissionUncheckedUpdateManyWithoutGrantorNestedInput
+  dailyReviews?: Prisma.DailyReviewUncheckedUpdateManyWithoutUserNestedInput
+  personalTaskPlanHistory?: Prisma.PersonalTaskPlanHistoryUncheckedUpdateManyWithoutUserNestedInput
+  aiConversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  aiConsent?: Prisma.AiConsentUncheckedUpdateOneWithoutUserNestedInput
+  aiReplyReports?: Prisma.AiReplyReportUncheckedUpdateManyWithoutUserNestedInput
+  context?: Prisma.UserContextUncheckedUpdateOneWithoutUserNestedInput
+  profileImage?: Prisma.UserProfileImageUncheckedUpdateOneWithoutUserNestedInput
+  classifications?: Prisma.EntityClassificationUncheckedUpdateManyWithoutUserNestedInput
+  classificationsCreated?: Prisma.EntityClassificationUncheckedUpdateManyWithoutCreatedByNestedInput
+  relationships?: Prisma.EntityRelationshipUncheckedUpdateManyWithoutUserNestedInput
+  memories?: Prisma.MemoryItemUncheckedUpdateManyWithoutUserNestedInput
+  memoriesCreated?: Prisma.MemoryItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  outcomes?: Prisma.OutcomeEventUncheckedUpdateManyWithoutUserNestedInput
+  taskRecurrences?: Prisma.TaskRecurrenceUncheckedUpdateManyWithoutUserNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  digestSchedule?: Prisma.DigestScheduleUncheckedUpdateOneWithoutUserNestedInput
+  outcomesActed?: Prisma.OutcomeEventUncheckedUpdateManyWithoutActorNestedInput
+  lifeAreas?: Prisma.LifeAreaUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjects?: Prisma.LifeProjectUncheckedUpdateManyWithoutUserNestedInput
+  lifeProjectEvents?: Prisma.LifeProjectEventUncheckedUpdateManyWithoutUserNestedInput
+  monthlyAllocations?: Prisma.MonthlyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  weeklyAllocations?: Prisma.WeeklyAllocationUncheckedUpdateManyWithoutUserNestedInput
+  captures?: Prisma.CaptureItemUncheckedUpdateManyWithoutUserNestedInput
+  knowledgeEntries?: Prisma.KnowledgeEntryUncheckedUpdateManyWithoutUserNestedInput
+  focusSessions?: Prisma.FocusSessionUncheckedUpdateManyWithoutUserNestedInput
+  idempotencyRecords?: Prisma.IdempotencyRecordUncheckedUpdateManyWithoutUserNestedInput
+  toolAuditEvents?: Prisma.AiToolAuditEventUncheckedUpdateManyWithoutUserNestedInput
+  adminAssignment?: Prisma.AdminAssignmentUncheckedUpdateOneWithoutUserNestedInput
+  adminMfaFactor?: Prisma.AdminMfaFactorUncheckedUpdateOneWithoutUserNestedInput
+  adminImpersonations?: Prisma.AdminImpersonationUncheckedUpdateManyWithoutTargetNestedInput
+  suspension?: Prisma.UserSuspensionUncheckedUpdateOneWithoutUserNestedInput
+  dataSubjectRequests?: Prisma.DataSubjectRequestUncheckedUpdateManyWithoutUserNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -11814,6 +12251,7 @@ export type UserCountOutputType = {
   adminImpersonations: number
   dataSubjectRequests: number
   supportTickets: number
+  campaignDeliveries: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -11853,6 +12291,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   adminImpersonations?: boolean | UserCountOutputTypeCountAdminImpersonationsArgs
   dataSubjectRequests?: boolean | UserCountOutputTypeCountDataSubjectRequestsArgs
   supportTickets?: boolean | UserCountOutputTypeCountSupportTicketsArgs
+  campaignDeliveries?: boolean | UserCountOutputTypeCountCampaignDeliveriesArgs
 }
 
 /**
@@ -12117,6 +12556,13 @@ export type UserCountOutputTypeCountSupportTicketsArgs<ExtArgs extends runtime.T
   where?: Prisma.SupportTicketWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCampaignDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CampaignDeliveryWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -12171,6 +12617,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   suspension?: boolean | Prisma.User$suspensionArgs<ExtArgs>
   dataSubjectRequests?: boolean | Prisma.User$dataSubjectRequestsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  campaignDeliveries?: boolean | Prisma.User$campaignDeliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -12251,6 +12698,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   suspension?: boolean | Prisma.User$suspensionArgs<ExtArgs>
   dataSubjectRequests?: boolean | Prisma.User$dataSubjectRequestsArgs<ExtArgs>
   supportTickets?: boolean | Prisma.User$supportTicketsArgs<ExtArgs>
+  campaignDeliveries?: boolean | Prisma.User$campaignDeliveriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -12304,6 +12752,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     suspension: Prisma.$UserSuspensionPayload<ExtArgs> | null
     dataSubjectRequests: Prisma.$DataSubjectRequestPayload<ExtArgs>[]
     supportTickets: Prisma.$SupportTicketPayload<ExtArgs>[]
+    campaignDeliveries: Prisma.$CampaignDeliveryPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -12752,6 +13201,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   suspension<T extends Prisma.User$suspensionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$suspensionArgs<ExtArgs>>): Prisma.Prisma__UserSuspensionClient<runtime.Types.Result.GetResult<Prisma.$UserSuspensionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   dataSubjectRequests<T extends Prisma.User$dataSubjectRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dataSubjectRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataSubjectRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supportTickets<T extends Prisma.User$supportTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$supportTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  campaignDeliveries<T extends Prisma.User$campaignDeliveriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$campaignDeliveriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CampaignDeliveryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14213,6 +14663,30 @@ export type User$supportTicketsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.SupportTicketScalarFieldEnum | Prisma.SupportTicketScalarFieldEnum[]
+}
+
+/**
+ * User.campaignDeliveries
+ */
+export type User$campaignDeliveriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CampaignDelivery
+   */
+  select?: Prisma.CampaignDeliverySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CampaignDelivery
+   */
+  omit?: Prisma.CampaignDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignDeliveryInclude<ExtArgs> | null
+  where?: Prisma.CampaignDeliveryWhereInput
+  orderBy?: Prisma.CampaignDeliveryOrderByWithRelationInput | Prisma.CampaignDeliveryOrderByWithRelationInput[]
+  cursor?: Prisma.CampaignDeliveryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CampaignDeliveryScalarFieldEnum | Prisma.CampaignDeliveryScalarFieldEnum[]
 }
 
 /**

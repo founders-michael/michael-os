@@ -1,3 +1,5 @@
+import { FEATURES, FULL_ACCESS, type FeatureAccess } from "@/lib/features";
+
 export type WorkspaceNavigationIcon = "today" | "tasks" | "goals" | "habits" | "calendar" | "plugins" | "insights" | "settings" | "organizations" | "members" | "invitations" | "assistant" | "teams" | "projects" | "capacity" | "review" | "plan" | "inbox" | "life" | "horizons" | "whatif" | "knowledge" | "focus" | "checkin";
 
 /** The sidebar heading an item sits under. WorkOS items carry none: its navigation stays one quiet list. */
@@ -8,6 +10,8 @@ export type WorkspaceNavigationItem = {
   href: string;
   icon: WorkspaceNavigationIcon;
   group?: WorkspaceNavigationGroup;
+  /** An admin marked the feature as beta; the sidebar says so. */
+  beta?: boolean;
 };
 
 type OrganizationNavigationContext = {
@@ -50,13 +54,22 @@ export function isWorkContextPath(pathname: string) {
   return pathname === "/work" || pathname.startsWith("/work/");
 }
 
+/** LifestyleOS links for what this person has: a link goes with any one of the features it needs, and beta ones are marked. */
+function lifestyleItemsFor(access: FeatureAccess): WorkspaceNavigationItem[] {
+  if (access.off.length === 0 && access.beta.length === 0) return lifestyleNavigation;
+  const linked = (keys: readonly string[]) => new Set<string>(FEATURES.filter((feature) => keys.includes(feature.key)).flatMap((feature) => feature.nav));
+  const hidden = linked(access.off);
+  const beta = linked(access.beta);
+  return lifestyleNavigation.filter((item) => !hidden.has(item.href)).map((item) => (beta.has(item.href) ? { ...item, beta: true } : item));
+}
+
 /**
  * Product routes determine navigation context. Onboarding completion and
  * organization membership affect access to protected pages, never whether
  * the other product's navigation configuration exists.
  */
-export function getWorkspaceNavigationItems(pathname: string, organizations: OrganizationNavigationContext[]): WorkspaceNavigationItem[] {
-  if (!isWorkContextPath(pathname)) return lifestyleNavigation;
+export function getWorkspaceNavigationItems(pathname: string, organizations: OrganizationNavigationContext[], access: FeatureAccess = FULL_ACCESS): WorkspaceNavigationItem[] {
+  if (!isWorkContextPath(pathname)) return lifestyleItemsFor(access);
 
   const organizationId = pathname.match(/^\/work\/([^/]+)/)?.[1];
   const organization = organizations.find((item) => item.id === organizationId && item.membership.status === "ACTIVE");

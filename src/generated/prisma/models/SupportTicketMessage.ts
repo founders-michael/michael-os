@@ -30,6 +30,7 @@ export type SupportTicketMessageMinAggregateOutputType = {
   kind: $Enums.SupportMessageKind | null
   authorId: string | null
   body: string | null
+  delivery: $Enums.SupportReplyDelivery | null
   createdAt: Date | null
 }
 
@@ -39,6 +40,7 @@ export type SupportTicketMessageMaxAggregateOutputType = {
   kind: $Enums.SupportMessageKind | null
   authorId: string | null
   body: string | null
+  delivery: $Enums.SupportReplyDelivery | null
   createdAt: Date | null
 }
 
@@ -48,6 +50,7 @@ export type SupportTicketMessageCountAggregateOutputType = {
   kind: number
   authorId: number
   body: number
+  delivery: number
   createdAt: number
   _all: number
 }
@@ -59,6 +62,7 @@ export type SupportTicketMessageMinAggregateInputType = {
   kind?: true
   authorId?: true
   body?: true
+  delivery?: true
   createdAt?: true
 }
 
@@ -68,6 +72,7 @@ export type SupportTicketMessageMaxAggregateInputType = {
   kind?: true
   authorId?: true
   body?: true
+  delivery?: true
   createdAt?: true
 }
 
@@ -77,6 +82,7 @@ export type SupportTicketMessageCountAggregateInputType = {
   kind?: true
   authorId?: true
   body?: true
+  delivery?: true
   createdAt?: true
   _all?: true
 }
@@ -159,6 +165,7 @@ export type SupportTicketMessageGroupByOutputType = {
   kind: $Enums.SupportMessageKind
   authorId: string | null
   body: string
+  delivery: $Enums.SupportReplyDelivery | null
   createdAt: Date
   _count: SupportTicketMessageCountAggregateOutputType | null
   _min: SupportTicketMessageMinAggregateOutputType | null
@@ -189,6 +196,7 @@ export type SupportTicketMessageWhereInput = {
   kind?: Prisma.EnumSupportMessageKindFilter<"SupportTicketMessage"> | $Enums.SupportMessageKind
   authorId?: Prisma.StringNullableFilter<"SupportTicketMessage"> | string | null
   body?: Prisma.StringFilter<"SupportTicketMessage"> | string
+  delivery?: Prisma.EnumSupportReplyDeliveryNullableFilter<"SupportTicketMessage"> | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicketMessage"> | Date | string
   ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
 }
@@ -199,6 +207,7 @@ export type SupportTicketMessageOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrder
+  delivery?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   ticket?: Prisma.SupportTicketOrderByWithRelationInput
 }
@@ -212,6 +221,7 @@ export type SupportTicketMessageWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumSupportMessageKindFilter<"SupportTicketMessage"> | $Enums.SupportMessageKind
   authorId?: Prisma.StringNullableFilter<"SupportTicketMessage"> | string | null
   body?: Prisma.StringFilter<"SupportTicketMessage"> | string
+  delivery?: Prisma.EnumSupportReplyDeliveryNullableFilter<"SupportTicketMessage"> | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicketMessage"> | Date | string
   ticket?: Prisma.XOR<Prisma.SupportTicketScalarRelationFilter, Prisma.SupportTicketWhereInput>
 }, "id">
@@ -222,6 +232,7 @@ export type SupportTicketMessageOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   authorId?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrder
+  delivery?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SupportTicketMessageCountOrderByAggregateInput
   _max?: Prisma.SupportTicketMessageMaxOrderByAggregateInput
@@ -237,6 +248,7 @@ export type SupportTicketMessageScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumSupportMessageKindWithAggregatesFilter<"SupportTicketMessage"> | $Enums.SupportMessageKind
   authorId?: Prisma.StringNullableWithAggregatesFilter<"SupportTicketMessage"> | string | null
   body?: Prisma.StringWithAggregatesFilter<"SupportTicketMessage"> | string
+  delivery?: Prisma.EnumSupportReplyDeliveryNullableWithAggregatesFilter<"SupportTicketMessage"> | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SupportTicketMessage"> | Date | string
 }
 
@@ -245,6 +257,7 @@ export type SupportTicketMessageCreateInput = {
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
   ticket: Prisma.SupportTicketCreateNestedOneWithoutMessagesInput
 }
@@ -255,6 +268,7 @@ export type SupportTicketMessageUncheckedCreateInput = {
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
 }
 
@@ -263,6 +277,7 @@ export type SupportTicketMessageUpdateInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ticket?: Prisma.SupportTicketUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -273,6 +288,7 @@ export type SupportTicketMessageUncheckedUpdateInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -282,6 +298,7 @@ export type SupportTicketMessageCreateManyInput = {
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
 }
 
@@ -290,6 +307,7 @@ export type SupportTicketMessageUpdateManyMutationInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -299,6 +317,7 @@ export type SupportTicketMessageUncheckedUpdateManyInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,6 +337,7 @@ export type SupportTicketMessageCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  delivery?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -327,6 +347,7 @@ export type SupportTicketMessageMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  delivery?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +357,7 @@ export type SupportTicketMessageMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  delivery?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -385,11 +407,16 @@ export type EnumSupportMessageKindFieldUpdateOperationsInput = {
   set?: $Enums.SupportMessageKind
 }
 
+export type NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput = {
+  set?: $Enums.SupportReplyDelivery | null
+}
+
 export type SupportTicketMessageCreateWithoutTicketInput = {
   id?: string
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
 }
 
@@ -398,6 +425,7 @@ export type SupportTicketMessageUncheckedCreateWithoutTicketInput = {
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
 }
 
@@ -436,6 +464,7 @@ export type SupportTicketMessageScalarWhereInput = {
   kind?: Prisma.EnumSupportMessageKindFilter<"SupportTicketMessage"> | $Enums.SupportMessageKind
   authorId?: Prisma.StringNullableFilter<"SupportTicketMessage"> | string | null
   body?: Prisma.StringFilter<"SupportTicketMessage"> | string
+  delivery?: Prisma.EnumSupportReplyDeliveryNullableFilter<"SupportTicketMessage"> | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFilter<"SupportTicketMessage"> | Date | string
 }
 
@@ -444,6 +473,7 @@ export type SupportTicketMessageCreateManyTicketInput = {
   kind: $Enums.SupportMessageKind
   authorId?: string | null
   body: string
+  delivery?: $Enums.SupportReplyDelivery | null
   createdAt?: Date | string
 }
 
@@ -452,6 +482,7 @@ export type SupportTicketMessageUpdateWithoutTicketInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -460,6 +491,7 @@ export type SupportTicketMessageUncheckedUpdateWithoutTicketInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -468,6 +500,7 @@ export type SupportTicketMessageUncheckedUpdateManyWithoutTicketInput = {
   kind?: Prisma.EnumSupportMessageKindFieldUpdateOperationsInput | $Enums.SupportMessageKind
   authorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  delivery?: Prisma.NullableEnumSupportReplyDeliveryFieldUpdateOperationsInput | $Enums.SupportReplyDelivery | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -479,6 +512,7 @@ export type SupportTicketMessageSelect<ExtArgs extends runtime.Types.Extensions.
   kind?: boolean
   authorId?: boolean
   body?: boolean
+  delivery?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicketMessage"]>
@@ -489,6 +523,7 @@ export type SupportTicketMessageSelectCreateManyAndReturn<ExtArgs extends runtim
   kind?: boolean
   authorId?: boolean
   body?: boolean
+  delivery?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicketMessage"]>
@@ -499,6 +534,7 @@ export type SupportTicketMessageSelectUpdateManyAndReturn<ExtArgs extends runtim
   kind?: boolean
   authorId?: boolean
   body?: boolean
+  delivery?: boolean
   createdAt?: boolean
   ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supportTicketMessage"]>
@@ -509,10 +545,11 @@ export type SupportTicketMessageSelectScalar = {
   kind?: boolean
   authorId?: boolean
   body?: boolean
+  delivery?: boolean
   createdAt?: boolean
 }
 
-export type SupportTicketMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "kind" | "authorId" | "body" | "createdAt", ExtArgs["result"]["supportTicketMessage"]>
+export type SupportTicketMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ticketId" | "kind" | "authorId" | "body" | "delivery" | "createdAt", ExtArgs["result"]["supportTicketMessage"]>
 export type SupportTicketMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ticket?: boolean | Prisma.SupportTicketDefaultArgs<ExtArgs>
 }
@@ -534,6 +571,10 @@ export type $SupportTicketMessagePayload<ExtArgs extends runtime.Types.Extension
     kind: $Enums.SupportMessageKind
     authorId: string | null
     body: string
+    /**
+     * Agent replies only.
+     */
+    delivery: $Enums.SupportReplyDelivery | null
     createdAt: Date
   }, ExtArgs["result"]["supportTicketMessage"]>
   composites: {}
@@ -964,6 +1005,7 @@ export interface SupportTicketMessageFieldRefs {
   readonly kind: Prisma.FieldRef<"SupportTicketMessage", 'SupportMessageKind'>
   readonly authorId: Prisma.FieldRef<"SupportTicketMessage", 'String'>
   readonly body: Prisma.FieldRef<"SupportTicketMessage", 'String'>
+  readonly delivery: Prisma.FieldRef<"SupportTicketMessage", 'SupportReplyDelivery'>
   readonly createdAt: Prisma.FieldRef<"SupportTicketMessage", 'DateTime'>
 }
     
