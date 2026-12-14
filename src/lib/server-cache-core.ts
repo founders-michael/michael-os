@@ -50,6 +50,15 @@ export function stableStringify(value: unknown): string {
   return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`).join(",")}}`;
 }
 
+/**
+ * Next.js rejects a fetch that is still pending when the prerender that made it
+ * completes. That says nothing about Redis: the read falls back to the
+ * database as usual, but it must not count as an outage.
+ */
+export function isPrerenderAbort(error: unknown) {
+  return error instanceof Error && "digest" in error && error.digest === "HANGING_PROMISE_REJECTION";
+}
+
 export class CacheCoordinator {
   private readonly inflight = new Map<string, Promise<unknown>>();
   readonly metrics: CacheMetrics = { hits: 0, misses: 0, errors: 0, invalidations: 0, bypasses: 0, coalesced: 0, readLatencyMs: 0, readCount: 0, writeLatencyMs: 0, writeCount: 0 };
@@ -81,8 +90,7 @@ export class CacheCoordinator {
         }
         this.metrics.misses++;
       } catch (error) {
-        this.metrics.errors++;
-        this.onError("read", error);
+        if (!isPrerenderAbort(error)) { this.metrics.errors++; this.onError("read", error); }
       }
     }
 
@@ -100,8 +108,7 @@ export class CacheCoordinator {
           this.metrics.writeLatencyMs += performance.now() - started;
           this.metrics.writeCount++;
         } catch (error) {
-          this.metrics.errors++;
-          this.onError("write", error);
+          if (!isPrerenderAbort(error)) { this.metrics.errors++; this.onError("write", error); }
         }
       }
       return value;
