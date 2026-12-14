@@ -21,6 +21,7 @@ import { featureRefusal } from "@/lib/feature-access";
 import { getProductConfig } from "@/lib/product-config";
 import { michaelDailyRefusal } from "@/lib/plan-service";
 import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
+import { isMichaelOverBudget, MICHAEL_BUDGET_MESSAGE, michaelRuntime } from "@/lib/ai-config";
 
 function error(status: number, code: string, message: string, headers?: HeadersInit) {
   return Response.json({ error: message, code }, { status, headers });
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
   }
   if (!config.enabled) return error(503, "AI_DISABLED", "The assistant is currently disabled.");
   if (await isMichaelPaused()) return error(503, "AI_DISABLED", MICHAEL_PAUSED_MESSAGE);
+  // The published budget is LifestyleOS's; WorkOS turns are not counted against it.
+  if (input.product === "lifestyle" && await isMichaelOverBudget()) return error(503, "AI_DISABLED", MICHAEL_BUDGET_MESSAGE);
   let consented;
   try { consented = await hasAiConsent(session.user.id, config.provider); }
   catch {
@@ -126,7 +129,9 @@ export async function POST(request: Request) {
   // One turn, shared by the JSON and SSE paths so streaming cannot drift from
   // non-streaming behaviour: same tools, same persistence, same payloads.
   const runTurn = async (onEvent?: (event: AIStreamEvent) => void) => {
-    const tools = await getAITools(context);
+    const runtime = context.product === "lifestyle" ? await michaelRuntime() : null;
+    // A tool switched off in the admin console is never offered, so the model cannot name it.
+    const tools = (await getAITools(context)).filter((tool) => !runtime?.disabledTools.includes(tool.declaration.name));
     const messages = [...history, { role: "user" as const, content: input.message }];
     // Michael's turn runs in services/intelligence; every tool it names runs
     // here, in this request, under the user's own session.
@@ -137,6 +142,7 @@ export async function POST(request: Request) {
       executeTool: (tool, args) => executeAITool(context, tool, args),
       expectedProvider: config.provider,
       dataUseAcknowledged: input.dataUseAcknowledged,
+      routing: runtime?.routing ?? null,
       ...(onEvent ? { onEvent } : {}),
     });
     // Persist only a completed exchange, so a failed turn leaves no dangling

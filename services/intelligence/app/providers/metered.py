@@ -43,9 +43,9 @@ class MeteredProvider:
     async def continue_with_tools(self, **kwargs: Any) -> ProviderResponse:
         return await self._measure(self._provider.continue_with_tools(**kwargs))
 
-    def header(self, provider: str, model: str) -> str:
+    def header(self, provider: str, model: str, prompt_version: str) -> str:
         """Names and counts only, as ASCII JSON."""
         return json.dumps({
-            "provider": provider, "model": model, "calls": self.calls, "ms": self.ms, "failure": self.failure,
+            "provider": provider, "model": model, "promptVersion": prompt_version, "calls": self.calls, "ms": self.ms, "failure": self.failure,
             "inputTokens": self.usage.get("inputTokens", 0), "outputTokens": self.usage.get("outputTokens", 0),
         }, ensure_ascii=True, separators=(",", ":"))

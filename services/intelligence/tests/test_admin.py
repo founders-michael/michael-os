@@ -134,7 +134,7 @@ def test_a_suggestion_uses_the_quick_model_and_reports_its_use(client, scripted)
     response = client.post("/v1/tasks/classify", headers=AUTH, json=_classify(model="small-model"))
     assert provider.calls[0]["model"] == "small-model"
     used = json.loads(response.headers[USAGE_HEADER])
-    assert used["model"] == "small-model" and used["inputTokens"] == 40 and used["outputTokens"] == 6 and used["calls"] == 1 and used["failure"] is None
+    assert used["model"] == "small-model" and used["inputTokens"] == 40 and used["outputTokens"] == 6 and used["calls"] == 1 and used["failure"] is None and used["promptVersion"].startswith("classify")
     # The body is the contract it always was.
     assert set(response.json()) == {"action", "categoryKey", "confidence", "sourceRef"}
 

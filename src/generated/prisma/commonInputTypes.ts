@@ -1507,6 +1507,67 @@ export type EnumOpsMetricKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
 }
 
+export type EnumAiUsageFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel> | $Enums.AiUsageFeature
+}
+
+export type EnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiUsageFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+}
+
+export type EnumAiPromptDraftStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiPromptDraftStatus | Prisma.EnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel> | $Enums.AiPromptDraftStatus
+}
+
+export type EnumAiPromptDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiPromptDraftStatus | Prisma.EnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiPromptDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.AiPromptDraftStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel>
+}
+
+export type FloatFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
 export type EnumJobRunStatusNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.JobRunStatus | Prisma.EnumJobRunStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.JobRunStatus[] | Prisma.ListEnumJobRunStatusFieldRefInput<$PrismaModel> | null
@@ -3025,6 +3086,56 @@ export type NestedEnumOpsMetricKindWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumOpsMetricKindFilter<$PrismaModel>
+}
+
+export type NestedEnumAiUsageFeatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel> | $Enums.AiUsageFeature
+}
+
+export type NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiUsageFeature | Prisma.EnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  in?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiUsageFeature[] | Prisma.ListEnumAiUsageFeatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiUsageFeatureWithAggregatesFilter<$PrismaModel> | $Enums.AiUsageFeature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiUsageFeatureFilter<$PrismaModel>
+}
+
+export type NestedEnumAiPromptDraftStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiPromptDraftStatus | Prisma.EnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel> | $Enums.AiPromptDraftStatus
+}
+
+export type NestedEnumAiPromptDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiPromptDraftStatus | Prisma.EnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiPromptDraftStatus[] | Prisma.ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiPromptDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.AiPromptDraftStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiPromptDraftStatusFilter<$PrismaModel>
+}
+
+export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
 }
 
 export type NestedEnumJobRunStatusNullableFilter<$PrismaModel = never> = {

@@ -34,16 +34,18 @@ const DAY = 86_400_000;
 /**
  * Drops records past the retention an admin published (product-config-model.ts).
  * Hourly totals are fixed at 100 days, because Platform Health shows 90.
+ * Michael's usage totals keep 400 days, so a month can be set beside the same month last year.
  * Notifications people have read go only when a period is set, 5,000 a run.
  */
 export async function pruneOpsRecords(now = new Date()) {
   const keep = await getProductConfig();
   const readBefore = new Date(now.getTime() - keep.readNotificationDays * DAY);
-  const [metrics, runs, errors, notifications] = await Promise.all([
+  const [metrics, usage, runs, errors, notifications] = await Promise.all([
     prisma.opsMetricHour.deleteMany({ where: { hour: { lt: new Date(now.getTime() - 100 * DAY) } } }),
+    prisma.aiUsageHour.deleteMany({ where: { hour: { lt: new Date(now.getTime() - 400 * DAY) } } }),
     prisma.jobRun.deleteMany({ where: { startedAt: { lt: new Date(now.getTime() - keep.jobRunDays * DAY) } } }),
     prisma.serverErrorEvent.deleteMany({ where: { occurredAt: { lt: new Date(now.getTime() - keep.serverErrorDays * DAY) } } }),
     keep.readNotificationDays ? prisma.$executeRaw(Prisma.sql`DELETE FROM "Notification" WHERE "id" IN (SELECT "id" FROM "Notification" WHERE "readAt" < ${readBefore} ORDER BY "readAt" LIMIT 5000)`) : 0,
   ]);
-  return metrics.count + runs.count + errors.count + notifications;
+  return metrics.count + usage.count + runs.count + errors.count + notifications;
 }

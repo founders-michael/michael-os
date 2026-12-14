@@ -260,7 +260,7 @@ export async function confirmWorkInference(organizationId: string, userId: strin
 
 // ---------------------------------------------------------------- suggestions (Phase 4)
 
-type SuggestionTerms = { expectedProvider: AIProviderName; dataUseAcknowledged: boolean };
+type SuggestionTerms = { expectedProvider: AIProviderName; dataUseAcknowledged: boolean; model?: string | null };
 
 /**
  * Stores Michael's pick as AI_INFERENCE beside the record. The model call runs

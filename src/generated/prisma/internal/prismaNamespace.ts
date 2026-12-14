@@ -474,6 +474,10 @@ export const ModelName = {
   Incident: 'Incident',
   IncidentUpdate: 'IncidentUpdate',
   OpsMetricHour: 'OpsMetricHour',
+  AiUsageHour: 'AiUsageHour',
+  AiPromptDraft: 'AiPromptDraft',
+  AiEvaluationRun: 'AiEvaluationRun',
+  AiBudgetAlert: 'AiBudgetAlert',
   JobControl: 'JobControl',
   ServerErrorEvent: 'ServerErrorEvent',
   Campaign: 'Campaign',
@@ -495,7 +499,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate" | "opsMetricHour" | "jobControl" | "serverErrorEvent" | "campaign" | "campaignDelivery" | "emailTemplateVersion" | "emailTemplateDraft"
+    modelProps: "appMetadata" | "user" | "userProductPermission" | "organization" | "organizationMembership" | "organizationInvitation" | "organizationPolicy" | "team" | "teamCapacityPolicy" | "memberAvailability" | "memberAvailabilityException" | "teamMembership" | "project" | "projectMilestone" | "projectMembership" | "projectTeam" | "organizationAuditEvent" | "workTask" | "workTaskAssignment" | "workTaskDependency" | "workTaskActivity" | "userProfile" | "userContext" | "userProfileImage" | "task" | "taskRecurrence" | "notification" | "digestSchedule" | "notificationPreference" | "taskStatusHistory" | "dailyReview" | "personalTaskPlanHistory" | "aiConversation" | "aiConsent" | "aiReplyReport" | "aiConversationMessage" | "taxonomyCategory" | "entityRelationship" | "entityClassification" | "memoryItem" | "outcomeEvent" | "goal" | "goalMilestone" | "lifeArea" | "lifeProject" | "lifeProjectEvent" | "monthlyAllocation" | "weeklyAllocation" | "captureItem" | "calendarEvent" | "availabilityWindow" | "habit" | "habitCheckIn" | "session" | "account" | "verification" | "knowledgeEntry" | "focusSession" | "idempotencyRecord" | "aiToolAuditEvent" | "adminRole" | "adminAssignment" | "adminApprovalRequest" | "adminAuditLog" | "adminMfaFactor" | "adminMfaSession" | "adminImpersonation" | "userSuspension" | "dataSubjectRequest" | "featureFlag" | "configVersion" | "supportTicket" | "supportTicketMessage" | "jobRun" | "incident" | "incidentUpdate" | "opsMetricHour" | "aiUsageHour" | "aiPromptDraft" | "aiEvaluationRun" | "aiBudgetAlert" | "jobControl" | "serverErrorEvent" | "campaign" | "campaignDelivery" | "emailTemplateVersion" | "emailTemplateDraft"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6197,6 +6201,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiUsageHour: {
+      payload: Prisma.$AiUsageHourPayload<ExtArgs>
+      fields: Prisma.AiUsageHourFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiUsageHourFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiUsageHourFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        findFirst: {
+          args: Prisma.AiUsageHourFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiUsageHourFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        findMany: {
+          args: Prisma.AiUsageHourFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>[]
+        }
+        create: {
+          args: Prisma.AiUsageHourCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        createMany: {
+          args: Prisma.AiUsageHourCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiUsageHourCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>[]
+        }
+        delete: {
+          args: Prisma.AiUsageHourDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        update: {
+          args: Prisma.AiUsageHourUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiUsageHourDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiUsageHourUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiUsageHourUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiUsageHourUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiUsageHourPayload>
+        }
+        aggregate: {
+          args: Prisma.AiUsageHourAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiUsageHour>
+        }
+        groupBy: {
+          args: Prisma.AiUsageHourGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiUsageHourGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiUsageHourCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiUsageHourCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiPromptDraft: {
+      payload: Prisma.$AiPromptDraftPayload<ExtArgs>
+      fields: Prisma.AiPromptDraftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiPromptDraftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiPromptDraftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        findFirst: {
+          args: Prisma.AiPromptDraftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiPromptDraftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        findMany: {
+          args: Prisma.AiPromptDraftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>[]
+        }
+        create: {
+          args: Prisma.AiPromptDraftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        createMany: {
+          args: Prisma.AiPromptDraftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiPromptDraftCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>[]
+        }
+        delete: {
+          args: Prisma.AiPromptDraftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        update: {
+          args: Prisma.AiPromptDraftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiPromptDraftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiPromptDraftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiPromptDraftUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiPromptDraftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiPromptDraftPayload>
+        }
+        aggregate: {
+          args: Prisma.AiPromptDraftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiPromptDraft>
+        }
+        groupBy: {
+          args: Prisma.AiPromptDraftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiPromptDraftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiPromptDraftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiPromptDraftCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiEvaluationRun: {
+      payload: Prisma.$AiEvaluationRunPayload<ExtArgs>
+      fields: Prisma.AiEvaluationRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiEvaluationRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiEvaluationRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        findFirst: {
+          args: Prisma.AiEvaluationRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiEvaluationRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        findMany: {
+          args: Prisma.AiEvaluationRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>[]
+        }
+        create: {
+          args: Prisma.AiEvaluationRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        createMany: {
+          args: Prisma.AiEvaluationRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiEvaluationRunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>[]
+        }
+        delete: {
+          args: Prisma.AiEvaluationRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        update: {
+          args: Prisma.AiEvaluationRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiEvaluationRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiEvaluationRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiEvaluationRunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiEvaluationRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiEvaluationRunPayload>
+        }
+        aggregate: {
+          args: Prisma.AiEvaluationRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiEvaluationRun>
+        }
+        groupBy: {
+          args: Prisma.AiEvaluationRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiEvaluationRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiEvaluationRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiEvaluationRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiBudgetAlert: {
+      payload: Prisma.$AiBudgetAlertPayload<ExtArgs>
+      fields: Prisma.AiBudgetAlertFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiBudgetAlertFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiBudgetAlertFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        findFirst: {
+          args: Prisma.AiBudgetAlertFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiBudgetAlertFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        findMany: {
+          args: Prisma.AiBudgetAlertFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>[]
+        }
+        create: {
+          args: Prisma.AiBudgetAlertCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        createMany: {
+          args: Prisma.AiBudgetAlertCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiBudgetAlertCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>[]
+        }
+        delete: {
+          args: Prisma.AiBudgetAlertDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        update: {
+          args: Prisma.AiBudgetAlertUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiBudgetAlertDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiBudgetAlertUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiBudgetAlertUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiBudgetAlertUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiBudgetAlertPayload>
+        }
+        aggregate: {
+          args: Prisma.AiBudgetAlertAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiBudgetAlert>
+        }
+        groupBy: {
+          args: Prisma.AiBudgetAlertGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiBudgetAlertGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiBudgetAlertCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiBudgetAlertCountAggregateOutputType> | number
+        }
+      }
+    }
     JobControl: {
       payload: Prisma.$JobControlPayload<ExtArgs>
       fields: Prisma.JobControlFieldRefs
@@ -7909,6 +8209,88 @@ export const OpsMetricHourScalarFieldEnum = {
 export type OpsMetricHourScalarFieldEnum = (typeof OpsMetricHourScalarFieldEnum)[keyof typeof OpsMetricHourScalarFieldEnum]
 
 
+export const AiUsageHourScalarFieldEnum = {
+  hour: 'hour',
+  feature: 'feature',
+  plan: 'plan',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  route: 'route',
+  runs: 'runs',
+  failures: 'failures',
+  corrected: 'corrected',
+  withheld: 'withheld',
+  lookupLimits: 'lookupLimits',
+  failovers: 'failovers',
+  modelCalls: 'modelCalls',
+  toolCalls: 'toolCalls',
+  toolFailures: 'toolFailures',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  totalMs: 'totalMs',
+  maxMs: 'maxMs',
+  under2s: 'under2s',
+  under5s: 'under5s',
+  under10s: 'under10s',
+  under20s: 'under20s'
+} as const
+
+export type AiUsageHourScalarFieldEnum = (typeof AiUsageHourScalarFieldEnum)[keyof typeof AiUsageHourScalarFieldEnum]
+
+
+export const AiPromptDraftScalarFieldEnum = {
+  id: 'id',
+  section: 'section',
+  baseVersion: 'baseVersion',
+  baseText: 'baseText',
+  text: 'text',
+  status: 'status',
+  reason: 'reason',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiPromptDraftScalarFieldEnum = (typeof AiPromptDraftScalarFieldEnum)[keyof typeof AiPromptDraftScalarFieldEnum]
+
+
+export const AiEvaluationRunScalarFieldEnum = {
+  id: 'id',
+  live: 'live',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptDigest: 'promptDigest',
+  draftId: 'draftId',
+  cases: 'cases',
+  passed: 'passed',
+  byArea: 'byArea',
+  failures: 'failures',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  secondsP50: 'secondsP50',
+  secondsP90: 'secondsP90',
+  startedById: 'startedById',
+  createdAt: 'createdAt'
+} as const
+
+export type AiEvaluationRunScalarFieldEnum = (typeof AiEvaluationRunScalarFieldEnum)[keyof typeof AiEvaluationRunScalarFieldEnum]
+
+
+export const AiBudgetAlertScalarFieldEnum = {
+  id: 'id',
+  month: 'month',
+  percent: 'percent',
+  budgetInr: 'budgetInr',
+  spentInr: 'spentInr',
+  createdAt: 'createdAt'
+} as const
+
+export type AiBudgetAlertScalarFieldEnum = (typeof AiBudgetAlertScalarFieldEnum)[keyof typeof AiBudgetAlertScalarFieldEnum]
+
+
 export const JobControlScalarFieldEnum = {
   job: 'job',
   lastStartedAt: 'lastStartedAt',
@@ -9090,6 +9472,48 @@ export type ListEnumOpsMetricKindFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'AiUsageFeature'
+ */
+export type EnumAiUsageFeatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiUsageFeature'>
+    
+
+
+/**
+ * Reference to a field of type 'AiUsageFeature[]'
+ */
+export type ListEnumAiUsageFeatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiUsageFeature[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AiPromptDraftStatus'
+ */
+export type EnumAiPromptDraftStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiPromptDraftStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AiPromptDraftStatus[]'
+ */
+export type ListEnumAiPromptDraftStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiPromptDraftStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'CampaignStatus'
  */
 export type EnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus'>
@@ -9128,20 +9552,6 @@ export type EnumDeliveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'DeliveryStatus[]'
  */
 export type ListEnumDeliveryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -9372,6 +9782,10 @@ export type GlobalOmitConfig = {
   incident?: Prisma.IncidentOmit
   incidentUpdate?: Prisma.IncidentUpdateOmit
   opsMetricHour?: Prisma.OpsMetricHourOmit
+  aiUsageHour?: Prisma.AiUsageHourOmit
+  aiPromptDraft?: Prisma.AiPromptDraftOmit
+  aiEvaluationRun?: Prisma.AiEvaluationRunOmit
+  aiBudgetAlert?: Prisma.AiBudgetAlertOmit
   jobControl?: Prisma.JobControlOmit
   serverErrorEvent?: Prisma.ServerErrorEventOmit
   campaign?: Prisma.CampaignOmit

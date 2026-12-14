@@ -8,6 +8,7 @@ import { getCached, invalidateCacheTags } from "@/lib/server-cache";
 import { cacheTtlSeconds, lifestyleInvalidationTags, resourceCacheTags, workInvalidationTags } from "@/lib/resource-cache";
 import { calendarRange, localDateAt, shiftLocalDate } from "@/lib/calendar-date";
 import { selectMemories } from "@/lib/intelligence-client";
+import { getAiConfig } from "@/lib/ai-config";
 import { assistantMemoryWhere } from "@/lib/memory-query";
 import {
   MAX_MEMORIES_PER_OWNER, MEMORY_CONTEXT_LIMIT, MEMORY_QUERY_MAX,
@@ -229,7 +230,9 @@ export async function memoriesForAssistant(owner: MemoryOwner, input: { query: s
     ageDays: Math.max(0, Math.floor((now.getTime() - row.recordedAt.getTime()) / 86_400_000)),
   }));
   const query = input.query?.trim().slice(0, MEMORY_QUERY_MAX) || null;
-  const selection = await selectMemories({ product: owner.kind === "user" ? "lifestyle" : "work", query, limit: MEMORY_CONTEXT_LIMIT, items });
+  // LifestyleOS reads as many as the admin console published; WorkOS the shared default.
+  const limit = owner.kind === "user" ? (await getAiConfig()).memoriesPerQuestion : MEMORY_CONTEXT_LIMIT;
+  const selection = await selectMemories({ product: owner.kind === "user" ? "lifestyle" : "work", query, limit, items });
   const byRef = new Map(items.map((item, index) => [item.ref, rows[index]!]));
   return {
     savedMemories: rows.length,

@@ -481,6 +481,27 @@ export type IncidentUpdate = Prisma.IncidentUpdateModel
  */
 export type OpsMetricHour = Prisma.OpsMetricHourModel
 /**
+ * Model AiUsageHour
+ * LifestyleOS's model use, one row per hour and kind of call. Counts only: no user, message or record.
+ * `route` is empty for a turn that used the configured model; durations are bucketed for percentiles.
+ */
+export type AiUsageHour = Prisma.AiUsageHourModel
+/**
+ * Model AiPromptDraft
+ * A reworded section of Michael's instruction, written and tried in the console. Never read by a user's turn.
+ */
+export type AiPromptDraft = Prisma.AiPromptDraftModel
+/**
+ * Model AiEvaluationRun
+ * One run of Michael's evaluation cases, which are fictional and written by us.
+ */
+export type AiEvaluationRun = Prisma.AiEvaluationRunModel
+/**
+ * Model AiBudgetAlert
+ * Each time spend crossed an alert threshold of the monthly AI budget. Once per month, threshold and budget.
+ */
+export type AiBudgetAlert = Prisma.AiBudgetAlertModel
+/**
  * Model JobControl
  * Where each scheduled job stands: its last run, and whether an admin paused it.
  */

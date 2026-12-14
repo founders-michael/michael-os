@@ -18,6 +18,7 @@ from app.security.state_seal import StateError, seal, unseal
 from app.capture.interpret import interpret_capture
 from app.scenario.interpret import interpret_scenario
 from app.prompts.capture import CAPTURE
+from app.prompts.classify import CLASSIFY
 from app.prompts.scenario import SCENARIO
 from app.feedback.proposals import propose
 from app.memory.selection import select as select_memories
@@ -161,7 +162,7 @@ async def classify_task(request: ClassifyRequest, response: Response) -> dict[st
     except ProviderError as error:
         return _error("provider", error.code)
     finally:
-        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model, CLASSIFY.version)
     return {
         "action": "suggestion",
         "categoryKey": suggestion.category_key,
@@ -200,7 +201,7 @@ async def interpret_capture_route(request: CaptureInterpretRequest, response: Re
         timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
     )
     if settings and provider and model:
-        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model, CAPTURE.version)
     if request.useModel and provider is None:
         result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
     return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": CAPTURE.version}
@@ -228,7 +229,7 @@ async def interpret_scenario_route(request: ScenarioInterpretRequest, response: 
         timeout_s=min(20.0, limits(settings.provider).timeout_ms / 1000) if settings and provider else 0,
     )
     if settings and provider and model:
-        response.headers[USAGE_HEADER] = provider.header(settings.provider, model)
+        response.headers[USAGE_HEADER] = provider.header(settings.provider, model, SCENARIO.version)
     if request.useModel and provider is None:
         result = {**result, "fallbackReason": "MODEL_UNAVAILABLE"}
     return {"schemaVersion": 1, "action": "interpretation", **result, "promptVersion": SCENARIO.version}

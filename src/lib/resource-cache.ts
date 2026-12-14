@@ -34,6 +34,8 @@ export const cacheTtlSeconds = {
   adminFlags: 30,
   adminEmailCopy: 60,
   adminProduct: 60,
+  /** Michael's published models, tools and budget, and the month's spend a budget acts on. */
+  adminAi: 60,
 } as const;
 
 export const resourceCacheTags = {
@@ -67,6 +69,7 @@ export const resourceCacheTags = {
   adminFlags: () => scopedCacheTag("admin", "feature-flags"),
   adminEmailCopy: () => scopedCacheTag("admin", "email-copy"),
   adminProduct: () => scopedCacheTag("admin", "product-config"),
+  adminAi: () => scopedCacheTag("admin", "ai-config"),
 };
 
 export const adminInvalidationTags = {
@@ -77,6 +80,8 @@ export const adminInvalidationTags = {
   emailCopyPublished: () => [resourceCacheTags.adminEmailCopy()],
   /** Product defaults, plan limits and paused notification types. */
   productPublished: () => [resourceCacheTags.adminProduct()],
+  /** Michael's routing, tools, prices or budget. */
+  aiPublished: () => [resourceCacheTags.adminAi()],
   /** A change that moves dashboard numbers (a suspension, a ticket, an incident). */
   metricsChanged: () => [resourceCacheTags.adminMetrics()],
 };
