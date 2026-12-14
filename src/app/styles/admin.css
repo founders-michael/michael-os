@@ -413,7 +413,7 @@
 :is(.adm-root, .adm-layer) input.adm-input.adm-otp.adm-otp { font-family: var(--font-geist-mono), monospace; font-size: 22px; letter-spacing: .4em; text-align: center; height: 48px; }
 /* Always black on white: scanners fail on inverted codes, so this ignores the theme. */
 .adm-qr { display: block; width: 208px; height: 208px; margin-top: 10px; border-radius: 10px; border: 1px solid rgb(var(--adm-line)); background: #fff; }
-.adm-secret { font-family: var(--font-geist-mono), monospace; font-size: 14px; letter-spacing: .08em; word-break: break-all; padding: 10px 12px; border-radius: var(--adm-radius-ctl); background: rgb(var(--adm-sunken)); border: 1px dashed rgb(var(--adm-line)); }
+.adm-secret { font-family: var(--font-geist-mono), monospace; font-size: 14px; letter-spacing: .08em; padding: 10px 12px; border-radius: var(--adm-radius-ctl); background: rgb(var(--adm-sunken)); border: 1px dashed rgb(var(--adm-line)); }
 
 /* ---------- Responsive ---------- */
 

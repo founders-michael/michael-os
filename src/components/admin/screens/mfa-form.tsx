@@ -51,7 +51,7 @@ export function MfaForm({ name, email, roleName, enrolment }: { name: string; em
           <p className="adm-muted" style={{ margin: "2px 0 0", fontSize: 13 }}>{name} · {roleName}</p>
         </div>
       </div>
-      {enrolment ? <ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, fontSize: 13.5 }} className="adm-ink2">
+      {enrolment ? <ol style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 10, fontSize: 13.5, listStyle: "decimal" }} className="adm-ink2">
         <li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or 1Password). If it already has a MichaelOS Admin entry, delete that one first.</li>
         {enrolment.qr && <li>Add an account and scan this code:
           <svg className="adm-qr" viewBox={`0 0 ${enrolment.qr.side} ${enrolment.qr.side}`} role="img" aria-label="QR code with your setup key" shapeRendering="crispEdges">
