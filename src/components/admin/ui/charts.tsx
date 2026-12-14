@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Tooltip, XAxis, YAxis, type TooltipContentProps } from "recharts";
 import { formatCompact } from "@/lib/admin/format";
 
-/** The spec's series colours, per theme. Charts read them here because SVG presentation attributes do not resolve CSS variables reliably. */
+/** The spec's series colours, per theme, ordered so neighbours differ in hue (its indigo and violet side by side read as one). Charts read them here because SVG presentation attributes do not resolve CSS variables reliably. */
 export const CHART_SERIES = {
-  light: ["#4f46e5", "#8b5cf6", "#0891b2", "#059669", "#d97706", "#db2777"],
-  dark: ["#8b85ff", "#b197fc", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"],
+  light: ["#4f46e5", "#0891b2", "#d97706", "#db2777", "#059669", "#8b5cf6"],
+  dark: ["#8b85ff", "#22d3ee", "#fbbf24", "#f472b6", "#34d399", "#b197fc"],
 } as const;
 
 function subscribe(onChange: () => void) {
@@ -60,7 +60,7 @@ export function AreaTrend({ data, xKey, series, height = 240, summary, format = 
   const colours = useSeriesColours();
   return <figure className="adm-chart" style={{ margin: 0 }}>
     <Legend series={series} colours={colours} />
-    <AreaChart responsive data={data} style={{ width: "100%", height }} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+    <AreaChart responsive data={data} style={{ width: "100%", height }} margin={{ top: 10, right: 26, bottom: 0, left: 0 }}>
       <defs>{series.map((item, index) => <linearGradient key={item.key} id={`adm-grad-${item.key}`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor={colours[index % colours.length]} stopOpacity={0.28} />
         <stop offset="100%" stopColor={colours[index % colours.length]} stopOpacity={0} />
@@ -80,7 +80,7 @@ export function LineTrend({ data, xKey, series, height = 240, summary, format = 
   const colours = useSeriesColours();
   return <figure className="adm-chart" style={{ margin: 0 }}>
     <Legend series={series} colours={colours} />
-    <LineChart responsive data={data} style={{ width: "100%", height }} margin={{ top: 10, right: 16, bottom: 0, left: 0 }}>
+    <LineChart responsive data={data} style={{ width: "100%", height }} margin={{ top: 10, right: 26, bottom: 0, left: 0 }}>
       <CartesianGrid vertical={false} strokeDasharray="3 3" />
       <XAxis dataKey={xKey} tickLine={false} axisLine={false} minTickGap={24} />
       <YAxis tickLine={false} axisLine={false} width={60} allowDecimals={!wholeNumbers(data, series)} tickFormatter={(value: number) => format(value)} />
