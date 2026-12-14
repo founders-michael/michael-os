@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
+import { assertPlanRoom, PlanLimitError } from "@/lib/plan-service";
 import { prisma } from "@/lib/prisma";
 import { OrganizationApiError } from "@/lib/organization-authorization";
 import { getCached, invalidateCacheTags } from "@/lib/server-cache";
@@ -149,6 +150,7 @@ export async function createMemory(owner: MemoryOwner, input: MemoryInput) {
     if (count >= MAX_MEMORIES_PER_OWNER) {
       throw new MemoryError(409, "MEMORY_LIMIT", `You can keep up to ${MAX_MEMORIES_PER_OWNER} memories. Delete one to add another.`);
     }
+    if (owner.kind === "user") await assertPlanRoom(tx, owner.userId, "memories");
     return tx.memoryItem.create({
       data: {
         ...ownerWhere(owner), content: input.content, sensitivity: input.sensitivity, expiresAt, source: "USER_INPUT",
@@ -240,6 +242,6 @@ export async function memoriesForAssistant(owner: MemoryOwner, input: { query: s
 }
 
 export function memoryErrorResponse(error: unknown) {
-  if (error instanceof MemoryError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
+  if (error instanceof MemoryError || error instanceof PlanLimitError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
   return null;
 }

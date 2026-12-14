@@ -11,6 +11,7 @@ import "server-only";
  */
 import { Prisma, type LifeProjectEventKind } from "@/generated/prisma/client";
 import { DomainError } from "@/lib/domain-error";
+import { assertPlanRoom } from "@/lib/plan-service";
 import { prisma } from "@/lib/prisma";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { historyTimeline, milestoneState, nextMilestone, projectFlags, projectProgress, type ProjectFlags, type ProjectProgress, type TaskCounts } from "@/lib/life-project-model";
@@ -200,6 +201,7 @@ async function assertLinks(tx: Tx, userId: string, input: { goalId?: string | nu
 /** Creates a project inside the caller's transaction (capture conversion); createProject wraps it. */
 export async function createProjectWithin(tx: Tx, userId: string, input: ProjectCreateInput) {
   await assertLinks(tx, userId, input);
+  await assertPlanRoom(tx, userId, "projects");
   const created = await tx.lifeProject.create({
     data: {
       userId, name: input.name, description: input.description ?? null, notes: input.notes ?? null,

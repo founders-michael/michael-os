@@ -1,6 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
+import { assertPlanRoom } from "@/lib/plan-service";
 import { prisma } from "@/lib/prisma";
 import { DomainError } from "@/lib/domain-error";
 import { serializableTransaction } from "@/lib/serializable-transaction";
@@ -141,6 +142,7 @@ export async function createKnowledge(userId: string, input: KnowledgeCreateInpu
     if (await tx.knowledgeEntry.count({ where: { userId } }) >= L.perUser) {
       throw new DomainError(409, "KNOWLEDGE_LIMIT", `You can keep up to ${L.perUser.toLocaleString("en-US")} entries. Delete some to add more.`);
     }
+    await assertPlanRoom(tx, userId, "knowledge");
     const created = await tx.knowledgeEntry.create({
       data: {
         userId, kind: input.kind, title: input.title, body: input.body, tags: input.tags,

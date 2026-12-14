@@ -18,6 +18,8 @@ import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/h
 import { useMotionTokens } from "@animate-ui/react/utils/motion";
 import { ConfirmationProvider } from "@/components/ux/confirmation-provider";
 import { UserIdentityProvider, useUserIdentity } from "@/components/user-identity-provider";
+import { FeatureAccessProvider } from "@/components/feature-access";
+import type { FeatureAccess } from "@/lib/features";
 import UserAvatar from "@/components/user-avatar";
 import type { UserIdentity } from "@/lib/user-identity";
 import { useQueryClient } from "@tanstack/react-query";
@@ -87,15 +89,16 @@ type AppShellProps = {
   userId: string;
   timeZone: string;
   organizations: OrganizationOption[];
+  features: FeatureAccess;
   lifestyleReady: boolean;
 };
 
 /** The name and picture come from the shared identity, so Settings can update them in place. */
 export default function AuthenticatedAppShell({ identity, ...props }: AppShellProps & { identity: UserIdentity }) {
-  return <UserIdentityProvider identity={identity}><AppShellFrame {...props} /></UserIdentityProvider>;
+  return <UserIdentityProvider identity={identity}><FeatureAccessProvider access={props.features}><AppShellFrame {...props} /></FeatureAccessProvider></UserIdentityProvider>;
 }
 
-function AppShellFrame({ children, userId, timeZone, organizations, lifestyleReady }: AppShellProps) {
+function AppShellFrame({ children, userId, timeZone, organizations, features, lifestyleReady }: AppShellProps) {
   const { identity } = useUserIdentity();
   const userName = identity.displayName;
   const pathname = usePathname();
@@ -125,7 +128,7 @@ function AppShellFrame({ children, userId, timeZone, organizations, lifestyleRea
     queryClient.setQueryData<HabitDashboard | undefined>(queryKeys.lifestyle.habitSummary(userId), (current) => current ? { ...current, summary } : undefined);
   }, [queryClient, userId]);
   const currentOrganization = organizations.find((organization) => organization.id === currentOrganizationId);
-  const navItems = getWorkspaceNavigationItems(pathname, organizations);
+  const navItems = getWorkspaceNavigationItems(pathname, organizations, features);
   const activeItem = navItems.find((item) => isNavigationItemActive(pathname, item.href)) ?? (workContext && currentOrganization ? navItems[0] : undefined);
   const activeName = activeItem?.name ?? (pathname.startsWith("/settings") ? "Settings" : workContext ? "MichaelOS" : "LifestyleOS");
 
@@ -134,7 +137,7 @@ function AppShellFrame({ children, userId, timeZone, organizations, lifestyleRea
   // WorkOS without a selected organization there is no assistant to open.
   const assistantHref = workContext
     ? (currentOrganization ? `/work/${currentOrganization.id}/assistant` : null)
-    : "/assistant";
+    : features.off.includes("michael") ? null : "/assistant";
 
   const beginRouteTransition = useCallback((href?: string) => {
     if (href && new URL(href, window.location.href).pathname === window.location.pathname) return;
@@ -238,11 +241,12 @@ function AppShellFrame({ children, userId, timeZone, organizations, lifestyleRea
           <Highlight mode="parent" controlledItems hover click={false} className="m-nav-highlight" containerClassName="m-nav-groups" transition={motionTokens.spring.highlight}>
           {groupNavigation(navItems).map((group, index) => <div className="m-nav-group" key={group.label ?? `group-${index}`}>
             {group.label && <div className="m-navlabel">{group.label}</div>}
-            {group.items.map(({ name, href, icon }) => {
+            {group.items.map(({ name, href, icon, beta }) => {
               const Icon = navigationIcons[icon];
               const selected = isNavigationItemActive(pathname, href);
               return <HighlightItem key={href} value={href} asChild><Link href={href} title={collapsed ? name : undefined} aria-label={collapsed ? name : undefined} aria-current={selected ? "page" : undefined} onClick={() => setMobileOpen(false)} className={`m-nav ${selected ? "m-nav-on" : ""}`}>
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span className="m-nav-label">{name === "Insights & Personal Context" ? "Insights & Context" : name}</span>
+                {beta && <span className="m-nav-beta">Beta</span>}
                 {!workContext && name === "Tasks" && taskSummary.outstanding > 0 && <span className="m-badge" aria-label={`${taskSummary.outstanding} outstanding`}>{taskSummary.outstanding}</span>}
               </Link></HighlightItem>;
             })}

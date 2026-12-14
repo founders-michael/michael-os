@@ -1,6 +1,7 @@
 import { authenticatedGoalUserId, readJson } from "@/lib/goal-api";
 import { createGoal, GoalLifeAreaError, listGoals } from "@/lib/goal-service";
 import { goalCreateSchema, goalListQuerySchema } from "@/lib/goal-validation";
+import { PlanLimitError } from "@/lib/plan-service";
 import { privateJson } from "@/lib/private-api-response";
 import { withIdempotency } from "@/lib/idempotency";
 
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
     try { return Response.json({ goal: await createGoal(userId, parsed.data) }, { status: 201 }); }
     catch (error) {
       if (error instanceof GoalLifeAreaError) return Response.json({ error: "Choose one of your own life areas.", code: "LIFE_AREA_NOT_FOUND" }, { status: 400 });
+      if (error instanceof PlanLimitError) return Response.json({ error: error.message, code: error.code }, { status: error.status });
       console.error("[goals] Could not create a goal."); return Response.json({ error: "We couldn't create that goal. Please try again." }, { status: 500 });
     }
   });

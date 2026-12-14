@@ -2,6 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import type { HabitFrequency, HabitStatus } from "@/generated/prisma/client";
+import { assertPlanRoom } from "@/lib/plan-service";
 import { prisma } from "@/lib/prisma";
 import { serializableTransaction } from "@/lib/serializable-transaction";
 import { localDateAt } from "@/lib/task-service";
@@ -103,6 +104,7 @@ export async function getHabit(userId: string, habitId: string, timeZone: string
 
 /** Creates a habit inside the caller's transaction (capture conversion); createHabit wraps it. */
 export async function createHabitWithin(tx: Prisma.TransactionClient, userId: string, input: HabitCreateInput) {
+  await assertPlanRoom(tx, userId, "habits");
   return tx.habit.create({ data: { userId, title: input.title, description: input.description ?? null, frequency: input.frequency, weekdays: input.weekdays, startTime: input.startTime ?? null, endTime: input.startTime ? input.endTime ?? null : null } });
 }
 
