@@ -25,9 +25,14 @@ export const emailTheme = {
   logo: { file: "michael-logo.png", width: 220, height: 43, alt: "Michael" },
   /** Each kind of email has its own accent and kicker, so a glance tells you what it is about. */
   kinds: {
-    task: { accent: "#047857", tint: "#ECFDF5", kicker: "TASK REMINDER" },
-    goal: { accent: "#1D4ED8", tint: "#EFF6FF", kicker: "GOAL CHECK-IN" },
-    habit: { accent: "#B45309", tint: "#FFF7ED", kicker: "HABIT NUDGE" },
+    task: { accent: "#047857", tint: "#ECFDF5", kicker: "TASK REMINDER", footer: "reminder" },
+    goal: { accent: "#1D4ED8", tint: "#EFF6FF", kicker: "GOAL CHECK-IN", footer: "reminder" },
+    habit: { accent: "#B45309", tint: "#FFF7ED", kicker: "HABIT NUDGE", footer: "reminder" },
+    planning: { accent: "#047857", tint: "#ECFDF5", kicker: "YOUR PLAN", footer: "reminder" },
+    account: { accent: "#0B1220", tint: "#F5F7FA", kicker: "YOUR ACCOUNT", footer: "account" },
+    news: { accent: "#047857", tint: "#ECFDF5", kicker: "NEW IN MICHAELOS", footer: "news" },
+    support: { accent: "#1D4ED8", tint: "#EFF6FF", kicker: "SUPPORT", footer: "support" },
+    billing: { accent: "#0B1220", tint: "#F5F7FA", kicker: "BILLING", footer: "account" },
   },
 } as const;
 

@@ -30,6 +30,10 @@ export const cacheTtlSeconds = {
   adminHealth: 20,
   /** A domain's email records change when someone edits DNS. */
   adminDns: 600,
+  /** Feature switches, email copy, product defaults and paused notification types: invalidated when an admin publishes one. */
+  adminFlags: 30,
+  adminEmailCopy: 60,
+  adminProduct: 60,
 } as const;
 
 export const resourceCacheTags = {
@@ -61,6 +65,8 @@ export const resourceCacheTags = {
   adminSettings: () => scopedCacheTag("admin", "platform-settings"),
   adminHealth: () => scopedCacheTag("admin", "health"),
   adminFlags: () => scopedCacheTag("admin", "feature-flags"),
+  adminEmailCopy: () => scopedCacheTag("admin", "email-copy"),
+  adminProduct: () => scopedCacheTag("admin", "product-config"),
 };
 
 export const adminInvalidationTags = {
@@ -68,6 +74,9 @@ export const adminInvalidationTags = {
   /** "Run checks now", or an integration that was tested or switched. */
   healthRechecked: () => [resourceCacheTags.adminHealth()],
   flagsChanged: () => [resourceCacheTags.adminFlags()],
+  emailCopyPublished: () => [resourceCacheTags.adminEmailCopy()],
+  /** Product defaults, plan limits and paused notification types. */
+  productPublished: () => [resourceCacheTags.adminProduct()],
   /** A change that moves dashboard numbers (a suspension, a ticket, an incident). */
   metricsChanged: () => [resourceCacheTags.adminMetrics()],
 };

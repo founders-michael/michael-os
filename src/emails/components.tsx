@@ -19,10 +19,10 @@ export function EmailLayout({ kind, preview, title, base, children, action }: {
   action: { label: string; href: string };
 }) {
   const accent = emailTheme.kinds[kind];
-  const extras = base.extras;
+  const { extras, copy } = base;
   return <Html lang="en">
     <Head />
-    <Preview>{preview}</Preview>
+    <Preview>{copy?.preheader || preview}</Preview>
     <Body style={{ margin: 0, padding: "24px 12px", backgroundColor: c.page, fontFamily: emailTheme.font }}>
       <Container style={{ maxWidth: 560, margin: "0 auto" }}>
         <Section style={{ padding: "4px 4px 18px" }}>
@@ -30,31 +30,47 @@ export function EmailLayout({ kind, preview, title, base, children, action }: {
         </Section>
         <Section style={{ backgroundColor: c.card, border: `1px solid ${c.border}`, borderRadius: emailTheme.radius.card, borderTop: `4px solid ${accent.accent}`, padding: "28px 28px 24px" }}>
           <Text style={{ margin: "0 0 6px", color: accent.accent, fontSize: 12, fontWeight: 700, letterSpacing: 1.2 }}>{accent.kicker}</Text>
-          <Text style={{ margin: "0 0 14px", color: c.text, fontSize: 24, lineHeight: "32px", fontWeight: 700 }}>{title}</Text>
+          <Text style={{ margin: "0 0 14px", color: c.text, fontSize: 24, lineHeight: "32px", fontWeight: 700 }}>{copy?.heading || title}</Text>
           {children}
           <Section style={{ margin: "22px 0 0" }}>
-            <Button href={action.href} style={{ display: "inline-block", padding: "12px 20px", backgroundColor: accent.accent, color: c.onAccent, borderRadius: emailTheme.radius.button, fontSize: 15, fontWeight: 600, textDecoration: "none" }}>{action.label}</Button>
+            <Button href={action.href} style={{ display: "inline-block", padding: "12px 20px", backgroundColor: accent.accent, color: c.onAccent, borderRadius: emailTheme.radius.button, fontSize: 15, fontWeight: 600, textDecoration: "none" }}>{copy?.ctaLabel || action.label}</Button>
             {extras?.secondaryAction && <Link href={extras.secondaryAction.href} style={{ marginLeft: 16, color: accent.accent, fontSize: 14, fontWeight: 600 }}>{extras.secondaryAction.label}</Link>}
           </Section>
         </Section>
-        <EmailFooter extras={extras} settingsUrl={base.settingsUrl} accent={accent.accent} />
+        <EmailFooter extras={extras} settingsUrl={base.settingsUrl} accent={accent.accent} reason={accent.footer} />
       </Container>
     </Body>
   </Html>;
 }
 
-function EmailFooter({ extras, settingsUrl, accent }: { extras?: EmailExtras; settingsUrl: string; accent: string }) {
+/** Why this person got it, and how to stop it where that is possible: an answer to their question or an account notice has no switch. */
+function FooterReason({ reason, settingsUrl, accent }: { reason: (typeof emailTheme.kinds)[EmailKind]["footer"]; settingsUrl: string; accent: string }) {
+  const settings = <Link href={settingsUrl} style={{ color: accent }}>Settings → Notifications</Link>;
+  if (reason === "account") return <>You get this because it is about your {emailTheme.brand} account.</>;
+  if (reason === "support") return <>You get this because you contacted {emailTheme.brand} support.</>;
+  if (reason === "news") return <>You get this because you asked for {emailTheme.brand} product news. To stop it, go to {settings}.</>;
+  return <>You get this because reminder emails are on for your {emailTheme.brand} account. To change what you get, or turn them off, go to {settings}.</>;
+}
+
+function EmailFooter({ extras, settingsUrl, accent, reason }: { extras?: EmailExtras; settingsUrl: string; accent: string; reason: (typeof emailTheme.kinds)[EmailKind]["footer"] }) {
   return <Section style={{ padding: "18px 8px 0" }}>
     {extras?.footerNote && <Text style={{ margin: "0 0 10px", color: c.muted, fontSize: 13, lineHeight: "20px" }}>{extras.footerNote}</Text>}
     <Hr style={{ margin: "0 0 12px", borderColor: c.border }} />
     <Text style={{ margin: 0, color: c.faint, fontSize: 12, lineHeight: "18px" }}>
-      You get this because reminder emails are on for your {emailTheme.brand} account. To change what you get, or turn them off, go to <Link href={settingsUrl} style={{ color: accent }}>Settings → Notifications</Link>.
+      <FooterReason reason={reason} settingsUrl={settingsUrl} accent={accent} />
     </Text>
   </Section>;
 }
 
-/** The opening line: the extras' intro when given, otherwise the template's default. */
+/** Text as paragraphs: a blank line starts a new one, a single line break stays a line break. */
+export function Paragraphs({ text }: { text: string }) {
+  return <>{text.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean).map((part, index) =>
+    <Text key={index} style={{ margin: "0 0 16px", color: c.text, fontSize: 15, lineHeight: "22px", whiteSpace: "pre-line" }}>{part}</Text>)}</>;
+}
+
+/** The opening line: the published body when there is one, then the extras' intro, then the template's default. */
 export function Intro({ base, fallback }: { base: EmailBase; fallback: string }) {
+  if (base.copy) return <Paragraphs text={base.copy.body} />;
   const text = base.extras?.intro ?? (base.greetingName ? `Hi ${base.greetingName}, ${fallback}` : fallback.charAt(0).toUpperCase() + fallback.slice(1));
   return <Text style={{ margin: "0 0 16px", color: c.text, fontSize: 15, lineHeight: "22px" }}>{text}</Text>;
 }
