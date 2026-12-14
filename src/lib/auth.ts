@@ -10,8 +10,9 @@ import { NEW_USER_PRODUCT_PERMISSIONS } from "@/lib/product-permission-policy";
 import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers } from "@/lib/account-deletion";
 import { sendEmail } from "@/lib/email-sender";
 import { buildVerificationEmail, EMAIL_VERIFICATION_EXPIRES_SECONDS } from "@/lib/verification-email";
-import { googleNativeClientIds, socialProviderCredentials } from "@/lib/social-providers";
+import { googleNativeClientIds, SOCIAL_PROVIDERS, socialProviderCredentials } from "@/lib/social-providers";
 import { githubAvatarFromProfile, pictureFromGoogleIdToken } from "@/lib/provider-avatar";
+import { getPlatformSettings } from "@/lib/admin/platform-settings";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 const baseURL = process.env.BETTER_AUTH_URL;
@@ -26,6 +27,8 @@ if (!baseURL) {
 
 const social = socialProviderCredentials(process.env);
 const nativeGoogleClientIds = googleNativeClientIds(process.env);
+
+const SIGNUPS_CLOSED = "New accounts are closed right now. If you already have one, sign in.";
 
 type LinkedAccount = { userId?: unknown; providerId?: unknown; idToken?: unknown; accessToken?: unknown };
 
@@ -130,7 +133,14 @@ export const auth = betterAuth({
   plugins: [bearer({ requireSignature: true })],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // A provider an admin disconnected starts no sign-in and finishes none.
+      const provider = ctx.path === "/sign-in/social" || ctx.path === "/link-social" ? ctx.body?.provider : ctx.path.startsWith("/callback/") ? ctx.params?.id : null;
+      const known = SOCIAL_PROVIDERS.find((item) => item === provider);
+      if (known && (await getPlatformSettings()).disabledIntegrations.includes(known)) {
+        throw new APIError("FORBIDDEN", { message: "This sign-in method is switched off right now. Use another one." });
+      }
       if (ctx.path !== "/sign-up/email") return;
+      if (!(await getPlatformSettings()).signupsOpen) throw new APIError("FORBIDDEN", { message: SIGNUPS_CLOSED });
       const password = ctx.body?.password;
       if (typeof password !== "string" || !meetsPasswordPolicy(password)) {
         throw new APIError("BAD_REQUEST", {
@@ -142,6 +152,10 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        // Covers every way an account is made, so a first Google or GitHub sign-in is refused too.
+        before: async () => {
+          if (!(await getPlatformSettings()).signupsOpen) throw new APIError("FORBIDDEN", { message: SIGNUPS_CLOSED });
+        },
         after: async (user) => {
           // Default access is provisioned server-side; the registration flow
           // never accepts product permissions from the client.

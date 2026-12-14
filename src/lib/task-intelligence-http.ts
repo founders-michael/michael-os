@@ -4,6 +4,7 @@ import { getAIConfiguration } from "@/lib/ai/config";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { TaskIntelligenceUnavailableError } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
+import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
 
 /**
  * Route helpers shared by the task-intelligence endpoints. A category
@@ -16,6 +17,7 @@ export async function suggestionTermsFor(userId: string, dataUseAcknowledged: bo
   try { config = getAIConfiguration(); }
   catch { return { response: Response.json({ error: "Michael's suggestions are not configured right now.", code: "AI_CONFIGURATION_ERROR" }, { status: 503 }) }; }
   if (!config.enabled) return { response: Response.json({ error: "Michael is currently turned off.", code: "AI_DISABLED" }, { status: 503 }) };
+  if (await isMichaelPaused()) return { response: Response.json({ error: MICHAEL_PAUSED_MESSAGE, code: "AI_DISABLED" }, { status: 503 }) };
   let consented;
   try { consented = await hasAiConsent(userId, config.provider); }
   catch { return { response: Response.json({ error: "Michael's suggestions are unavailable right now.", code: "MICHAEL_UNAVAILABLE" }, { status: 503 }) }; }

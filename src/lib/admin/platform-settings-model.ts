@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+/** Integrations an admin can disconnect without a deploy. Each is refused where it is used; its key stays in the environment. */
+export const DISCONNECTABLE = ["resend", "planner", "google", "github"] as const;
+export type DisconnectableIntegration = (typeof DISCONNECTABLE)[number];
+
 /**
  * Platform settings: switches that change what every user gets, published as
  * versions (`ConfigVersion`, scope PLATFORM) and read by the app itself.
@@ -9,11 +13,14 @@ import { z } from "zod";
 export const platformSettingsSchema = z.object({
   maintenanceMode: z.boolean().default(false),
   maintenanceMessage: z.string().trim().min(10).max(280).default("MichaelOS is down for scheduled maintenance. We'll be back shortly."),
+  /** Reads work, every save is refused: for a migration or a restore. */
+  readOnlyMode: z.boolean().default(false),
   michaelPaused: z.boolean().default(false),
   signupsOpen: z.boolean().default(true),
-  supportEmail: z.email().max(320).default("support@michaelos.app"),
+  supportEmail: z.email().max(320).default("support@michaelos.com"),
   impersonationMinutes: z.number().int().min(5).max(15).default(15),
   deletionGraceDays: z.number().int().min(30).max(90).default(30),
+  disabledIntegrations: z.array(z.enum(DISCONNECTABLE)).max(DISCONNECTABLE.length).default([]),
 }).strict();
 
 export type PlatformSettings = z.infer<typeof platformSettingsSchema>;

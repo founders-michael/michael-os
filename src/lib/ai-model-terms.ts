@@ -3,6 +3,7 @@ import "server-only";
 import { getAIConfiguration } from "@/lib/ai/config";
 import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { hasAiConsent } from "@/lib/ai-consent-service";
+import { isMichaelPaused } from "@/lib/admin/platform-settings";
 
 /**
  * Whether a model may read one request's text, by the same gates as a chat turn: AI enabled, the user's consent
@@ -17,7 +18,7 @@ export type ModelTerms =
 export async function modelTerms(userId: string, dataUseAcknowledged: boolean): Promise<ModelTerms> {
   let config;
   try { config = getAIConfiguration(); } catch { return { useModel: false, fallback: null }; }
-  if (!config.enabled) return { useModel: false, fallback: null };
+  if (!config.enabled || await isMichaelPaused()) return { useModel: false, fallback: null };
   let consented = false;
   try { consented = await hasAiConsent(userId, config.provider); } catch { consented = false; }
   if (!consented) return { useModel: false, fallback: null };
