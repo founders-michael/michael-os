@@ -16,7 +16,7 @@
 import dotenv from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
-import { writeAudit } from "../src/lib/admin/audit-write";
+import { lockAuditChain, writeAudit } from "../src/lib/admin/audit-write";
 
 dotenv.config({ path: ".env.local" });
 const connectionString = process.env.DATABASE_URL;
@@ -45,6 +45,7 @@ try {
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (!user) throw new Error(`No account uses ${email}. Sign up first.`);
   await prisma.$transaction(async (tx) => {
+    await lockAuditChain(tx);
     const current = await tx.adminAssignment.findUnique({ where: { userId: user.id }, select: { role: { select: { key: true } } } });
     if (resetMfa) {
       if (!current) throw new Error(`${email} has no admin role.`);

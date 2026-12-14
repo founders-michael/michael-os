@@ -31,12 +31,10 @@ export async function enrolmentFor(actor: Pick<AdminSessionActor, "userId" | "em
   const key = secretBoxKey();
   const existing = await prisma.adminMfaFactor.findUnique({ where: { userId: actor.userId } });
   if (existing?.confirmedAt) return null;
-  // Two tabs enrolling at once both land on the same row: the secret shown is the one stored.
-  const stored = existing ?? await prisma.adminMfaFactor.upsert({
-    where: { userId: actor.userId },
-    create: { userId: actor.userId, secretCiphertext: sealSecret(generateTotpSecret(), key) },
-    update: {},
-  });
+  // Two tabs, or a page and its prefetch, may enrol at once: the second insert does nothing and both show the stored secret.
+  // (An upsert would not do: Prisma reads first, so the loser fails on the unique key.)
+  if (!existing) await prisma.adminMfaFactor.createMany({ data: [{ userId: actor.userId, secretCiphertext: sealSecret(generateTotpSecret(), key) }], skipDuplicates: true });
+  const stored = existing ?? await prisma.adminMfaFactor.findUniqueOrThrow({ where: { userId: actor.userId } });
   const secret = openSecret(stored.secretCiphertext, key);
   const uri = otpauthUri({ secret, account: actor.email, issuer: ISSUER });
   return { secret, uri, qr: qrPath(uri) };

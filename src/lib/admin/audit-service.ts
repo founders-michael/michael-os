@@ -5,14 +5,13 @@ import { Prisma, type AdminAuditResult } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isSerializationConflict, SERIALIZABLE_OPTIONS } from "@/lib/serializable-transaction";
 import { findChainBreak } from "@/lib/admin/audit-chain";
-import { AUDIT_CATEGORIES, writeAudit, type AuditEntry } from "@/lib/admin/audit-write";
+import { AUDIT_CATEGORIES, lockAuditChain, writeAudit, type AuditEntry } from "@/lib/admin/audit-write";
 
 /**
  * The only writer of `AdminAuditLog`. Rows are append-only (a trigger refuses
- * UPDATE, DELETE and TRUNCATE) and hash-chained: each insert takes a
- * transaction-scoped advisory lock, reads the newest hash and links to it, and
- * `prevHash` is unique, so two writers can never claim the same predecessor —
- * the loser of a race fails, retries and links to the winner.
+ * UPDATE, DELETE and TRUNCATE) and hash-chained: writers take turns
+ * (`lockAuditChain`), each reads the newest hash and links to it, and
+ * `prevHash` is unique, so two can never claim the same predecessor.
  */
 
 export { AUDIT_CATEGORIES, writeAudit, writeAuditMany, type AuditActor, type AuditCategory, type AuditDetails, type AuditEntry } from "@/lib/admin/audit-write";
@@ -27,12 +26,14 @@ function isChainConflict(error: unknown) {
 /**
  * Every admin mutation runs here: Serializable (rule 4), with its audit row in
  * the same transaction, so the change and its record commit together or not at
- * all. Retries a lost race three times.
+ * all. Admin mutations run one after another, so several admins (or a burst of
+ * refusals) wait for each other instead of failing; the timeout covers the
+ * wait. A conflict with the app's own writes is retried, three attempts in all.
  */
 export async function adminTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
-      return await prisma.$transaction(work, SERIALIZABLE_OPTIONS);
+      return await prisma.$transaction(async (tx) => { await lockAuditChain(tx); return work(tx); }, { ...SERIALIZABLE_OPTIONS, timeout: 20_000 });
     } catch (error) {
       if (!isChainConflict(error) || attempt >= 3) throw error;
     }
