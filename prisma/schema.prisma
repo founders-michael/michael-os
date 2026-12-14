@@ -70,6 +70,8 @@ model User {
   supportTickets         SupportTicket[]         @relation("SupportTicketUser")
 
   @@unique([email])
+  /// Admin console: registrations per period (platform-wide, so time leads).
+  @@index([createdAt])
   @@map("user")
 }
 
@@ -861,6 +863,8 @@ model TaskStatusHistory {
 
   @@index([userId, changedAt])
   @@index([taskId, changedAt])
+  /// Admin console: platform activity per period.
+  @@index([changedAt])
 }
 
 /// Private user-owned review notes and intentional skip decisions for a local calendar date.
@@ -1001,6 +1005,8 @@ model AiConversationMessage {
 
   @@index([conversationId, createdAt])
   @@index([userId, createdAt])
+  /// Admin console: Michael turns per period.
+  @@index([createdAt])
 }
 
 /// Universal data foundation (CLAUDE.md §10.4, docs/architecture/michael-intelligence.md B.3).
@@ -1514,6 +1520,8 @@ model CaptureItem {
   @@unique([id, userId])
   @@index([userId, status, createdAt])
   @@index([userId, createdAt])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
 }
 
 enum HabitFrequency {
@@ -1624,6 +1632,8 @@ model HabitCheckIn {
 
   @@unique([habitId, localDate])
   @@index([habitId, localDate])
+  /// Admin console: platform activity per period.
+  @@index([createdAt])
 }
 
 model Session {
@@ -1640,6 +1650,9 @@ model Session {
 
   @@unique([token])
   @@index([userId])
+  /// Admin console: sign-ins and activity per period.
+  @@index([createdAt])
+  @@index([updatedAt])
   @@map("session")
 }
 
@@ -1770,6 +1783,8 @@ model FocusSession {
   @@unique([userId], where: raw("status = ANY (ARRAY['ACTIVE'::\"FocusSessionStatus\", 'PAUSED'::\"FocusSessionStatus\"])"), map: "FocusSession_one_open_per_user")
   @@index([userId, startedAt])
   @@index([userId, taskId])
+  /// Admin console: platform activity per period.
+  @@index([startedAt])
 }
 
 /// E7 (PR 3, Feature F): one retry-safe write. A client sends `Idempotency-Key` with a create; the first request
@@ -1820,6 +1835,8 @@ model AiToolAuditEvent {
 
   @@index([userId, recordedAt])
   @@index([organizationId, recordedAt])
+  /// Admin console: tool calls per period.
+  @@index([recordedAt])
 }
 
 // ---------------------------------------------------------------------------
@@ -1839,6 +1856,7 @@ enum AdminApprovalKind {
   CAMPAIGN_SEND
   PLAN_CHANGE
   REFUND
+  ADMIN_ASSIGNMENT
 }
 
 enum AdminApprovalStatus {
@@ -1916,14 +1934,14 @@ model AdminAuditLog {
   prevHash   String?          @db.Char(64)
   hash       String           @db.Char(64)
 
+  // One successor per row: two writers racing for the same predecessor cannot both commit.
+  @@unique([prevHash])
   @@index([occurredAt])
   @@index([actorId, occurredAt])
   @@index([category, occurredAt])
   @@index([targetType, targetId, occurredAt])
   @@index([result, occurredAt])
   @@index([action, occurredAt])
-  // One successor per row: two writers racing for the same predecessor cannot both commit.
-  @@unique([prevHash])
 }
 
 /// The admin's TOTP secret, AES-256-GCM encrypted. Console step-up, not a sign-in factor.

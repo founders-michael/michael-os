@@ -500,7 +500,8 @@ export const AdminApprovalKind = {
   ROLE_PERMISSION_GRANT: 'ROLE_PERMISSION_GRANT',
   CAMPAIGN_SEND: 'CAMPAIGN_SEND',
   PLAN_CHANGE: 'PLAN_CHANGE',
-  REFUND: 'REFUND'
+  REFUND: 'REFUND',
+  ADMIN_ASSIGNMENT: 'ADMIN_ASSIGNMENT'
 } as const
 
 export type AdminApprovalKind = (typeof AdminApprovalKind)[keyof typeof AdminApprovalKind]
