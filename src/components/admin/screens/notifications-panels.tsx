@@ -172,6 +172,8 @@ export function ComposeDrawer({ programmes, initialAudience, now }: { programmes
   const [reviewing, setReviewing] = useState(false);
   const [size, setSize] = useState<{ for: string; reach: Reach } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Saved: gone at once, before its own page has loaded, so it cannot be sent a second time.
+  const [saved, setSaved] = useState(false);
   const set = (patch: Partial<typeof form>) => { setForm((was) => ({ ...was, ...patch })); setProblem(null); };
   const query = new URLSearchParams({ audience: form.audience, ...(form.audience === "beta" && form.audienceKey ? { key: form.audienceKey } : {}) }).toString();
   const reach = size?.for === query ? size.reach : null;
@@ -197,6 +199,7 @@ export function ComposeDrawer({ programmes, initialAudience, now }: { programmes
   }
   const when = form.when === "later" && istToIso(form.at) ? formatDateTime(istToIso(form.at)) : "on the next run, within a few minutes";
 
+  if (saved) return null;
   return <UrlDrawer param="compose" wide title="New announcement" description="Product news for many people. Reminders people set themselves are separate."
     footer={<div className="adm-between" style={{ width: "100%" }}><span className="adm-muted" aria-live="polite">{getsIt === null ? "Counting…" : `${people(getsIt)} would get it`}</span><button type="button" className="adm-btn adm-btn-primary" onClick={review}>Review</button></div>}>
     <section className="adm-stack" style={{ gap: 12 }}>
@@ -230,6 +233,7 @@ export function ComposeDrawer({ programmes, initialAudience, now }: { programmes
         const result = await run<{ id: string; status: CampaignStatusKey }>("/api/admin/notifications/campaigns", { body: input(reason), refresh: false });
         if (!result.ok) return result.error;
         toast.success(result.data.status === "PENDING_APPROVAL" ? "Waiting for a second admin." : "Scheduled.");
+        setSaved(true);
         router.push(`/admin/notifications?tab=scheduled&campaign=${result.data.id}`);
         return null;
       }} />
