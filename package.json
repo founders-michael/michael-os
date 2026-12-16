@@ -52,6 +52,7 @@
     "report:replies": "tsx scripts/reply-reports.ts",
     "admin:grant": "tsx scripts/admin-grant.ts",
     "test:e2e": "playwright test",
+    "seed:admin": "tsx scripts/admin-seed.ts",
     "test:components": "tsx --test \"src/components/admin/ui/tests/*.test.tsx\"",
     "test:admin-authorization": "tsx scripts/admin-authorization-smoke.ts",
     "test:bearer-auth": "tsx scripts/bearer-auth-smoke.ts",
