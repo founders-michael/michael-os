@@ -71,8 +71,8 @@ export function PromptWorkbench({ section, draft, liveTotal, canEdit, needsAckno
     }
     const result = await run<{ id: string }>("/api/admin/ai/prompts", { body: { section: section.key, text }, success: "Draft saved. Nobody gets it.", refresh: false });
     if (!result.ok) { toast.error(result.error); return; }
+    // The new address loads the page afresh; a refresh here as well could cancel the navigation.
     router.push(`${baseHref}&draft=${result.data.id}`, { scroll: false });
-    router.refresh();
   }
 
   function insert(name: string) {
@@ -134,7 +134,6 @@ export function PromptWorkbench({ section, draft, liveTotal, canEdit, needsAckno
           const result = await run(`/api/admin/ai/prompts/${draft.id}`, { method: "PATCH", body: { action: "withdraw", reason }, success: "Withdrawn.", refresh: false });
           if (!result.ok) return result.error;
           router.push(baseHref, { scroll: false });
-          router.refresh();
           return null;
         }} />
     </>}

@@ -113,8 +113,9 @@ export function BarSeries({ data, xKey, series, height = 240, summary, format = 
 export function Donut({ data, height = 200, summary, format = formatCompact, centre }: { data: ReadonlyArray<{ label: string; value: number }>; height?: number; summary: string; format?: (value: number) => string; centre?: { value: string; label: string } }) {
   const colours = useSeriesColours();
   const total = data.reduce((sum, item) => sum + item.value, 0);
-  return <figure className="adm-chart" style={{ margin: 0, display: "grid", gridTemplateColumns: "minmax(140px, 200px) 1fr", gap: 16, alignItems: "center" }}>
-    <div style={{ position: "relative" }}>
+  return <figure className="adm-chart" style={{ margin: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16, alignItems: "center" }}>
+    {/* The key moves under the ring when the card is too narrow for both side by side. */}
+    <div style={{ position: "relative", width: "100%", maxWidth: 220, justifySelf: "center" }}>
       <PieChart responsive style={{ width: "100%", height }}>
         <Pie data={[...data]} dataKey="value" nameKey="label" innerRadius="64%" outerRadius="92%" paddingAngle={2} stroke="none" isAnimationActive={false}>
           {data.map((item, index) => <Cell key={item.label} fill={colours[index % colours.length]} />)}
@@ -125,7 +126,7 @@ export function Donut({ data, height = 200, summary, format = formatCompact, cen
         <strong className="adm-num" style={{ fontSize: 18 }}>{centre.value}</strong><span className="adm-muted" style={{ fontSize: 12 }}>{centre.label}</span>
       </div>}
     </div>
-    <ul className="adm-list" style={{ fontSize: 13 }}>
+    <ul className="adm-list" style={{ fontSize: 13, minWidth: 0 }}>
       {data.map((item, index) => <li key={item.label} style={{ padding: "6px 0", border: 0 }}>
         <i aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: colours[index % colours.length], flex: "none" }} />
         <span style={{ flex: 1 }}>{item.label}</span>

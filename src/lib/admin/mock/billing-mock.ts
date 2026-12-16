@@ -85,10 +85,15 @@ export const sampleBilling: BillingSource = {
       failures: FAILURES.map((reason, index) => { const count = Math.round(failed * [0.41, 0.27, 0.21, 0.11][index]!); return { reason, count, recovered: Math.round(count * [0.58, 0.34, 0.71, 0.22][index]!) }; }),
     };
   },
-  plans: () => [
-    { key: "free", name: "Free", description: "For getting started.", monthlyInr: 0, annualInr: 0, trialDays: 0, available: true, subscribers: 26_400, includes: [...SAMPLE_PLANS[0].features] },
-    { key: "plus", name: "Plus", description: "For a full week with Michael.", monthlyInr: price("plus"), annualInr: PLUS_ANNUAL, trialDays: 14, available: true, subscribers: 4_610, includes: [...SAMPLE_PLANS[1].features] },
-    { key: "pro", name: "Pro", description: "For planning a life, not a list.", monthlyInr: price("pro"), annualInr: price("pro-annual"), trialDays: 14, available: true, subscribers: 2_790, includes: [...SAMPLE_PLANS[2].features] },
-  ],
+  plans: () => {
+    // The default range's counts, so the plans agree with the overview a person lands on.
+    const mix = Object.fromEntries(sampleRevenue("30d", 12).planMix.map((item) => [item.label, item.value]));
+    return [
+
+    { key: "free", name: "Free", description: "For getting started.", monthlyInr: 0, annualInr: 0, trialDays: 0, available: true, subscribers: mix.Free!, includes: [...SAMPLE_PLANS[0].features] },
+    { key: "plus", name: "Plus", description: "For a full week with Michael.", monthlyInr: price("plus"), annualInr: PLUS_ANNUAL, trialDays: 14, available: true, subscribers: mix.Plus!, includes: [...SAMPLE_PLANS[1].features] },
+    { key: "pro", name: "Pro", description: "For planning a life, not a list.", monthlyInr: price("pro"), annualInr: price("pro-annual"), trialDays: 14, available: true, subscribers: mix.Pro! + mix["Pro (annual)"]!, includes: [...SAMPLE_PLANS[2].features] },
+    ];
+  },
   subscribers, payments, coupons, refunds,
 };
