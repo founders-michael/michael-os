@@ -386,6 +386,12 @@ Reuse before writing. Already present:
   (`src/lib/admin/admin-context.ts`) are its only guards; every write goes through `adminTransaction` with a `writeAudit`
   row in the same transaction. Admin queries select counts and metadata, never titles, notes, messages or memories. A
   figure without a real source lives in `src/lib/admin/mock/` and shows the Sample data badge.
+- **Michael's configuration and budget** — `ai-config.ts` is the only reader of the published `ai` scope (routing,
+  models and prices, tool switches, budget); `ai-config-model.ts` the rules (`engineRouting`, `budgetStage`, cost).
+  `ai-usage.ts` is the only writer of `AiUsageHour` (counts, never content). Prompts are drafted in the console
+  (`AiPromptDraft`) but released only in `services/intelligence/app/prompts/`. `engine-admin.ts` is the only caller of
+  the engine's `/v1/admin/*` endpoints. Billing and referrals are `BillingSource` / `ReferralSource`
+  (`admin/revenue-model.ts`) with sample implementations in `admin/mock/` until a gateway exists.
 - **Platform switches** — `getPlatformSettings` (`src/lib/admin/platform-settings.ts`) is the only reader of the
   published settings and `config-service.ts` the only writer (append-only versions). `src/proxy.ts` applies maintenance
   and read-only to the app; never gate a route by hand.
