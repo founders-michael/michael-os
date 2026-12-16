@@ -101,8 +101,10 @@ Each group is one branch cut from `main`, merged by PR after `npm run verify`, a
 2. Done, operations: Platform Health, Background Jobs, Integrations, Infrastructure, Logs & Incidents, Platform Settings.
 3. Done, people and product: Customer Support, Engagement/Analytics, Features & Entitlements, Product Configuration, Notifications, Email Templates.
 4. Done, Michael and revenue: AI Control Center, Models & Tools, AI Usage & Budgets, Memory & Context, Subscriptions & Billing, Referrals & Rewards.
-5. Seed script, component tests, responsive and accessibility passes, final report.
+5. Done: seed script, component tests, phone and accessibility pass, [final report](admin-console-report.md).
 
 ## Tests
 
-`npm run test:e2e` walks every built screen and tab in both themes and drives the operations, the people and product, and the Michael and revenue screens through their buttons (no test calls a model; parts that need the engine skip when it is down). It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.
+`npm run test:e2e` walks every built screen and tab in both themes and drives the operations, the people and product, and the Michael and revenue screens through their buttons (no test calls a model; parts that need the engine skip when it is down). It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build. The walk also loads every route at 390 px and fails when a page scrolls sideways or a visible control has no name.
+
+`npm run test:components` runs DataTable and ConfirmDialog in jsdom (`src/components/admin/ui/tests/`); they also run with `npm run test:unit`. `npm run seed:admin` fills a development database with 720 fictional accounts on IST (`--clean` removes them; refuses in production).

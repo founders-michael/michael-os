@@ -152,7 +152,7 @@ export function DataTable<TData>({ label, columns, data, getRowId, pagination, u
         {pagination.page > 1
           ? <Link className="adm-btn adm-btn-sm" href={hrefWith({ page: String(pagination.page - 1) })} scroll={false} aria-label="Previous page"><ChevronLeft aria-hidden="true" />Previous</Link>
           : <span className="adm-btn adm-btn-sm" aria-disabled="true"><ChevronLeft aria-hidden="true" />Previous</span>}
-        <span className="adm-num" aria-current="page">Page {pagination.page} of {pageCount}</span>
+        <span className="adm-num" aria-current="page">Page {pagination.page.toLocaleString("en-IN")} of {pageCount.toLocaleString("en-IN")}</span>
         {pagination.page < pageCount
           ? <Link className="adm-btn adm-btn-sm" href={hrefWith({ page: String(pagination.page + 1) })} scroll={false} aria-label="Next page">Next<ChevronRight aria-hidden="true" /></Link>
           : <span className="adm-btn adm-btn-sm" aria-disabled="true">Next<ChevronRight aria-hidden="true" /></span>}
