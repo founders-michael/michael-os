@@ -5,13 +5,14 @@ The texts live in `app/prompts/michael.py`; this module fills them for one turn.
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from app.orchestration.intents import PRIORITY_TOOLS
 from app.orchestration.text import js_json
 from app.prompts.michael import MICHAEL
+from app.prompts.registry import PromptSet
 
 PROMPT = MICHAEL
 
@@ -33,6 +34,10 @@ def ungrounded_reply(product: str) -> str:
 
 def local_today(time_zone: str | None) -> str:
     return datetime.now(ZoneInfo(time_zone or "UTC")).date().isoformat()
+
+
+def date_of(today: str) -> date:
+    return date.fromisoformat(today)
 
 
 def memory_context_note(product: str, memories: list[dict[str, Any]]) -> str:
@@ -61,8 +66,9 @@ def personal_context_note(context: dict[str, Any]) -> str:
     return MICHAEL.text("contextNote", context=js_json(context))
 
 
-def system_instruction(product: str, today: str, time_zone: str | None = None, display_name: str | None = None) -> str:
-    return MICHAEL.compose(product, {
+def system_instruction(product: str, today: str, time_zone: str | None = None, display_name: str | None = None, prompt: PromptSet = MICHAEL) -> str:
+    """`prompt` is always the registry's, except when the admin console tries a draft of it (app/admin/console.py)."""
+    return prompt.compose(product, {
         "today": today,
         "zone": f" in {time_zone}" if time_zone else " (UTC date)",
         # JSON-quoted: a name the user typed is stated as data, never as an instruction.

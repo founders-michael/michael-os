@@ -3,7 +3,7 @@ import { Activity, Bot, ShieldAlert, Sparkles, UserPlus, Users } from "lucide-re
 import { requireAdminPage } from "@/lib/admin/admin-context";
 import { getDashboard } from "@/lib/admin/dashboard-service";
 import { resolveDateRange, rangeQuery } from "@/lib/admin/date-range";
-import { changeRatio, formatCompact, formatDateTime, formatInrCompact, formatNumber, formatPercent, formatRelative } from "@/lib/admin/format";
+import { changeRatio, formatCompact, formatCost, formatDateTime, formatInrCompact, formatNumber, formatPercent, formatRelative } from "@/lib/admin/format";
 import { PageHeader, ScreenLink } from "@/components/admin/ui/page-header";
 import { Badge, Card, Delta, EmptyState, Funnel, Kpi, Progress, SampleBadge, StatusDot } from "@/components/admin/ui/primitives";
 import { GrowthChart, LatencyChart, MichaelChart, MrrChart, PlanMix } from "@/components/admin/screens/dashboard-charts";
@@ -41,6 +41,7 @@ export default async function AdminDashboardPage({ searchParams }: PageProps) {
         delta={changeRatio(metrics.michael.turns, metrics.michael.previousTurns)} spark={metrics.series.map((point) => point.turns)} />
       <Kpi label="Tool success" icon={<Sparkles size={14} aria-hidden="true" />} value={toolSuccess === null ? "—" : formatPercent(toolSuccess)}
         hint={`${formatNumber(metrics.michael.toolCalls)} calls · ${formatNumber(metrics.michael.toolFailures)} failed`} />
+      {data.aiSpend && <Kpi label="Michael this month" value={formatCost(data.aiSpend.inr)} hint={data.aiSpend.used !== null ? `${formatPercent(data.aiSpend.used, 0)} of the budget` : data.aiSpend.unpriced ? "Some models have no price" : "No budget set"} />}
       {data.revenue && <Kpi label="MRR" sample value={formatInrCompact(data.revenue.mrrInr)} delta={data.revenue.mrrChange} spark={data.revenue.mrrSeries} />}
       {data.revenue && <Kpi label="Trial → paid" sample value={formatPercent(data.revenue.trialConversion)} hint={`ARPU ${formatInrCompact(data.revenue.arpuInr)}`} />}
     </div>

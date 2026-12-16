@@ -560,7 +560,8 @@ export const ConfigScope = {
   PRODUCT: 'PRODUCT',
   PLATFORM: 'PLATFORM',
   ENTITLEMENTS: 'ENTITLEMENTS',
-  NOTIFICATIONS: 'NOTIFICATIONS'
+  NOTIFICATIONS: 'NOTIFICATIONS',
+  AI: 'AI'
 } as const
 
 export type ConfigScope = (typeof ConfigScope)[keyof typeof ConfigScope]
@@ -662,6 +663,26 @@ export const OpsMetricKind = {
 } as const
 
 export type OpsMetricKind = (typeof OpsMetricKind)[keyof typeof OpsMetricKind]
+
+
+export const AiUsageFeature = {
+  CHAT: 'CHAT',
+  CATEGORY: 'CATEGORY',
+  CAPTURE: 'CAPTURE',
+  SCENARIO: 'SCENARIO',
+  CONSOLE: 'CONSOLE'
+} as const
+
+export type AiUsageFeature = (typeof AiUsageFeature)[keyof typeof AiUsageFeature]
+
+
+export const AiPromptDraftStatus = {
+  DRAFT: 'DRAFT',
+  PROPOSED: 'PROPOSED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const
+
+export type AiPromptDraftStatus = (typeof AiPromptDraftStatus)[keyof typeof AiPromptDraftStatus]
 
 
 export const CampaignStatus = {

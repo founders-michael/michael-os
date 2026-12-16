@@ -17,6 +17,10 @@ from app.providers.base import ProviderError, ProviderResponse, ToolCall, ToolRe
 GENERATION_CONFIG = {"max_output_tokens": 1_200, "temperature": 0.2}
 
 
+def generation_config(options: dict[str, Any] | None) -> dict[str, Any]:
+    return {"max_output_tokens": options["maxOutputTokens"], "temperature": options["temperature"]} if options else GENERATION_CONFIG
+
+
 def to_gemini_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{"type": "function", "name": tool["name"], "description": tool["description"], "parameters": tool["parameters"]} for tool in tools]
 
@@ -92,6 +96,9 @@ def provider_error_for_status(status: int, body: Any) -> ProviderError:
         return ProviderError("TIMEOUT")
     if status == 403 or reported == "PERMISSION_DENIED":
         return ProviderError("ACCESS_DENIED")
+    # The model name is wrong or retired: another model may still answer (orchestration/routing.py).
+    if status == 404 or reported == "NOT_FOUND":
+        return ProviderError("MODEL_NOT_FOUND")
     if status >= 500:
         return ProviderError("UNAVAILABLE")
     return ProviderError("INVALID_RESPONSE")
@@ -123,15 +130,15 @@ class GeminiProvider:
             raise ProviderError("INVALID_RESPONSE")
         return payload
 
-    async def generate(self, *, model, system_instruction, messages, tools, timeout_s):
+    async def generate(self, *, model, system_instruction, messages, tools, timeout_s, options=None):
         history = to_gemini_history(messages)
         interaction = await self._create({
             "model": model, "store": False, "input": history, "system_instruction": system_instruction,
-            "tools": to_gemini_tools(tools), "generation_config": GENERATION_CONFIG,
+            "tools": to_gemini_tools(tools), "generation_config": generation_config(options),
         }, timeout_s)
         return response_from_interaction(interaction, history)
 
-    async def continue_with_tools(self, *, model, system_instruction, tools, continuation, results: list[ToolResult], timeout_s):
+    async def continue_with_tools(self, *, model, system_instruction, tools, continuation, results: list[ToolResult], timeout_s, options=None):
         if not isinstance(continuation, list):
             raise ProviderError("INVALID_RESPONSE")
         function_results = [{
@@ -141,6 +148,6 @@ class GeminiProvider:
         full_history = [*continuation, *function_results]
         interaction = await self._create({
             "model": model, "store": False, "input": full_history, "system_instruction": system_instruction,
-            "tools": to_gemini_tools(tools), "generation_config": GENERATION_CONFIG,
+            "tools": to_gemini_tools(tools), "generation_config": generation_config(options),
         }, timeout_s)
         return response_from_interaction(interaction, full_history)

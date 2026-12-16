@@ -10,6 +10,8 @@ export const ADMIN_RATE_LIMITS = {
   read: { limit: 240, windowSeconds: 60 },
   /** Mutations: every one also writes an audit row. */
   write: { limit: 40, windowSeconds: 60 },
+  /** Anything that calls a model, because each call costs money. */
+  model: { limit: 10, windowSeconds: 60 },
   /** MFA codes: six digits, so attempts are counted hard. */
   mfa: { limit: 5, windowSeconds: 60 },
   /** At most one DENIED audit row per actor and action per window, so refusals cannot flood the log. */

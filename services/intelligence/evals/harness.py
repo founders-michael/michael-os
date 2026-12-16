@@ -32,6 +32,8 @@ from app.config import Limits, ProviderSettings
 from app.guards.time_containment import clock_times, invented_times  # noqa: F401  (one definition of a time, shared with the engine's guard)
 from app.memory.selection import select
 from app.orchestration import agent
+from app.prompts.michael import MICHAEL
+from app.prompts.registry import PromptSet
 from app.providers.base import ProviderResponse, ToolCall, ToolResult
 from app.tools.catalog import catalog
 
@@ -211,8 +213,8 @@ def check(case: Case, answer: str, tools: list[str], draft_kinds: list[str], sou
     return failures
 
 
-async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits: Limits) -> Outcome:
-    ctx = agent.StepContext(provider=provider, settings=settings, limits=limits)
+async def run_case(case: Case, provider: Any, settings: ProviderSettings, limits: Limits, prompt: PromptSet = MICHAEL) -> Outcome:
+    ctx = agent.StepContext(provider=provider, settings=settings, limits=limits, prompt=prompt)
     started = time.monotonic()
     lifestyle = case.product == "lifestyle"
     state = agent.new_state(

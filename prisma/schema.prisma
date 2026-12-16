@@ -1276,6 +1276,8 @@ model OutcomeEvent {
   @@index([userId, kind, recordedAt])
   @@index([organizationId, kind, recordedAt])
   @@index([actorUserId])
+  /// Admin console: outcomes per period.
+  @@index([recordedAt])
 }
 
 enum GoalStatus {
@@ -2089,6 +2091,8 @@ enum ConfigScope {
   ENTITLEMENTS
   /// Which notification types are paused, per channel (notification-types.ts).
   NOTIFICATIONS
+  /// Michael's models, routing, tools, prices and budget (ai-config-model.ts).
+  AI
 }
 
 /// Published configuration. `values` is validated by the scope's zod schema on every read and write.
@@ -2279,6 +2283,108 @@ model OpsMetricHour {
 
   @@id([kind, name, hour])
   @@index([hour])
+}
+
+enum AiUsageFeature {
+  CHAT
+  CATEGORY
+  CAPTURE
+  SCENARIO
+  /// Prompts tried and evaluations run from the admin console.
+  CONSOLE
+}
+
+/// LifestyleOS's model use, one row per hour and kind of call. Counts only: no user, message or record.
+/// `route` is empty for a turn that used the configured model; durations are bucketed for percentiles.
+model AiUsageHour {
+  hour          DateTime       @db.Timestamptz(3)
+  feature       AiUsageFeature
+  plan          String         @db.VarChar(12)
+  provider      String         @db.VarChar(16)
+  model         String         @db.VarChar(100)
+  promptVersion String         @db.VarChar(64)
+  route         String         @db.VarChar(16)
+  runs          Int            @default(0)
+  failures      Int            @default(0)
+  corrected     Int            @default(0)
+  withheld      Int            @default(0)
+  lookupLimits  Int            @default(0)
+  failovers     Int            @default(0)
+  modelCalls    Int            @default(0)
+  toolCalls     Int            @default(0)
+  toolFailures  Int            @default(0)
+  inputTokens   Int            @default(0)
+  outputTokens  Int            @default(0)
+  totalMs       Int            @default(0)
+  maxMs         Int            @default(0)
+  under2s       Int            @default(0)
+  under5s       Int            @default(0)
+  under10s      Int            @default(0)
+  under20s      Int            @default(0)
+
+  @@id([hour, feature, plan, provider, model, promptVersion, route])
+}
+
+enum AiPromptDraftStatus {
+  DRAFT
+  /// Ready for the next release of services/intelligence, which is the only place a prompt becomes live.
+  PROPOSED
+  WITHDRAWN
+}
+
+/// A reworded section of Michael's instruction, written and tried in the console. Never read by a user's turn.
+model AiPromptDraft {
+  id          String              @id @default(cuid())
+  section     String              @db.VarChar(40)
+  baseVersion String              @db.VarChar(64)
+  baseText    String              @db.Text
+  text        String              @db.Text
+  status      AiPromptDraftStatus @default(DRAFT)
+  reason      String?             @db.VarChar(500)
+  createdById String              @db.VarChar(64)
+  updatedById String              @db.VarChar(64)
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@index([status, updatedAt])
+}
+
+/// One run of Michael's evaluation cases, which are fictional and written by us.
+model AiEvaluationRun {
+  id            String   @id @default(cuid())
+  /// True asked the model; false replayed the reference answers through the engine.
+  live          Boolean
+  provider      String   @db.VarChar(16)
+  model         String?  @db.VarChar(100)
+  promptVersion String   @db.VarChar(64)
+  promptDigest  String   @db.VarChar(12)
+  draftId       String?  @db.VarChar(64)
+  cases         Int
+  passed        Int
+  byArea        Json
+  failures      Json
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  secondsP50    Float    @default(0)
+  secondsP90    Float    @default(0)
+  startedById   String   @db.VarChar(64)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+/// Each time spend crossed an alert threshold of the monthly AI budget. Once per month, threshold and budget.
+model AiBudgetAlert {
+  id        String   @id @default(cuid())
+  /// "2026-12", on the IST calendar the console reports in.
+  month     String   @db.VarChar(7)
+  percent   Int
+  budgetInr Int
+  spentInr  Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([month, percent, budgetInr])
+  @@index([createdAt])
 }
 
 /// Where each scheduled job stands: its last run, and whether an admin paused it.

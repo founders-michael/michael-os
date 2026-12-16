@@ -6,6 +6,7 @@ import { checkAIRateLimit } from "@/lib/ai/rate-limit";
 import { TaskIntelligenceUnavailableError } from "@/lib/intelligence-client";
 import { AI_CONSENT_REQUIRED, hasAiConsent } from "@/lib/ai-consent-service";
 import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-settings";
+import { isMichaelOverBudget, MICHAEL_BUDGET_MESSAGE, michaelRuntime } from "@/lib/ai-config";
 
 /**
  * Route helpers shared by the task-intelligence endpoints. A category
@@ -13,12 +14,14 @@ import { isMichaelPaused, MICHAEL_PAUSED_MESSAGE } from "@/lib/admin/platform-se
  * turn — AI enabled, the user's AI consent, the unpaid-tier acknowledgement
  * and the per-user rate limit — before anything is sent.
  */
-export async function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean): Promise<{ terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean } } | { response: Response }> {
+export async function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean, product: "lifestyle" | "work" = "lifestyle"): Promise<{ terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean; model: string | null } } | { response: Response }> {
   let config;
   try { config = getAIConfiguration(); }
   catch { return { response: Response.json({ error: "Michael's suggestions are not configured right now.", code: "AI_CONFIGURATION_ERROR" }, { status: 503 }) }; }
   if (!config.enabled) return { response: Response.json({ error: "Michael is currently turned off.", code: "AI_DISABLED" }, { status: 503 }) };
   if (await isMichaelPaused()) return { response: Response.json({ error: MICHAEL_PAUSED_MESSAGE, code: "AI_DISABLED" }, { status: 503 }) };
+  // The published models and budget are LifestyleOS's.
+  if (product === "lifestyle" && await isMichaelOverBudget()) return { response: Response.json({ error: MICHAEL_BUDGET_MESSAGE, code: "AI_DISABLED" }, { status: 503 }) };
   let consented;
   try { consented = await hasAiConsent(userId, config.provider); }
   catch { return { response: Response.json({ error: "Michael's suggestions are unavailable right now.", code: "MICHAEL_UNAVAILABLE" }, { status: 503 }) }; }
@@ -30,7 +33,7 @@ export async function suggestionTermsFor(userId: string, dataUseAcknowledged: bo
   if (!limit.allowed) {
     return { response: Response.json({ error: "Michael needs a moment. Try again shortly.", code: "RATE_LIMITED" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }) };
   }
-  return { terms: { expectedProvider: config.provider, dataUseAcknowledged } };
+  return { terms: { expectedProvider: config.provider, dataUseAcknowledged, model: product === "lifestyle" ? (await michaelRuntime()).quickModel : null } };
 }
 
 /** The intelligence service could not answer: a 503 with no internal detail, or `null` for any other error. */

@@ -128,6 +128,10 @@ export const ModelName = {
   Incident: 'Incident',
   IncidentUpdate: 'IncidentUpdate',
   OpsMetricHour: 'OpsMetricHour',
+  AiUsageHour: 'AiUsageHour',
+  AiPromptDraft: 'AiPromptDraft',
+  AiEvaluationRun: 'AiEvaluationRun',
+  AiBudgetAlert: 'AiBudgetAlert',
   JobControl: 'JobControl',
   ServerErrorEvent: 'ServerErrorEvent',
   Campaign: 'Campaign',
@@ -1379,6 +1383,88 @@ export const OpsMetricHourScalarFieldEnum = {
 } as const
 
 export type OpsMetricHourScalarFieldEnum = (typeof OpsMetricHourScalarFieldEnum)[keyof typeof OpsMetricHourScalarFieldEnum]
+
+
+export const AiUsageHourScalarFieldEnum = {
+  hour: 'hour',
+  feature: 'feature',
+  plan: 'plan',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  route: 'route',
+  runs: 'runs',
+  failures: 'failures',
+  corrected: 'corrected',
+  withheld: 'withheld',
+  lookupLimits: 'lookupLimits',
+  failovers: 'failovers',
+  modelCalls: 'modelCalls',
+  toolCalls: 'toolCalls',
+  toolFailures: 'toolFailures',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  totalMs: 'totalMs',
+  maxMs: 'maxMs',
+  under2s: 'under2s',
+  under5s: 'under5s',
+  under10s: 'under10s',
+  under20s: 'under20s'
+} as const
+
+export type AiUsageHourScalarFieldEnum = (typeof AiUsageHourScalarFieldEnum)[keyof typeof AiUsageHourScalarFieldEnum]
+
+
+export const AiPromptDraftScalarFieldEnum = {
+  id: 'id',
+  section: 'section',
+  baseVersion: 'baseVersion',
+  baseText: 'baseText',
+  text: 'text',
+  status: 'status',
+  reason: 'reason',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiPromptDraftScalarFieldEnum = (typeof AiPromptDraftScalarFieldEnum)[keyof typeof AiPromptDraftScalarFieldEnum]
+
+
+export const AiEvaluationRunScalarFieldEnum = {
+  id: 'id',
+  live: 'live',
+  provider: 'provider',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  promptDigest: 'promptDigest',
+  draftId: 'draftId',
+  cases: 'cases',
+  passed: 'passed',
+  byArea: 'byArea',
+  failures: 'failures',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  secondsP50: 'secondsP50',
+  secondsP90: 'secondsP90',
+  startedById: 'startedById',
+  createdAt: 'createdAt'
+} as const
+
+export type AiEvaluationRunScalarFieldEnum = (typeof AiEvaluationRunScalarFieldEnum)[keyof typeof AiEvaluationRunScalarFieldEnum]
+
+
+export const AiBudgetAlertScalarFieldEnum = {
+  id: 'id',
+  month: 'month',
+  percent: 'percent',
+  budgetInr: 'budgetInr',
+  spentInr: 'spentInr',
+  createdAt: 'createdAt'
+} as const
+
+export type AiBudgetAlertScalarFieldEnum = (typeof AiBudgetAlertScalarFieldEnum)[keyof typeof AiBudgetAlertScalarFieldEnum]
 
 
 export const JobControlScalarFieldEnum = {

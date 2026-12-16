@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.admin import router as admin_router
 from app.api.routes import router
 
 # Log lines carry codes and tool names only: never prompts, records, arguments or results.
@@ -19,6 +20,7 @@ app = FastAPI(
     openapi_url=None,
 )
 app.include_router(router)
+app.include_router(admin_router)
 
 MAX_BODY_BYTES = 4 * 1024 * 1024
 

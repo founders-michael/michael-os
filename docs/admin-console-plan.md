@@ -45,14 +45,14 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Users | R: users, profile, verification, last active, product access, AI message counts. N: suspension, impersonation, DSR | Plan and subscription (billing) |
 | Features & Entitlements | N: 18 feature switches with rollout and beta label, plan limits, flags, beta programmes. All enforced in the app | Plans other than Free have nobody on them until billing exists |
 | Product Configuration | N: versioned defaults for new accounts, notifications, region, limits and retention, read by the app | — |
-| AI Control Center | R: AI turns, tool calls and outcomes (`AiToolAuditEvent`), reply reports, prompt set versions and tool registry (read-only from the repo) | Tokens, cost, latency, routing, prompt drafts (a per-turn usage table and a config store the engine reads) |
-| Models & Tools | R: configured provider, tool declarations, engine health | Model catalogue prices, key rotation |
-| AI Usage & Budgets | — | All (per-turn usage table) |
-| Memory & Context | R: memory counts, consent rate, retrieval contract values (`memory-selection.json`) | Pipeline status |
+| AI Control Center | R: turns, tool calls and outcomes, reply reports, the live instruction by section, guards and the engine's reading of a test message. N: routing (a model per kind of message, one fallback, a time limit), tool switches, prompt drafts with a word diff, a try against the model and an evaluation run, all versioned in `ConfigVersion` scope `ai` | — (latency per model is not measured; injection attempts are not counted) |
+| Models & Tools | R: the configured provider and model, tool declarations and their calls. N: models with their prices and settings, tested live | Key rotation (keys stay in the engine's environment, never in the console) |
+| AI Usage & Budgets | N: tokens and requests per hour, model, plan and feature (`AiUsageHour`, from this release); cost from the prices entered; a monthly budget with three alerts and optional economy and pause stages | — (WorkOS use is not counted) |
+| Memory & Context | R: memory counts by owner kind and sensitivity, consent rate, retrieval contract values. N: erasing one account's memories (Security Admin, phrase, audited) | — (no embeddings, so no similarity threshold or recency weight) |
 | Notifications | R: in-app volume and reads, opt-in rates, emails accepted and failed. N: a switch per type and channel, announcements and their delivery log | Emails opened, clicked and bounced (a Resend webhook). Push and SMS are not connected |
 | Email Templates | N: the words of every email as drafts and versions, used by the sender; live preview; tests to admins only | — |
 | Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 50 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
-| Subscriptions & Billing, Referrals | — | All (no payment gateway or referral system exists) |
+| Subscriptions & Billing, Referrals & Rewards | — | All, behind `BillingSource` and `ReferralSource` (`revenue-model.ts`). Needs Razorpay through its server SDK with signed webhooks and plan, subscription, payment, refund and coupon tables; referral codes, a rewards table and a payout route. Their buttons change the page only |
 | Background Jobs | N: runs, failures, throughput, pause and run-now for the seven scheduled jobs | — (there is no queue, so no queue depth or cancel) |
 | Integrations | R: what is configured, a live test of each, linked sign-in accounts. N: emails sent and refused, recorded rotations, disconnect (Resend, planner, Google, GitHub) | — (payments, push, SMS and monitoring are listed as not connected) |
 | Infrastructure | R: this server (CPU, memory, runtime, commit), PostgreSQL statistics, largest tables, applied migrations, cache hit rate, server errors | API latency and deployments (the host's API). No rollback or scale button until one exists |
@@ -64,7 +64,7 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 
 ## New tables
 
-`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `EmailTemplateDraft`, `EmailTemplateVersion`, `Campaign`, `CampaignDelivery`, `JobRun`, `JobControl`, `OpsMetricHour`, `ServerErrorEvent`, `Incident`, `IncidentUpdate`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
+`AdminRole`, `AdminAssignment`, `AdminApprovalRequest`, `AdminAuditLog`, `AdminMfaFactor`, `AdminMfaSession`, `AdminImpersonation`, `UserSuspension`, `DataSubjectRequest`, `FeatureFlag`, `ConfigVersion`, `SupportTicket`, `SupportTicketMessage`, `EmailTemplateDraft`, `EmailTemplateVersion`, `Campaign`, `CampaignDelivery`, `JobRun`, `JobControl`, `OpsMetricHour`, `ServerErrorEvent`, `Incident`, `IncidentUpdate`, `AiUsageHour`, `AiPromptDraft`, `AiEvaluationRun`, `AiBudgetAlert`. All join the account-deletion rules: rows about a deleted user keep only what the audit trail needs (ids, no content).
 
 ## Operations (how the six screens get their data)
 
@@ -84,6 +84,15 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 - **Announcements.** Written in the console, sent by the `announcements` job (`campaigns-service.ts`), once per person and channel. Above 10,000 people a second admin approves. In the app product news is on until somebody turns it off; by email it is off until they ask for it. A link can open only a page of the app.
 - **Pausing a type.** `notification-switches.ts` is read by every sender. What happens to one that falls due while paused is said on the screen (`whilePaused` in `notification-types.ts`). Email verification cannot be paused.
 
+## Michael and revenue (how the six screens take effect)
+
+- **Routing.** `ai-config.ts` reads the published `ai` scope; `engineRouting` (`ai-config-model.ts`) turns it into the `routing` the chat route sends with each LifestyleOS turn, or nothing when nothing differs from the engine. The engine picks the kind of message, calls that model, and tries the fallback once when failover is on. A time limit of 0 keeps the engine's own; a local model is never given less. Deploy the engine before publishing a routing that names a new model.
+- **Provider.** Stays an environment setting: consent names one recipient (`consentRecipient`), so the console never switches it.
+- **Tools.** A switched-off tool is left out of the turn's declarations; switching one off needs its phrase.
+- **Budget.** Usage is counted per hour by the engine's metered provider and stored by the route. Cost is tokens at today's entered price. The `ops-upkeep` job records an `AiBudgetAlert` when a percentage is crossed and the inbox shows it to `ai.budget` holders. With throttling on, Free accounts then everyone move to the quick model, and at the pause percentage Michael answers 503 `AI_DISABLED`.
+- **Prompts.** Drafted, compared, tried and evaluated in the console, then proposed; never published from it. A release puts the text in `services/intelligence/app/prompts/` with a new pinned version, and the draft shows Live when the engine reports that text.
+- **Billing and referrals.** Sample data only, marked on every screen, with confirmations that record nothing.
+
 ## Build order and delivery
 
 Each group is one branch cut from `main`, merged by PR after `npm run verify`, a production build and the end-to-end suite. Nav items for screens not yet built stay hidden until their group lands.
@@ -91,9 +100,9 @@ Each group is one branch cut from `main`, merged by PR after `npm run verify`, a
 1. Done: shell, shared components, admin guard, authenticator, RBAC, audit log, impersonation; Dashboard, Users, Security & Audit, Roles & Permissions.
 2. Done, operations: Platform Health, Background Jobs, Integrations, Infrastructure, Logs & Incidents, Platform Settings.
 3. Done, people and product: Customer Support, Engagement/Analytics, Features & Entitlements, Product Configuration, Notifications, Email Templates.
-4. Michael and revenue: AI Control Center, Models & Tools, AI Usage & Budgets, Memory & Context, Subscriptions & Billing, Referrals & Rewards.
+4. Done, Michael and revenue: AI Control Center, Models & Tools, AI Usage & Budgets, Memory & Context, Subscriptions & Billing, Referrals & Rewards.
 5. Seed script, component tests, responsive and accessibility passes, final report.
 
 ## Tests
 
-`npm run test:e2e` walks every built screen and tab in both themes and drives the operations and the people and product screens through their buttons. It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.
+`npm run test:e2e` walks every built screen and tab in both themes and drives the operations, the people and product, and the Michael and revenue screens through their buttons (no test calls a model; parts that need the engine skip when it is down). It makes a throwaway Super Admin and removes it, with everything it created, at the end. `E2E_PLATFORM_SWITCHES=1` also turns read-only and maintenance on and off; that stops every user of the database the server points at for a few seconds, so it is off by default. `E2E_BASE_URL` points the suite at another server, such as a local production build.

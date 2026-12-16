@@ -15,6 +15,7 @@ import type { AIToolDefinition } from "@/lib/ai/tool-contract";
 import { isToolResultWithClientPayload, type AIAgentContext } from "@/lib/ai/types";
 import { AIProviderError, type AIProviderErrorCode } from "@/lib/ai/provider-error";
 import { isRecordDraft } from "@/lib/ai/draft-model";
+import type { EngineRouting } from "@/lib/ai-config-model";
 
 export const INTELLIGENCE_SCHEMA_VERSION = 1;
 
@@ -39,6 +40,9 @@ const engineTrace = z.object({
   modelCalls: z.number().int().nonnegative().max(64),
   modelMs: z.number().int().nonnegative(),
   reply: z.enum(["answered", "corrected", "withheld", "lookup_limit"]),
+  /** Only on a turn sent with a routing: which route its message took, and whether the fallback model answered. */
+  route: z.enum(["general", "planning", "quick"]).optional(),
+  failover: z.boolean().optional(),
 }).strict();
 const finalStep = z.object({
   action: z.literal("final"),
@@ -142,6 +146,8 @@ export async function driveIntelligenceTurn(input: {
   executeTool: (tool: AIToolDefinition, args: unknown) => Promise<unknown>;
   expectedProvider: "gemini" | "ollama";
   dataUseAcknowledged: boolean;
+  /** The models published in the admin console (ai-config.ts); absent, the engine's configured one answers. */
+  routing?: EngineRouting | null;
   onEvent?: (event: AIStreamEvent) => void;
   /** Called once per turn, answered or failed. */
   onTrace?: (trace: TurnTrace) => void;
@@ -175,6 +181,7 @@ export async function driveIntelligenceTurn(input: {
       messages: input.messages,
       expectedProvider: input.expectedProvider,
       dataUseAcknowledged: input.dataUseAcknowledged,
+      ...(input.routing ? { routing: input.routing } : {}),
     },
   };
   let timeoutMs = START_TIMEOUT_MS;

@@ -60,6 +60,7 @@ export async function interpretScenario(userId: string, input: { text: string; d
       text: input.text, useModel: terms.useModel,
       expectedProvider: terms.useModel ? terms.provider : null,
       dataUseAcknowledged: terms.useModel ? terms.dataUseAcknowledged : false,
+      model: terms.useModel ? terms.model : null,
     });
     if (result.action === "error") {
       fallback = "PROVIDER_TERMS";

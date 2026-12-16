@@ -9,6 +9,7 @@ import { runDueAlerts } from "@/lib/proactive-service";
 import { runDueCampaigns } from "@/lib/admin/campaigns-service";
 import { pruneIdempotencyRecords } from "@/lib/idempotency";
 import { pruneOpsRecords, recordOpsSamples } from "@/lib/ops-metrics";
+import { recordBudgetAlerts } from "@/lib/admin/ai-usage-service";
 import { sampleServices } from "@/lib/service-checks";
 import { SCHEDULED_JOB_KEYS, safeErrorLabel, worthRecording, type JobOutcome, type ScheduledJobKey } from "@/lib/scheduled-jobs-model";
 
@@ -25,7 +26,8 @@ const JOBS: Record<ScheduledJobKey, (now: Date, trigger: "SCHEDULE" | "MANUAL") 
     await sampleServices(now);
     // Pruning early in each hour is enough, since the tables are bounded by age; five minutes wide, so the slowest cron allowed still hits it.
     const pruned = trigger === "MANUAL" || now.getUTCMinutes() < 5 ? await pruneOpsRecords(now) : 0;
-    return { processed: pruned, failed: 0, result: pruned };
+    const alerts = await recordBudgetAlerts(now);
+    return { processed: pruned + alerts, failed: 0, result: pruned };
   },
 };
 

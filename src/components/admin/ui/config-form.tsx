@@ -17,6 +17,8 @@ export type ConfigField = { key: string; title: string; description: string; bad
   | { type: "text" | "email" | "time"; maxLength?: number }
   | { type: "textarea"; maxLength: number; minLength?: number }
   | { type: "number"; min: number; max: number; suffix?: string }
+  /** A slider with the exact number beside it, for thresholds. */
+  | { type: "range"; min: number; max: number; step: number; suffix: string }
   | { type: "switch" }
   | { type: "select"; options: ReadonlyArray<{ value: string; label: string }> });
 
@@ -74,6 +76,10 @@ function FieldControl({ field, value, onChange, disabled }: { field: ConfigField
   if (field.type === "number") return <>{label}<input id={id} type="number" className="adm-input" min={field.min} max={field.max} step={1} value={String(value)} disabled={disabled}
     onChange={(event) => { const next = event.target.valueAsNumber; if (Number.isFinite(next)) onChange(Math.round(next)); }}
     aria-invalid={Number(value) < field.min || Number(value) > field.max} />{field.suffix && <span className="adm-muted">{field.suffix}</span>}</>;
+  if (field.type === "range") return <>{label}
+    <input type="range" className="adm-range" min={field.min} max={field.max} step={field.step} value={Number(value)} disabled={disabled} aria-label={`${field.title}, slider`} aria-valuetext={`${value} ${field.suffix}`} onChange={(event) => onChange(event.target.valueAsNumber)} />
+    <input id={id} type="number" className="adm-input adm-num" min={field.min} max={field.max} value={String(value)} disabled={disabled} onChange={(event) => { const next = event.target.valueAsNumber; if (Number.isFinite(next)) onChange(Math.min(field.max, Math.max(field.min, Math.round(next)))); }} />
+    <span className="adm-muted">{field.suffix}</span></>;
   return <>{label}<input id={id} type={field.type} className="adm-input" maxLength={field.maxLength ?? 320} value={String(value)} disabled={disabled} onChange={(event) => onChange(event.target.value)} /></>;
 }
 

@@ -126,7 +126,7 @@ type AdminApiOptions = {
   /** The audit action name for a refusal of this endpoint. */
   action: string;
   category: AuditCategory;
-  kind?: "read" | "write";
+  kind?: "read" | "write" | "model";
 };
 
 export function adminErrorResponse(error: unknown) {
@@ -149,7 +149,7 @@ export async function withAdminApi(request: Request, options: AdminApiOptions, h
   const resolution = await resolveAdmin();
   try {
     const subject = auditActor(resolution)?.userId ?? `ip:${meta.ipAddress ?? "unknown"}`;
-    const rule = options.kind === "write" ? ADMIN_RATE_LIMITS.write : ADMIN_RATE_LIMITS.read;
+    const rule = ADMIN_RATE_LIMITS[options.kind ?? "read"];
     const limit = await consumeAdminRateLimit(`${options.kind ?? "read"}:${subject}`, rule);
     if (!limit.allowed) throw adminRefusal.rateLimited(limit.retryAfterSeconds);
     if (resolution.state === "unauthenticated") throw adminRefusal.unauthenticated();

@@ -28,7 +28,12 @@ setup("sign in as the e2e Super Admin and set up an authenticator", async ({ pag
   const code = page.getByLabel("6-digit code");
   const submit = page.getByRole("button", { name: "Confirm and continue" });
   const alert = page.locator(".adm-error-text");
-  await code.fill(totp(generateTotpSecret(), Date.now()));
+  // A code from another key, chosen so it matches no step of the right key within two days either way: the
+  // screen looks that far for a wrong clock, and a random code otherwise matches one about 1 run in 300.
+  const steps = new Set(Array.from({ length: 2 * 5_760 + 1 }, (_, index) => totp(secret, Date.now() + (index - 5_760) * 30_000)));
+  let wrong = totp(generateTotpSecret(), Date.now());
+  while (steps.has(wrong)) wrong = totp(generateTotpSecret(), Date.now());
+  await code.fill(wrong);
   await submit.click();
   await expect(alert).toContainText("different key");
   await code.fill(totp(secret, Date.now() - 10 * 60_000));

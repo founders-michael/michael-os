@@ -6,6 +6,7 @@ import { cacheTtlSeconds, resourceCacheTags } from "@/lib/resource-cache";
 import { can } from "@/lib/admin/permissions";
 import { fillBuckets, previousRange, rangeBuckets, rangeCacheScope, type DateRange } from "@/lib/admin/date-range";
 import { activeUsersBetween, activeUsersSeries, activeUserWindows, countInRange, featureAdoption, michaelSeries, onboardingFunnel, registrationsSeries, thirtyDayRetention } from "@/lib/admin/metrics-sql";
+import { getBudget } from "@/lib/admin/ai-usage-service";
 import { sampleRevenue } from "@/lib/admin/mock/revenue-mock";
 import { sampleServiceMetrics } from "@/lib/admin/mock/infra-mock";
 import type { AdminSessionActor } from "@/lib/admin/admin-context";
@@ -57,7 +58,7 @@ export async function getPlatformMetrics(range: DateRange) {
 
 /** What the Dashboard shows this admin: platform metrics, plus the parts their role may see. */
 export async function getDashboard(actor: AdminSessionActor, range: DateRange) {
-  const [metrics, recentAudit, incidents, approvals, jobsFailed] = await Promise.all([
+  const [metrics, recentAudit, incidents, approvals, jobsFailed, budget] = await Promise.all([
     getPlatformMetrics(range),
     can(actor, "audit.read")
       ? prisma.adminAuditLog.findMany({ where: { occurredAt: { gte: range.from } }, orderBy: { id: "desc" }, take: 8, select: { id: true, occurredAt: true, actorEmail: true, action: true, result: true, targetType: true } })
@@ -67,6 +68,7 @@ export async function getDashboard(actor: AdminSessionActor, range: DateRange) {
       : null,
     can(actor, "roles.manage") ? prisma.adminApprovalRequest.count({ where: { status: "PENDING", requestedById: { not: actor.userId } } }) : null,
     can(actor, "ops.jobs") ? prisma.jobRun.count({ where: { status: "FAILED", startedAt: { gte: range.from } } }) : null,
+    can(actor, "ai.read") ? getBudget() : null,
   ]);
   const points = Math.min(metrics.series.length, 30);
   return {
@@ -75,6 +77,7 @@ export async function getDashboard(actor: AdminSessionActor, range: DateRange) {
     incidents: incidents?.map((incident) => ({ ...incident, startedAt: incident.startedAt.toISOString() })) ?? null,
     pendingApprovals: approvals,
     failedJobs: jobsFailed,
+    aiSpend: budget ? { inr: budget.spent.inr, used: budget.used, unpriced: budget.spent.unpricedTokens > 0 } : null,
     revenue: can(actor, "billing.read") ? sampleRevenue(range.key, points) : null,
     service: sampleServiceMetrics(range.key, points),
   };

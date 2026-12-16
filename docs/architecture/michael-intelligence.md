@@ -68,6 +68,20 @@ are prompt `michael-v1`; every later run names its prompt version.
   retry; a planner that cannot be reached is explained; the time-containment guard retries, then withholds, a
   time no source gave; review times are labelled on the user's clock.
 
+## Admin console controls (2026-12)
+
+- **Routing.** A LifestyleOS turn may carry a `routing` published in the admin console: a model per kind of
+  message (general, planning, quick, chosen by the engine from the message with `app/orchestration/routing.py`),
+  one fallback tried once when a model is missing, refused or overloaded, a time limit and generation settings
+  per model. Absent, the engine's environment decides as before. The provider is never routed: consent names one.
+  WorkOS turns carry no routing.
+- **Usage counts.** The metered provider counts tokens and requests per call; the engine returns the counts with
+  the turn and the route stores them per hour (`AiUsageHour`). Counts only, never a message.
+- **Admin endpoints.** `/v1/admin/*` describes the engine (prompts by section, guards, limits), reads a test
+  message without a model, runs the guards on a test reply, tries a draft section against the model and replays
+  or runs the evaluation cases. Called only by `src/lib/admin/engine-admin.ts`, with the service token; no
+  endpoint changes the prompt registry, which stays pinned in `golden.json` and released with the engine.
+
 This document is the long form. `CLAUDE.md` §10 carries the rules that every change must follow; this file
 explains them and records the current state they were derived from.
 

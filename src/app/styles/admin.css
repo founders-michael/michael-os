@@ -249,7 +249,7 @@
 .adm-input::placeholder, .adm-textarea::placeholder { color: rgb(var(--adm-muted)); }
 .adm-input:focus, .adm-select:focus, .adm-textarea:focus { outline: none; border-color: rgb(var(--adm-brand) / .6); box-shadow: 0 0 0 3px rgb(var(--adm-brand) / .16); }
 .adm-input[aria-invalid="true"], .adm-textarea[aria-invalid="true"] { border-color: rgb(var(--adm-bad) / .7); }
-.adm-field { display: grid; gap: 5px; }
+.adm-field { display: grid; gap: 5px; align-content: start; }
 .adm-field > label, .adm-label { font-size: 12.5px; font-weight: 500; color: rgb(var(--adm-ink2)); }
 .adm-help { font-size: 12px; color: rgb(var(--adm-muted)); }
 .adm-error-text { font-size: 12px; color: rgb(var(--adm-bad-ink)); }
@@ -594,3 +594,19 @@
 .adm-bell small { font-size: 12px; color: rgb(var(--adm-muted)); overflow-wrap: anywhere; }
 .adm-bars-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
 .adm-bars-list li { display: flex; justify-content: space-between; gap: 12px; }
+
+/* ---- Michael AI */
+.adm-grid-side { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); align-items: start; }
+@media (max-width: 1279px) { .adm-grid-side { grid-template-columns: minmax(0, 1fr); } }
+.adm-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.adm-diff section > div { padding: 12px; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 10px; background: rgb(var(--adm-sunken)); color: rgb(var(--adm-ink2)); font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 12px; line-height: 1.65; }
+.adm-diff del { background: rgb(var(--adm-bad) / .14); color: rgb(var(--adm-bad-ink)); }
+.adm-diff ins { background: rgb(var(--adm-ok) / .16); color: rgb(var(--adm-ok-ink)); }
+@media (max-width: 767px) { .adm-diff { grid-template-columns: minmax(0, 1fr); } }
+.adm-list > li[data-selected] { background: rgb(var(--adm-brand) / .07); }
+.adm-cost-row { display: grid; gap: 4px; font-size: 13px; }
+.adm-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.adm-flow li { position: relative; display: grid; gap: 6px; align-content: start; padding-top: 12px; border-top: 2px solid rgb(var(--adm-brand) / .35); }
+.adm-flow span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: rgb(var(--adm-brand) / .12); color: rgb(var(--adm-brand-ink)); font-size: 12px; font-weight: 600; }
+.adm-flow strong { font-size: 13.5px; font-weight: 600; }
+.adm-flow p { margin: 0; font-size: 12.5px; color: rgb(var(--adm-muted)); }

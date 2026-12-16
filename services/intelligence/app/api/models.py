@@ -24,6 +24,28 @@ class Message(BaseModel):
     content: str = Field(min_length=1, max_length=20_000)
 
 
+# A model's name at its provider. Whether the configured provider can have it is decided in orchestration/routing.py.
+ModelName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$")]
+
+
+class GenerationOptions(BaseModel):
+    model_config = STRICT
+    temperature: float = Field(ge=0, le=1)
+    maxOutputTokens: int = Field(ge=400, le=4_000)
+
+
+class Routing(BaseModel):
+    """The models published in the admin console. Absent, every message uses the configured model."""
+    model_config = STRICT
+    general: ModelName | None = None
+    planning: ModelName | None = None
+    quick: ModelName | None = None
+    fallback: ModelName | None = None
+    timeoutMs: int | None = Field(default=None, ge=5_000, le=60_000)
+    # Generation settings by model name, for the models that have their own.
+    options: dict[ModelName, GenerationOptions] = Field(default_factory=dict, max_length=20)
+
+
 class StartInput(BaseModel):
     model_config = STRICT
     product: Literal["lifestyle", "work"]
@@ -34,6 +56,7 @@ class StartInput(BaseModel):
     # The provider the Next.js server told the user about, and whether they accepted its data terms.
     expectedProvider: Literal["gemini", "ollama"]
     dataUseAcknowledged: bool
+    routing: Routing | None = None
 
     @field_validator("timeZone")
     @classmethod
@@ -137,6 +160,8 @@ class ClassifyRequest(BaseModel):
     # Same refusals as a chat turn: the provider the user was told about, and their data-terms acknowledgement.
     expectedProvider: Literal["gemini", "ollama"]
     dataUseAcknowledged: bool
+    # The published model for quick requests; the configured one when absent or not this provider's.
+    model: ModelName | None = None
 
 
 class CaptureCandidate(BaseModel):
@@ -155,6 +180,8 @@ class CaptureInterpretRequest(BaseModel):
     useModel: bool
     expectedProvider: Literal["gemini", "ollama"] | None = None
     dataUseAcknowledged: bool = False
+    # The published model for quick requests; the configured one when absent or not this provider's.
+    model: ModelName | None = None
     goals: list[CaptureCandidate] = Field(default_factory=list, max_length=20)
     projects: list[CaptureCandidate] = Field(default_factory=list, max_length=20)
 
@@ -168,6 +195,8 @@ class ScenarioInterpretRequest(BaseModel):
     useModel: bool
     expectedProvider: Literal["gemini", "ollama"] | None = None
     dataUseAcknowledged: bool = False
+    # The published model for quick requests; the configured one when absent or not this provider's.
+    model: ModelName | None = None
 
 
 _MEMORY_LIMITS = memory_selection_model().limits

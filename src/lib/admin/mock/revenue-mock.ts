@@ -15,6 +15,8 @@ export function sampleRevenue(seed: string, points: number) {
   const random = seeded(`revenue:${seed}`);
   const mrr = Math.round(2_640_000 + random() * 380_000);
   const subscribers = Math.round(6_900 + random() * 900);
+  // The paying plans add up to the paying count exactly.
+  const plus = Math.round(subscribers * 0.62), pro = Math.round(subscribers * 0.31);
   return {
     sample: true as const,
     mrrInr: mrr,
@@ -29,9 +31,9 @@ export function sampleRevenue(seed: string, points: number) {
     mrrSeries: sampleSeries(`mrr:${seed}`, points, mrr * 0.92, 0.004, 0.015),
     planMix: [
       { label: "Free", value: Math.round(subscribers * 3.6) },
-      { label: "Plus", value: Math.round(subscribers * 0.62) },
-      { label: "Pro", value: Math.round(subscribers * 0.31) },
-      { label: "Pro (annual)", value: Math.round(subscribers * 0.07) },
+      { label: "Plus", value: plus },
+      { label: "Pro", value: pro },
+      { label: "Pro (annual)", value: subscribers - plus - pro },
     ],
   };
 }

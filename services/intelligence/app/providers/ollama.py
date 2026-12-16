@@ -72,6 +72,9 @@ class OllamaProvider:
         # An explicit window, so a long turn is never silently cut from the front.
         self._options = {**OPTIONS, "num_ctx": context_window} if context_window else OPTIONS
 
+    def _options_for(self, options: dict[str, Any] | None) -> dict[str, Any]:
+        return {**self._options, "temperature": options["temperature"], "num_predict": options["maxOutputTokens"]} if options else self._options
+
     async def _chat(self, body: dict[str, Any], timeout_s: float) -> Any:
         try:
             async with httpx.AsyncClient(transport=self._transport, timeout=timeout_s) as client:
@@ -93,14 +96,14 @@ class OllamaProvider:
         except ValueError as error:
             raise ProviderError("INVALID_RESPONSE") from error
 
-    async def generate(self, *, model, system_instruction, messages, tools, timeout_s):
+    async def generate(self, *, model, system_instruction, messages, tools, timeout_s, options=None):
         history = to_ollama_messages(system_instruction, messages)
-        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options}, timeout_s)
+        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options_for(options)}, timeout_s)
         return response_from_ollama(body, history)
 
-    async def continue_with_tools(self, *, model, system_instruction, tools, continuation, results: list[ToolResult], timeout_s):
+    async def continue_with_tools(self, *, model, system_instruction, tools, continuation, results: list[ToolResult], timeout_s, options=None):
         if not isinstance(continuation, dict) or not isinstance(continuation.get("history"), list):
             raise ProviderError("INVALID_RESPONSE")
         history = append_tool_exchange(continuation["history"], continuation.get("pendingCalls") or [], results)
-        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options}, timeout_s)
+        body = await self._chat({"model": model, "messages": history, "tools": to_ollama_tools(tools), "stream": False, "options": self._options_for(options)}, timeout_s)
         return response_from_ollama(body, history)
