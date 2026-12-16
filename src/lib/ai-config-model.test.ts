@@ -17,7 +17,7 @@ test("nothing published changes nothing", () => {
 test("one bad stored field keeps its default and leaves the rest", () => {
   const read = readAiConfig({ quickModel: "gemini-lite", timeoutSeconds: 900, models: [{ name: "two words" }] });
   assert.equal(read.quickModel, "gemini-lite");
-  assert.equal(read.timeoutSeconds, 30);
+  assert.equal(read.timeoutSeconds, 0);
   assert.deepEqual(read.models, []);
 });
 
@@ -32,8 +32,14 @@ test("a route uses its model, the fallback when that is off, and otherwise the e
 
 test("the engine is told only what was published", () => {
   const routing = engineRouting(config({ generalModel: "gemini-flash", fallbackModel: "gemini-lite", models: [model("gemini-flash", { temperature: 0.4 })] }));
-  assert.deepEqual(routing, { general: "gemini-flash", planning: null, quick: null, fallback: "gemini-lite", timeoutMs: 30_000, options: { "gemini-flash": { temperature: 0.4, maxOutputTokens: 1_200 } } });
+  assert.deepEqual(routing, { general: "gemini-flash", planning: null, quick: null, fallback: "gemini-lite", timeoutMs: null, options: { "gemini-flash": { temperature: 0.4, maxOutputTokens: 1_200 } } });
   assert.equal(engineRouting(config({ generalModel: "gemini-flash", fallbackModel: "gemini-lite", autoFailover: false }))!.fallback, null);
+});
+
+test("a time limit is sent only when one was set", () => {
+  assert.equal(engineRouting(config({})), null);
+  assert.equal(engineRouting(config({ timeoutSeconds: 20 }))!.timeoutMs, 20_000);
+  assert.equal(aiConfigSchema.shape.timeoutSeconds.safeParse(3).success, false);
 });
 
 test("in economy every message uses the quick model", () => {

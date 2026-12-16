@@ -31,7 +31,8 @@ export type AiModel = z.infer<typeof aiModelSchema>;
 export const aiConfigSchema = z.object({
   generalModel: routeModel, planningModel: routeModel, quickModel: routeModel, fallbackModel: routeModel,
   autoFailover: z.boolean(),
-  timeoutSeconds: z.number().int().min(5).max(60),
+  /** 0 is the engine's own limit. */
+  timeoutSeconds: z.number().int().min(0).max(60).refine((value) => value === 0 || value >= 5, "Use 5 to 60 seconds, or 0 for the engine's own limit."),
   models: z.array(aiModelSchema).max(20).refine((rows) => new Set(rows.map((row) => row.name)).size === rows.length, "A model is listed twice."),
   disabledTools: z.array(z.string().regex(/^[a-z_]{3,64}$/)).max(40),
   /** 0 is no budget. */
@@ -45,7 +46,7 @@ export const aiConfigSchema = z.object({
 export type AiConfig = z.infer<typeof aiConfigSchema>;
 
 export const AI_DEFAULTS: AiConfig = {
-  generalModel: "", planningModel: "", quickModel: "", fallbackModel: "", autoFailover: true, timeoutSeconds: 30, models: [], disabledTools: [],
+  generalModel: "", planningModel: "", quickModel: "", fallbackModel: "", autoFailover: true, timeoutSeconds: 0, models: [], disabledTools: [],
   monthlyBudgetInr: 0, alertFirst: 50, alertSecond: 80, alertThird: 100, throttle: false, economyFreeAt: 80, economyAt: 90, pauseAt: 0, memoriesPerQuestion: 8,
 };
 
@@ -105,7 +106,7 @@ export function budgetStage(config: AiConfig, spentInr: number, plan: PlanKey): 
 }
 
 export type EngineRouting = {
-  general: string | null; planning: string | null; quick: string | null; fallback: string | null; timeoutMs: number;
+  general: string | null; planning: string | null; quick: string | null; fallback: string | null; timeoutMs: number | null;
   options: Record<string, { temperature: number; maxOutputTokens: number }>;
 };
 
@@ -115,9 +116,9 @@ export function engineRouting(config: AiConfig, stage: BudgetStage = "normal"): 
   const fallback = config.autoFailover ? usable(config, config.fallbackModel) : null;
   const options = Object.fromEntries(config.models.filter((model) => model.enabled && (model.temperature !== null || model.maxOutputTokens !== null))
     .map((model) => [model.name, { temperature: model.temperature ?? 0.2, maxOutputTokens: model.maxOutputTokens ?? 1_200 }]));
-  if (!general && !planning && !quick && !fallback && Object.keys(options).length === 0 && config.timeoutSeconds === AI_DEFAULTS.timeoutSeconds) return null;
+  if (!general && !planning && !quick && !fallback && Object.keys(options).length === 0 && config.timeoutSeconds === 0) return null;
   const economy = stage === "economy" && quick ? quick : null;
-  return { general: economy ?? general, planning: economy ?? planning, quick, fallback, timeoutMs: config.timeoutSeconds * 1_000, options };
+  return { general: economy ?? general, planning: economy ?? planning, quick, fallback, timeoutMs: config.timeoutSeconds ? config.timeoutSeconds * 1_000 : null, options };
 }
 
 // ---------------------------------------------------------------- cost

@@ -17,7 +17,7 @@ import { join } from "node:path";
 import dotenv from "dotenv";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { OPS_PERMISSIONS, TEMPLATE_PERMISSIONS } from "../src/lib/admin/admin-nav";
+import { OPS_PERMISSIONS, SWITCH_PERMISSIONS, TEMPLATE_PERMISSIONS } from "../src/lib/admin/admin-nav";
 import { ADMIN_ROLE_DEFAULTS } from "../src/lib/admin/permissions";
 import { smokeSignUp } from "./smoke-auth";
 
@@ -29,7 +29,7 @@ const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString: pr
 const ROOT = join("src", "app", "api", "admin");
 const ANALYST: readonly string[] = ADMIN_ROLE_DEFAULTS.find((role) => role.key === "ANALYST")!.permissions;
 /** Permission lists a route may name instead of one key. */
-const NAMED: Record<string, readonly string[]> = { OPS_PERMISSIONS, TEMPLATE_PERMISSIONS };
+const NAMED: Record<string, readonly string[]> = { OPS_PERMISSIONS, SWITCH_PERMISSIONS, TEMPLATE_PERMISSIONS };
 type Endpoint = { method: string; path: string; action: string; permissions: string[] | null };
 
 /** The exported handlers of one route file, each with the permission its own `withAdminApi` call names (null: any admin). */
