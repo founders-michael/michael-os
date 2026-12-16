@@ -27,7 +27,8 @@ const E2E_CUSTOMER_EMAIL = "customer-e2e@example.test";
 const command = process.argv[2];
 const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 const meta = { ipAddress: null, userAgent: "e2e-admin-script" };
-const serializable = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 15_000 };
+// Teardown deletes from many tables over a remote connection; 15 seconds was once not enough.
+const serializable = { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, maxWait: 5_000, timeout: 45_000 };
 
 async function setup() {
   const password = randomBytes(24).toString("base64url");
