@@ -77,3 +77,53 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+/**
+ * On a phone (390 px): no page scrolls sideways (a wide table scrolls inside its own box), and every visible
+ * control has a name a screen reader can say. Reports the elements at fault, not just the page.
+ */
+test("every admin route fits a phone and names its controls", async ({ page, request }) => {
+  const users = await request.get("/api/admin/users?limit=1");
+  const { rows } = await users.json() as { rows: Array<{ id: string }> };
+  const all = routes(rows[0]!.id);
+  test.setTimeout(all.length * PAGE_BUDGET_MS);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of all) {
+    await test.step(route, async () => {
+      await page.goto(route);
+      await expect(page.locator("h1").first(), route).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        const describe = (element: Element) => `${element.tagName.toLowerCase()}${element.className && typeof element.className === "string" ? "." + element.className.trim().split(/\s+/).slice(0, 2).join(".") : ""} "${(element.textContent ?? "").trim().slice(0, 30)}"`;
+        const visible = (element: Element) => { const box = element.getBoundingClientRect(); const style = getComputedStyle(element); return box.width > 0 && box.height > 0 && style.visibility !== "hidden"; };
+        const clipped = (element: Element) => {
+          for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+            const overflow = getComputedStyle(parent).overflowX;
+            if (overflow === "auto" || overflow === "scroll" || overflow === "hidden" || overflow === "clip") return true;
+          }
+          return false;
+        };
+        if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+          const wide = [...document.querySelectorAll("body *")].filter((element) => visible(element) && element.getBoundingClientRect().right > window.innerWidth + 1 && !clipped(element));
+          // The outermost offenders only: their children are wide because they are.
+          const outer = wide.filter((element) => !wide.some((other) => other !== element && other.contains(element)));
+          found.push(`scrolls sideways (${document.documentElement.scrollWidth}px): ${outer.slice(0, 4).map(describe).join(", ")}`);
+        }
+        const nameOf = (element: Element) => {
+          const labelled = element.getAttribute("aria-labelledby");
+          if (labelled) return labelled.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+          const label = element.getAttribute("aria-label") ?? (element.id ? document.querySelector(`label[for="${CSS.escape(element.id)}"]`)?.textContent : null) ?? element.closest("label")?.textContent ?? element.getAttribute("title");
+          if (label?.trim()) return label.trim();
+          if (element.matches("input, select, textarea")) return "";
+          const text = (element.textContent ?? "").trim() || [...element.querySelectorAll("img[alt], svg[aria-label]")].map((node) => node.getAttribute("alt") ?? node.getAttribute("aria-label")).join(" ").trim();
+          return text;
+        };
+        const unnamed = [...document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=switch], [role=tab]")].filter((element) => visible(element) && !element.closest("[aria-hidden=true]") && !nameOf(element));
+        if (unnamed.length) found.push(`unnamed controls: ${unnamed.slice(0, 4).map((element) => element.outerHTML.slice(0, 90)).join(" | ")}`);
+        return found;
+      });
+      expect.soft(problems, route).toEqual([]);
+    });
+  }
+});

@@ -199,7 +199,9 @@
 
 /* ---------- KPI ---------- */
 
-.adm-kpi { padding: 14px 16px; display: grid; gap: 6px; position: relative; }
+.adm-kpi { padding: 14px 16px; display: grid; gap: 6px; position: relative; min-width: 0; }
+/* A label and its Sample data badge share a line when they fit, and stack in a half-width card on a phone. */
+.adm-kpi > .adm-between { flex-wrap: wrap; row-gap: 4px; }
 .adm-kpi-label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgb(var(--adm-muted)); font-weight: 500; }
 .adm-kpi-value { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
 .adm-kpi-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
@@ -271,7 +273,8 @@
 
 /* ---------- Table ---------- */
 
-.adm-table-wrap { overflow-x: auto; }
+/* Positioned, so the visually hidden labels inside (absolute) scroll with the table instead of widening the page. */
+.adm-table-wrap { overflow-x: auto; position: relative; }
 .adm-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
 .adm-table th { position: sticky; top: 0; z-index: 1; text-align: left; font-size: 12px; font-weight: 600; color: rgb(var(--adm-muted)); background: rgb(var(--adm-sunken)); padding: 9px 12px; border-bottom: 1px solid rgb(var(--adm-line)); white-space: nowrap; }
 .adm-table th:first-child, .adm-table td:first-child { padding-left: 16px; }
@@ -467,7 +470,7 @@
 .adm-details summary:focus-visible { box-shadow: var(--adm-focus); border-radius: 4px; outline: none; }
 .adm-details pre { margin: 6px 0 0; padding: 8px 10px; max-width: 46ch; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; border-radius: 8px; background: rgb(var(--adm-sunken)); color: rgb(var(--adm-ink2)); }
 
-.adm-matrix-wrap { overflow: auto; max-height: min(70vh, 760px); border-radius: 0 0 var(--adm-radius-card) var(--adm-radius-card); }
+.adm-matrix-wrap { position: relative; overflow: auto; max-height: min(70vh, 760px); border-radius: 0 0 var(--adm-radius-card) var(--adm-radius-card); }
 .adm-matrix { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 .adm-matrix th, .adm-matrix td { padding: 8px 10px; border-bottom: 1px solid rgb(var(--adm-line)); text-align: center; white-space: nowrap; }
 .adm-matrix thead th { position: sticky; top: 0; z-index: 2; background: rgb(var(--adm-sunken)); font-size: 12px; font-weight: 600; color: rgb(var(--adm-ink2)); vertical-align: bottom; }
