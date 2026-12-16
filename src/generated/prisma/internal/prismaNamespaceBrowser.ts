@@ -137,7 +137,12 @@ export const ModelName = {
   Campaign: 'Campaign',
   CampaignDelivery: 'CampaignDelivery',
   EmailTemplateVersion: 'EmailTemplateVersion',
-  EmailTemplateDraft: 'EmailTemplateDraft'
+  EmailTemplateDraft: 'EmailTemplateDraft',
+  BillingPlan: 'BillingPlan',
+  BillingPrice: 'BillingPrice',
+  Subscription: 'Subscription',
+  BillingPayment: 'BillingPayment',
+  BillingWebhookEvent: 'BillingWebhookEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1562,6 +1567,92 @@ export const EmailTemplateDraftScalarFieldEnum = {
 } as const
 
 export type EmailTemplateDraftScalarFieldEnum = (typeof EmailTemplateDraftScalarFieldEnum)[keyof typeof EmailTemplateDraftScalarFieldEnum]
+
+
+export const BillingPlanScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  tagline: 'tagline',
+  highlights: 'highlights',
+  isFree: 'isFree',
+  featured: 'featured',
+  trialDays: 'trialDays',
+  sortOrder: 'sortOrder',
+  available: 'available',
+  retiredAt: 'retiredAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingPlanScalarFieldEnum = (typeof BillingPlanScalarFieldEnum)[keyof typeof BillingPlanScalarFieldEnum]
+
+
+export const BillingPriceScalarFieldEnum = {
+  id: 'id',
+  planId: 'planId',
+  interval: 'interval',
+  amountPaise: 'amountPaise',
+  gatewayPlanId: 'gatewayPlanId',
+  current: 'current',
+  createdAt: 'createdAt',
+  replacedAt: 'replacedAt'
+} as const
+
+export type BillingPriceScalarFieldEnum = (typeof BillingPriceScalarFieldEnum)[keyof typeof BillingPriceScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  planId: 'planId',
+  priceId: 'priceId',
+  status: 'status',
+  gateway: 'gateway',
+  gatewaySubscriptionId: 'gatewaySubscriptionId',
+  scheduled: 'scheduled',
+  replacesId: 'replacesId',
+  startsAt: 'startsAt',
+  trialEndsAt: 'trialEndsAt',
+  currentPeriodStart: 'currentPeriodStart',
+  currentPeriodEnd: 'currentPeriodEnd',
+  cancelAtPeriodEnd: 'cancelAtPeriodEnd',
+  cancelledAt: 'cancelledAt',
+  endedAt: 'endedAt',
+  checkoutExpiresAt: 'checkoutExpiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const BillingPaymentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subscriptionId: 'subscriptionId',
+  gateway: 'gateway',
+  gatewayPaymentId: 'gatewayPaymentId',
+  amountPaise: 'amountPaise',
+  status: 'status',
+  method: 'method',
+  failureReason: 'failureReason',
+  planName: 'planName',
+  interval: 'interval',
+  createdAt: 'createdAt'
+} as const
+
+export type BillingPaymentScalarFieldEnum = (typeof BillingPaymentScalarFieldEnum)[keyof typeof BillingPaymentScalarFieldEnum]
+
+
+export const BillingWebhookEventScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  receivedAt: 'receivedAt'
+} as const
+
+export type BillingWebhookEventScalarFieldEnum = (typeof BillingWebhookEventScalarFieldEnum)[keyof typeof BillingWebhookEventScalarFieldEnum]
 
 
 export const SortOrder = {

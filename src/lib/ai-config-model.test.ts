@@ -9,7 +9,7 @@ const config = (over: Partial<AiConfig> = {}): AiConfig => ({ ...AI_DEFAULTS, ..
 test("nothing published changes nothing", () => {
   assert.deepEqual(readAiConfig(null), AI_DEFAULTS);
   assert.equal(engineRouting(AI_DEFAULTS), null);
-  assert.equal(budgetStage(AI_DEFAULTS, 1_000_000, "free"), "normal");
+  assert.equal(budgetStage(AI_DEFAULTS, 1_000_000, true), "normal");
   assert.deepEqual(aiConfigProblems(AI_DEFAULTS), []);
   assert.equal(aiConfigSchema.safeParse(AI_DEFAULTS).success, true);
 });
@@ -50,10 +50,10 @@ test("in economy every message uses the quick model", () => {
 
 test("a budget moves Free people first, then everyone, then pauses", () => {
   const limited = config({ monthlyBudgetInr: 10_000, throttle: true, economyFreeAt: 70, economyAt: 90, pauseAt: 110, quickModel: "gemini-lite" });
-  assert.deepEqual([6_999, 7_000, 9_000, 11_000].map((spent) => budgetStage(limited, spent, "free")), ["normal", "economy", "economy", "paused"]);
-  assert.deepEqual([7_000, 9_000, 11_000].map((spent) => budgetStage(limited, spent, "pro")), ["normal", "economy", "paused"]);
-  assert.equal(budgetStage({ ...limited, throttle: false }, 20_000, "free"), "normal");
-  assert.equal(budgetStage({ ...limited, pauseAt: 0 }, 20_000, "pro"), "economy");
+  assert.deepEqual([6_999, 7_000, 9_000, 11_000].map((spent) => budgetStage(limited, spent, true)), ["normal", "economy", "economy", "paused"]);
+  assert.deepEqual([7_000, 9_000, 11_000].map((spent) => budgetStage(limited, spent, false)), ["normal", "economy", "paused"]);
+  assert.equal(budgetStage({ ...limited, throttle: false }, 20_000, true), "normal");
+  assert.equal(budgetStage({ ...limited, pauseAt: 0 }, 20_000, false), "economy");
 });
 
 test("a configuration that cannot work says why", () => {

@@ -532,3 +532,35 @@ export type EmailTemplateVersion = Prisma.EmailTemplateVersionModel
  * Unpublished copy, one per email, shared by every admin who may edit templates.
  */
 export type EmailTemplateDraft = Prisma.EmailTemplateDraftModel
+/**
+ * Model BillingPlan
+ * A plan people can be on. Admins add, edit, order and retire plans; a plan anyone ever subscribed to is
+ * retired, never deleted. Exactly one plan is the free one (partial unique index), and it cannot be retired.
+ * What a plan allows is the ENTITLEMENTS config, keyed by `key`.
+ */
+export type BillingPlan = Prisma.BillingPlanModel
+/**
+ * Model BillingPrice
+ * One price of a plan for one interval, GST included, in paise. A new price is a new row: the old one is kept
+ * for the people who subscribed at it (they keep their price), and the gateway's plan for it is never edited.
+ */
+export type BillingPrice = Prisma.BillingPriceModel
+/**
+ * Model Subscription
+ * One person's subscription to a paid plan. Being on the free plan is having none that entitles.
+ * `scheduled` marks a plan change approved now that starts when the current period ends (`startsAt`).
+ * At most one current and one scheduled per person (partial unique indexes); a CREATED row is only an
+ * unfinished checkout, so it is not counted, and starting a new checkout expires the old one.
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model BillingPayment
+ * A charge the gateway reported. Holds the method's name only, never card, UPI or bank details. Kept when the
+ * account is deleted (an invoice must be kept for tax), with the person's link removed.
+ */
+export type BillingPayment = Prisma.BillingPaymentModel
+/**
+ * Model BillingWebhookEvent
+ * Gateway webhooks already handled, so a retried delivery changes nothing twice. Ids and types only.
+ */
+export type BillingWebhookEvent = Prisma.BillingWebhookEventModel

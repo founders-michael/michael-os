@@ -14,7 +14,7 @@ import { isMichaelOverBudget, MICHAEL_BUDGET_MESSAGE, michaelRuntime } from "@/l
  * turn — AI enabled, the user's AI consent, the unpaid-tier acknowledgement
  * and the per-user rate limit — before anything is sent.
  */
-export async function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean, product: "lifestyle" | "work" = "lifestyle"): Promise<{ terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean; model: string | null } } | { response: Response }> {
+export async function suggestionTermsFor(userId: string, dataUseAcknowledged: boolean, product: "lifestyle" | "work" = "lifestyle"): Promise<{ terms: { expectedProvider: "gemini" | "ollama"; dataUseAcknowledged: boolean; model: string | null; plan: string } } | { response: Response }> {
   let config;
   try { config = getAIConfiguration(); }
   catch { return { response: Response.json({ error: "Michael's suggestions are not configured right now.", code: "AI_CONFIGURATION_ERROR" }, { status: 503 }) }; }
@@ -33,7 +33,8 @@ export async function suggestionTermsFor(userId: string, dataUseAcknowledged: bo
   if (!limit.allowed) {
     return { response: Response.json({ error: "Michael needs a moment. Try again shortly.", code: "RATE_LIMITED" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }) };
   }
-  return { terms: { expectedProvider: config.provider, dataUseAcknowledged, model: product === "lifestyle" ? (await michaelRuntime()).quickModel : null } };
+  const runtime = await michaelRuntime(userId);
+  return { terms: { expectedProvider: config.provider, dataUseAcknowledged, model: product === "lifestyle" ? runtime.quickModel : null, plan: runtime.plan } };
 }
 
 /** The intelligence service could not answer: a 503 with no internal detail, or `null` for any other error. */

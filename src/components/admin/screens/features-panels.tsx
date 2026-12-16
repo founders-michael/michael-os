@@ -18,7 +18,7 @@ import { diffConfig } from "@/lib/admin/config-diff";
 import { ENVIRONMENTS, MAX_NAMED, splitEmails } from "@/lib/admin/features-model";
 import { formatNumber, formatPercent, formatRelative } from "@/lib/admin/format";
 import { FEATURES, type FeatureKey } from "@/lib/features";
-import { PLAN_LIMITS, PLANS, type Entitlements, type PlanKey, type PlanLimitKey } from "@/lib/plan-limits-model";
+import { PLAN_LIMITS, entitlementsFor, type Entitlements, type PlanEntitlements, type PlanLimitKey, type PlanRef } from "@/lib/plan-limits-model";
 import type { FeatureRow, FlagRow } from "@/lib/admin/features-service";
 
 const environmentOptions = ENVIRONMENTS.map((item) => ({ ...item }));
@@ -59,7 +59,7 @@ function offConsequences(name: string) {
   return [`${name} disappears from the sidebar for everyone, within thirty seconds`, "Its pages say it is switched off, and saving in it is refused, on the web and the apps", "Nothing people saved is deleted; it is there when you switch it back on"];
 }
 
-export function FeatureCards({ rows, allowed, rangeLabel }: { rows: FeatureRow[]; allowed: boolean; rangeLabel: string }) {
+export function FeatureCards({ rows, allowed, rangeLabel, planList }: { rows: FeatureRow[]; allowed: boolean; rangeLabel: string; planList: PlanRef[] }) {
   const hrefWith = useHrefWith();
   const { run } = useAdminAction();
   const [target, setTarget] = useState<FeatureRow | null>(null);
@@ -71,7 +71,7 @@ export function FeatureCards({ rows, allowed, rangeLabel }: { rows: FeatureRow[]
           <Guarded allowed={allowed} permission="features.manage" label={`Switch ${row.name}`}><Switch checked={row.enabled} onChange={() => setTarget(row)} label={row.name} /></Guarded>
         </div>
         <p className="adm-muted">{row.description}</p>
-        <div className="adm-row" style={{ gap: 6 }}>{PLANS.map((plan) => <Badge key={plan.key} tone={row.plans[plan.key] ? "neutral" : "warn"} title={row.plans[plan.key] ? `Included in ${plan.name}` : `Not in ${plan.name}`}>{row.plans[plan.key] ? plan.name : `Not in ${plan.name}`}</Badge>)}</div>
+        <div className="adm-row" style={{ gap: 6 }}>{planList.map((plan) => <Badge key={plan.key} tone={row.plans[plan.key] ? "neutral" : "warn"} title={row.plans[plan.key] ? `Included in ${plan.name}` : `Not in ${plan.name}`}>{row.plans[plan.key] ? plan.name : `Not in ${plan.name}`}</Badge>)}</div>
         <div style={{ display: "grid", gap: 4, marginTop: "auto" }}>
           <div className="adm-between" style={{ fontSize: 12.5 }}><span className="adm-muted">{row.usage ? (row.usage.when === "range" ? `Used, ${rangeLabel.toLowerCase()}` : "Ever used") : "Use is not measured"}</span>{row.usage && <span className="adm-num">{formatNumber(row.usage.users)}{row.usage.share !== null && row.usage.of >= 50 ? ` · ${formatPercent(row.usage.share, 0)}` : ""}</span>}</div>
           {row.usage && <Progress value={row.usage.users} max={row.usage.of} label={`${row.name}: ${row.usage.users} of ${row.usage.of} accounts`} />}
@@ -89,7 +89,7 @@ export function FeatureCards({ rows, allowed, rangeLabel }: { rows: FeatureRow[]
 }
 
 /** Who has one feature: the switch, the share, where, and named people. */
-export function FeatureDrawer({ row, plans, allowed }: { row: FeatureRow; plans: Entitlements; allowed: boolean }) {
+export function FeatureDrawer({ row, plans, allowed, planList }: { row: FeatureRow; plans: Entitlements; allowed: boolean; planList: PlanRef[] }) {
   const { run } = useAdminAction();
   const [form, setForm] = useState<Form>(() => formOf(row));
   const [confirming, setConfirming] = useState(false);
@@ -111,7 +111,7 @@ export function FeatureDrawer({ row, plans, allowed }: { row: FeatureRow; plans:
     </> : <p className="adm-muted" style={{ margin: 0 }}>{formatNumber(row.allowCount)} people always have it and {formatNumber(row.blockCount)} never do. Reading who needs users.read.</p>}
     <section>
       <h3 className="adm-section-title">By plan</h3>
-      <KeyValue items={PLANS.map((plan) => [plan.name, row.plans[plan.key] ? limits.length ? limits.map((limit) => limitText(plans[plan.key][limit.key], limit.key)).join(", ") : "Included" : "Not included"] as const)} />
+      <KeyValue items={planList.map((plan) => [plan.name, row.plans[plan.key] ? limits.length ? limits.map((limit) => limitText(entitlementsFor(plans, plan.key)[limit.key], limit.key)).join(", ") : "Included" : "Not included"] as const)} />
       <p className="adm-help" style={{ marginTop: 8 }}>Change these on the <Link href="/admin/features?tab=plans" style={{ textDecoration: "underline" }}>Plan entitlements</Link> tab.</p>
     </section>
     <ConfirmDialog open={confirming} onOpenChange={setConfirming} title={turnsOff ? `Switch off ${row.name}` : `Change ${row.name}`} tone={turnsOff ? "danger" : "primary"} confirmLabel={turnsOff ? "Switch off" : "Save"} phrase={turnsOff ? confirmPhrases.disableFeature(row.name) : undefined}
@@ -218,42 +218,43 @@ export function FlagsPanel({ kind, rows, allowed, now }: { kind: "FLAG" | "BETA"
 }
 
 /** Limits and features per plan, edited together and published as one version. */
-export function PlanMatrix({ values, version, allowed }: { values: Entitlements; version: number; allowed: boolean }) {
+export function PlanMatrix({ values, version, allowed, planList }: { values: Entitlements; version: number; allowed: boolean; planList: PlanRef[] }) {
   const { run } = useAdminAction();
-  const [draft, setDraft] = useState<Entitlements>(values);
+  const live = { ...values, ...Object.fromEntries(planList.map((plan) => [plan.key, entitlementsFor(values, plan.key)])) };
+  const [draft, setDraft] = useState<Entitlements>(live);
   const [confirming, setConfirming] = useState(false);
-  const changes = diffConfig(named(values), named(draft));
-  const set = (plan: PlanKey, change: Partial<Entitlements[PlanKey]>) => setDraft((was) => ({ ...was, [plan]: { ...was[plan], ...change } }));
+  const changes = diffConfig(named(live, planList), named(draft, planList));
+  const set = (plan: string, change: Partial<PlanEntitlements>) => setDraft((was) => ({ ...was, [plan]: { ...entitlementsFor(was, plan), ...change } }));
   return <>
     <div className="adm-table-wrap"><table className="adm-table adm-plans">
       <caption className="adm-sr">What each plan includes</caption>
-      <thead><tr><th scope="col">Limit</th>{PLANS.map((plan) => <th scope="col" key={plan.key}>{plan.name}</th>)}</tr></thead>
+      <thead><tr><th scope="col">Limit</th>{planList.map((plan) => <th scope="col" key={plan.key}>{plan.name}</th>)}</tr></thead>
       <tbody>
         {PLAN_LIMITS.map((limit) => <tr key={limit.key}>
           <th scope="row">{limit.label}</th>
-          {PLANS.map((plan) => <td key={plan.key}>
-            <input className="adm-input adm-num" type="number" inputMode="numeric" min={0} max={limit.ceiling ?? 100_000} disabled={!allowed} aria-label={`${limit.label}, ${plan.name}`} placeholder={limit.ceiling ? String(limit.ceiling) : "No limit"} value={draft[plan.key][limit.key] ?? ""}
+          {planList.map((plan) => <td key={plan.key}>
+            <input className="adm-input adm-num" type="number" inputMode="numeric" min={0} max={limit.ceiling ?? 100_000} disabled={!allowed} aria-label={`${limit.label}, ${plan.name}`} placeholder={limit.ceiling ? String(limit.ceiling) : "No limit"} value={entitlementsFor(draft, plan.key)[limit.key] ?? ""}
               onChange={(event) => { const next = event.target.valueAsNumber; set(plan.key, { [limit.key]: Number.isFinite(next) ? Math.min(limit.ceiling ?? 100_000, Math.max(0, Math.round(next))) : null }); }} />
           </td>)}
         </tr>)}
       </tbody>
-      <thead><tr><th scope="col">Feature</th>{PLANS.map((plan) => <th scope="col" key={plan.key}>{plan.name}</th>)}</tr></thead>
+      <thead><tr><th scope="col">Feature</th>{planList.map((plan) => <th scope="col" key={plan.key}>{plan.name}</th>)}</tr></thead>
       <tbody>
         {FEATURES.map((feature) => <tr key={feature.key}>
           <th scope="row">{feature.name}</th>
-          {PLANS.map((plan) => { const included = !draft[plan.key].without.includes(feature.key); return <td key={plan.key}>
-            <input type="checkbox" checked={included} disabled={!allowed} aria-label={`${feature.name} in ${plan.name}`} onChange={(event) => set(plan.key, { without: event.target.checked ? draft[plan.key].without.filter((key) => key !== feature.key) : [...draft[plan.key].without, feature.key] })} />
+          {planList.map((plan) => { const without = entitlementsFor(draft, plan.key).without; const included = !without.includes(feature.key); return <td key={plan.key}>
+            <input type="checkbox" checked={included} disabled={!allowed} aria-label={`${feature.name} in ${plan.name}`} onChange={(event) => set(plan.key, { without: event.target.checked ? without.filter((key) => key !== feature.key) : [...without, feature.key] })} />
           </td>; })}
         </tr>)}
       </tbody>
     </table></div>
     {changes.length > 0 && <div className="adm-savebar" role="region" aria-label="Unsaved changes" style={{ margin: 12 }}>
       <span aria-live="polite">{changes.length} unsaved {changes.length === 1 ? "change" : "changes"}</span>
-      <button type="button" className="adm-btn" onClick={() => setDraft(values)}>Discard</button>
+      <button type="button" className="adm-btn" onClick={() => setDraft(live)}>Discard</button>
       <button type="button" className="adm-btn adm-btn-primary" onClick={() => setConfirming(true)}>Review and publish</button>
     </div>}
     <ConfirmDialog open={confirming} onOpenChange={setConfirming} title={`Publish as version ${version + 1}`} confirmLabel="Publish" consequences={changes.map((change) => `${change.key}: ${change.before} → ${change.after}`)}
-      description="Changes to Free apply to everyone within a minute, because every account is on Free until plans are sold. Lowering a limit keeps what people already have; they cannot add more."
+      description="Changes apply within a minute to everyone on that plan. Lowering a limit keeps what people already have; they cannot add more."
       onConfirm={async ({ reason }) => {
         const result = await run("/api/admin/entitlements", { body: { plans: draft, reason, expectedVersion: version }, success: "Published." });
         return result.ok ? null : result.error;
@@ -262,10 +263,10 @@ export function PlanMatrix({ values, version, allowed }: { values: Entitlements;
 }
 
 /** Plan values under the names an admin reads: "Free · Active goals". */
-function named(values: Entitlements) {
-  return Object.fromEntries(PLANS.flatMap((plan) => [
-    ...PLAN_LIMITS.map((limit) => [`${plan.name} · ${limit.label}`, values[plan.key][limit.key] ?? "no limit"] as const),
-    ...FEATURES.map((feature) => [`${plan.name} · ${feature.name}`, values[plan.key].without.includes(feature.key) ? "not included" : "included"] as const),
+function named(values: Entitlements, planList: readonly PlanRef[]) {
+  return Object.fromEntries(planList.flatMap((plan) => [
+    ...PLAN_LIMITS.map((limit) => [`${plan.name} · ${limit.label}`, entitlementsFor(values, plan.key)[limit.key] ?? "no limit"] as const),
+    ...FEATURES.map((feature) => [`${plan.name} · ${feature.name}`, entitlementsFor(values, plan.key).without.includes(feature.key) ? "not included" : "included"] as const),
   ]));
 }
 
@@ -274,5 +275,5 @@ export function NoPlanVersions() {
 }
 
 export function PlansNotice() {
-  return <Callout tone="info" title="Every account is on Free today">There is no payment gateway, so nobody can be on Plus or Pro. Limits you publish for Free take effect; those for Plus and Pro are kept ready.</Callout>;
+  return <Callout tone="info" title="Limits follow the plan each person is on">Someone without a subscription is on the free plan. Add, price and retire plans in <Link href="/admin/billing?tab=plans" style={{ textDecoration: "underline" }}>Subscriptions &amp; Billing → Plans</Link>; a new plan starts with the limits of the plan it was copied from.</Callout>;
 }

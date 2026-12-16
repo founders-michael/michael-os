@@ -18,7 +18,7 @@ import { recordToolAudit } from "@/lib/tool-audit-service";
 import type { EngineRouting } from "@/lib/ai-config-model";
 import { recordAiUsage } from "@/lib/ai-usage";
 import { chatUsage, parseEngineUsage, type AiUsageFeature } from "@/lib/ai-usage-model";
-import { currentPlan } from "@/lib/plan-service";
+import { currentPlanFor } from "@/lib/billing-service";
 
 /**
  * Runs one chat turn on Michael's Python engine (services/intelligence).
@@ -106,7 +106,7 @@ export async function runIntelligenceTurn(input: {
     // E7: one audit row per tool run, and the hour's totals, written before the reply leaves. Both are best effort.
     if (trace) await Promise.all([
       recordToolAudit(input.context, trace),
-      input.context.product === "lifestyle" ? recordAiUsage(chatUsage(trace, input.expectedProvider, currentPlan())) : null,
+      input.context.product === "lifestyle" ? currentPlanFor(input.context.userId).then((plan) => recordAiUsage(chatUsage(trace!, input.expectedProvider, plan.key))) : null,
     ]);
   }
 }
@@ -130,7 +130,7 @@ export class TaskIntelligenceUnavailableError extends Error {
 }
 
 /** `feature` names the LifestyleOS feature whose hourly totals this call belongs to; a call that ran no model is not counted. */
-async function postTaskIntelligence(path: string, body: unknown, timeoutMs: number, feature?: AiUsageFeature): Promise<unknown> {
+async function postTaskIntelligence(path: string, body: unknown, timeoutMs: number, feature?: AiUsageFeature, plan = "free"): Promise<unknown> {
   let config;
   try { config = serviceConfiguration(); }
   catch { throw new TaskIntelligenceUnavailableError("INTELLIGENCE_NOT_CONFIGURED"); }
@@ -155,7 +155,7 @@ async function postTaskIntelligence(path: string, body: unknown, timeoutMs: numb
   const used = feature ? parseEngineUsage(response.headers.get("x-michael-usage")) : null;
   if (feature && used) {
     await recordAiUsage({
-      feature, provider: used.provider, model: used.model, promptVersion: used.promptVersion, route: "quick", plan: currentPlan(), ok: used.failure === null,
+      feature, provider: used.provider, model: used.model, promptVersion: used.promptVersion, route: "quick", plan, ok: used.failure === null,
       modelCalls: used.calls, toolCalls: 0, toolFailures: 0, inputTokens: used.inputTokens, outputTokens: used.outputTokens, ms: used.ms,
     });
   }
@@ -190,6 +190,8 @@ export async function suggestTaskCategory(input: {
   dataUseAcknowledged: boolean;
   /** The published model for quick requests, or null for the engine's own. */
   model?: string | null;
+  /** The person's plan, for the hour's usage totals. */
+  plan?: string;
 }): Promise<CategorySuggestion> {
   const json = await postTaskIntelligence("/v1/tasks/classify", {
     schemaVersion: 1,
@@ -198,7 +200,7 @@ export async function suggestTaskCategory(input: {
     expectedProvider: input.expectedProvider,
     dataUseAcknowledged: input.dataUseAcknowledged,
     ...(input.model ? { model: input.model } : {}),
-  }, 65_000, input.product === "lifestyle" ? "CATEGORY" : undefined);
+  }, 65_000, input.product === "lifestyle" ? "CATEGORY" : undefined, input.plan);
   const parsed = suggestionResponseSchema.safeParse(json);
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   if (parsed.data.action === "error") throw new TaskIntelligenceUnavailableError(parsed.data.code);
@@ -318,7 +320,7 @@ export type CaptureInterpretation = Extract<z.infer<typeof captureResponseSchema
 export async function interpretCaptureText(input: {
   text: string; today: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean;
   goals: Array<{ ref: string; title: string }>; projects: Array<{ ref: string; title: string }>;
-  model?: string | null;
+  model?: string | null; plan?: string;
 }): Promise<CaptureInterpretation | { action: "error"; code: string }> {
   const json = await postTaskIntelligence("/v1/capture/interpret", {
     schemaVersion: 1,
@@ -330,7 +332,7 @@ export async function interpretCaptureText(input: {
     goals: input.goals.slice(0, 20).map(({ ref, title }) => ({ ref, title: title.slice(0, 160) })),
     projects: input.projects.slice(0, 20).map(({ ref, title }) => ({ ref, title: title.slice(0, 160) })),
     ...(input.useModel && input.model ? { model: input.model } : {}),
-  }, input.useModel ? 30_000 : 10_000, "CAPTURE");
+  }, input.useModel ? 30_000 : 10_000, "CAPTURE", input.plan);
   const parsed = captureResponseSchema.safeParse(json);
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;
@@ -359,12 +361,12 @@ export type ScenarioInterpretation = Extract<z.infer<typeof scenarioResponseSche
  * A what-if question as structured assumptions (PR 3, Feature B): the model when `useModel`, else the engine's
  * deterministic rules. Only the person's words travel: no id, no record. The simulation is never the engine's.
  */
-export async function interpretScenarioText(input: { text: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean; model?: string | null }): Promise<ScenarioInterpretation | { action: "error"; code: string }> {
+export async function interpretScenarioText(input: { text: string; useModel: boolean; expectedProvider: AIProviderName | null; dataUseAcknowledged: boolean; model?: string | null; plan?: string }): Promise<ScenarioInterpretation | { action: "error"; code: string }> {
   const json = await postTaskIntelligence("/v1/scenario/interpret", {
     schemaVersion: 1, text: input.text.slice(0, 500), useModel: input.useModel,
     expectedProvider: input.expectedProvider, dataUseAcknowledged: input.dataUseAcknowledged,
     ...(input.useModel && input.model ? { model: input.model } : {}),
-  }, input.useModel ? 30_000 : 10_000, "SCENARIO");
+  }, input.useModel ? 30_000 : 10_000, "SCENARIO", input.plan);
   const parsed = scenarioResponseSchema.safeParse(json);
   if (!parsed.success) throw new TaskIntelligenceUnavailableError("INTELLIGENCE_INVALID_RESPONSE");
   return parsed.data.action === "error" ? { action: "error", code: parsed.data.code } : parsed.data;

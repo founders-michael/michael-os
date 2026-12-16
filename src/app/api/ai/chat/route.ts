@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   // One turn, shared by the JSON and SSE paths so streaming cannot drift from
   // non-streaming behaviour: same tools, same persistence, same payloads.
   const runTurn = async (onEvent?: (event: AIStreamEvent) => void) => {
-    const runtime = context.product === "lifestyle" ? await michaelRuntime() : null;
+    const runtime = context.product === "lifestyle" ? await michaelRuntime(context.userId) : null;
     // A tool switched off in the admin console is never offered, so the model cannot name it.
     const tools = (await getAITools(context)).filter((tool) => !runtime?.disabledTools.includes(tool.declaration.name));
     const messages = [...history, { role: "user" as const, content: input.message }];

@@ -36,6 +36,10 @@ export const cacheTtlSeconds = {
   adminProduct: 60,
   /** Michael's published models, tools and budget, and the month's spend a budget acts on. */
   adminAi: 60,
+  /** The plans and their prices: invalidated when an admin changes one. */
+  billingPlans: 60,
+  /** Which plan a person is on: invalidated by every write to their subscriptions; a webhook can be a minute late anyway. */
+  billingPlan: 60,
 } as const;
 
 export const resourceCacheTags = {
@@ -70,6 +74,9 @@ export const resourceCacheTags = {
   adminEmailCopy: () => scopedCacheTag("admin", "email-copy"),
   adminProduct: () => scopedCacheTag("admin", "product-config"),
   adminAi: () => scopedCacheTag("admin", "ai-config"),
+  /** Platform-wide: the plan catalogue is the same for everyone and holds no personal data. */
+  billingPlans: () => scopedCacheTag("admin", "billing-plans"),
+  lifestyleBilling: (userId: string) => scopedCacheTag("lifestyle", `user:${userId}:billing`),
 };
 
 export const adminInvalidationTags = {
@@ -82,6 +89,7 @@ export const adminInvalidationTags = {
   productPublished: () => [resourceCacheTags.adminProduct()],
   /** Michael's routing, tools, prices or budget. */
   aiPublished: () => [resourceCacheTags.adminAi()],
+  plansChanged: () => [resourceCacheTags.billingPlans(), resourceCacheTags.adminProduct()],
   /** A change that moves dashboard numbers (a suspension, a ticket, an incident). */
   metricsChanged: () => [resourceCacheTags.adminMetrics()],
 };
@@ -151,4 +159,5 @@ export const lifestyleInvalidationTags = {
     resourceCacheTags.lifestyleAvailability(userId),
     resourceCacheTags.lifestyleCalendar(userId),
   ],  memoryMutation: (userId: string) => [resourceCacheTags.lifestyleMemories(userId)],
+  billingMutation: (userId: string) => [resourceCacheTags.lifestyleBilling(userId)],
 };

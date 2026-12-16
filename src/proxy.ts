@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPlatformSettings } from "@/lib/admin/platform-settings";
 import { PLATFORM_DEFAULTS, type PlatformSettings } from "@/lib/admin/platform-settings-model";
 import { platformGate } from "@/lib/platform-gate";
-import { currentEnvironment, getFeatureRules } from "@/lib/feature-access";
+import { currentEnvironment, getFeatureRules, rulesFor } from "@/lib/feature-access";
 import { allowedWhileOff, decideFeature, dependsOnPerson, featureForPath, NO_RULES, unavailableMessage } from "@/lib/features";
 
 /**
@@ -46,7 +46,9 @@ async function featureGate(request: NextRequest) {
   if (!match || (match.api && allowedWhileOff(request.method))) return null;
   const rules = await featureRules();
   const userId = dependsOnPerson(match.key, rules) ? await signedInUserId(request) : null;
-  const decision = decideFeature(match.key, rules, userId, currentEnvironment());
+  // Someone signed in has their own plan's exclusions; signed out, the free plan's (the route refuses them anyway).
+  const theirs = userId ? await rulesFor(userId, rules, match.key).catch(() => rules) : rules;
+  const decision = decideFeature(match.key, theirs, userId, currentEnvironment());
   return decision.on ? null : { ...match, why: decision.why };
 }
 
@@ -71,9 +73,10 @@ export async function proxy(request: NextRequest) {
 }
 
 // Signed-in app pages and their APIs. The landing page, sign-in pages and static files never pass through here.
+// Razorpay's webhook is left out too: it reports money that already moved, so maintenance must not refuse it.
 export const config = {
   matcher: [
-    "/api/((?!admin|auth|internal).*)",
+    "/api/((?!admin|auth|internal|billing/webhook).*)",
     "/(assistant|calendar|check-in|focus|goals|habits|inbox|insights|knowledge|life|plan|plugins|projects|review|scenarios|settings|tasks|work|onboarding|products)/:path*",
   ],
 };

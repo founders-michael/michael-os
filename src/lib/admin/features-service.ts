@@ -7,7 +7,8 @@ import { invalidateCacheTags } from "@/lib/server-cache";
 import { adminInvalidationTags } from "@/lib/resource-cache";
 import { FEATURES, isFeatureKey, type FeatureKey } from "@/lib/features";
 import { currentEnvironment } from "@/lib/feature-access";
-import { ENTITLEMENT_DEFAULTS, entitlementsSchema, readEntitlements } from "@/lib/plan-limits-model";
+import { ENTITLEMENT_DEFAULTS, entitlementsFor, entitlementsSchema, readEntitlements } from "@/lib/plan-limits-model";
+import { getPlanCatalog } from "@/lib/billing-catalog";
 import { adminTransaction, writeAudit } from "@/lib/admin/audit-service";
 import { AdminError, adminRefusal } from "@/lib/admin/admin-errors";
 import { confirmPhrases, phraseMatches, reasonSchema } from "@/lib/admin/confirmations";
@@ -53,8 +54,8 @@ const everUsed = () => getCached({ namespace: "admin", scope: "platform", query:
 
 /** Every feature with its rule, who has it, how much it is used and which plans include it. */
 export async function listFeatures(range: DateRange, canReadUsers: boolean) {
-  const [rows, entitlements, adoption, ever] = await Promise.all([
-    prisma.featureFlag.findMany({ where: { kind: "FEATURE" }, take: LIST_LIMIT }), getPlans(), getAdoption(range), everUsed(),
+  const [rows, entitlements, adoption, ever, catalog] = await Promise.all([
+    prisma.featureFlag.findMany({ where: { kind: "FEATURE" }, take: LIST_LIMIT }), getPlans(), getAdoption(range), everUsed(), getPlanCatalog(),
   ]);
   const byKey = new Map(rows.map((row) => [row.key, row]));
   const emails = canReadUsers ? await emailsById(rows.flatMap((row) => [...row.allowUserIds, ...row.blockUserIds])) : new Map<string, string>();
@@ -67,7 +68,7 @@ export async function listFeatures(range: DateRange, canReadUsers: boolean) {
       key: feature.key as FeatureKey, name: feature.name, description: feature.description, screens: [...feature.pages] as string[],
       enabled: rule?.enabled ?? true, rolloutPercent: rule?.rolloutPercent ?? 100, environment: rule?.environment ?? "all", beta: rule?.beta ?? false, customised: Boolean(rule),
       reach: reachOf(rule), allowCount: rule?.allowUserIds.length ?? 0, blockCount: rule?.blockUserIds.length ?? 0, allow: named(rule?.allowUserIds ?? []), block: named(rule?.blockUserIds ?? []),
-      plans: { free: !entitlements.values.free.without.includes(feature.key), plus: !entitlements.values.plus.without.includes(feature.key), pro: !entitlements.values.pro.without.includes(feature.key) },
+      plans: Object.fromEntries(catalog.map((plan) => [plan.key, !entitlementsFor(entitlements.values, plan.key).without.includes(feature.key)])) as Record<string, boolean>,
       usage: used ? { users: used.users, of: adoption.active, share: used.share, when: "range" as const } : ever_ ? { users: ever_.users, of: ever.users, share: ever_.share, when: "ever" as const } : null,
       updatedAt: rule?.updatedAt.toISOString() ?? null,
     };

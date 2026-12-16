@@ -22,6 +22,7 @@ import { sectionName } from "@/lib/admin/ai-prompt-model";
 import { DraftList, PromptWorkbench, RunEvaluation } from "@/components/admin/screens/ai-prompts";
 import { ToolDrawer, ToolRunsTable, ToolTable } from "@/components/admin/screens/ai-tools";
 import { CostNote, FEATURE_NAMES, usageName, UsageTable } from "@/components/admin/screens/ai-usage-tables";
+import { getPlanCatalog } from "@/lib/billing-catalog";
 
 export const instant = false;
 export const metadata = { title: "AI Control Center" };
@@ -204,7 +205,7 @@ export default async function AdminAiPage({ searchParams }: PageProps) {
       <Card flush title="By model" actions={<ScreenLink href="/admin/ai/models">Prices</ScreenLink>}><UsageTable dimension="model" rows={usage.byModel} total={total} /></Card>
       <Card flush title="By kind of message"><UsageTable dimension="route" rows={usage.byRoute} total={total} /></Card>
       <div className="adm-grid adm-grid-2">
-        <Card flush title="By plan"><UsageTable dimension="plan" rows={usage.byPlan} total={total} /></Card>
+        <Card flush title="By plan"><UsageTable dimension="plan" rows={usage.byPlan} total={total} planNames={Object.fromEntries((await getPlanCatalog()).map((plan) => [plan.key, plan.name]))} /></Card>
         <Card flush title="By provider"><UsageTable dimension="provider" rows={usage.byProvider} total={total} /></Card>
       </div>
       <CostNote unpriced={usage.cost.unpricedTokens} />

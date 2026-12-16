@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { PlanKey } from "@/lib/plan-limits-model";
 
 /**
  * Michael's published configuration for LifestyleOS (ConfigScope AI): which model answers which kind of message,
@@ -96,13 +95,13 @@ export function modelForRoute(config: AiConfig, route: RouteKey): string | null 
 
 export type BudgetStage = "normal" | "economy" | "paused";
 
-/** Where the month's spend puts someone on `plan`. Without a budget, or with throttling off, always normal. */
-export function budgetStage(config: AiConfig, spentInr: number, plan: PlanKey): BudgetStage {
+/** Where the month's spend puts someone, on the free plan or a paid one. Without a budget, or with throttling off, always normal. */
+export function budgetStage(config: AiConfig, spentInr: number, onFreePlan: boolean): BudgetStage {
   if (!config.throttle || config.monthlyBudgetInr <= 0) return "normal";
   const used = (spentInr / config.monthlyBudgetInr) * 100;
   if (config.pauseAt > 0 && used >= config.pauseAt) return "paused";
   if (config.economyAt > 0 && used >= config.economyAt) return "economy";
-  return plan === "free" && config.economyFreeAt > 0 && used >= config.economyFreeAt ? "economy" : "normal";
+  return onFreePlan && config.economyFreeAt > 0 && used >= config.economyFreeAt ? "economy" : "normal";
 }
 
 export type EngineRouting = {

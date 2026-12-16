@@ -1,0 +1,45 @@
+/* Settings → Plan & billing. m- tokens only, so both themes work. */
+
+.m-billing-current { display: grid; gap: 10px; }
+.m-billing-current > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.m-billing-current-name { color: var(--m-text); font-size: 20px; font-weight: 600; }
+.m-billing-current-detail { margin: 0; color: var(--m-muted); font-size: 14px; line-height: 1.55; }
+
+.m-billing-plans-head { flex-wrap: wrap; }
+.m-billing-plans-head > div:nth-child(2) { flex: 1 1 260px; }
+.m-billing-plans-head .m-seg { flex-wrap: wrap; }
+
+.m-billing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+.m-billing-plan { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px; border-radius: 16px; }
+.m-billing-featured { border-color: var(--m-chipb); }
+.m-billing-on { box-shadow: inset 0 0 0 1px var(--m-accent); }
+.m-billing-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.m-billing-plan-head h3 { margin: 0; color: var(--m-text); font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.m-billing-tagline { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.m-billing-price { margin: 4px 0 0; color: var(--m-muted); font-size: 14px; }
+.m-billing-price strong { color: var(--m-text); font-size: 26px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.m-billing-note { margin: 0; color: var(--m-atext); font-size: 13px; font-weight: 500; }
+.m-billing-includes { display: grid; gap: 7px; margin: 4px 0 0; padding: 0; list-style: none; color: var(--m-text); font-size: 13.5px; line-height: 1.45; }
+.m-billing-includes li { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
+.m-billing-includes svg { flex: none; margin-top: 3px; color: var(--m-atext); }
+.m-billing-choose { margin-top: auto; justify-content: center; width: 100%; }
+.m-billing-choose:disabled { cursor: default; opacity: .75; }
+
+.m-billing-table-wrap { position: relative; overflow-x: auto; }
+.m-billing-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.m-billing-table th { padding: 8px 10px; color: var(--m-faint); font-size: 12px; font-weight: 600; text-align: left; border-bottom: 1px solid var(--m-border); white-space: nowrap; }
+.m-billing-table td { padding: 10px; color: var(--m-text); border-bottom: 1px solid var(--m-border); vertical-align: middle; }
+.m-billing-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-billing-reason { color: var(--m-muted); font-size: 12.5px; }
+.m-billing-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 13px; }
+
+.m-billing-dialog { display: grid; gap: 12px; }
+.m-billing-dialog p { margin: 0; line-height: 1.55; }
+.m-billing-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.m-billing-test { padding: 10px 12px; border-radius: 12px; background: var(--m-warnbg); color: var(--m-warn); font-size: 13.5px; }
+
+@media (max-width: 520px) {
+  .m-billing-grid { grid-template-columns: 1fr; }
+  .m-billing-dialog-actions { flex-direction: column-reverse; }
+  .m-billing-dialog-actions .m-btn { width: 100%; justify-content: center; }
+}

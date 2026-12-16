@@ -4,8 +4,10 @@ import { APIError } from "better-auth/api";
 import { prisma } from "@/lib/prisma";
 import { lifestyleInvalidationTags } from "@/lib/resource-cache";
 import { invalidateCacheTags } from "@/lib/server-cache";
+import { cancelForAccountDeletion } from "@/lib/billing-service";
 
 export const ORGANIZATION_MEMBERSHIP_BLOCKS_DELETION = "ORGANIZATION_MEMBERSHIP_BLOCKS_DELETION";
+export const SUBSCRIPTION_BLOCKS_DELETION = "SUBSCRIPTION_BLOCKS_DELETION";
 
 /**
  * Refuses to delete an account that has ever belonged to an organization.
@@ -17,7 +19,9 @@ export const ORGANIZATION_MEMBERSHIP_BLOCKS_DELETION = "ORGANIZATION_MEMBERSHIP_
  * anonymizing a person inside an organization's records is a decision about
  * that organization's data, so it is refused here with a code rather than
  * guessed at. Checked before the delete so the caller gets a clear answer
- * instead of a foreign-key error.
+ * instead of a foreign-key error. Then every paid subscription is cancelled at
+ * the gateway; payment records stay (an invoice is kept for tax) without the
+ * person's link.
  */
 export async function assertAccountCanBeDeleted(userId: string) {
   const memberships = await prisma.organizationMembership.count({ where: { userId } });
@@ -26,6 +30,12 @@ export async function assertAccountCanBeDeleted(userId: string) {
       code: ORGANIZATION_MEMBERSHIP_BLOCKS_DELETION,
       message: "This account belongs to an organization, so it can't be deleted here yet. Contact support to delete it.",
     });
+  }
+  // Nobody is charged after they have gone: every subscription stops at the gateway first, or nothing is deleted.
+  try {
+    await cancelForAccountDeletion(userId);
+  } catch {
+    throw new APIError("CONFLICT", { code: SUBSCRIPTION_BLOCKS_DELETION, message: "Your subscription could not be stopped, so your account was not deleted. Please try again in a few minutes." });
   }
 }
 

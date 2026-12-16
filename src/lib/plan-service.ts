@@ -4,25 +4,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DomainError } from "@/lib/domain-error";
 import { calendarRange, localDateAt } from "@/lib/calendar-date";
-import { getCached } from "@/lib/server-cache";
-import { cacheTtlSeconds, resourceCacheTags } from "@/lib/resource-cache";
-import { ENTITLEMENT_DEFAULTS, limitMessage, reachedLimit, readEntitlements, type Entitlements, type PlanKey, type PlanLimitKey } from "@/lib/plan-limits-model";
+import { currentPlanFor } from "@/lib/billing-service";
+import { getEntitlements } from "@/lib/plan-entitlements";
+import { entitlementsFor, limitMessage, reachedLimit, type PlanLimitKey } from "@/lib/plan-limits-model";
 
-/** The published plan limits, cached 60 s; a failed read is the defaults (no limits), never an error. */
-export async function getEntitlements(): Promise<Entitlements> {
-  try {
-    return await getCached({
-      namespace: "admin", scope: "platform", query: "entitlements", tags: [resourceCacheTags.adminProduct()], ttlSeconds: cacheTtlSeconds.adminProduct,
-      compute: async () => readEntitlements((await prisma.configVersion.findFirst({ where: { scope: "ENTITLEMENTS" }, orderBy: { version: "desc" }, select: { values: true } }))?.values),
-    });
-  } catch {
-    console.error("[plans] Could not read plan limits; none apply.");
-    return ENTITLEMENT_DEFAULTS;
-  }
-}
-
-/** Everyone is on Free until plans are sold: there is no subscription to look up yet. When there is, this takes the user. */
-export const currentPlan = (): PlanKey => "free";
+export { getEntitlements } from "@/lib/plan-entitlements";
+export { currentPlanFor } from "@/lib/billing-service";
 
 export class PlanLimitError extends DomainError {
   constructor(message: string) { super(403, "PLAN_LIMIT_REACHED", message); }
@@ -38,10 +25,10 @@ const COUNT: Record<Exclude<PlanLimitKey, "michaelDaily">, (tx: Prisma.Transacti
 
 /** Refuses one more when the person's plan is full. Counts inside the caller's Serializable transaction, and only when a limit is published. */
 export async function assertPlanRoom(tx: Prisma.TransactionClient, userId: string, key: keyof typeof COUNT) {
-  const plan = currentPlan();
-  const limit = (await getEntitlements())[plan][key];
+  const [plan, entitlements] = await Promise.all([currentPlanFor(userId), getEntitlements()]);
+  const limit = entitlementsFor(entitlements, plan.key)[key];
   if (limit === null) return;
-  if (reachedLimit(limit, await COUNT[key](tx, userId))) throw new PlanLimitError(limitMessage(plan, key, limit));
+  if (reachedLimit(limit, await COUNT[key](tx, userId))) throw new PlanLimitError(limitMessage(plan.name, key, limit));
 }
 
 /**
@@ -50,11 +37,11 @@ export async function assertPlanRoom(tx: Prisma.TransactionClient, userId: strin
  * is every message the app sends.
  */
 export async function michaelDailyRefusal(userId: string, timeZone: string, now = new Date()) {
-  const plan = currentPlan();
-  const limit = (await getEntitlements())[plan].michaelDaily;
+  const [plan, entitlements] = await Promise.all([currentPlanFor(userId), getEntitlements()]);
+  const limit = entitlementsFor(entitlements, plan.key).michaelDaily;
   if (limit === null) return null;
   const today = localDateAt(timeZone, now);
   const { from } = calendarRange(today, "day", timeZone);
   const sent = await prisma.aiConversationMessage.count({ where: { userId, role: "USER", createdAt: { gte: new Date(from) }, conversation: { product: "LIFESTYLE" } } });
-  return reachedLimit(limit, sent) ? limitMessage(plan, "michaelDaily", limit) : null;
+  return reachedLimit(limit, sent) ? limitMessage(plan.name, "michaelDaily", limit) : null;
 }

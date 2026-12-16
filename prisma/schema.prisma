@@ -69,6 +69,8 @@ model User {
   dataSubjectRequests    DataSubjectRequest[]    @relation("DataSubjectRequestUser")
   supportTickets         SupportTicket[]         @relation("SupportTicketUser")
   campaignDeliveries     CampaignDelivery[]      @relation("CampaignDeliveryUser")
+  subscriptions          Subscription[]
+  billingPayments        BillingPayment[]
 
   @@unique([email])
   /// Admin console: registrations per period (platform-wide, so time leads).
@@ -2513,4 +2515,156 @@ model EmailTemplateDraft {
   ctaLabel    String   @db.VarChar(60)
   updatedById String   @db.VarChar(64)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ---------------------------------------------------------------- Plans and subscriptions (docs/billing.md)
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+/// Mirrors the gateway's subscription states (Razorpay): CREATED until checkout, AUTHENTICATED once the
+/// mandate is approved but before the first charge (a trial, or a plan change waiting for its start),
+/// ACTIVE while paid, PENDING while a renewal is being retried, HALTED when retries ran out.
+enum SubscriptionStatus {
+  CREATED
+  AUTHENTICATED
+  ACTIVE
+  PENDING
+  HALTED
+  CANCELLED
+  COMPLETED
+  EXPIRED
+}
+
+enum BillingPaymentStatus {
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+/// A plan people can be on. Admins add, edit, order and retire plans; a plan anyone ever subscribed to is
+/// retired, never deleted. Exactly one plan is the free one (partial unique index), and it cannot be retired.
+/// What a plan allows is the ENTITLEMENTS config, keyed by `key`.
+model BillingPlan {
+  id            String         @id @default(cuid())
+  /// Fixed once created: limits, usage records and the gateway refer to it.
+  key           String         @unique @db.VarChar(12)
+  name          String         @db.VarChar(40)
+  tagline       String         @db.VarChar(160)
+  /// The lines a pricing card lists, in order.
+  highlights    String[]       @db.VarChar(80)
+  isFree        Boolean        @default(false)
+  /// Shown as the recommended plan.
+  featured      Boolean        @default(false)
+  trialDays     Int            @default(0)
+  sortOrder     Int
+  /// Offered to people choosing a plan. Off hides it without touching anyone already on it.
+  available     Boolean        @default(true)
+  retiredAt     DateTime?      @db.Timestamptz(3)
+  createdById   String?        @db.VarChar(64)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  prices        BillingPrice[]
+  subscriptions Subscription[]
+
+  @@unique([isFree], where: raw("\"isFree\""), map: "BillingPlan_one_free_key")
+  @@index([sortOrder])
+}
+
+/// One price of a plan for one interval, GST included, in paise. A new price is a new row: the old one is kept
+/// for the people who subscribed at it (they keep their price), and the gateway's plan for it is never edited.
+model BillingPrice {
+  id            String          @id @default(cuid())
+  planId        String
+  interval      BillingInterval
+  amountPaise   Int
+  /// The gateway's plan for this exact price, made the first time someone subscribes at it.
+  gatewayPlanId String?         @unique @db.VarChar(64)
+  current       Boolean         @default(true)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  replacedAt    DateTime?       @db.Timestamptz(3)
+  plan          BillingPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@unique([planId, interval], where: raw("\"current\""), map: "BillingPrice_one_current_key")
+  @@index([planId, interval])
+}
+
+/// One person's subscription to a paid plan. Being on the free plan is having none that entitles.
+/// `scheduled` marks a plan change approved now that starts when the current period ends (`startsAt`).
+/// At most one current and one scheduled per person (partial unique indexes); a CREATED row is only an
+/// unfinished checkout, so it is not counted, and starting a new checkout expires the old one.
+model Subscription {
+  id                    String             @id @default(cuid())
+  userId                String
+  planId                String
+  priceId               String
+  status                SubscriptionStatus @default(CREATED)
+  /// "razorpay", or "test" on a development server without keys.
+  gateway               String             @db.VarChar(12)
+  gatewaySubscriptionId String?            @unique @db.VarChar(64)
+  scheduled             Boolean            @default(false)
+  replacesId            String?
+  startsAt              DateTime?          @db.Timestamptz(3)
+  trialEndsAt           DateTime?          @db.Timestamptz(3)
+  currentPeriodStart    DateTime?          @db.Timestamptz(3)
+  currentPeriodEnd      DateTime?          @db.Timestamptz(3)
+  cancelAtPeriodEnd     Boolean            @default(false)
+  cancelledAt           DateTime?          @db.Timestamptz(3)
+  endedAt               DateTime?          @db.Timestamptz(3)
+  /// An unfinished checkout stops blocking a new one after this.
+  checkoutExpiresAt     DateTime?          @db.Timestamptz(3)
+  createdAt             DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime           @updatedAt @db.Timestamptz(3)
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                  BillingPlan        @relation(fields: [planId], references: [id], onDelete: Restrict)
+  price                 BillingPrice       @relation(fields: [priceId], references: [id], onDelete: Restrict)
+  replaces              Subscription?      @relation("SubscriptionChange", fields: [replacesId], references: [id], onDelete: SetNull)
+  replacedBy            Subscription[]     @relation("SubscriptionChange")
+  payments              BillingPayment[]
+
+  @@unique([userId], where: raw("(status = ANY (ARRAY['AUTHENTICATED'::\"SubscriptionStatus\", 'ACTIVE'::\"SubscriptionStatus\", 'PENDING'::\"SubscriptionStatus\", 'HALTED'::\"SubscriptionStatus\"])) AND (NOT scheduled)"), map: "Subscription_one_open_per_user_key")
+  @@unique([userId], where: raw("(status = ANY (ARRAY['AUTHENTICATED'::\"SubscriptionStatus\", 'ACTIVE'::\"SubscriptionStatus\", 'PENDING'::\"SubscriptionStatus\", 'HALTED'::\"SubscriptionStatus\"])) AND scheduled"), map: "Subscription_one_scheduled_per_user_key")
+  @@index([userId, status])
+  @@index([planId, status])
+  @@index([status, currentPeriodEnd])
+  @@index([replacesId])
+  @@index([createdAt])
+  /// Admin console: cancellations in a date range.
+  @@index([cancelledAt])
+}
+
+/// A charge the gateway reported. Holds the method's name only, never card, UPI or bank details. Kept when the
+/// account is deleted (an invoice must be kept for tax), with the person's link removed.
+model BillingPayment {
+  id               String               @id @default(cuid())
+  userId           String?
+  subscriptionId   String?
+  gateway          String               @db.VarChar(12)
+  gatewayPaymentId String               @unique @db.VarChar(64)
+  amountPaise      Int
+  status           BillingPaymentStatus
+  method           String?              @db.VarChar(24)
+  failureReason    String?              @db.VarChar(160)
+  planName         String               @db.VarChar(40)
+  interval         BillingInterval
+  createdAt        DateTime             @default(now()) @db.Timestamptz(3)
+  user             User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subscription     Subscription?        @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([subscriptionId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// Gateway webhooks already handled, so a retried delivery changes nothing twice. Ids and types only.
+model BillingWebhookEvent {
+  id         String   @id @db.VarChar(80)
+  type       String   @db.VarChar(60)
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([receivedAt])
 }

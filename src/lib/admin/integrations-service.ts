@@ -1,5 +1,7 @@
 import "server-only";
 
+import { probeRazorpay } from "@/lib/billing-gateway";
+
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -107,6 +109,7 @@ async function testIntegration(key: string): Promise<{ ok: boolean; detail: stri
     const body = await response.json().catch(() => null) as { error?: unknown } | null;
     return judgeOAuthProbe(typeof body?.error === "string" ? body.error : null);
   }
+  if (key === "razorpay") return probeRazorpay();
   if (key === "scheduler") {
     const last = await prisma.jobControl.aggregate({ _max: { lastStartedAt: true } });
     const at = last._max.lastStartedAt;

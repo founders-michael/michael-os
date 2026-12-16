@@ -7,7 +7,8 @@ import { adminRefusal, AdminError } from "@/lib/admin/admin-errors";
 import { confirmPhrases, phraseMatches, reasonSchema } from "@/lib/admin/confirmations";
 import { getPlatformSettings } from "@/lib/admin/platform-settings";
 import { nextDsrStatus, type DsrAction } from "@/lib/admin/dsr-model";
-import { assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers, removeSupportAndFeatureTraces } from "@/lib/account-deletion";
+import { APIError } from "better-auth/api";
+import { SUBSCRIPTION_BLOCKS_DELETION, assertAccountCanBeDeleted, purgeDeletedAccountCache, removeAuthLeftovers, removeSupportAndFeatureTraces } from "@/lib/account-deletion";
 import type { AdminSessionActor } from "@/lib/admin/admin-context";
 import type { RequestMeta } from "@/lib/admin/request-meta";
 
@@ -87,7 +88,10 @@ export async function advanceDataRequest(actor: AdminSessionActor, requestId: st
     if (request.user.adminAssignment) throw new AdminError(403, "ADMIN_TARGET_IS_ADMIN", "Remove this person's admin role before deleting the account.");
     try {
       await assertAccountCanBeDeleted(request.userId);
-    } catch {
+    } catch (error) {
+      if (error instanceof APIError && (error.body as { code?: string } | undefined)?.code === SUBSCRIPTION_BLOCKS_DELETION) {
+        throw adminRefusal.conflict("The person's subscription could not be stopped at the payment gateway, so the account was not deleted. Try again in a few minutes.");
+      }
       throw adminRefusal.conflict("This account belongs to an organization, so it cannot be deleted from the console. Its organization data needs a decision first.");
     }
   }

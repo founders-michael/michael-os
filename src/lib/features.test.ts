@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { allowedWhileOff, decide, decideFeature, dependsOnPerson, FEATURES, featureAccess, featureForPath, rolloutBucket, type FeatureRule, type FeatureRules } from "@/lib/features";
+import { allowedWhileOff, decide, decideFeature, dependsOnPerson, FEATURES, featureAccess, forPlan, featureForPath, rolloutBucket, type FeatureRule, type FeatureRules } from "@/lib/features";
 import { getWorkspaceNavigationItems } from "@/lib/workspace-navigation";
 
 const rule = (change: Partial<FeatureRule> = {}): FeatureRule => ({ enabled: true, rolloutPercent: 100, environment: "all", beta: false, allowUserIds: [], blockUserIds: [], ...change });
@@ -68,6 +68,21 @@ test("the session is looked up only when the answer depends on the person", () =
   assert.equal(dependsOnPerson("goals", rules(rule({ blockUserIds: ["a"] }))), true);
   assert.equal(dependsOnPerson("goals", rules(rule({ allowUserIds: ["a"] }), ["goals"])), true);
   assert.equal(decideFeature("goals", rules(rule(), ["goals"]), "b", "production").on, false);
+});
+
+test("a plan's exclusions apply to the people on that plan only", () => {
+  const rules: FeatureRules = { rules: {}, excludedFromPlan: ["knowledge"], planExclusions: { free: ["knowledge"], plus: [] } };
+  assert.equal(dependsOnPerson("knowledge", rules), true);
+  assert.equal(dependsOnPerson("goals", rules), false);
+  assert.equal(decideFeature("knowledge", rules, null, "production").on, false);
+  assert.equal(decideFeature("knowledge", forPlan(rules, "plus"), "u1", "production").on, true);
+  assert.equal(decideFeature("knowledge", forPlan(rules, "free"), "u1", "production").on, false);
+  // A plan with no published limits (a new one) leaves nothing out.
+  assert.equal(decideFeature("knowledge", forPlan(rules, "promax"), "u1", "production").on, true);
+  // Only Pro Max leaves it out: someone without a subscription still has it, but whose plan it is matters.
+  assert.equal(dependsOnPerson("goals", { rules: {}, excludedFromPlan: [], planExclusions: { promax: ["goals"] } }), true);
+  // Switched off everywhere: nobody's plan changes that.
+  assert.equal(dependsOnPerson("knowledge", { ...rules, rules: { knowledge: rule({ enabled: false, environment: "all" }) } }), false);
 });
 
 test("the sidebar drops a switched-off feature and marks a beta one", () => {
