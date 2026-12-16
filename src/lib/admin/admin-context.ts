@@ -64,6 +64,19 @@ export const resolveAdmin = cache(async (): Promise<AdminResolution> => {
   return { state: "ready", actor };
 });
 
+/**
+ * Whether to show someone the way into the console from the app: they hold an
+ * admin role and are not suspended. A link, never a grant: `/admin` still
+ * passes through `requireAdminPage` (authenticator code, permissions).
+ */
+export const hasAdminConsoleRole = cache(async (userId: string) => {
+  const [assignment, suspension] = await Promise.all([
+    prisma.adminAssignment.findUnique({ where: { userId }, select: { userId: true } }),
+    prisma.userSuspension.findUnique({ where: { userId }, select: { userId: true } }),
+  ]);
+  return Boolean(assignment && !suspension);
+});
+
 export async function currentRequestMeta(): Promise<RequestMeta> {
   return requestMetaFrom(await headers());
 }

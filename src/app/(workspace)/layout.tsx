@@ -4,6 +4,7 @@ import { effectiveTimeZone } from "@/lib/time-zone";
 import { listOrganizations } from "@/lib/organization-service";
 import { featureAccessFor } from "@/lib/feature-access";
 import { hasProductPermission } from "@/lib/product-authorization";
+import { hasAdminConsoleRole } from "@/lib/admin/admin-context";
 
 export default async function WorkspaceLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await getRequestSession();
@@ -12,11 +13,12 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
   // entry routes work without redirecting every visitor to LifestyleOS login.
   if (!session) return children;
 
-  const [profile, identity, workAccess, features] = await Promise.all([
+  const [profile, identity, workAccess, features, adminConsole] = await Promise.all([
     getRequestProfile(session.user.id),
     getRequestIdentity(session.user.id),
     hasProductPermission(session.user.id, "WORK_OS_ACCESS"),
     featureAccessFor(session.user.id),
+    hasAdminConsoleRole(session.user.id).catch(() => false),
   ]);
   const organizations = workAccess ? await listOrganizations(session.user.id) : [];
   const timeZone = effectiveTimeZone(profile?.timeZone);
@@ -28,5 +30,6 @@ export default async function WorkspaceLayout({ children }: Readonly<{ children:
     organizations={organizations}
     features={features}
     lifestyleReady={Boolean(profile?.onboardingCompleted)}
+    adminConsole={adminConsole}
   >{children}</AuthenticatedAppShell>;
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeftRight, BookOpen, Timer, Building2, CalendarDays, CalendarRange, ChevronDown, ClipboardCheck, Compass, Flame, FlaskConical, FolderKanban, Gauge, Inbox, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Plug, Settings2, SlidersHorizontal, Sparkles, Target, Users } from "lucide-react";
+import { Activity, ArrowLeftRight, BookOpen, Timer, Building2, CalendarDays, CalendarRange, ChevronDown, ClipboardCheck, Compass, Flame, FlaskConical, FolderKanban, Gauge, Inbox, LayoutDashboard, LayoutGrid, ListChecks, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Plug, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Target, Users } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import MichaelWaterLoader from "@/components/michael-water-loader";
 import GlobalSearch from "@/components/global-search";
@@ -91,6 +91,8 @@ type AppShellProps = {
   organizations: OrganizationOption[];
   features: FeatureAccess;
   lifestyleReady: boolean;
+  /** Holds an admin role: the account menu offers the console. `/admin` still checks everything itself. */
+  adminConsole: boolean;
 };
 
 /** The name and picture come from the shared identity, so Settings can update them in place. */
@@ -98,7 +100,7 @@ export default function AuthenticatedAppShell({ identity, ...props }: AppShellPr
   return <UserIdentityProvider identity={identity}><FeatureAccessProvider access={props.features}><AppShellFrame {...props} /></FeatureAccessProvider></UserIdentityProvider>;
 }
 
-function AppShellFrame({ children, userId, timeZone, organizations, features, lifestyleReady }: AppShellProps) {
+function AppShellFrame({ children, userId, timeZone, organizations, features, lifestyleReady, adminConsole }: AppShellProps) {
   const { identity } = useUserIdentity();
   const userName = identity.displayName;
   const pathname = usePathname();
@@ -275,6 +277,9 @@ function AppShellFrame({ children, userId, timeZone, organizations, features, li
                 </DropdownMenu.Item>
                 {lifestyleReady && <DropdownMenu.Item asChild>
                   <Link href="/settings" aria-current={pathname.startsWith("/settings") ? "page" : undefined} onClick={() => setMobileOpen(false)}><Settings2 size={17} /><span>Account settings</span></Link>
+                </DropdownMenu.Item>}
+                {adminConsole && <DropdownMenu.Item asChild>
+                  <Link href="/admin" onClick={() => setMobileOpen(false)}><ShieldCheck size={17} /><span>Admin console</span></Link>
                 </DropdownMenu.Item>}
                 <DropdownMenu.Item onSelect={() => void signOut()}><LogOut size={17} /><span>Sign out</span></DropdownMenu.Item>
               </DropdownMenu.Content>
