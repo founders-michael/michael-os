@@ -33,6 +33,9 @@ export const ENGAGEMENT_PERMISSIONS: readonly AdminPermission[] = ["users.read",
 /** Either opens Email Templates: one edits the words, the other sends messages written with them. */
 export const TEMPLATE_PERMISSIONS: readonly AdminPermission[] = ["templates.publish", "notify.send"];
 
+/** Either may pause Michael: the people who run him, and the people who run the platform. */
+export const SWITCH_PERMISSIONS: readonly AdminPermission[] = ["ai.models", "config.manage"];
+
 export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Overview",
@@ -62,17 +65,17 @@ export const ADMIN_NAV: readonly AdminNavGroup[] = [
   {
     label: "Michael AI",
     items: [
-      { href: "/admin/ai", label: "AI Control Center", icon: "ai", anyOf: ["ai.read"], description: "Turns, tools, guards, prompts and the kill switch", ready: false },
-      { href: "/admin/ai/models", label: "Models & Tools", icon: "models", anyOf: ["ai.read"], description: "Providers, routing and the tool registry", ready: false },
-      { href: "/admin/ai/usage", label: "AI Usage & Budgets", icon: "usage", anyOf: ["ai.read"], description: "Tokens, spend and budget alerts", ready: false },
-      { href: "/admin/ai/memory", label: "Memory & Context", icon: "memory", anyOf: ["ai.read"], description: "Memory volume, retrieval rules and consent", ready: false },
+      { href: "/admin/ai", label: "AI Control Center", icon: "ai", anyOf: ["ai.read"], description: "Routing, prompts, tools, checks and the kill switch", ready: true },
+      { href: "/admin/ai/models", label: "Models & Tools", icon: "models", anyOf: ["ai.read"], description: "Providers, the model catalogue and the tool registry", ready: true },
+      { href: "/admin/ai/usage", label: "AI Usage & Budgets", icon: "usage", anyOf: ["ai.read"], description: "Tokens, spend, alerts and throttling", ready: true },
+      { href: "/admin/ai/memory", label: "Memory & Context", icon: "memory", anyOf: ["ai.read"], description: "How much Michael remembers, consent and erasure", ready: true },
     ],
   },
   {
     label: "Revenue",
     items: [
-      { href: "/admin/billing", label: "Subscriptions & Billing", icon: "billing", anyOf: ["billing.read"], description: "Plans, MRR, payments and refunds", ready: false },
-      { href: "/admin/referrals", label: "Referrals & Rewards", icon: "referrals", anyOf: ["billing.read"], description: "Referral programme and rewards", ready: false },
+      { href: "/admin/billing", label: "Subscriptions & Billing", icon: "billing", anyOf: ["billing.read"], description: "Plans, MRR, payments and refunds", ready: true },
+      { href: "/admin/referrals", label: "Referrals & Rewards", icon: "referrals", anyOf: ["billing.read"], description: "Referral programme and rewards", ready: true },
     ],
   },
   {

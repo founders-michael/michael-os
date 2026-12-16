@@ -22,8 +22,9 @@ export type DiffPart = { text: string; kind: "same" | "removed" | "added" };
 
 /** Word by word: what was removed and what was added, keeping the spaces so either side reads as written. */
 export function wordDiff(before: string, after: string): DiffPart[] {
-  const a = before.split(/(?<=\s)/);
-  const b = after.split(/(?<=\s)/);
+  // Words and the spaces between them are separate tokens, so a word at the end still matches itself.
+  const a = before.split(/(\s+)/).filter(Boolean);
+  const b = after.split(/(\s+)/).filter(Boolean);
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
   let endA = a.length, endB = b.length;
@@ -60,3 +61,6 @@ export function draftStage(draft: { status: "DRAFT" | "PROPOSED" | "WITHDRAWN"; 
   if (liveText !== null && liveText === draft.text) return "live";
   return draft.status === "PROPOSED" ? "proposed" : "draft";
 }
+
+/** "planningRules" reads as "Planning rules". */
+export const sectionName = (key: string) => { const words = key.replace(/([A-Z])/g, " $1").toLowerCase().trim(); return words.charAt(0).toUpperCase() + words.slice(1); };

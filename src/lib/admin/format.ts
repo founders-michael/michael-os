@@ -45,6 +45,13 @@ export function formatInrCompact(amount: number | null | undefined, options: { f
   return `${sign}₹${integer.format(Math.round(abs))}`;
 }
 
+/** What some tokens cost. One message can cost a fraction of a paisa, which must not read as free. */
+export function formatCost(inr: number | null | undefined) {
+  if (inr === null || inr === undefined || !Number.isFinite(inr)) return "—";
+  if (inr > 0 && inr < 0.01) return "under ₹0.01";
+  return formatInr(inr, { decimals: inr > 0 && inr < 100 });
+}
+
 /** USD for model prices, which providers quote in dollars. */
 export function formatUsd(amount: number | null | undefined, decimals = 2) {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) return "—";

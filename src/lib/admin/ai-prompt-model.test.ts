@@ -29,3 +29,10 @@ test("a draft is live only when the running engine says the same words", () => {
   assert.equal(draftStage({ status: "PROPOSED", text: "New" }, null), "proposed");
   assert.equal(draftStage({ status: "WITHDRAWN", text: "New" }, "New"), "withdrawn");
 });
+
+test("a word at the end still matches when text is added after it", () => {
+  assert.deepEqual(wordDiff("a practical assistant.", "a practical assistant. Keep answers short."), [
+    { text: "a practical assistant.", kind: "same" },
+    { text: " Keep answers short.", kind: "added" },
+  ]);
+});
