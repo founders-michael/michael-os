@@ -62,6 +62,8 @@ async function teardown() {
     // What the run made. Settings versions go too: a run always ends on the values it began with.
     await tx.incident.deleteMany({ where: { declaredById: user.id } });
     await tx.configVersion.deleteMany({ where: { publishedById: user.id } });
+    await tx.aiPromptDraft.deleteMany({ where: { createdById: user.id } });
+    await tx.aiEvaluationRun.deleteMany({ where: { startedById: user.id } });
     await tx.supportTicket.deleteMany({ where: { requesterEmail: E2E_CUSTOMER_EMAIL } });
     await tx.campaign.deleteMany({ where: { createdById: user.id } });
     await tx.emailTemplateVersion.deleteMany({ where: { publishedById: user.id } });

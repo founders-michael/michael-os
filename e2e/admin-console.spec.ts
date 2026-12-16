@@ -15,6 +15,12 @@ const TABS: Record<string, readonly string[]> = {
   "/admin/features": ["plans", "flags", "beta"],
   "/admin/config": ["notifications", "region", "limits", "retention", "versions"],
   "/admin/notifications": ["scheduled", "log", "preferences"],
+  "/admin/ai": ["routing", "prompts", "tools", "usage", "safety"],
+  "/admin/ai/models": ["providers", "tools"],
+  "/admin/ai/usage": ["policy", "limits", "versions"],
+  "/admin/ai/memory": ["retrieval", "access", "deletion"],
+  "/admin/billing": ["plans", "subscribers", "transactions", "coupons", "refunds"],
+  "/admin/referrals": ["referrers", "rewards", "fraud", "payouts", "rules"],
   "/admin/security": ["sessions", "signins", "privacy"],
   "/admin/roles": ["admins", "approvals", "mine"],
   "/admin/jobs": ["failed", "history"],
@@ -25,7 +31,7 @@ const TABS: Record<string, readonly string[]> = {
 function routes(userId: string) {
   const ready = adminNavItems().filter((item) => item.ready).map((item) => item.href);
   const tabbed = Object.entries(TABS).flatMap(([href, tabs]) => (ready.includes(href) ? tabs.map((tab) => `${href}?tab=${tab}`) : []));
-  return [...ready, ...tabbed, "/admin/templates/taskReminder", "/admin/notifications?channel=push", "/admin/notifications?type=habitDigest", "/admin/notifications?compose=new&audience=inactive", `/admin/users/${userId}`, `/admin/users/${userId}?tab=sessions`, `/admin/users/${userId}?tab=support`, `/admin/users/${userId}?tab=history`];
+  return [...ready, ...tabbed, "/admin/ai?tab=tools&tool=get_my_tasks", "/admin/billing?tab=transactions&payment=pay_sample_1", "/admin/templates/taskReminder", "/admin/notifications?channel=push", "/admin/notifications?type=habitDigest", "/admin/notifications?compose=new&audience=inactive", `/admin/users/${userId}`, `/admin/users/${userId}?tab=sessions`, `/admin/users/${userId}?tab=support`, `/admin/users/${userId}?tab=history`];
 }
 
 function watchErrors(page: Page) {
