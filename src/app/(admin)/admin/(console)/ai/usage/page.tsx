@@ -9,7 +9,8 @@ import { rangeQuery, resolveDateRange } from "@/lib/admin/date-range";
 import { formatCost, formatDateTime, formatInr, formatNumber, formatPercent } from "@/lib/admin/format";
 import { budgetStage } from "@/lib/ai-config-model";
 import { MAX_MEMORIES_PER_OWNER } from "@/lib/memory-validation";
-import { PLANS } from "@/lib/plan-limits-model";
+import { entitlementsFor } from "@/lib/plan-limits-model";
+import { getPlanCatalog, offeredPlans } from "@/lib/billing-catalog";
 import { PageHeader, ScreenLink, Tabs, activeTab } from "@/components/admin/ui/page-header";
 import { Badge, Callout, Card, EmptyState, Gauge, Kpi, StatusDot } from "@/components/admin/ui/primitives";
 import { LockedScreen } from "@/components/admin/ui/locked";
@@ -50,14 +51,14 @@ export default async function AdminAiUsagePage({ searchParams }: PageProps) {
   </>;
 
   if (tab === "policy") {
-    const [{ version, values }, budget] = await Promise.all([liveAiConfig(), getBudget()]);
+    const [{ version, values }, budget, catalog] = await Promise.all([liveAiConfig(), getBudget(), getPlanCatalog()]);
     const form = { version, endpoint: "/api/admin/ai/budget", allowed: canBudget, permission: "ai.budget" as const };
     const unpriced = values.models.filter((model) => model.inputInr === null || model.outputInr === null).length;
     return <>
       {header}
       {(values.models.length === 0 || unpriced > 0) && <Callout tone="warn" title="The budget only sees models with a price">{values.models.length === 0 ? "No model has one yet, so spend reads as zero and no alert can fire." : `${unpriced} of ${values.models.length} have none.`} Enter prices on <Link href="/admin/ai/models">Models &amp; Tools</Link>.</Callout>}
       <Card flush title="Right now" description={`${formatCost(budget.spent.inr)} spent this month${budget.budgetInr ? ` of ${formatInr(budget.budgetInr)}` : ""}.`}>
-        <div className="adm-row" style={{ gap: 20, padding: "14px 16px", flexWrap: "wrap" }}>{PLANS.map((plan) => { const stage = STAGES[budgetStage(values, budget.spent.inr, plan.key)]; return <span key={plan.key} className="adm-row" style={{ gap: 8 }}>{plan.name}<Badge tone={stage.tone} dot>{stage.label}</Badge></span>; })}</div>
+        <div className="adm-row" style={{ gap: 20, padding: "14px 16px", flexWrap: "wrap" }}>{offeredPlans(catalog).map((plan) => { const stage = STAGES[budgetStage(values, budget.spent.inr, plan.isFree)]; return <span key={plan.key} className="adm-row" style={{ gap: 8 }}>{plan.name}<Badge tone={stage.tone} dot>{stage.label}</Badge></span>; })}</div>
       </Card>
       <Card flush title="Budget, alerts and throttling" description={version ? `Live: version ${version}. Published together.` : "Nothing published yet."}>
         <ConfigForm key={version} {...form} fields={[BUDGET, ...ALERTS, ...THROTTLE]} note="Applies within a minute. Roll back from Versions."
@@ -68,16 +69,16 @@ export default async function AdminAiUsagePage({ searchParams }: PageProps) {
   }
 
   if (tab === "limits") {
-    const [plans, product] = await Promise.all([getPlans(), liveProductConfig()]);
+    const [plans, product, catalog] = await Promise.all([getPlans(), liveProductConfig(), getPlanCatalog()]);
     return <>
       {header}
       <Card flush title="How much each plan may ask" actions={<ScreenLink href="/admin/features?tab=plans">Change</ScreenLink>}>
         <div className="adm-table-wrap"><table className="adm-table"><caption className="adm-sr">Limits per plan</caption>
           <thead><tr><th>Plan</th><th className="adm-right">Messages a day</th><th className="adm-right">Messages a minute</th><th className="adm-right">Memories kept</th><th>Over the limit</th></tr></thead>
-          <tbody>{PLANS.map((plan) => <tr key={plan.key}><td>{plan.name}</td><td className="adm-right adm-num">{plans.values[plan.key].michaelDaily === null ? "No limit" : formatNumber(plans.values[plan.key].michaelDaily)}</td><td className="adm-right adm-num">{formatNumber(product.values.michaelPerMinute)}</td><td className="adm-right adm-num">{formatNumber(plans.values[plan.key].memories ?? MAX_MEMORIES_PER_OWNER)}</td><td className="adm-muted">Michael asks them to wait</td></tr>)}</tbody>
+          <tbody>{offeredPlans(catalog).map((plan) => { const limits = entitlementsFor(plans.values, plan.key); return <tr key={plan.key}><td>{plan.name}</td><td className="adm-right adm-num">{limits.michaelDaily === null ? "No limit" : formatNumber(limits.michaelDaily)}</td><td className="adm-right adm-num">{formatNumber(product.values.michaelPerMinute)}</td><td className="adm-right adm-num">{formatNumber(limits.memories ?? MAX_MEMORIES_PER_OWNER)}</td><td className="adm-muted">Michael asks them to wait</td></tr>; })}</tbody>
         </table></div>
       </Card>
-      <p className="adm-muted" style={{ fontSize: 12.5 }}>Messages a minute is one number for everyone, on <Link href="/admin/config?tab=limits" style={{ textDecoration: "underline" }}>Product Configuration</Link>. Everyone is on Free until paid plans are sold.</p>
+      <p className="adm-muted" style={{ fontSize: 12.5 }}>Messages a minute is one number for everyone, on <Link href="/admin/config?tab=limits" style={{ textDecoration: "underline" }}>Product Configuration</Link>. Someone without a subscription is on the free plan.</p>
     </>;
   }
 
@@ -110,7 +111,7 @@ export default async function AdminAiUsagePage({ searchParams }: PageProps) {
     <Card title="Tokens read and written" description={range.label}><TokensChart series={usage.series} summary={`${formatNumber(usage.totals.inputTokens)} read and ${formatNumber(usage.totals.outputTokens)} written.`} /></Card>
     <Card flush title="By model" description={range.label}><UsageTable dimension="model" rows={usage.byModel} total={usage.cost.inr} /></Card>
     <div className="adm-grid adm-grid-2">
-      <Card flush title="By plan"><UsageTable dimension="plan" rows={usage.byPlan} total={usage.cost.inr} /></Card>
+      <Card flush title="By plan"><UsageTable dimension="plan" rows={usage.byPlan} total={usage.cost.inr} planNames={Object.fromEntries((await getPlanCatalog()).map((plan) => [plan.key, plan.name]))} /></Card>
       <Card flush title="By provider"><UsageTable dimension="provider" rows={usage.byProvider} total={usage.cost.inr} /></Card>
     </div>
     <CostNote unpriced={usage.cost.unpricedTokens} />

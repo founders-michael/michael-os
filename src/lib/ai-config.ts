@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCached } from "@/lib/server-cache";
 import { cacheTtlSeconds, resourceCacheTags } from "@/lib/resource-cache";
 import { AI_DEFAULTS, budgetMonth, budgetStage, engineRouting, modelForRoute, readAiConfig, totalCost, type AiConfig, type BudgetStage, type EngineRouting } from "@/lib/ai-config-model";
-import { currentPlan } from "@/lib/plan-service";
+import { currentPlanFor } from "@/lib/billing-service";
 import { tokenUseSince } from "@/lib/ai-usage";
 
 /** Michael's published configuration, cached 60 s and dropped on publish; a failed read is the defaults, never an error. */
@@ -31,27 +31,27 @@ export async function monthSpend(now = new Date()) {
 }
 
 /** Where this month's spend puts a LifestyleOS request. Reads the spend only when a budget is set to act; a failed read never stops anyone. */
-async function currentStage(config: AiConfig): Promise<BudgetStage> {
+async function currentStage(config: AiConfig, onFreePlan: boolean): Promise<BudgetStage> {
   if (!config.throttle || config.monthlyBudgetInr <= 0) return "normal";
-  try { return budgetStage(config, totalCost(config, (await monthSpend()).rows).inr, currentPlan()); }
+  try { return budgetStage(config, totalCost(config, (await monthSpend()).rows).inr, onFreePlan); }
   catch {
     console.error("[ai-config] Spend could not be read; the budget is not applied.");
     return "normal";
   }
 }
 
-export type MichaelRuntime = { stage: BudgetStage; routing: EngineRouting | null; quickModel: string | null; disabledTools: string[] };
+export type MichaelRuntime = { stage: BudgetStage; routing: EngineRouting | null; quickModel: string | null; disabledTools: string[]; plan: string };
 
-/** What the published configuration means for one LifestyleOS request, now. */
-export async function michaelRuntime(): Promise<MichaelRuntime> {
-  const config = await getAiConfig();
-  const stage = await currentStage(config);
-  return { stage, routing: engineRouting(config, stage), quickModel: modelForRoute(config, "quick"), disabledTools: config.disabledTools };
+/** What the published configuration means for one person's LifestyleOS request, now: their plan decides how early a budget slows them. */
+export async function michaelRuntime(userId: string): Promise<MichaelRuntime> {
+  const [config, plan] = await Promise.all([getAiConfig(), currentPlanFor(userId)]);
+  const stage = await currentStage(config, plan.isFree);
+  return { stage, routing: engineRouting(config, stage), quickModel: modelForRoute(config, "quick"), disabledTools: config.disabledTools, plan: plan.key };
 }
 
-/** Whether the month's budget has paused Michael in LifestyleOS. */
+/** Whether the month's budget has paused Michael in LifestyleOS. A pause applies to every plan alike. */
 export async function isMichaelOverBudget() {
-  return (await currentStage(await getAiConfig())) === "paused";
+  return (await currentStage(await getAiConfig(), false)) === "paused";
 }
 
 export const MICHAEL_BUDGET_MESSAGE = "Michael is taking a break until the start of next month. Everything else in LifestyleOS keeps working.";

@@ -2,15 +2,16 @@ import { z } from "zod";
 import { FEATURE_KEYS, type FeatureKey } from "@/lib/features";
 import { KNOWLEDGE_LIMITS } from "@/lib/knowledge-model";
 import { MAX_MEMORIES_PER_OWNER } from "@/lib/memory-validation";
+import { PLAN_KEY_PATTERN } from "@/lib/billing-model";
 
 /**
  * What each plan includes: how many of something a person may keep, and which
- * features are left out. Published by admins (ConfigScope ENTITLEMENTS).
- * `null` means no limit. The defaults are what the app allowed before plans
- * existed, so nothing changes until someone publishes a limit. Pure.
+ * features are left out. Published by admins (ConfigScope ENTITLEMENTS), keyed
+ * by the plan's key (`BillingPlan.key`), so a plan an admin adds has its own
+ * entry. `null` means no limit. A plan with no entry, and anything never
+ * published, has no limits: what the app allowed before plans existed. Pure.
  */
-export const PLANS = [{ key: "free", name: "Free" }, { key: "plus", name: "Plus" }, { key: "pro", name: "Pro" }] as const;
-export type PlanKey = (typeof PLANS)[number]["key"];
+export type PlanRef = { key: string; name: string };
 
 /** `ceiling` is what the system itself holds for one person; a plan can only go lower. */
 export const PLAN_LIMITS = [
@@ -30,18 +31,21 @@ const planSchema = z.object({
 }).strict();
 export type PlanEntitlements = z.infer<typeof planSchema>;
 
-export const entitlementsSchema = z.object({ free: planSchema, plus: planSchema, pro: planSchema }).strict();
-export type Entitlements = z.infer<typeof entitlementsSchema>;
+export const entitlementsSchema = z.record(z.string().regex(PLAN_KEY_PATTERN), planSchema).refine((plans) => Object.keys(plans).length <= 40, "Too many plans.");
+export type Entitlements = Record<string, PlanEntitlements>;
 
-const OPEN: PlanEntitlements = { goals: null, habits: null, projects: null, memories: null, knowledge: null, michaelDaily: null, without: [] };
-export const ENTITLEMENT_DEFAULTS: Entitlements = { free: OPEN, plus: OPEN, pro: OPEN };
+export const OPEN_PLAN: PlanEntitlements = { goals: null, habits: null, projects: null, memories: null, knowledge: null, michaelDaily: null, without: [] };
+export const ENTITLEMENT_DEFAULTS: Entitlements = {};
+
+/** One plan's entry, or no limits when it has none. */
+export const entitlementsFor = (values: Entitlements, planKey: string): PlanEntitlements => values[planKey] ?? OPEN_PLAN;
 
 /** Lenient: a value that no longer validates (a removed feature, say) falls back to its default, never to an error. */
 export function readEntitlements(values: unknown): Entitlements {
   const stored = values && typeof values === "object" && !Array.isArray(values) ? values as Record<string, unknown> : {};
-  const read = (plan: PlanKey): PlanEntitlements => {
+  const read = (plan: string): PlanEntitlements => {
     const source = stored[plan] && typeof stored[plan] === "object" ? stored[plan] as Record<string, unknown> : {};
-    const result: Record<string, unknown> = { ...OPEN };
+    const result: Record<string, unknown> = { ...OPEN_PLAN };
     for (const [key, field] of Object.entries(planSchema.shape)) {
       if (key === "without") { result.without = Array.isArray(source.without) ? [...new Set(source.without.filter((item): item is FeatureKey => FEATURE_KEYS.includes(item as FeatureKey)))] : []; continue; }
       const parsed = (field as z.ZodType).safeParse(source[key]);
@@ -49,15 +53,14 @@ export function readEntitlements(values: unknown): Entitlements {
     }
     return result as PlanEntitlements;
   };
-  return { free: read("free"), plus: read("plus"), pro: read("pro") };
+  return Object.fromEntries(Object.keys(stored).filter((key) => PLAN_KEY_PATTERN.test(key)).slice(0, 40).map((key) => [key, read(key)]));
 }
 
 /** Refused when `current` already fills the limit. */
 export const reachedLimit = (limit: number | null, current: number) => limit !== null && current >= limit;
 
-export function limitMessage(plan: PlanKey, key: PlanLimitKey, value: number) {
+export function limitMessage(name: string, key: PlanLimitKey, value: number) {
   const { unit } = PLAN_LIMITS.find((item) => item.key === key)!;
-  const name = PLANS.find((item) => item.key === plan)!.name;
   if (key === "michaelDaily") return `You have used today's ${value} messages to Michael on the ${name} plan. More tomorrow.`;
   return `The ${name} plan includes ${value.toLocaleString("en-IN")} ${unit}. Finish or remove one to add another.`;
 }

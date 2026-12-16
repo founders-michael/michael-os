@@ -37,9 +37,19 @@ export const featureName = (key: FeatureKey) => FEATURES.find((feature) => featu
 
 /** A stored rule, for a feature or a flag. */
 export type FeatureRule = { enabled: boolean; rolloutPercent: number; environment: string; beta: boolean; allowUserIds: readonly string[]; blockUserIds: readonly string[] };
-/** Every feature's rule, plus the plans that leave it out. Missing key: on for everyone. */
-export type FeatureRules = { rules: Partial<Record<string, FeatureRule>>; excludedFromPlan: readonly string[] };
+/**
+ * Every feature's rule, plus what plans leave out. `excludedFromPlan` is the list for the person asked about
+ * (someone without a subscription until `forPlan` says otherwise); `planExclusions` is every plan's list, so the
+ * request gate knows when the answer depends on whose plan it is. Missing key: on for everyone.
+ */
+export type FeatureRules = { rules: Partial<Record<string, FeatureRule>>; excludedFromPlan: readonly string[]; planExclusions?: Readonly<Record<string, readonly string[]>> };
 export const NO_RULES: FeatureRules = { rules: {}, excludedFromPlan: [] };
+
+/** The rules as they apply to someone on `planKey`. A plan with no published limits leaves nothing out. */
+export const forPlan = (rules: FeatureRules, planKey: string): FeatureRules => ({ ...rules, excludedFromPlan: rules.planExclusions?.[planKey] ?? [] });
+
+/** Whether some plan leaves the feature out, so whose plan it is can change the answer. */
+export const planDecides = (key: FeatureKey, rules: FeatureRules) => rules.excludedFromPlan.includes(key) || Object.values(rules.planExclusions ?? {}).some((without) => without.includes(key));
 
 export type FeatureDecision = { on: true } | { on: false; why: "off" | "blocked" | "plan" | "rollout" };
 
@@ -80,7 +90,8 @@ export function decideFeature(key: FeatureKey, rules: FeatureRules, userId: stri
 /** Whether the answer depends on who asks. The request gate resolves the session only then. */
 export function dependsOnPerson(key: FeatureKey, rules: FeatureRules) {
   const rule = rules.rules[key];
-  if (rules.excludedFromPlan.includes(key)) return Boolean(rule?.allowUserIds.length);
+  if (rule && !rule.enabled && rule.environment === "all") return false;
+  if (planDecides(key, rules)) return true;
   return Boolean(rule && rule.enabled && (rule.rolloutPercent < 100 || rule.blockUserIds.length > 0));
 }
 

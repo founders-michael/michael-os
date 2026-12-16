@@ -22,14 +22,14 @@ exists. Every sample figure carries a **Sample data** badge, and its service fil
 
 | Sample data | Where | What replaces it |
 | --- | --- | --- |
-| Revenue: MRR, ARR, plans, subscribers, payments, coupons, refunds | Subscriptions & Billing, Dashboard, Engagement's conversion | Razorpay through its server SDK only, a signed webhook endpoint, and our own Plan, Subscription, Payment, Refund and Coupon tables filled by the webhooks. Card and UPI details stay with the gateway |
+| Revenue: coupons and refund requests on Subscriptions & Billing; MRR trend, plan mix and conversion on the Dashboard and Engagement | Subscriptions & Billing (Coupons, Refunds), Dashboard, Engagement's conversion | Razorpay offers at checkout and refunds through its API. Plans, subscribers, payments and the billing overview are real since the plans PR (`docs/billing.md`); the Dashboard's MRR trend needs a history of MRR, which is not kept yet |
 | Referrals: referrers, rewards, fraud signals, payouts, rules | Referrals & Rewards | Referral codes, a rewards table, payout through the gateway, and device or payment fingerprints from the gateway |
 | API p95 and request rate, deployments | Platform Health, Infrastructure, Dashboard | The host's API or an APM |
 | Emails opened, clicked and bounced | Notifications | A Resend webhook |
 
-The billing and referral buttons go through the same confirmation dialog as real actions. They change only the page:
-nothing is charged, sent, saved or written to the audit log, and a reload restores the sample. Everyone is on Free
-until payments exist.
+The coupon, refund and referral buttons go through the same confirmation dialog as real actions. They change only
+the page: nothing is charged, sent, saved or written to the audit log, and a reload restores the sample. Plans,
+subscriptions and payments are real (`docs/billing.md`).
 
 Some things are shown as unavailable rather than invented:
 - Push and SMS are not connected.

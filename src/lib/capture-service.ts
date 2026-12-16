@@ -228,6 +228,7 @@ export async function interpretCapture(userId: string, captureId: string, option
       expectedProvider: terms.useModel ? terms.provider : null,
       dataUseAcknowledged: terms.useModel ? terms.dataUseAcknowledged : false,
       model: terms.useModel ? terms.model : null,
+      ...(terms.useModel ? { plan: terms.plan } : {}),
     });
     if (first.action === "error") {
       // The engine refused the model on its own terms (provider changed, terms not acknowledged): the rules answer.

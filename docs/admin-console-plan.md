@@ -43,7 +43,7 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Dashboard | R: registrations, DAU/WAU/MAU and D30 retention (from dated activity records: sessions, task history, habit check-ins, AI messages, focus sessions, captures), AI requests, onboarding funnel, feature adoption. N: admin activity, incidents | MRR, conversion, subscription mix (billing); service/infra metrics (monitoring source) |
 | Platform Health | R: live checks of Postgres, Redis, the engine and the planner; email judged by real sends. N: 90-day uptime and hourly answer times (`OpsMetricHour`, one sample per scheduler call), caught server errors, job states, incidents | API p95 and request rate (request metrics from the host or an APM) |
 | Users | R: users, profile, verification, last active, product access, AI message counts. N: suspension, impersonation, DSR | Plan and subscription (billing) |
-| Features & Entitlements | N: 18 feature switches with rollout and beta label, plan limits, flags, beta programmes. All enforced in the app | Plans other than Free have nobody on them until billing exists |
+| Features & Entitlements | N: 18 feature switches with rollout and beta label, plan limits per plan (any plan Billing defines), flags, beta programmes. All enforced in the app, each person by their own plan | — |
 | Product Configuration | N: versioned defaults for new accounts, notifications, region, limits and retention, read by the app | — |
 | AI Control Center | R: turns, tool calls and outcomes, reply reports, the live instruction by section, guards and the engine's reading of a test message. N: routing (a model per kind of message, one fallback, a time limit), tool switches, prompt drafts with a word diff, a try against the model and an evaluation run, all versioned in `ConfigVersion` scope `ai` | — (latency per model is not measured; injection attempts are not counted) |
 | Models & Tools | R: the configured provider and model, tool declarations and their calls. N: models with their prices and settings, tested live | Key rotation (keys stay in the engine's environment, never in the console) |
@@ -52,7 +52,8 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 | Notifications | R: in-app volume and reads, opt-in rates, emails accepted and failed. N: a switch per type and channel, announcements and their delivery log | Emails opened, clicked and bounced (a Resend webhook). Push and SMS are not connected |
 | Email Templates | N: the words of every email as drafts and versions, used by the sender; live preview; tests to admins only | — |
 | Engagement / Analytics | R: activity, funnels, cohorts, adoption (aggregates; segments under 50 accounts suppressed, `MIN_SEGMENT_SIZE`) | Conversion (billing) |
-| Subscriptions & Billing, Referrals & Rewards | — | All, behind `BillingSource` and `ReferralSource` (`revenue-model.ts`). Needs Razorpay through its server SDK with signed webhooks and plan, subscription, payment, refund and coupon tables; referral codes, a rewards table and a payout route. Their buttons change the page only |
+| Subscriptions & Billing | R: overview (MRR, ARR, paying, trials, collected, failures, plan mix), subscribers, transactions. N: plans (add, edit, price, order, retire or delete, restore), cancel a subscription. See `docs/billing.md` | Coupons and refund requests (Razorpay offers and refunds API) |
+| Referrals & Rewards | — | All, behind `ReferralSource` (`revenue-model.ts`). Needs referral codes, a rewards table and a payout route. Its buttons change the page only |
 | Background Jobs | N: runs, failures, throughput, pause and run-now for the seven scheduled jobs | — (there is no queue, so no queue depth or cancel) |
 | Integrations | R: what is configured, a live test of each, linked sign-in accounts. N: emails sent and refused, recorded rotations, disconnect (Resend, planner, Google, GitHub) | — (payments, push, SMS and monitoring are listed as not connected) |
 | Infrastructure | R: this server (CPU, memory, runtime, commit), PostgreSQL statistics, largest tables, applied migrations, cache hit rate, server errors | API latency and deployments (the host's API). No rollback or scale button until one exists |
@@ -91,7 +92,7 @@ R = real data from existing tables. N = real, from a table this work adds. S = l
 - **Tools.** A switched-off tool is left out of the turn's declarations; switching one off needs its phrase.
 - **Budget.** Usage is counted per hour by the engine's metered provider and stored by the route. Cost is tokens at today's entered price. The `ops-upkeep` job records an `AiBudgetAlert` when a percentage is crossed and the inbox shows it to `ai.budget` holders. With throttling on, Free accounts then everyone move to the quick model, and at the pause percentage Michael answers 503 `AI_DISABLED`.
 - **Prompts.** Drafted, compared, tried and evaluated in the console, then proposed; never published from it. A release puts the text in `services/intelligence/app/prompts/` with a new pinned version, and the draft shows Live when the engine reports that text.
-- **Billing and referrals.** Sample data only, marked on every screen, with confirmations that record nothing.
+- **Billing.** Plans, subscriptions and payments are real (Razorpay, or a test checkout without keys). Coupons, refund requests and referrals are sample data, marked on every screen, with confirmations that record nothing.
 
 ## Build order and delivery
 

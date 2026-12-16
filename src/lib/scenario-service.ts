@@ -61,6 +61,7 @@ export async function interpretScenario(userId: string, input: { text: string; d
       expectedProvider: terms.useModel ? terms.provider : null,
       dataUseAcknowledged: terms.useModel ? terms.dataUseAcknowledged : false,
       model: terms.useModel ? terms.model : null,
+      ...(terms.useModel ? { plan: terms.plan } : {}),
     });
     if (result.action === "error") {
       fallback = "PROVIDER_TERMS";

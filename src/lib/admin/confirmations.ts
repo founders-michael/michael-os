@@ -28,6 +28,8 @@ export const confirmPhrases = {
   removeAdmin: () => "REMOVE ADMIN",
   revokeSessions: () => "REVOKE SESSIONS",
   deleteAccount: () => "DELETE ACCOUNT",
+  retirePlan: (key: string) => `RETIRE ${key.toUpperCase()}`,
+  deletePlan: (key: string) => `DELETE ${key.toUpperCase()}`,
 } as const;
 
 /** Compared after trimming and ignoring case, so a stray space or caps lock is not a refusal. */

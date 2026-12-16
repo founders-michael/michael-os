@@ -1,5 +1,6 @@
 import { requireAdminPage } from "@/lib/admin/admin-context";
 import { can } from "@/lib/admin/permissions";
+import { getPlanCatalog, planRefs } from "@/lib/billing-catalog";
 import { getPlans, listFeatures, listFlags, plansHistory, runningEnvironment } from "@/lib/admin/features-service";
 import { rangeQuery, resolveDateRange } from "@/lib/admin/date-range";
 import { formatNumber } from "@/lib/admin/format";
@@ -32,11 +33,11 @@ export default async function AdminFeaturesPage({ searchParams }: PageProps) {
   </>;
 
   if (tab === "plans") {
-    const [plans, history] = await Promise.all([getPlans(), plansHistory()]);
+    const [plans, history, catalog] = await Promise.all([getPlans(), plansHistory(), getPlanCatalog()]);
     return <>
       {header}
       <PlansNotice />
-      <Card flush title="What each plan includes" description={plans.version ? `Live: version ${plans.version}. An empty limit means none.` : "Nothing published yet. An empty limit means none."}><PlanMatrix key={plans.version} values={plans.values} version={plans.version} allowed={canManage} /></Card>
+      <Card flush title="What each plan includes" description={plans.version ? `Live: version ${plans.version}. An empty limit means none.` : "Nothing published yet. An empty limit means none."}><PlanMatrix key={`${plans.version}:${catalog.length}`} values={plans.values} version={plans.version} allowed={canManage} planList={planRefs(catalog)} /></Card>
       <Card title="Versions">{history.length ? <VersionHistory rows={history} endpoint="/api/admin/entitlements/rollback" allowed={canManage} permission="features.manage" /> : <NoPlanVersions />}</Card>
     </>;
   }
@@ -46,7 +47,7 @@ export default async function AdminFeaturesPage({ searchParams }: PageProps) {
     return <>{header}<Card flush><FlagsPanel key={kind} kind={kind} rows={rows} allowed={canManage} now={new Date().toISOString()} /></Card></>;
   }
 
-  const [rows, plans] = await Promise.all([listFeatures(range, canReadUsers), getPlans()]);
+  const [rows, plans, catalog] = await Promise.all([listFeatures(range, canReadUsers), getPlans(), getPlanCatalog()]);
   const selected = rows.find((row) => row.key === (Array.isArray(params.feature) ? params.feature[0] : params.feature));
   const off = rows.filter((row) => !row.enabled).length;
   return <>
@@ -56,7 +57,7 @@ export default async function AdminFeaturesPage({ searchParams }: PageProps) {
       <Kpi label="Opening gradually" value={formatNumber(rows.filter((row) => row.enabled && row.rolloutPercent < 100).length)} hint="On for a share of people" />
       <Kpi label="Labelled beta" value={formatNumber(rows.filter((row) => row.beta).length)} hint="In the app's sidebar" />
     </div>
-    <FeatureCards rows={rows} allowed={canManage} rangeLabel={range.label} />
-    {selected && <FeatureDrawer key={`${selected.key}:${selected.updatedAt}`} row={selected} plans={plans.values} allowed={canManage} />}
+    <FeatureCards rows={rows} allowed={canManage} rangeLabel={range.label} planList={planRefs(catalog)} />
+    {selected && <FeatureDrawer key={`${selected.key}:${selected.updatedAt}`} row={selected} plans={plans.values} allowed={canManage} planList={planRefs(catalog)} />}
   </>;
 }

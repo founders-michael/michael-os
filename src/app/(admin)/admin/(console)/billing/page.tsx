@@ -1,14 +1,17 @@
 import { requireAdminPage } from "@/lib/admin/admin-context";
 import { can } from "@/lib/admin/permissions";
 import { rangeQuery, resolveDateRange } from "@/lib/admin/date-range";
-import { formatInr, formatInrCompact, formatNumber, formatPercent } from "@/lib/admin/format";
+import { formatNumber, formatPercent } from "@/lib/admin/format";
 import { sampleBilling } from "@/lib/admin/mock/billing-mock";
-import type { BillingSource } from "@/lib/admin/revenue-model";
+import { billingOverview, gatewayStatus, listAdminPlans, listPayments, listSubscriptions, SUBSCRIBER_FILTERS } from "@/lib/admin/billing-admin-service";
+import { formatRupees, METHOD_NAMES } from "@/lib/billing-model";
+import { getPlanCatalog } from "@/lib/billing-catalog";
 import { PageHeader, Tabs, activeTab } from "@/components/admin/ui/page-header";
-import { Card, Kpi, Progress, SampleBadge } from "@/components/admin/ui/primitives";
+import { Card, Kpi, SampleBadge } from "@/components/admin/ui/primitives";
 import { LockedScreen } from "@/components/admin/ui/locked";
 import { SampleNotice } from "@/components/admin/screens/sample-ui";
-import { CouponsPanel, MethodsDonut, MrrByPlan, PaymentDrawer, PaymentsTable, PlanCards, RefundsTable, SubscribersDonut, SubscribersTable } from "@/components/admin/screens/billing-panels";
+import { CouponsPanel, MethodsDonut, RefundsTable, SubscribersDonut } from "@/components/admin/screens/billing-panels";
+import { PlansManager, RealPaymentDrawer, RealPaymentsTable, SubscriptionsTable } from "@/components/admin/screens/billing-plans";
 
 export const instant = false;
 export const metadata = { title: "Subscriptions & Billing" };
@@ -16,16 +19,8 @@ export const metadata = { title: "Subscriptions & Billing" };
 const TABS = [{ key: "overview", label: "Overview" }, { key: "plans", label: "Plans" }, { key: "subscribers", label: "Subscribers" }, { key: "transactions", label: "Transactions" }, { key: "coupons", label: "Coupons" }, { key: "refunds", label: "Refunds" }] as const;
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) || undefined;
-const NEEDS = "a payment gateway (Razorpay), its webhooks and our own subscription, payment and refund tables";
-/* MOCK: replace with real source — the one line to change when billing exists. */
-const billing: BillingSource = sampleBilling;
-const LIMIT = 15;
-
-/** One page of a list, with its pager. */
-function pageOf<T>(rows: readonly T[], value: string | undefined) {
-  const page = Math.min(Math.max(1, Math.trunc(Number(value)) || 1), Math.max(1, Math.ceil(rows.length / LIMIT)));
-  return { rows: rows.slice((page - 1) * LIMIT, page * LIMIT), pagination: { page, limit: LIMIT, total: rows.length } };
-}
+const pageOf = (value: string | undefined) => Math.min(1000, Math.max(1, Math.trunc(Number(value)) || 1));
+const SAMPLE_NEEDS = "Razorpay offers and refunds wired into MichaelOS";
 
 export default async function AdminBillingPage({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -35,63 +30,73 @@ export default async function AdminBillingPage({ searchParams }: PageProps) {
   const range = resolveDateRange(params);
   const keep = Object.fromEntries(new URLSearchParams(rangeQuery(range)));
   const canRefund = can(actor, "billing.refund"), canPlans = can(actor, "billing.plans");
-  const q = one(params.q)?.toLowerCase() ?? "";
+  const q = one(params.q)?.trim().slice(0, 120);
   const status = one(params.status);
+  const sampleTab = tab === "coupons" || tab === "refunds";
   const header = <>
-    <PageHeader title="Subscriptions & Billing" description={`Plans, payments and refunds for LifestyleOS · ${range.label} · IST`} actions={billing.sample ? <SampleBadge source={NEEDS} /> : undefined} />
-    {billing.sample && <SampleNotice needs={NEEDS} what="LifestyleOS does not take payments yet, so everyone is on Free." />}
+    <PageHeader title="Subscriptions & Billing" description={`Plans, subscribers and payments for LifestyleOS · ${range.label} · IST · prices include 18% GST`} actions={sampleTab ? <SampleBadge source={SAMPLE_NEEDS} /> : undefined} />
+    {sampleTab && <SampleNotice needs={SAMPLE_NEEDS} what={tab === "coupons" ? "Coupons are not offered at checkout yet." : "Refunds are made in the Razorpay Dashboard for now; a refunded payment shows under Transactions."} />}
     <Tabs label="Billing sections" basePath="/admin/billing" active={tab} params={keep} tabs={TABS} />
   </>;
 
-  if (tab === "plans") return <>{header}<PlanCards plans={billing.plans()} canChange={canPlans} /></>;
+  if (tab === "plans") {
+    const plans = await listAdminPlans();
+    return <>{header}<div style={{ display: "grid", gap: 16 }}><PlansManager plans={plans} canChange={canPlans} gateway={gatewayStatus()} /></div></>;
+  }
 
   if (tab === "subscribers") {
     const plan = one(params.plan);
-    const found = billing.subscribers().filter((row) => (!q || row.name.toLowerCase().includes(q) || row.email.includes(q)) && (!status || row.status === status) && (!plan || row.plan === plan));
-    return <>{header}<Card flush><SubscribersTable {...pageOf(found, one(params.page))} canManage={canRefund} /></Card></>;
+    const [list, plans] = await Promise.all([
+      listSubscriptions({ q, status, plan: plan && /^[a-z][a-z0-9-]{1,11}$/.test(plan) ? plan : undefined, page: pageOf(one(params.page)) }),
+      getPlanCatalog().then((catalog) => catalog.filter((item) => !item.isFree)),
+    ]);
+    return <>{header}<Card flush><SubscriptionsTable {...list} canManage={canRefund}
+      filters={Object.entries(SUBSCRIBER_FILTERS).map(([value, filter]) => ({ value, label: filter.label }))} plans={plans.map((item) => ({ value: item.key, label: item.name }))} /></Card></>;
   }
 
   if (tab === "transactions") {
-    const all = billing.payments();
     const method = one(params.method);
-    const found = all.filter((row) => (!q || row.subscriber.toLowerCase().includes(q) || row.invoice.toLowerCase().includes(q)) && (!status || row.status === status) && (!method || row.method === method));
-    const view = pageOf(found, one(params.page));
+    const list = await listPayments({ q, status, method: method && METHOD_NAMES.includes(method) ? method : undefined, page: pageOf(one(params.page)) });
     const query = new URLSearchParams(Object.entries({ ...keep, tab, q, status, method, page: one(params.page) }).filter((entry): entry is [string, string] => Boolean(entry[1])));
-    const selected = all.find((row) => row.id === one(params.payment));
+    const selectedId = one(params.payment);
+    const selected = list.rows.find((row) => row.id === selectedId);
     return <>
       {header}
-      <Card flush><PaymentsTable {...view} hrefFor={Object.fromEntries(view.rows.map((row) => [row.id, `/admin/billing?${query}&payment=${row.id}`]))} /></Card>
-      {selected && <PaymentDrawer key={selected.id} payment={selected} canRefund={canRefund} />}
+      <Card flush><RealPaymentsTable {...list} methods={METHOD_NAMES} hrefFor={Object.fromEntries(list.rows.map((row) => [row.id, `/admin/billing?${query}&payment=${row.id}`]))} /></Card>
+      {selected && <RealPaymentDrawer key={selected.id} payment={selected} />}
     </>;
   }
 
-  if (tab === "coupons") return <>{header}<Card flush><CouponsPanel coupons={billing.coupons()} canManage={canPlans} now={new Date().toISOString()} /></Card></>;
-  if (tab === "refunds") return <>{header}<Card flush title="Refund requests" description={canRefund ? "Approving one sends the money back. You cannot approve your own." : "Finance decides. You can escalate one that cannot wait."}><RefundsTable refunds={billing.refunds()} canDecide={canRefund} /></Card></>;
+  if (tab === "coupons") return <>{header}<Card flush><CouponsPanel coupons={sampleBilling.coupons()} canManage={canPlans} now={new Date().toISOString()} /></Card></>;
+  if (tab === "refunds") return <>{header}<Card flush title={<>Refund requests <SampleBadge source={SAMPLE_NEEDS} /></>} description={canRefund ? "Approving one sends the money back. You cannot approve your own." : "Finance decides. You can escalate one that cannot wait."}><RefundsTable refunds={sampleBilling.refunds()} canDecide={canRefund} /></Card></>;
 
-  const data = billing.overview(range.key);
-  const { movement } = data;
-  const steps = [
-    { label: "Started the period", value: movement.opening, sign: "" }, { label: "New subscribers", value: movement.added, sign: "+" }, { label: "Upgrades", value: movement.upgraded, sign: "+" },
-    { label: "Downgrades", value: movement.downgraded, sign: "−" }, { label: "Cancelled", value: movement.lost, sign: "−" }, { label: "Now", value: movement.closing, sign: "" },
-  ];
+  const data = await billingOverview(range);
+  const gateway = gatewayStatus();
   return <>
     {header}
+    {!gateway.name && <p className="adm-muted" style={{ margin: 0 }}>No payment gateway is set on this server, so nobody can subscribe yet. See Plans.</p>}
     <div className="adm-grid adm-grid-kpi">
-      <Kpi label="MRR" sample value={formatInrCompact(data.mrrInr)} delta={data.mrrChange} />
-      <Kpi label="ARR" sample value={formatInrCompact(data.arrInr)} hint="Twelve times MRR" />
-      <Kpi label="Paying" sample value={formatNumber(data.subscribers)} hint={`${formatInr(data.arpuInr)} each a month`} />
-      <Kpi label="Monthly churn" sample value={formatPercent(data.churnRate)} hint="Of last month's revenue" />
-      <Kpi label="On trial" sample value={formatNumber(data.trials)} hint={`${formatPercent(data.trialConversion, 0)} go on to pay`} />
-      <Kpi label="Failed payments" sample value={formatNumber(data.failedPayments)} hint={range.label} />
-    </div>
-    <div className="adm-grid adm-grid-main">
-      <Card title={<>MRR by plan <SampleBadge source={NEEDS} /></>} description="The last twelve months"><MrrByPlan series={data.mrrByPlan} summary="Sample monthly recurring revenue by plan; not production data." /></Card>
-      <Card title={<>Who pays for what <SampleBadge source={NEEDS} /></>}><SubscribersDonut data={data.planMix} /></Card>
+      <Kpi label="MRR" value={formatRupees(data.mrrPaise)} hint="Yearly plans count a twelfth" />
+      <Kpi label="ARR" value={formatRupees(data.arrPaise)} hint="Twelve times MRR" />
+      <Kpi label="Paying" value={formatNumber(data.paying)} hint={data.arpuPaise !== null ? `${formatRupees(data.arpuPaise)} each a month` : "Nobody pays yet"} />
+      <Kpi label="On trial" value={formatNumber(data.trials)} hint="Not charged until the trial ends" />
+      <Kpi label="Collected" value={formatRupees(data.collectedPaise)} hint={`${formatNumber(data.payments)} ${data.payments === 1 ? "payment" : "payments"} · ${range.label}`} />
+      <Kpi label="Failed payments" value={formatNumber(data.failedPayments)} hint={data.refundedPaise ? `${formatRupees(data.refundedPaise)} refunded` : range.label} />
     </div>
     <div className="adm-grid adm-grid-3">
-      <Card title={<>How MRR moved <SampleBadge source={NEEDS} /></>} description={range.label}><div style={{ display: "grid", gap: 10 }}>{steps.map((step) => <div key={step.label} className="adm-cost-row"><div className="adm-between"><span>{step.label}</span><span className="adm-num">{step.sign}{formatInrCompact(step.value)}</span></div><Progress value={step.value} max={movement.closing} tone={step.sign === "−" ? "bad" : step.sign === "+" ? "ok" : undefined} label={step.label} /></div>)}</div></Card>
-      <Card title={<>How people pay <SampleBadge source={NEEDS} /></>}><MethodsDonut data={data.methods} /></Card>
-      <Card flush title={<>Why payments fail <SampleBadge source={NEEDS} /></>}><div className="adm-table-wrap"><table className="adm-table"><caption className="adm-sr">Failed payments by reason (sample)</caption><thead><tr><th>Reason</th><th className="adm-right">Failed</th><th className="adm-right">Paid later</th></tr></thead><tbody>{data.failures.map((row) => <tr key={row.reason}><td>{row.reason}</td><td className="adm-right adm-num">{formatNumber(row.count)}</td><td className="adm-right adm-num">{formatPercent(row.count ? row.recovered / row.count : null, 0)}</td></tr>)}</tbody></table></div></Card>
+      <Card title="Who is on which plan" description="Now; free is everyone with LifestyleOS and no subscription"><SubscribersDonut data={data.planMix} /></Card>
+      <Card title="MRR by plan" description="Now">{data.mrrByPlan.length ? <ul className="adm-bars-list">{data.mrrByPlan.map((row) => <li key={row.label}><span>{row.label}</span><span className="adm-num">{formatRupees(row.value * 100)}</span></li>)}</ul> : <p className="adm-muted">No paid plan yet.</p>}</Card>
+      <Card title="Movement" description={range.label}><ul className="adm-bars-list">
+        <li><span>New subscriptions</span><span className="adm-num">{formatNumber(data.started)}</span></li>
+        <li><span>Plan changes booked</span><span className="adm-num">{formatNumber(data.changes)}</span></li>
+        <li><span>Cancelled</span><span className="adm-num">{formatNumber(data.cancelled)}</span></li>
+        <li><span>Churn</span><span className="adm-num">{formatPercent(data.churn)}</span></li>
+      </ul></Card>
+    </div>
+    <div className="adm-grid adm-grid-2">
+      <Card title="How people pay" description={range.label}>{data.methods.length ? <MethodsDonut data={data.methods} /> : <p className="adm-muted">No payments in this period.</p>}</Card>
+      <Card flush title="Why payments fail" description={range.label}><div className="adm-table-wrap"><table className="adm-table"><caption className="adm-sr">Failed payments by reason</caption><thead><tr><th>Reason</th><th className="adm-right">Failed</th></tr></thead>
+        <tbody>{data.failures.length ? data.failures.map((row) => <tr key={row.reason}><td>{row.reason}</td><td className="adm-right adm-num">{formatNumber(row.count)}</td></tr>) : <tr><td colSpan={2} className="adm-muted">No failed payments in this period.</td></tr>}</tbody></table></div></Card>
     </div>
   </>;
 }

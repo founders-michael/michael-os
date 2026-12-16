@@ -14,7 +14,7 @@ import { isMichaelOverBudget, michaelRuntime } from "@/lib/ai-config";
  * interpretation (PR 2) and what-if interpretation (PR 3).
  */
 export type ModelTerms =
-  | { useModel: true; provider: "gemini" | "ollama"; dataUseAcknowledged: boolean; model: string | null }
+  | { useModel: true; provider: "gemini" | "ollama"; dataUseAcknowledged: boolean; model: string | null; plan: string }
   | { useModel: false; fallback: "PROVIDER_TERMS" | "RATE_LIMITED" | null };
 
 export async function modelTerms(userId: string, dataUseAcknowledged: boolean): Promise<ModelTerms> {
@@ -26,5 +26,6 @@ export async function modelTerms(userId: string, dataUseAcknowledged: boolean): 
   if (!consented) return { useModel: false, fallback: null };
   if (config.dataTier === "unpaid" && !dataUseAcknowledged) return { useModel: false, fallback: "PROVIDER_TERMS" };
   if (!checkAIRateLimit(userId, Date.now(), (await getProductConfig()).michaelPerMinute).allowed) return { useModel: false, fallback: "RATE_LIMITED" };
-  return { useModel: true, provider: config.provider, dataUseAcknowledged, model: (await michaelRuntime()).quickModel };
+  const runtime = await michaelRuntime(userId);
+  return { useModel: true, provider: config.provider, dataUseAcknowledged, model: runtime.quickModel, plan: runtime.plan };
 }

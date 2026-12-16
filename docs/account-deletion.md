@@ -16,6 +16,12 @@ The user row, and by cascade every table that references it: sessions, sign-in a
 
 Two things are not tied to the user row and are removed right after it (`removeSupportAndFeatureTraces`): support tickets from the person's address with every message in them (`SupportTicket`, `SupportTicketMessage`), and the person's id on any feature's, flag's or beta's list (`FeatureFlag`). Announcement deliveries (`CampaignDelivery`) go with the user row. The admin audit log keeps that an action happened and to which id, never what the person wrote.
 
+Subscriptions are cancelled at Razorpay before anything is deleted (`cancelForAccountDeletion`); if that fails,
+deletion is refused with code `SUBSCRIPTION_BLOCKS_DELETION`, so nobody keeps being charged for an account that is
+gone. The person's `Subscription` rows go with the user row. Their `BillingPayment` rows are kept without them
+(`userId` set to null): they are tax records, and hold an amount, a status and a method name, never card or UPI
+details.
+
 The email address is free again immediately; a new account with it starts empty.
 
 ## Organizations: an open decision

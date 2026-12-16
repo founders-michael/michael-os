@@ -8,6 +8,7 @@ import { runDueCheckIns } from "@/lib/check-in-service";
 import { runDueAlerts } from "@/lib/proactive-service";
 import { runDueCampaigns } from "@/lib/admin/campaigns-service";
 import { pruneIdempotencyRecords } from "@/lib/idempotency";
+import { runBillingUpkeep } from "@/lib/billing-service";
 import { pruneOpsRecords, recordOpsSamples } from "@/lib/ops-metrics";
 import { recordBudgetAlerts } from "@/lib/admin/ai-usage-service";
 import { sampleServices } from "@/lib/service-checks";
@@ -21,6 +22,7 @@ const JOBS: Record<ScheduledJobKey, (now: Date, trigger: "SCHEDULE" | "MANUAL") 
   "check-ins": async (now) => { const run = await runDueCheckIns(now); return { processed: run.claimed, failed: 0, result: run }; },
   "proactive-alerts": async (now) => { const run = await runDueAlerts(now); return { processed: run.claimed, failed: 0, result: run }; },
   announcements: async (now) => { const run = await runDueCampaigns(now); return { processed: run.inApp + run.emailed + run.emailFailed, failed: run.emailFailed, result: run }; },
+  "billing-upkeep": async (now) => { const run = await runBillingUpkeep(now); return { processed: run.processed, failed: run.failed, result: run }; },
   "retry-key-cleanup": async (now) => { const count = await pruneIdempotencyRecords(now); return { processed: count, failed: 0, result: count }; },
   "ops-upkeep": async (now, trigger) => {
     await sampleServices(now);

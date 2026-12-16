@@ -390,8 +390,15 @@ Reuse before writing. Already present:
   models and prices, tool switches, budget); `ai-config-model.ts` the rules (`engineRouting`, `budgetStage`, cost).
   `ai-usage.ts` is the only writer of `AiUsageHour` (counts, never content). Prompts are drafted in the console
   (`AiPromptDraft`) but released only in `services/intelligence/app/prompts/`. `engine-admin.ts` is the only caller of
-  the engine's `/v1/admin/*` endpoints. Billing and referrals are `BillingSource` / `ReferralSource`
-  (`admin/revenue-model.ts`) with sample implementations in `admin/mock/` until a gateway exists.
+  the engine's `/v1/admin/*` endpoints. Referrals, coupons and refund requests are still sample data
+  (`ReferralSource`, `admin/mock/`).
+- **Plans and subscriptions** — `docs/billing.md`. `billing-model.ts` is the one set of rules (who is on what,
+  trials, switching at period end, cancelling); `billing-catalog.ts` (`getPlanCatalog`) the one reader of plans;
+  `billing-gateway.ts` the only caller of Razorpay (server SDK; a test gateway where no keys are set, never in
+  production); `billing-service.ts` the only writer of `Subscription` and `BillingPayment`, and `currentPlanFor` the
+  one answer to someone's plan (plan limits and the features a plan leaves out both use it). Plans are changed only
+  through `admin/billing-admin-service.ts`. A price is never edited: a new `BillingPrice` row, and subscribers keep
+  theirs. Card and UPI details never reach us.
 - **Platform switches** — `getPlatformSettings` (`src/lib/admin/platform-settings.ts`) is the only reader of the
   published settings and `config-service.ts` the only writer (append-only versions). `src/proxy.ts` applies maintenance
   and read-only to the app; never gate a route by hand.
